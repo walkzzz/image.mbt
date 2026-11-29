@@ -515,11 +515,12 @@ fn gif_ready(img : @types.Image) -> @types.Image {
 }
 
 ///|
-/// `previews` — 逐扫描预览帧落成 PNG，可早停、可选合成动画 GIF。
+/// `previews` — 逐扫描预览帧落成 PNG，可早停、可选合成动画 GIF、可选半扫描暂停出图。
 ///
-/// `imgtool previews <in.jpg> <out-dir> [--every N] [--first N] [--anim out.gif] [--frame-ms N] [--dry-run]`
+/// `imgtool previews <in.jpg> <out-dir> [--every N] [--first N] [--anim out.gif] [--frame-ms N] [--partial-percent N] [--dry-run]`
 /// 用扫描游标逐条推进：`--first N` 解到第 N 条就停（只要缩略轮廓时不必解完），
-/// 输出 `scan_01.png`…；给了 `--anim` 再把已出的帧编码成循环 GIF（末帧停留 4 倍）。
+/// 输出 `scan_01.png`…；给了 `--anim` 再把已出的帧编码成循环 GIF（末帧停留 4 倍）；
+/// 给了 `--partial-percent N` 再用半扫描推进器只喂前 N% 字节，落到 `partial_<N>pct.png`。
 fn cmd_previews(flags : Flags) -> Out raise @types.ImageError {
   let src = flags.positional[0]
   let dir = flags.positional[1]
@@ -527,6 +528,7 @@ fn cmd_previews(flags : Flags) -> Out raise @types.ImageError {
   let first = flags.int("first", 0)
   let anim_path = flags.str("anim", "")
   let frame_ms = flags.int("frame-ms", 250)
+  let partial_pct = flags.int("partial-percent", 0)
   let dry = flags.has("dry-run")
   let input = src_bytes(src)
   let stream = @codec.jpeg_progressive_stream_open(input) catch {
@@ -539,43 +541,47 @@ fn cmd_previews(flags : Flags) -> Out raise @types.ImageError {
   let anim_delays : Array[Int32] = []
   let mut done = 0
   let mut stopped_early = false
-  while true {
-    let next = @codec.jpeg_progressive_stream_step(stream) catch {
-      e => raise @types.image_error_from_load(e)
-    }
-    match next {
-      None => break
-      Some(p) => {
-        done = p.scan_index
-        let keep = done % every_n == 0 || done == total
-        if keep {
-          let name = "scan_" + pad2(p.scan_index) + ".png"
-          let path = if dir == "." || dir == "" {
-            name
-          } else if dir.has_suffix("\\") || dir.has_suffix("/") {
-            dir + name
-          } else {
-            dir + "\\" + name
+  // 只要半扫描结果时不跑完整逐扫描循环：`--partial-percent` 与 `--first` 同时给才两者都做
+  let skip_full = partial_pct > 0 && first == 0
+  if !skip_full {
+    while true {
+      let next = @codec.jpeg_progressive_stream_step(stream) catch {
+        e => raise @types.image_error_from_load(e)
+      }
+      match next {
+        None => break
+        Some(p) => {
+          done = p.scan_index
+          let keep = done % every_n == 0 || done == total
+          if keep {
+            let name = "scan_" + pad2(p.scan_index) + ".png"
+            let path = if dir == "." || dir == "" {
+              name
+            } else if dir.has_suffix("\\") || dir.has_suffix("/") {
+              dir + name
+            } else {
+              dir + "\\" + name
+            }
+            let png = encode_image(p.image, @types.ImageFormat::Png, 0)
+            if !dry {
+              write_bytes(path, png)
+            }
+            let entry : Out = {
+              "scan": jnum(p.scan_index),
+              "path": jstr(path),
+              "width": jnum(p.image.width),
+              "height": jnum(p.image.height),
+              "bytes": jnum(png.length().to_int()),
+              "wrote": jbool(!dry),
+            }
+            items.push(@json.Json::object(entry))
+            anim_imgs.push(gif_ready(p.image))
+            anim_delays.push(frame_ms)
           }
-          let png = encode_image(p.image, @types.ImageFormat::Png, 0)
-          if !dry {
-            write_bytes(path, png)
+          if first > 0 && done >= first {
+            stopped_early = done < total
+            break
           }
-          let entry : Out = {
-            "scan": jnum(p.scan_index),
-            "path": jstr(path),
-            "width": jnum(p.image.width),
-            "height": jnum(p.image.height),
-            "bytes": jnum(png.length().to_int()),
-            "wrote": jbool(!dry),
-          }
-          items.push(@json.Json::object(entry))
-          anim_imgs.push(gif_ready(p.image))
-          anim_delays.push(frame_ms)
-        }
-        if first > 0 && done >= first {
-          stopped_early = done < total
-          break
         }
       }
     }
@@ -605,6 +611,63 @@ fn cmd_previews(flags : Flags) -> Out raise @types.ImageError {
     "frame_ms": jnum(frame_ms),
     "wrote": jbool(anim_ok && !dry),
   }
+  // 半扫描暂停：只喂前 N% 字节，推进到卡住为止，落一张当下能成型的帧
+  let mut p_fed = 0
+  let mut p_scan = 0
+  let mut p_done = 0
+  let mut p_total = 0
+  let mut p_stuck = false
+  let mut p_finished = false
+  let mut p_path = ""
+  let mut p_bytes = 0
+  let mut p_wrote = false
+  if partial_pct > 0 && partial_pct < 100 {
+    let part = @codec.jpeg_progressive_partial_open(input) catch {
+      e => raise @types.image_error_from_load(e)
+    }
+    p_fed = (input.length() * partial_pct / 100).to_int()
+    @codec.jpeg_progressive_partial_feed(part, p_fed)
+    let mut adv = @codec.jpeg_progressive_partial_advance(part, 1000000) catch {
+      e => raise @types.image_error_from_load(e)
+    }
+    while !adv.stuck && !adv.finished {
+      adv = @codec.jpeg_progressive_partial_advance(part, 1000000) catch {
+        e => raise @types.image_error_from_load(e)
+      }
+    }
+    p_scan = adv.scan_index
+    p_done = adv.unit_done
+    p_total = adv.unit_total
+    p_stuck = adv.stuck
+    p_finished = adv.finished
+    let img = @codec.jpeg_progressive_partial_image(part)
+    let png = encode_image(img, @types.ImageFormat::Png, 0)
+    p_bytes = png.length().to_int()
+    let name = "partial_" + partial_pct.to_string() + "pct.png"
+    p_path = if dir == "." || dir == "" {
+      name
+    } else if dir.has_suffix("\\") || dir.has_suffix("/") {
+      dir + name
+    } else {
+      dir + "\\" + name
+    }
+    if !dry {
+      write_bytes(p_path, png)
+    }
+    p_wrote = !dry
+  }
+  let partial_entry : Out = {
+    "percent": jnum(partial_pct),
+    "fed_bytes": jnum(p_fed),
+    "scan_index": jnum(p_scan),
+    "unit_done": jnum(p_done),
+    "unit_total": jnum(p_total),
+    "stuck": jbool(p_stuck),
+    "finished": jbool(p_finished),
+    "path": jstr(p_path),
+    "bytes": jnum(p_bytes),
+    "wrote": jbool(p_wrote),
+  }
   result({
     "src": jstr(src),
     "dir": jstr(dir),
@@ -616,6 +679,7 @@ fn cmd_previews(flags : Flags) -> Out raise @types.ImageError {
     "stopped_early": jbool(stopped_early),
     "frames": @json.Json::array(items),
     "anim": @json.Json::object(anim_entry),
+    "partial": @json.Json::object(partial_entry),
     "dry_run": jbool(dry),
     "wrote": jbool(!dry),
   })
@@ -623,7 +687,7 @@ fn cmd_previews(flags : Flags) -> Out raise @types.ImageError {
 
 ///|
 /// CLI 版本号（与 `moon.mod` 的 version 由 `scripts/check_version.mjs` 强制对齐）。
-pub let version : String = "0.1.37"
+pub let version : String = "0.1.38"
 
 ///|
 /// `imgtool help` / `--help` / `-h` 打印的人类可读用法（不输出 JSON）。
@@ -642,8 +706,9 @@ pub fn help_text() -> String {
   "  imgtool analyze  <in>\n" +
   "  imgtool sanitize <in> <out> [--policy metadata|standard|strict] [--regions \"x,y,w,h;...\"]\n" +
   "                             [--block N] [--blur N] [--format ...] [--quality 1-100] [--dry-run]\n" +
-  "  imgtool previews <in.jpg> <out-dir> [--every N] [--first N] [--anim out.gif] [--frame-ms N] [--dry-run]\n" +
-  "                             （progressive JPEG 逐扫描帧落成 scan_01.png…；--first N 解到第 N 条即停，--anim 合成循环 GIF）\n" +
+  "  imgtool previews <in.jpg> <out-dir> [--every N] [--first N] [--anim out.gif] [--frame-ms N] [--partial-percent N] [--dry-run]\n" +
+  "                             （progressive JPEG 逐扫描帧落成 scan_01.png…；--first N 解到第 N 条即停，--anim 合成循环 GIF，\n" +
+  "                               --partial-percent N 只喂前 N% 字节做半扫描暂停出图 partial_<N>pct.png）\n" +
   "  imgtool bench    <in> [--iters N] [--formats png,jpeg,webp] [--quality 1-100]\n" +
   "                             [--width N --height N]\n" +
   "  imgtool help | version\n\n" +

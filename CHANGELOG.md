@@ -4,6 +4,20 @@
 
 **版本双轨说明**：功能迭代版本（v0.1 → v237.0.0）与 mooncakes 包版本（0.x.y）并行演进；包版本随发布递增，workspace 十一个模块（6 原子子模块 + S16 的 `image.doc/media/commerce/pro` 场景包）版本与依赖钉随主包同步，S17 的两条绑定通道（`npm/package.json`、`bindings/dart/pubspec.yaml`）同号，全部由 `check_version.mjs` 22 项守门。
 
+## [0.1.38] - 2026-11-29
+
+### Added
+
+- **`imgtool previews --partial-percent N`**（1–99）：把 0.1.37 的半扫描推进器接到 CLI。只声明前 N% 字节已收到，`advance` 推到字节用尽为止——**整条扫描没走完也能出图**，落成 `partial_<N>pct.png`。JSON 顶层新增 `partial` 对象（`percent` / `fed_bytes` / `scan_index` / `unit_done` / `unit_total` / `stuck` / `finished` / `path` / `bytes` / `wrote`）。
+- 只给 `--partial-percent`（不给 `--first`）时跳过完整逐扫描循环，直接走半扫描路径；与 `--first` 同时给才两者都做。
+- `help` 文本与 `docs/cli.md`（表格行、`previews` 详解段）同步。
+
+### Verified
+
+- 实测 640×400 libjpeg 10 段样本（8,335 B）：20% → scan 1 的 700/1000 MCU（PNG 25,605 B）、30% → scan 3 的 470/1000（40,177 B）、40% → scan 6 的 2,117/4,000（57,687 B）、60% → scan 8 的 597/1,000（82,497 B）、80% → scan 10 的 1,614/4,000（115,123 B），五次全部 `stuck=true`（字节确实不够走完当前扫描）。
+- 单次进程含启动：`--partial-percent 30` **107 ms**，跑完 10 条 **607 ms**（省 82%）。
+- imgcli 测试补两条：`--partial-percent 40 --dry-run` 断言 `partial` 字段存在；实跑落 `_build/partial_40pct.png` 并校验 PNG 签名与体积。全量 **7,459** 测试全绿。
+
 ## [0.1.37] - 2026-11-28
 
 ### Added

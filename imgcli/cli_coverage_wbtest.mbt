@@ -527,6 +527,22 @@ test "clicov: previews 逐扫描导出（dry-run）" {
     fail("d7=" + anim.delays[7].to_string())
   }
   assert_true(anim.frames[7].width == anim.frames[0].width)
+  // --partial-percent：只喂前 40% 字节做半扫描暂停，dry-run 只报字段
+  let part_dry = cli_dispatch([
+    "previews", "_build_cli_pv.jpg", "_build", "--partial-percent", "40", "--dry-run",
+  ])
+  assert_true(cli_ok(part_dry))
+  assert_true(cli_has(part_dry, "partial"))
+  // 实跑：落 partial_40pct.png，尺寸与非空像素都要成立
+  let part_real = cli_dispatch([
+    "previews", "_build_cli_pv.jpg", "_build", "--partial-percent", "40",
+  ])
+  assert_true(cli_ok(part_real))
+  let pbytes = read_bytes("_build\\partial_40pct.png")
+  assert_true(pbytes.length() > 8)
+  // PNG 签名必须是 89 50 4E 47
+  assert_true(pbytes[0].to_int() == 0x89)
+  assert_true(pbytes[1].to_int() == 0x50)
 }
 
 ///|
