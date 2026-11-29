@@ -214,14 +214,24 @@ const pctImage = $("#partial-img");
 const pctOut = $("#partial-out");
 
 function renderPartial(pct) {
-  const hex = img_partial_demo(pct);
-  if (!hex) {
-    if (pctOut) pctOut.textContent = `pct=${pct}% · wasm 返回空串（编码或解码失败）`;
+  const raw = img_partial_demo(pct);
+  let data = null;
+  try {
+    data = JSON.parse(raw);
+  } catch {
+    data = null;
+  }
+  if (!data || !data.png) {
+    if (pctOut) pctOut.textContent = `pct=${pct}% · wasm 返回空（编码或解码失败）`;
     return;
   }
-  const shown = showPng(pctImage, hex);
+  const shown = showPng(pctImage, data.png);
+  const where = data.finished
+    ? `解完 ${data.jpeg.toLocaleString()} B 全长`
+    : `停在 scan ${data.scan} · ${data.done}/${data.total} ${data.stuck ? "（字节用尽）" : "（继续可解）"}`;
   if (pctOut) {
-    pctOut.textContent = `pct=${pct}% · 成型帧 PNG ${shown.toLocaleString()} B（同一张图，字节越多越清晰）`;
+    pctOut.textContent =
+      `pct=${pct}% · 喂 ${data.fed.toLocaleString()} / ${data.jpeg.toLocaleString()} B · ${where} · 成型帧 PNG ${shown.toLocaleString()} B`;
   }
 }
 

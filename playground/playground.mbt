@@ -45,7 +45,7 @@ fn hex_to_bytes(hex : String) -> Bytes {
 ///|
 #export_name("img_version")
 pub fn img_version() -> String {
-  "0.1.40"
+  "0.1.41"
 }
 
 ///|
@@ -109,9 +109,11 @@ pub fn img_png_summary(png_hex : String) -> String {
 }
 
 ///|
-/// 半扫描暂停演示：内部造一张 480×300 的图（左上纯色块看出像素边界、其余渐变），
-/// 编成渐进 JPEG（4:2:0 Q72）后只喂 `pct`% 字节，推进到卡住为止，
-/// 返回当下成型帧的 PNG（hex）。同一张图随 pct 增大逐级清晰。
+/// 半扫描暂停演示。
+/// 内部造一张 480×300 的图（左上纯色块用来看出 8×8 块边界、其余双向渐变），
+/// 编成渐进 JPEG（4:2:0 Q72）后只声明前 `pct`% 字节已收到，推进到卡住为止，
+/// 返回 JSON：`{"png":"<hex>","scan":n,"done":n,"total":n,"fed":n,"jpeg":n,
+/// "stuck":b,"finished":b}`。同一张图随 pct 增大逐级清晰。
 #export_name("img_partial_demo")
 pub fn img_partial_demo(pct : Int32) -> String {
   try {
@@ -142,14 +144,32 @@ pub fn img_partial_demo(pct : Int32) -> String {
     let jpg = @codec.encode_jpeg_progressive_420(img, 72)
     let part = @codec.jpeg_progressive_partial_open(jpg)
     let n = if pct < 1 { 1 } else if pct > 99 { 99 } else { pct }
-    let fed = (jpg.length() * n / 100).to_int()
+    let fed = jpg.length() * n / 100
     @codec.jpeg_progressive_partial_feed(part, fed)
     let mut adv = @codec.jpeg_progressive_partial_advance(part, 1000000)
     while !adv.stuck && !adv.finished {
       adv = @codec.jpeg_progressive_partial_advance(part, 1000000)
     }
-    let out = @codec.jpeg_progressive_partial_image(part)
-    bytes_to_hex(@lib.encode_png(out))
+    let png = bytes_to_hex(
+      @lib.encode_png(@codec.jpeg_progressive_partial_image(part)),
+    )
+    "{\"png\":\"" +
+    png +
+    "\",\"scan\":" +
+    adv.scan_index.to_string() +
+    ",\"done\":" +
+    adv.unit_done.to_string() +
+    ",\"total\":" +
+    adv.unit_total.to_string() +
+    ",\"fed\":" +
+    fed.to_string() +
+    ",\"jpeg\":" +
+    jpg.length().to_string() +
+    ",\"stuck\":" +
+    (if adv.stuck { "true" } else { "false" }) +
+    ",\"finished\":" +
+    (if adv.finished { "true" } else { "false" }) +
+    "}"
   } catch {
     _ => ""
   }

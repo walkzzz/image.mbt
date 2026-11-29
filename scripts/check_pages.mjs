@@ -171,15 +171,37 @@ check(
 const dark = mod.img_qr_filter_png_hex("hello", -100, 3);
 check("滤镜参数生效（不同结果）", dark !== filtered && dark !== qr);
 
-// 半扫描滑杆：同一张图，喂的字节越多成型帧越"亮"（PNG 体积随已解内容增长）
-const part10 = mod.img_partial_demo(10);
-const part90 = mod.img_partial_demo(90);
+// 半扫描滑杆：一次调用回结构化帧（png + 停点读数），字节越多成型帧越大
+const parsePartial = (pct) => {
+  try {
+    return JSON.parse(mod.img_partial_demo(pct));
+  } catch {
+    return null;
+  }
+};
+const p10 = parsePartial(10);
+const p90 = parsePartial(90);
 check(
-  "半扫描 10% 输出有效 PNG",
-  part10.startsWith("89504e47") && part10.length > 400,
-  `${part10.length} hex chars`,
+  "半扫描 10% 返回结构化帧（PNG 签名）",
+  Boolean(p10) && typeof p10.png === "string" && p10.png.startsWith("89504e47") && p10.png.length > 400,
+  p10 ? `${p10.png.length} hex chars` : "null",
 );
-check("半扫描进度影响成型帧", part90 !== part10 && part90.length > part10.length, `${part10.length} → ${part90.length} hex chars`);
+check(
+  "半扫描停点读数自洽",
+  Boolean(p10) &&
+    p10.scan >= 0 &&
+    p10.total > 0 &&
+    p10.done <= p10.total &&
+    p10.fed > 0 &&
+    p10.fed < p10.jpeg &&
+    typeof p10.stuck === "boolean",
+  p10 ? `scan=${p10.scan} ${p10.done}/${p10.total} fed=${p10.fed}/${p10.jpeg} stuck=${p10.stuck}` : "null",
+);
+check(
+  "半扫描进度影响成型帧",
+  Boolean(p90) && Boolean(p10) && p90.png !== p10.png && p90.png.length > p10.png.length,
+  p10 && p90 ? `${p10.png.length} → ${p90.png.length} hex chars` : "null",
+);
 
 console.log(`\n=== pages check: ${failures === 0 ? "PASS" : `FAIL (${failures})`} · ${checks} checks ===`);
 if (failures > 0) process.exit(1);

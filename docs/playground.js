@@ -11227,7 +11227,7 @@ function _M0FP37walkzzz11image_2embt10playground14hex__to__bytes(hex) {
   return _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(data.buf, 0, data.len));
 }
 function _M0FP37walkzzz11image_2embt10playground12img__version() {
-  return "0.1.40";
+  return "0.1.41";
 }
 function _M0FP37walkzzz11image_2embt10playground17img__qr__png__hex(text, module_px, quiet_zone) {
   const payload = _M0FPC28encoding4utf814encode_2einner(new _M0TPC16string10StringView(text, 0, text.length), false);
@@ -11379,8 +11379,8 @@ function _M0FP37walkzzz11image_2embt10playground18img__partial__demo(pct) {
         break;
       }
     }
-    const out = _M0FP37walkzzz13image_2ecodec5codec33jpeg__progressive__partial__image(part);
-    return _M0FP37walkzzz11image_2embt10playground14bytes__to__hex(_M0FP37walkzzz13image_2ecodec3lib11encode__png(out));
+    const png = _M0FP37walkzzz11image_2embt10playground14bytes__to__hex(_M0FP37walkzzz13image_2ecodec3lib11encode__png(_M0FP37walkzzz13image_2ecodec5codec33jpeg__progressive__partial__image(part)));
+    return `{\"png\":\"${png}\",\"scan\":${_M0MPC13int3Int18to__string_2einner(adv.scan_index, 10)},\"done\":${_M0MPC13int3Int18to__string_2einner(adv.unit_done, 10)},\"total\":${_M0MPC13int3Int18to__string_2einner(adv.unit_total, 10)},\"fed\":${_M0MPC13int3Int18to__string_2einner(fed, 10)},\"jpeg\":${_M0MPC13int3Int18to__string_2einner(jpg.length, 10)},\"stuck\":${adv.stuck ? "true" : "false"},\"finished\":${adv.finished ? "true" : "false"}}`;
   }
   return "";
 }
