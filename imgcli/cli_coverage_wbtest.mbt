@@ -559,6 +559,27 @@ test "clicov: previews 逐扫描导出（dry-run）" {
   assert_true(lo.length() > 8)
   assert_true(hi.length() > 8)
   assert_true(hi.length() > lo.length())
+  // --partial-scan：字节给足、只解完前 K 条扫描，停在扫描边界
+  let scan_dry = cli_dispatch([
+    "previews", "_build_cli_pv.jpg", "_build", "--partial-scan", "2", "--dry-run",
+  ])
+  assert_true(cli_ok(scan_dry))
+  assert_true(cli_has(scan_dry, "partial_scan"))
+  let scan_real = cli_dispatch([
+    "previews", "_build_cli_pv.jpg", "_build", "--partial-scan", "2",
+  ])
+  assert_true(cli_ok(scan_real))
+  // 样本只有 8 条扫描，K=10 会被夹到 8（全解完）
+  let scan_all = cli_dispatch([
+    "previews", "_build_cli_pv.jpg", "_build", "--partial-scan", "10",
+  ])
+  assert_true(cli_ok(scan_all))
+  let sk2 = read_bytes("_build\\partial_scan_2.png")
+  let sklast = read_bytes("_build\\partial_scan_10.png")
+  assert_true(sk2.length() > 8)
+  assert_true(sklast.length() > 8)
+  // 只解完 2 条扫描的帧必然比全解完的帧小
+  assert_true(sklast.length() > sk2.length())
 }
 
 ///|

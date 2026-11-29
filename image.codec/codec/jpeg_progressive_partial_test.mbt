@@ -100,3 +100,73 @@ test "partial: baseline 拒绝打开" {
   }
   assert_true(rejected)
 }
+
+///|
+test "partial: 按扫描号停（advance_to_scan 停在扫描边界）" {
+  let src = jppart_grad(64, 48)
+  let bytes = @codec.encode_jpeg_progressive_420(src, 72)
+  let whole = @codec.decode_jpeg_pure(bytes)
+  let p = @codec.jpeg_progressive_partial_open(bytes)
+  let total = @codec.jpeg_progressive_partial_scan_count(p)
+  assert_true(total >= 2)
+  @codec.jpeg_progressive_partial_feed(p, bytes.length())
+  let adv = @codec.jpeg_progressive_partial_advance_to_scan(p, 1)
+  assert_true(!adv.stuck)
+  assert_eq(adv.scan_index, 1)
+  assert_true(adv.scan_complete)
+  assert_true(!adv.finished)
+  // 只解完第 1 条扫描时，图尚未等于整解（除非文件只有一条扫描）
+  if total > 1 {
+    assert_true(!jppart_same(@codec.jpeg_progressive_partial_image(p), whole))
+  }
+}
+
+///|
+test "partial: 逐扫描推进到底 = 整解" {
+  let src = jppart_grad(48, 32)
+  let bytes = @codec.encode_jpeg_progressive_420(src, 72)
+  let whole = @codec.decode_jpeg_pure(bytes)
+  let p = @codec.jpeg_progressive_partial_open(bytes)
+  @codec.jpeg_progressive_partial_feed(p, bytes.length())
+  let total = @codec.jpeg_progressive_partial_scan_count(p)
+  let mut k = 1
+  let mut adv = @codec.jpeg_progressive_partial_advance_to_scan(p, k)
+  while !adv.finished && k < total {
+    assert_true(!adv.stuck)
+    assert_eq(adv.scan_index, k)
+    assert_true(adv.scan_complete)
+    k = k + 1
+    adv = @codec.jpeg_progressive_partial_advance_to_scan(p, k)
+  }
+  assert_true(adv.finished)
+  assert_true(jppart_same(@codec.jpeg_progressive_partial_image(p), whole))
+}
+
+///|
+test "partial: 扫描号越界被夹住（0 → 1，超大 → 总数）" {
+  let src = jppart_grad(32, 24)
+  let bytes = @codec.encode_jpeg_progressive_420(src, 72)
+  let p = @codec.jpeg_progressive_partial_open(bytes)
+  @codec.jpeg_progressive_partial_feed(p, bytes.length())
+  let total = @codec.jpeg_progressive_partial_scan_count(p)
+  // 0 被夹到 1：停在第一条扫描边界
+  let a0 = @codec.jpeg_progressive_partial_advance_to_scan(p, 0)
+  assert_eq(a0.scan_index, 1)
+  assert_true(a0.scan_complete)
+  // 远大于总数被夹到总数：继续推进即全解完
+  let big = @codec.jpeg_progressive_partial_advance_to_scan(p, total + 100)
+  assert_true(big.finished)
+  assert_true(!big.stuck)
+}
+
+///|
+test "partial: 字节不足时 advance_to_scan 提前 stuck" {
+  let src = jppart_grad(40, 24)
+  let bytes = @codec.encode_jpeg_progressive_420(src, 72)
+  let n = bytes.length()
+  let p = @codec.jpeg_progressive_partial_open(bytes)
+  @codec.jpeg_progressive_partial_feed(p, n / 3)
+  let adv = @codec.jpeg_progressive_partial_advance_to_scan(p, 5)
+  assert_true(adv.stuck)
+  assert_true(!adv.finished)
+}

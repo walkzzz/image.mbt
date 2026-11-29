@@ -144,6 +144,7 @@ for (const name of [
   "img_qr_filter_png_hex",
   "img_png_summary",
   "img_partial_demo",
+  "img_partial_scan",
 ]) {
   check(`export: ${name}`, typeof mod[name] === "function");
 }
@@ -201,6 +202,27 @@ check(
   "半扫描进度影响成型帧",
   Boolean(p90) && Boolean(p10) && p90.png !== p10.png && p90.png.length > p10.png.length,
   p10 && p90 ? `${p10.png.length} → ${p90.png.length} hex chars` : "null",
+);
+
+// 按扫描停：停在扫描边界（scan_complete），且扫描数决定上限
+const parseScan = (k) => {
+  try {
+    return JSON.parse(mod.img_partial_scan(k));
+  } catch {
+    return null;
+  }
+};
+const s1 = parseScan(1);
+check(
+  "按扫描停 k=1 为有效 PNG 且报告扫描总数",
+  Boolean(s1) && s1.png.startsWith("89504e47") && s1.scans > 1 && s1.complete === true,
+  s1 ? `scans=${s1.scans} ${s1.done}/${s1.total}` : "null",
+);
+const sLast = s1 ? parseScan(s1.scans) : null;
+check(
+  "解完全部扫描 = 整帧（帧不同于第 1 条）",
+  Boolean(s1) && Boolean(sLast) && sLast.png !== s1.png && sLast.png.length > s1.png.length,
+  s1 && sLast ? `${s1.png.length} → ${sLast.png.length} hex chars` : "null",
 );
 
 console.log(`\n=== pages check: ${failures === 0 ? "PASS" : `FAIL (${failures})`} · ${checks} checks ===`);

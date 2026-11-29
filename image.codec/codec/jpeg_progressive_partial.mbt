@@ -104,6 +104,40 @@ pub fn jpeg_progressive_partial_position(p : JpegProgPartial) -> (Int32, Int32) 
 }
 
 ///|
+/// 文件里的扫描条数（渐进 JPEG 的「段数」，逐扫描预览的上限）
+pub fn jpeg_progressive_partial_scan_count(p : JpegProgPartial) -> Int32 {
+  p.header.scans.length()
+}
+
+///|
+/// 推进到「前 `max_scan` 条扫描解完」为止（1-based；`max_scan` 会被夹到扫描总数）
+///
+/// 与 `advance` 的差别只在停点：`advance` 按单位预算停，这里按扫描边界停——
+/// 字节给足时返回的 `scan_complete=true` 且 `scan_index` 正好等于目标扫描，
+/// 因此「只解前 K 条扫描」是确定的（不落在扫描中间）。字节不够或已解完全部
+/// 时按 `stuck` / `finished` 提前返回。
+pub fn jpeg_progressive_partial_advance_to_scan(
+  p : JpegProgPartial,
+  max_scan : Int32,
+) -> JpegProgAdvance raise @types.LoadError {
+  let total_scans = p.header.scans.length()
+  let target = if max_scan < 1 {
+    1
+  } else if max_scan > total_scans {
+    total_scans
+  } else {
+    max_scan
+  }
+  let mut adv = jpeg_progressive_partial_advance(p, 1000000)
+  while !adv.stuck &&
+        !adv.finished &&
+        !(adv.scan_complete && adv.scan_index >= target) {
+    adv = jpeg_progressive_partial_advance(p, 1000000)
+  }
+  adv
+}
+
+///|
 /// 把一条扫描里被写入的块备份 / 还原（一个块 = 64 个系数）
 fn jpeg_partial_save_block(
   coefs : Array[Int32],

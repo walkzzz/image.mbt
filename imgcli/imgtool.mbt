@@ -566,13 +566,63 @@ fn partial_probe(
 }
 
 ///|
+/// 半扫描探针（按扫描停）：字节给足，只解完前 `k` 条扫描就停，落 `partial_scan_<k>.png`
+///
+/// 与 `partial_probe` 的差别是停点：这里停在**扫描边界**（`scan_complete=true`），
+/// 不会落在某条扫描中间，所以同一 K 的产出是确定的。
+fn partial_scan_probe(
+  input : Bytes,
+  k : Int32,
+  dir : String,
+  dry : Bool,
+) -> Out raise @types.ImageError {
+  let part = @codec.jpeg_progressive_partial_open(input) catch {
+    e => raise @types.image_error_from_load(e)
+  }
+  let total_scans = @codec.jpeg_progressive_partial_scan_count(part)
+  @codec.jpeg_progressive_partial_feed(part, input.length())
+  let adv = @codec.jpeg_progressive_partial_advance_to_scan(part, k) catch {
+    e => raise @types.image_error_from_load(e)
+  }
+  let img = @codec.jpeg_progressive_partial_image(part)
+  let png = encode_image(img, @types.ImageFormat::Png, 0)
+  let name = "partial_scan_" + k.to_string() + ".png"
+  let path = if dir == "." || dir == "" {
+    name
+  } else if dir.has_suffix("\\") || dir.has_suffix("/") {
+    dir + name
+  } else {
+    dir + "\\" + name
+  }
+  if !dry {
+    write_bytes(path, png)
+  }
+  let out : Out = {
+    "scan_no": jnum(k),
+    "total_scans": jnum(total_scans),
+    "scan_index": jnum(adv.scan_index),
+    "unit_done": jnum(adv.unit_done),
+    "unit_total": jnum(adv.unit_total),
+    "scan_complete": jbool(adv.scan_complete),
+    "stuck": jbool(adv.stuck),
+    "finished": jbool(adv.finished),
+    "path": jstr(path),
+    "bytes": jnum(png.length().to_int()),
+    "wrote": jbool(!dry),
+  }
+  out
+}
+
+///|
 /// `previews` — 逐扫描预览帧落成 PNG，可早停、可选合成动画 GIF、可选半扫描暂停出图。
 ///
-/// `imgtool previews <in.jpg> <out-dir> [--every N] [--first N] [--anim out.gif] [--frame-ms N] [--partial-percent N] [--partial-sweep] [--dry-run]`
+/// `imgtool previews <in.jpg> <out-dir> [--every N] [--first N] [--anim out.gif] [--frame-ms N] [--partial-percent N] [--partial-sweep] [--partial-scan K] [--dry-run]`
 /// 用扫描游标逐条推进：`--first N` 解到第 N 条就停（只要缩略轮廓时不必解完），
 /// 输出 `scan_01.png`…；给了 `--anim` 再把已出的帧编码成循环 GIF（末帧停留 4 倍）；
 /// 给了 `--partial-percent N` 再用半扫描推进器只喂前 N% 字节，落到 `partial_<N>pct.png`；
-/// 给了 `--partial-sweep` 则按 10/30/50/70/90% 五档各出一张，JSON 顶层 `sweep` 数组逐档汇报。
+/// 给了 `--partial-sweep` 则按 10/30/50/70/90% 五档各出一张，JSON 顶层 `sweep` 数组逐档汇报；
+/// 给了 `--partial-scan K` 则字节给足、只解完前 K 条扫描就停，落到 `partial_scan_<K>.png`
+/// （停在扫描边界，与按字节停的 `--partial-percent` 是两条独立的停轴）。
 fn cmd_previews(flags : Flags) -> Out raise @types.ImageError {
   let src = flags.positional[0]
   let dir = flags.positional[1]
@@ -581,6 +631,7 @@ fn cmd_previews(flags : Flags) -> Out raise @types.ImageError {
   let anim_path = flags.str("anim", "")
   let frame_ms = flags.int("frame-ms", 250)
   let partial_pct = flags.int("partial-percent", 0)
+  let partial_scan = flags.int("partial-scan", 0)
   let sweep = flags.has("partial-sweep")
   let dry = flags.has("dry-run")
   let input = src_bytes(src)
@@ -595,7 +646,7 @@ fn cmd_previews(flags : Flags) -> Out raise @types.ImageError {
   let mut done = 0
   let mut stopped_early = false
   // 只要半扫描结果时不跑完整逐扫描循环：`--partial-percent` 与 `--first` 同时给才两者都做
-  let skip_full = (partial_pct > 0 || sweep) && first == 0
+  let skip_full = (partial_pct > 0 || sweep || partial_scan > 0) && first == 0
   if !skip_full {
     while true {
       let next = @codec.jpeg_progressive_stream_step(stream) catch {
@@ -680,6 +731,23 @@ fn cmd_previews(flags : Flags) -> Out raise @types.ImageError {
   if partial_pct > 0 && partial_pct < 100 {
     partial_entry = partial_probe(input, partial_pct, dir, dry)
   }
+  // 按扫描停：字节给足，只解完前 K 条扫描（停在扫描边界，不落在扫描中间）
+  let mut partial_scan_entry : Out = {
+    "scan_no": jnum(0),
+    "total_scans": jnum(0),
+    "scan_index": jnum(0),
+    "unit_done": jnum(0),
+    "unit_total": jnum(0),
+    "scan_complete": jbool(false),
+    "stuck": jbool(false),
+    "finished": jbool(false),
+    "path": jstr(""),
+    "bytes": jnum(0),
+    "wrote": jbool(false),
+  }
+  if partial_scan > 0 {
+    partial_scan_entry = partial_scan_probe(input, partial_scan, dir, dry)
+  }
   // 扫掠：固定五档各出一张，用来看「字节进度 → 图像质量」的曲线
   let sweep_items : Array[@json.Json] = []
   if sweep {
@@ -700,6 +768,7 @@ fn cmd_previews(flags : Flags) -> Out raise @types.ImageError {
     "frames": @json.Json::array(items),
     "anim": @json.Json::object(anim_entry),
     "partial": @json.Json::object(partial_entry),
+    "partial_scan": @json.Json::object(partial_scan_entry),
     "sweep": @json.Json::array(sweep_items),
     "dry_run": jbool(dry),
     "wrote": jbool(!dry),
@@ -708,7 +777,7 @@ fn cmd_previews(flags : Flags) -> Out raise @types.ImageError {
 
 ///|
 /// CLI 版本号（与 `moon.mod` 的 version 由 `scripts/check_version.mjs` 强制对齐）。
-pub let version : String = "0.1.41"
+pub let version : String = "0.1.42"
 
 ///|
 /// `imgtool help` / `--help` / `-h` 打印的人类可读用法（不输出 JSON）。
@@ -727,10 +796,11 @@ pub fn help_text() -> String {
   "  imgtool analyze  <in>\n" +
   "  imgtool sanitize <in> <out> [--policy metadata|standard|strict] [--regions \"x,y,w,h;...\"]\n" +
   "                             [--block N] [--blur N] [--format ...] [--quality 1-100] [--dry-run]\n" +
-  "  imgtool previews <in.jpg> <out-dir> [--every N] [--first N] [--anim out.gif] [--frame-ms N] [--partial-percent N] [--partial-sweep] [--dry-run]\n" +
+  "  imgtool previews <in.jpg> <out-dir> [--every N] [--first N] [--anim out.gif] [--frame-ms N] [--partial-percent N] [--partial-sweep] [--partial-scan K] [--dry-run]\n" +
   "                             （progressive JPEG 逐扫描帧落成 scan_01.png…；--first N 解到第 N 条即停，--anim 合成循环 GIF，\n" +
   "                               --partial-percent N 只喂前 N% 字节做半扫描暂停出图 partial_<N>pct.png，\n" +
-  "                               --partial-sweep 按 10/30/50/70/90% 五档各出一张，JSON 的 sweep 数组逐档汇报）\n" +
+  "                               --partial-sweep 按 10/30/50/70/90% 五档各出一张，JSON 的 sweep 数组逐档汇报，\n" +
+  "                               --partial-scan K 字节给足、只解完前 K 条扫描 partial_scan_<K>.png，JSON 的 partial_scan 对象）\n" +
   "  imgtool bench    <in> [--iters N] [--formats png,jpeg,webp] [--quality 1-100]\n" +
   "                             [--width N --height N]\n" +
   "  imgtool help | version\n\n" +

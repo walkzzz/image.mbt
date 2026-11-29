@@ -5,6 +5,7 @@ import {
   img_qr_filter_png_hex,
   img_png_summary,
   img_partial_demo,
+  img_partial_scan,
 } from "./playground.js";
 
 const $ = (sel) => document.querySelector(sel);
@@ -253,6 +254,53 @@ if (pctInput) {
   if (label) label.textContent = `${pctInput.value}%`;
   // 首次渲染推迟到空闲，避免和首屏其它 wasm 调用抢时间
   const first = () => setTimeout(run, 250);
+  if ("requestIdleCallback" in window) requestIdleCallback(first);
+  else first();
+}
+
+/* ---------- 按扫描停的滑杆 ---------- */
+
+const scanInput = $("#scan-k");
+const scanImage = $("#scan-img");
+const scanOut = $("#scan-out");
+
+function renderScan(k) {
+  const raw = img_partial_scan(k);
+  let data = null;
+  try {
+    data = JSON.parse(raw);
+  } catch {
+    data = null;
+  }
+  if (!data || !data.png) {
+    if (scanOut) scanOut.textContent = `k=${k} · wasm 返回空（编码或解码失败）`;
+    return;
+  }
+  if (scanInput && data.scans > 0 && Number(scanInput.max) !== data.scans) {
+    scanInput.max = String(data.scans);
+  }
+  const label = $("#scan-k-value");
+  if (label) label.textContent = `${k} / ${data.scans}`;
+  const shown = showPng(scanImage, data.png);
+  if (scanOut) {
+    const tail = data.finished ? "全部扫描解完" : `该条 ${data.done}/${data.total} 单位`;
+    scanOut.textContent =
+      `只解完前 ${k} 条扫描（共 ${data.scans} 条）· ${tail} · 成型帧 PNG ${shown.toLocaleString()} B`;
+  }
+}
+
+if (scanInput) {
+  let queuedScan = false;
+  const runScan = () => {
+    queuedScan = false;
+    renderScan(Number(scanInput.value));
+  };
+  scanInput.addEventListener("input", () => {
+    if (queuedScan) return;
+    queuedScan = true;
+    requestAnimationFrame(runScan);
+  });
+  const first = () => setTimeout(runScan, 350);
   if ("requestIdleCallback" in window) requestIdleCallback(first);
   else first();
 }

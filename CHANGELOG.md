@@ -4,6 +4,23 @@
 
 **版本双轨说明**：功能迭代版本（v0.1 → v237.0.0）与 mooncakes 包版本（0.x.y）并行演进；包版本随发布递增，workspace 十一个模块（6 原子子模块 + S16 的 `image.doc/media/commerce/pro` 场景包）版本与依赖钉随主包同步，S17 的两条绑定通道（`npm/package.json`、`bindings/dart/pubspec.yaml`）同号，全部由 `check_version.mjs` 22 项守门。
 
+## [0.1.42] - 2026-11-29
+
+### Added
+
+- **`jpeg_progressive_partial_advance_to_scan(p, K)`**：库层的第二条停轴——按**扫描边界**停。字节给足时返回 `scan_complete=true` 且 `scan_index` 正好等于目标 K，产出的帧是确定的（不落在某条扫描中间）；`K` 会被夹到 `[1, 扫描总数]`，`stuck` / `finished` 提前返回。
+- **`jpeg_progressive_partial_scan_count(p)`**：文件里的扫描条数，给 UI/CLI 定上限用。
+- **`imgtool previews --partial-scan K`**：字节给足、只解完前 K 条扫描，落 `partial_scan_<K>.png`；JSON 新增顶层 `partial_scan` 对象（`scan_no` / `total_scans` / `scan_index` / `unit_done` / `unit_total` / `scan_complete` / `stuck` / `finished` / `path` / `bytes` / `wrote`）。与 `--partial-percent` 是两条独立停轴，可同时给。
+- Pages 第二根滑杆「只解完前几条扫描」（`#scan-k`，上限由文件扫描总数自动设定），wasm 新导出 `img_partial_scan(k)` 回 `{png, scan, scans, done, total, complete, finished}`；`img_partial_demo` 里重复的造图逻辑抽成 `pg_demo_image()` 共用。
+- `scripts/check_pages.mjs` 由 53 项涨到 **56 项**：`img_partial_scan` 导出存在、`k=1` 是有效 PNG 且 `scans > 1 && complete === true`、解完全部扫描的帧不同于第 1 条且更大。
+
+### Verified
+
+- codec 包 **731 条**测试全绿（新增 4 条：停在扫描边界、逐扫描推进到底 = 整解、扫描号越界夹取、字节不足提前 stuck）。
+- CLI 测试补 `--partial-scan 2` / `--partial-scan 10`（样本 432 B、8 条扫描，K=10 被夹到 8）：两份 PNG 落盘且全解完的帧更大。
+- Pages 门禁实跑 **56 项全 PASS**（实测 `scans=8`；`k=1` 帧 59,616 hex，全解帧 456,318 hex）。
+- 全量复测：测试 **7,463**、覆盖率 **39,546 / 43,941 = 90.00%**（分母因新增 124 行库代码上升，仍守在 90% 门槛）。
+
 ## [0.1.41] - 2026-11-29
 
 ### Added

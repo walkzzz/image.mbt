@@ -45,7 +45,7 @@ fn hex_to_bytes(hex : String) -> Bytes {
 ///|
 #export_name("img_version")
 pub fn img_version() -> String {
-  "0.1.41"
+  "0.1.42"
 }
 
 ///|
@@ -109,6 +109,35 @@ pub fn img_png_summary(png_hex : String) -> String {
 }
 
 ///|
+/// 演示用的固定图：480×300，左上纯色块（看 8×8 块边界）、其余双向渐变。
+fn pg_demo_image() -> @types.Image {
+  let w : Int32 = 480
+  let h : Int32 = 300
+  let data : Array[Byte] = []
+  for y in 0..<h {
+    for x in 0..<w {
+      if x < 96 && y < 72 {
+        data.push((214).to_byte())
+        data.push((44).to_byte())
+        data.push((92).to_byte())
+      } else {
+        let bx = x * 255 / w
+        let by = y * 255 / h
+        data.push(((bx + by / 3) % 256).to_byte())
+        data.push(((by * 2 + x % 17) % 256).to_byte())
+        data.push(((x + y) % 64 + 40).to_byte())
+      }
+    }
+  }
+  @types.Image::{
+    width: w,
+    height: h,
+    channels: 3,
+    data: Bytes::from_array(data),
+  }
+}
+
+///|
 /// 半扫描暂停演示。
 /// 内部造一张 480×300 的图（左上纯色块用来看出 8×8 块边界、其余双向渐变），
 /// 编成渐进 JPEG（4:2:0 Q72）后只声明前 `pct`% 字节已收到，推进到卡住为止，
@@ -117,30 +146,7 @@ pub fn img_png_summary(png_hex : String) -> String {
 #export_name("img_partial_demo")
 pub fn img_partial_demo(pct : Int32) -> String {
   try {
-    let w : Int32 = 480
-    let h : Int32 = 300
-    let data : Array[Byte] = []
-    for y in 0..<h {
-      for x in 0..<w {
-        if x < 96 && y < 72 {
-          data.push((214).to_byte())
-          data.push((44).to_byte())
-          data.push((92).to_byte())
-        } else {
-          let bx = x * 255 / w
-          let by = y * 255 / h
-          data.push(((bx + by / 3) % 256).to_byte())
-          data.push(((by * 2 + x % 17) % 256).to_byte())
-          data.push(((x + y) % 64 + 40).to_byte())
-        }
-      }
-    }
-    let img : @types.Image = {
-      width: w,
-      height: h,
-      channels: 3,
-      data: Bytes::from_array(data),
-    }
+    let img = pg_demo_image()
     let jpg = @codec.encode_jpeg_progressive_420(img, 72)
     let part = @codec.jpeg_progressive_partial_open(jpg)
     let n = if pct < 1 { 1 } else if pct > 99 { 99 } else { pct }
@@ -167,6 +173,42 @@ pub fn img_partial_demo(pct : Int32) -> String {
     jpg.length().to_string() +
     ",\"stuck\":" +
     (if adv.stuck { "true" } else { "false" }) +
+    ",\"finished\":" +
+    (if adv.finished { "true" } else { "false" }) +
+    "}"
+  } catch {
+    _ => ""
+  }
+}
+
+///|
+/// 按扫描停的演示：同一张 480×300 图、字节给足，只解完前 `k` 条扫描就停，
+/// 返回 JSON：`{"png":"<hex>","scan":k,"scans":n,"done":n,"total":n,"complete":b,
+/// "finished":b}`。`scans` 是文件里扫描总条数（UI 用它设滑杆上限）。
+#export_name("img_partial_scan")
+pub fn img_partial_scan(k : Int32) -> String {
+  try {
+    let img = pg_demo_image()
+    let jpg = @codec.encode_jpeg_progressive_420(img, 72)
+    let part = @codec.jpeg_progressive_partial_open(jpg)
+    let total_scans = @codec.jpeg_progressive_partial_scan_count(part)
+    @codec.jpeg_progressive_partial_feed(part, jpg.length())
+    let adv = @codec.jpeg_progressive_partial_advance_to_scan(part, k)
+    let png = bytes_to_hex(
+      @lib.encode_png(@codec.jpeg_progressive_partial_image(part)),
+    )
+    "{\"png\":\"" +
+    png +
+    "\",\"scan\":" +
+    k.to_string() +
+    ",\"scans\":" +
+    total_scans.to_string() +
+    ",\"done\":" +
+    adv.unit_done.to_string() +
+    ",\"total\":" +
+    adv.unit_total.to_string() +
+    ",\"complete\":" +
+    (if adv.scan_complete { "true" } else { "false" }) +
     ",\"finished\":" +
     (if adv.finished { "true" } else { "false" }) +
     "}"

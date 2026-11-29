@@ -190,6 +190,8 @@ pub fn jpeg_info_extended(Bytes) -> JpegInfoExtended raise @types.LoadError
 
 pub fn jpeg_progressive_partial_advance(JpegProgPartial, Int32) -> JpegProgAdvance raise @types.LoadError
 
+pub fn jpeg_progressive_partial_advance_to_scan(JpegProgPartial, Int32) -> JpegProgAdvance raise @types.LoadError
+
 pub fn jpeg_progressive_partial_feed(JpegProgPartial, Int32) -> Unit
 
 pub fn jpeg_progressive_partial_image(JpegProgPartial) -> @types.Image
@@ -197,6 +199,8 @@ pub fn jpeg_progressive_partial_image(JpegProgPartial) -> @types.Image
 pub fn jpeg_progressive_partial_open(Bytes) -> JpegProgPartial raise @types.LoadError
 
 pub fn jpeg_progressive_partial_position(JpegProgPartial) -> (Int32, Int32)
+
+pub fn jpeg_progressive_partial_scan_count(JpegProgPartial) -> Int32
 
 pub fn jpeg_progressive_scan_count(Bytes) -> Int32 raise @types.LoadError
 
