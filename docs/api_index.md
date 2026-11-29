@@ -1,7 +1,7 @@
 # API 索引（自动生成）
 
 > 由 `node scripts/gen_api_index.mjs` 从各包 `pkg.generated.mbti` 生成，请勿手工编辑。
-> 生成日期口径：每次运行覆盖；当前共 **83** 个包、**5897** 个 `pub fn`、**727** 个公开类型/trait。
+> 生成日期口径：每次运行覆盖；当前共 **83** 个包、**5898** 个 `pub fn`、**727** 个公开类型/trait。
 > 详细用法见各包 `.mbti` 与 [api_reference.md](api_reference.md)（后者为历史快照，以本索引与 `.mbti` 为准）。
 
 | 包 | pub fn | 公开类型/trait |
@@ -87,6 +87,6 @@
 | `image.vision/vlm_multimodal` | 47 | 12 |
 | `imgcli` | 30 | 2 |
 | `mp4` | 2 | 4 |
-| `playground` | 5 | 0 |
+| `playground` | 6 | 0 |
 | `wasm` | 3 | 0 |
-| **合计** | **5897** | **727** |
+| **合计** | **5898** | **727** |

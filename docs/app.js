@@ -4,6 +4,7 @@ import {
   img_qr_max_bytes,
   img_qr_filter_png_hex,
   img_png_summary,
+  img_partial_demo,
 } from "./playground.js";
 
 const $ = (sel) => document.querySelector(sel);
@@ -205,6 +206,46 @@ ENTER_ACTIONS.forEach(([selector, action]) => {
     if (lastHex) invalidateSummary();
   });
 });
+
+/* ---------- 半扫描滑杆 ---------- */
+
+const pctInput = $("#partial-pct");
+const pctImage = $("#partial-img");
+const pctOut = $("#partial-out");
+
+function renderPartial(pct) {
+  const hex = img_partial_demo(pct);
+  if (!hex) {
+    if (pctOut) pctOut.textContent = `pct=${pct}% · wasm 返回空串（编码或解码失败）`;
+    return;
+  }
+  const shown = showPng(pctImage, hex);
+  if (pctOut) {
+    pctOut.textContent = `pct=${pct}% · 成型帧 PNG ${shown.toLocaleString()} B（同一张图，字节越多越清晰）`;
+  }
+}
+
+if (pctInput) {
+  let queued = false;
+  const label = $("#partial-pct-value");
+  const run = () => {
+    queued = false;
+    const pct = Number(pctInput.value);
+    if (label) label.textContent = `${pct}%`;
+    renderPartial(pct);
+  };
+  pctInput.addEventListener("input", () => {
+    if (label) label.textContent = `${pctInput.value}%`;
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(run);
+  });
+  if (label) label.textContent = `${pctInput.value}%`;
+  // 首次渲染推迟到空闲，避免和首屏其它 wasm 调用抢时间
+  const first = () => setTimeout(run, 250);
+  if ("requestIdleCallback" in window) requestIdleCallback(first);
+  else first();
+}
 
 /* ---------- 复制 ---------- */
 

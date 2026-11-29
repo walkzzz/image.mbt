@@ -1,6 +1,8 @@
 import {
   "moonbitlang/core/encoding/utf8" @encoding/utf8,
   "walkzzz/image.core/testgen",
+  "walkzzz/image.core/types",
+  "walkzzz/image.codec/codec",
   "walkzzz/image.codec/lib",
   "walkzzz/image.process/color",
   "walkzzz/image.process/filter",

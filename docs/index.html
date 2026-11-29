@@ -34,7 +34,7 @@
       <a class="brand" href="#top">
         <span class="brand-mark" aria-hidden="true">◧</span>
         <span class="brand-name">image.mbt</span>
-        <span class="brand-ver">v0.1.39</span>
+        <span class="brand-ver">v0.1.40</span>
       </a>
       <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="展开导航">
         <span aria-hidden="true">☰</span>
@@ -86,7 +86,7 @@
         </div>
         <img id="hero-qr" class="hero-qr" alt="示例二维码（image.mbt）" />
         <dl class="wasm-stats">
-          <div><dt>版本</dt><dd id="hero-version">0.1.39</dd></div>
+          <div><dt>版本</dt><dd id="hero-version">0.1.40</dd></div>
           <div><dt>导出函数</dt><dd id="hero-exports">—</dd></div>
           <div><dt>最近 PNG</dt><dd id="hero-size">—</dd></div>
         </dl>
@@ -252,6 +252,19 @@
           <img src="partial_sweep.jpg" class="preview-sheet" alt="640×400 渐进 JPEG 在 10/30/50/70/90% 字节处暂停所形成的图像" loading="lazy" />
           <output class="out-wide" aria-live="polite">10% 时只解完 scan 1 的 289/1000 个 MCU，下半幅还是灰的；90% 时已在 scan 10 的 2804/4000——<code>imgtool previews --partial-sweep</code> 一次给出五档。</output>
         </article>
+
+        <article class="card wide">
+          <header class="card-head">
+            <h3>滑杆：已收到百分之多少字节</h3>
+            <a class="pkg-link" href="https://github.com/walkzzz/image.mbt/blob/main/image.codec/codec/README.md" target="_blank" rel="noreferrer"><code>jpeg_progressive_partial_advance</code></a>
+          </header>
+          <div class="pct-control">
+            <input id="partial-pct" type="range" min="5" max="99" step="1" value="40" aria-label="已收到的字节百分比" />
+            <output id="partial-pct-value">40%</output>
+          </div>
+          <img id="partial-img" class="preview-live" alt="半扫描暂停后当下成型的帧" />
+          <output class="out-wide" id="partial-out" aria-live="polite">拖动滑杆：wasm 内部把同一张 480×300 图编成渐进 JPEG，再只解前 N% 字节。</output>
+        </article>
       </div>
     </section>
 
@@ -265,9 +278,9 @@
         <div class="start-col">
           <div class="code">
             <div class="code-head"><span>安装子模块</span><button type="button" class="copy" data-copy-target="cmd-install">复制</button></div>
-            <pre id="cmd-install"><code>moon add walkzzz/image.core@0.1.39
-moon add walkzzz/image.codec@0.1.39
-moon add walkzzz/image.process@0.1.39</code></pre>
+            <pre id="cmd-install"><code>moon add walkzzz/image.core@0.1.40
+moon add walkzzz/image.codec@0.1.40
+moon add walkzzz/image.process@0.1.40</code></pre>
           </div>
           <div class="code">
             <div class="code-head"><span>构建浏览器演示产物</span><button type="button" class="copy" data-copy-target="cmd-build">复制</button></div>

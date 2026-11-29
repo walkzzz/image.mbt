@@ -143,6 +143,7 @@ for (const name of [
   "img_qr_png_hex",
   "img_qr_filter_png_hex",
   "img_png_summary",
+  "img_partial_demo",
 ]) {
   check(`export: ${name}`, typeof mod[name] === "function");
 }
@@ -169,6 +170,16 @@ check(
 );
 const dark = mod.img_qr_filter_png_hex("hello", -100, 3);
 check("滤镜参数生效（不同结果）", dark !== filtered && dark !== qr);
+
+// 半扫描滑杆：同一张图，喂的字节越多成型帧越"亮"（PNG 体积随已解内容增长）
+const part10 = mod.img_partial_demo(10);
+const part90 = mod.img_partial_demo(90);
+check(
+  "半扫描 10% 输出有效 PNG",
+  part10.startsWith("89504e47") && part10.length > 400,
+  `${part10.length} hex chars`,
+);
+check("半扫描进度影响成型帧", part90 !== part10 && part90.length > part10.length, `${part10.length} → ${part90.length} hex chars`);
 
 console.log(`\n=== pages check: ${failures === 0 ? "PASS" : `FAIL (${failures})`} · ${checks} checks ===`);
 if (failures > 0) process.exit(1);

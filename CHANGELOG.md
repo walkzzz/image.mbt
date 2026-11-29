@@ -4,6 +4,20 @@
 
 **版本双轨说明**：功能迭代版本（v0.1 → v237.0.0）与 mooncakes 包版本（0.x.y）并行演进；包版本随发布递增，workspace 十一个模块（6 原子子模块 + S16 的 `image.doc/media/commerce/pro` 场景包）版本与依赖钉随主包同步，S17 的两条绑定通道（`npm/package.json`、`bindings/dart/pubspec.yaml`）同号，全部由 `check_version.mjs` 22 项守门。
 
+## [0.1.40] - 2026-11-29
+
+### Added
+
+- **Pages 交互滑杆：`img_partial_demo(pct)`**（wasm 导出）。内部现造一张 480×300 的图（左上纯色块用来看出 8×8 块边界，其余双向渐变），编成渐进 JPEG（4:2:0、Q72）后只声明前 `pct`% 字节已收到，`advance` 推到卡住为止，把当下成型帧编成 PNG 以 hex 返回。同一张图、同一处停点，拖动滑杆即可看到"字节进度 → 画质"的连续变化。
+- Pages `#demo` 新增 `card wide` 滑杆卡（`docs/index.html` 的 `#partial-pct`，5–99%，默认 40%）+ `docs/style.css` 的 `.pct-control` / `.preview-live`；`docs/app.js` 用 `requestAnimationFrame` 合帧、首帧延到 `requestIdleCallback`，避免拖动时堆积。
+- `scripts/check_pages.mjs` 加 3 项：`img_partial_demo` 导出存在、10% 输出是有效 PNG、进度影响成型帧（`part90.length > part10.length`）。门禁从 49 项涨到 **52 项**。
+
+### Verified
+
+- 门禁实跑：`check_pages.mjs` **52 项全 PASS**；其中 10% → 成型帧 PNG 39,124 hex（19,562 B），90% → 423,062 hex（211,531 B）。
+- 六档实测（同一张 480×300 图、js 后端直调）：10% / 25% / 40% / 60% / 90% / 99% → PNG 19,562 / 61,621 / 101,368 / 194,998 / 211,531 / 228,058 B，单调递增；10% 帧只解完上 2/3 幅、下方仍是未解灰底，40% 已有明显 8×8 块效应，99% 基本还原。
+- 全量测试仍 **7,459**（本次只动 playground/docs/scripts，库代码零改动）；覆盖率仍 **39,493/43,817 = 90.13%**（playground 不在统计范围内）。
+
 ## [0.1.39] - 2026-11-29
 
 ### Added

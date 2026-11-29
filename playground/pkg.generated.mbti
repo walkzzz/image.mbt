@@ -2,6 +2,8 @@
 package "walkzzz/image.mbt/playground"
 
 // Values
+pub fn img_partial_demo(Int32) -> String
+
 pub fn img_png_summary(String) -> String
 
 pub fn img_qr_filter_png_hex(String, Int32, Int32) -> String
