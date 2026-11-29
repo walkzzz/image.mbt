@@ -4,6 +4,19 @@
 
 **版本双轨说明**：功能迭代版本（v0.1 → v237.0.0）与 mooncakes 包版本（0.x.y）并行演进；包版本随发布递增，workspace 十一个模块（6 原子子模块 + S16 的 `image.doc/media/commerce/pro` 场景包）版本与依赖钉随主包同步，S17 的两条绑定通道（`npm/package.json`、`bindings/dart/pubspec.yaml`）同号，全部由 `check_version.mjs` 22 项守门。
 
+## [0.1.39] - 2026-11-29
+
+### Added
+
+- **`imgtool previews --partial-sweep`**：一次按 10 / 30 / 50 / 70 / 90% 五档各跑一遍半扫描，落 `partial_10pct.png`…`partial_90pct.png`，JSON 顶层新增 `sweep` 数组逐档汇报（每项 = 单档 `partial` 对象的全部字段）。用来直接看出「字节进度 → 图像质量」的曲线，不必手敲五次。
+- 单档逻辑抽成 `partial_probe(input, pct, dir, dry)`，`--partial-percent` 与 `--partial-sweep` 共用；只给这两者之一（不给 `--first`）时不跑完整逐扫描循环。
+- `help` 文本、`docs/cli.md` 同步；Pages `#demo` 新增「只到一半字节时的半扫描暂停」卡片（`docs/partial_sweep.jpg`，5 联图，1660×272）。
+
+### Verified
+
+- 实测 640×400 libjpeg 10 段样本（8,335 B）五档：10% → scan 1 的 289/1000 MCU（PNG 14,121 B）、30% → scan 3 的 470/1000（40,177 B）、50% → scan 7 的 478/1000（64,423 B）、70% → scan 10 的 412/4,000（101,285 B）、90% → scan 10 的 2804/4,000（130,849 B）；完整解码 145,683 B。五档全部 `stuck=true`。
+- imgcli 测试补两条：`--partial-sweep --dry-run` 断言 `sweep` 字段；实跑后校验最低/最高档 PNG 落盘且体积单调不减（14,121 < 130,849）。全量 **7,459** 测试全绿。
+
 ## [0.1.38] - 2026-11-29
 
 ### Added

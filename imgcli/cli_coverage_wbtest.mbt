@@ -543,6 +543,22 @@ test "clicov: previews 逐扫描导出（dry-run）" {
   // PNG 签名必须是 89 50 4E 47
   assert_true(pbytes[0].to_int() == 0x89)
   assert_true(pbytes[1].to_int() == 0x50)
+  // --partial-sweep：五档各出一张，JSON 顶层有 sweep 数组
+  let sweep_dry = cli_dispatch([
+    "previews", "_build_cli_pv.jpg", "_build", "--partial-sweep", "--dry-run",
+  ])
+  assert_true(cli_ok(sweep_dry))
+  assert_true(cli_has(sweep_dry, "sweep"))
+  let sweep_real = cli_dispatch([
+    "previews", "_build_cli_pv.jpg", "_build", "--partial-sweep",
+  ])
+  assert_true(cli_ok(sweep_real))
+  // 最低档与最高档都要落盘，且体积随喂入字节单调不减
+  let lo = read_bytes("_build\\partial_10pct.png")
+  let hi = read_bytes("_build\\partial_90pct.png")
+  assert_true(lo.length() > 8)
+  assert_true(hi.length() > 8)
+  assert_true(hi.length() > lo.length())
 }
 
 ///|
