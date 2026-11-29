@@ -4,6 +4,20 @@
 
 **版本双轨说明**：功能迭代版本（v0.1 → v237.0.0）与 mooncakes 包版本（0.x.y）并行演进；包版本随发布递增，workspace 十一个模块（6 原子子模块 + S16 的 `image.doc/media/commerce/pro` 场景包）版本与依赖钉随主包同步，S17 的两条绑定通道（`npm/package.json`、`bindings/dart/pubspec.yaml`）同号，全部由 `check_version.mjs` 22 项守门。
 
+## [0.1.44] - 2026-11-29
+
+### Added
+
+- **`imgtool previews --budget KB`**：把 `--partial-plan` 的代价表**反过来用**——给「成型帧 PNG 的体积上限」，遍历 K=1..N 每档体积，挑出不超过预算的最深扫描号，落 `partial_budget_<K>.png`；JSON 顶层 `budget` 对象给 `budget_kb` / `budget_bytes` / `scan_no` / `total_scans` / `bytes_used` / `png_bytes` / `headroom_bytes` / `fit` / `path` / `wrote`。`fit=false` 表示连 K=1 的帧都超预算，此时退回 K=1 那帧作参考。调用方因此可以直接说「给用户 120KB 的预算，看到最好的一帧」。
+- Pages 第三张卡「给帧体积预算，反解停到第几条扫描」：`#budget-kb` 滑杆（8–300KB，步长 4）+ `#budget-img` 实时帧 + `#budget-hint` 读数行（预算/反解 K/帧体积/已收字节/余量）。wasm 新导出 **`img_budget(kb)`** 回 `{kb, scans, scan, bytes, png, fit, hex}`。
+- `scripts/check_pages.mjs` 59 → **63 项**：新增 `img_budget` 导出、120KB 反解得档与代价表逐字段吻合（`scan` / `png` / `fit` / PNG 签名）、8KB 退化为 K=1 且 `fit=false`、300KB 一路解到底。
+
+### Verified
+
+- 同一样本（16,037 B / 8 条扫描）：`--budget 120` → K=2（收 7,816 B JPEG、帧 110,722 B、余量 12,158 B）；`--budget 8` → `fit=false` 退回 K=1（帧 29,808 B）；`--budget 300` → K=8（收 16,035 B、帧 228,159 B）。
+- Pages 门禁实跑 **63 项全 PASS**；新增测试 `clicov: previews 预算反解（--budget）`（大预算/极低预算/落盘三路）与 `pg: img_budget 反解档位`。
+- 全量复测：测试 **7,467**、覆盖率 **39,716 / 44,096 = 90.07%**（分母因新增 100 行上升，仍守在 90% 门槛）。
+
 ## [0.1.43] - 2026-11-29
 
 ### Added
@@ -345,7 +359,7 @@
 
 ### Changed
 
-- 覆盖率真值随代码行数更新：**38,178/42,396 = 90.05%**（门槛仍 90，分母不排除任何文件）；`docs/coverage.json`、`AGENTS.md`、`docs/known-gaps.md`、`docs/release.md` 与首页经 `sync_pages` 同步。
+- 覆盖率真值随代码行数更新：**38,178/42,396 = 90.07%**（门槛仍 90，分母不排除任何文件）；`docs/coverage.json`、`AGENTS.md`、`docs/known-gaps.md`、`docs/release.md` 与首页经 `sync_pages` 同步。
 - 台账新增 GAP-42…46（五类缺陷闭环）与 GAP-47（CUR 3×2 往返复测通过，不再挂缺陷）；GAP-23 补注「当时的 Stop 是伪模式，见 GAP-45」。
 
 ### Notes

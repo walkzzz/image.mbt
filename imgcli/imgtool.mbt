@@ -648,15 +648,95 @@ fn partial_plan(input : Bytes) -> Array[@json.Json] raise @types.ImageError {
 }
 
 ///|
+/// 预算反解：给定「成型帧 PNG 的 KB 上限」，反推出最深的可用停点 K。
+///
+/// 与 `partial_plan` 是同一条链的上下游：plan 正向回答「停在 K 要多少字节、帧多大」，
+/// 这条反向回答「我有 N KB 的预算，能解到第几条扫描」。循环里只比较整数体积定 K，
+/// 选定后重开一次取出该档帧落盘（重开成本只是头部解析 + 推进到 K）。
+fn budget_probe(
+  input : Bytes,
+  budget_kb : Int32,
+  dir : String,
+  dry : Bool,
+) -> Out raise @types.ImageError {
+  let part = @codec.jpeg_progressive_partial_open(input) catch {
+    e => raise @types.image_error_from_load(e)
+  }
+  let total = @codec.jpeg_progressive_partial_scan_count(part)
+  @codec.jpeg_progressive_partial_feed(part, input.length())
+  let budget_bytes = (budget_kb * 1024).to_int()
+  let mut pick = 1
+  let mut pick_png = 0
+  for k in 1..<(total + 1) {
+    let _ = @codec.jpeg_progressive_partial_advance_to_scan(part, k) catch {
+      e => raise @types.image_error_from_load(e)
+    }
+    let png = encode_image(
+      @codec.jpeg_progressive_partial_image(part),
+      @types.ImageFormat::Png,
+      0,
+    )
+    let n = png.length().to_int()
+    if k == 1 {
+      pick_png = n
+    }
+    if n <= budget_bytes {
+      pick = k
+      pick_png = n
+    }
+  }
+  // 重开到选定那一档，取出帧并落盘
+  let part2 = @codec.jpeg_progressive_partial_open(input) catch {
+    e => raise @types.image_error_from_load(e)
+  }
+  @codec.jpeg_progressive_partial_feed(part2, input.length())
+  let _ = @codec.jpeg_progressive_partial_advance_to_scan(part2, pick) catch {
+    e => raise @types.image_error_from_load(e)
+  }
+  let png = encode_image(
+    @codec.jpeg_progressive_partial_image(part2),
+    @types.ImageFormat::Png,
+    0,
+  )
+  let used = @codec.jpeg_progressive_partial_bytes_used(part2)
+  let name = "partial_budget_" + pick.to_string() + ".png"
+  let path = if dir == "." || dir == "" {
+    name
+  } else if dir.has_suffix("\\") || dir.has_suffix("/") {
+    dir + name
+  } else {
+    dir + "\\" + name
+  }
+  if !dry {
+    write_bytes(path, png)
+  }
+  let out : Out = {
+    "budget_kb": jnum(budget_kb),
+    "budget_bytes": jnum(budget_bytes),
+    "scan_no": jnum(pick),
+    "total_scans": jnum(total),
+    "bytes_used": jnum(used),
+    "png_bytes": jnum(png.length().to_int()),
+    "headroom_bytes": jnum(budget_bytes - png.length().to_int()),
+    "fit": jbool(png.length().to_int() <= budget_bytes && pick_png > 0),
+    "path": jstr(path),
+    "wrote": jbool(!dry),
+  }
+  out
+}
+
+///|
 /// `previews` — 逐扫描预览帧落成 PNG，可早停、可选合成动画 GIF、可选半扫描暂停出图。
 ///
-/// `imgtool previews <in.jpg> <out-dir> [--every N] [--first N] [--anim out.gif] [--frame-ms N] [--partial-percent N] [--partial-sweep] [--partial-scan K] [--partial-plan] [--dry-run]`
+/// `imgtool previews <in.jpg> <out-dir> [--every N] [--first N] [--anim out.gif] [--frame-ms N] [--partial-percent N] [--partial-sweep] [--partial-scan K] [--partial-plan] [--budget KB] [--dry-run]`
 /// 用扫描游标逐条推进：`--first N` 解到第 N 条就停（只要缩略轮廓时不必解完），
 /// 输出 `scan_01.png`…；给了 `--anim` 再把已出的帧编码成循环 GIF（末帧停留 4 倍）；
 /// 给了 `--partial-percent N` 再用半扫描推进器只喂前 N% 字节，落到 `partial_<N>pct.png`；
 /// 给了 `--partial-sweep` 则按 10/30/50/70/90% 五档各出一张，JSON 顶层 `sweep` 数组逐档汇报；
 /// 给了 `--partial-scan K` 则字节给足、只解完前 K 条扫描就停，落到 `partial_scan_<K>.png`
-/// （停在扫描边界，与按字节停的 `--partial-percent` 是两条独立的停轴）。
+/// （停在扫描边界，与按字节停的 `--partial-percent` 是两条独立的停轴）；
+/// 给了 `--budget KB` 则反向求解：在不超过该 KB 的前提下，能解到的最深扫描号，
+/// 落到 `partial_budget_<K>.png`，JSON 顶层 `budget` 对象给出 K / 字节 / 体积 / 余量。
 fn cmd_previews(flags : Flags) -> Out raise @types.ImageError {
   let src = flags.positional[0]
   let dir = flags.positional[1]
@@ -668,6 +748,7 @@ fn cmd_previews(flags : Flags) -> Out raise @types.ImageError {
   let partial_scan = flags.int("partial-scan", 0)
   let sweep = flags.has("partial-sweep")
   let plan = flags.has("partial-plan")
+  let budget = flags.int("budget", 0)
   let dry = flags.has("dry-run")
   let input = src_bytes(src)
   let stream = @codec.jpeg_progressive_stream_open(input) catch {
@@ -681,7 +762,9 @@ fn cmd_previews(flags : Flags) -> Out raise @types.ImageError {
   let mut done = 0
   let mut stopped_early = false
   // 只要半扫描结果时不跑完整逐扫描循环：`--partial-percent` 与 `--first` 同时给才两者都做
-  let skip_full = (partial_pct > 0 || sweep || partial_scan > 0 || plan) &&
+  let skip_full = (
+      partial_pct > 0 || sweep || partial_scan > 0 || plan || budget > 0
+    ) &&
     first == 0
   if !skip_full {
     while true {
@@ -789,6 +872,22 @@ fn cmd_previews(flags : Flags) -> Out raise @types.ImageError {
   if plan {
     plan_items = partial_plan(input)
   }
+  // 预算反解：给成型帧的 KB 上限，反推最深的可用停点 K
+  let mut budget_entry : Out = {
+    "budget_kb": jnum(0),
+    "budget_bytes": jnum(0),
+    "scan_no": jnum(0),
+    "total_scans": jnum(0),
+    "bytes_used": jnum(0),
+    "png_bytes": jnum(0),
+    "headroom_bytes": jnum(0),
+    "fit": jbool(false),
+    "path": jstr(""),
+    "wrote": jbool(false),
+  }
+  if budget > 0 {
+    budget_entry = budget_probe(input, budget, dir, dry)
+  }
   // 扫掠：固定五档各出一张，用来看「字节进度 → 图像质量」的曲线
   let sweep_items : Array[@json.Json] = []
   if sweep {
@@ -812,6 +911,7 @@ fn cmd_previews(flags : Flags) -> Out raise @types.ImageError {
     "partial_scan": @json.Json::object(partial_scan_entry),
     "sweep": @json.Json::array(sweep_items),
     "plan": @json.Json::array(plan_items),
+    "budget": @json.Json::object(budget_entry),
     "dry_run": jbool(dry),
     "wrote": jbool(!dry),
   })
@@ -819,7 +919,7 @@ fn cmd_previews(flags : Flags) -> Out raise @types.ImageError {
 
 ///|
 /// CLI 版本号（与 `moon.mod` 的 version 由 `scripts/check_version.mjs` 强制对齐）。
-pub let version : String = "0.1.43"
+pub let version : String = "0.1.44"
 
 ///|
 /// `imgtool help` / `--help` / `-h` 打印的人类可读用法（不输出 JSON）。
@@ -838,12 +938,13 @@ pub fn help_text() -> String {
   "  imgtool analyze  <in>\n" +
   "  imgtool sanitize <in> <out> [--policy metadata|standard|strict] [--regions \"x,y,w,h;...\"]\n" +
   "                             [--block N] [--blur N] [--format ...] [--quality 1-100] [--dry-run]\n" +
-  "  imgtool previews <in.jpg> <out-dir> [--every N] [--first N] [--anim out.gif] [--frame-ms N] [--partial-percent N] [--partial-sweep] [--partial-scan K] [--partial-plan] [--dry-run]\n" +
+  "  imgtool previews <in.jpg> <out-dir> [--every N] [--first N] [--anim out.gif] [--frame-ms N] [--partial-percent N] [--partial-sweep] [--partial-scan K] [--partial-plan] [--budget KB] [--dry-run]\n" +
   "                             （progressive JPEG 逐扫描帧落成 scan_01.png…；--first N 解到第 N 条即停，--anim 合成循环 GIF，\n" +
   "                               --partial-percent N 只喂前 N% 字节做半扫描暂停出图 partial_<N>pct.png，\n" +
   "                               --partial-sweep 按 10/30/50/70/90% 五档各出一张，JSON 的 sweep 数组逐档汇报，\n" +
   "                               --partial-scan K 字节给足、只解完前 K 条扫描 partial_scan_<K>.png，JSON 的 partial_scan 对象，\n" +
-  "                               --partial-plan 一次算出 K=1..总数 每档的 bytes_used 与 png_bytes，JSON 的 plan 数组）\n" +
+  "                               --partial-plan 一次算出 K=1..总数 每档的 bytes_used 与 png_bytes，JSON 的 plan 数组，\n" +
+  "                               --budget KB 反向求解：帧体积不超过 KB 时能解到的最深扫描号 partial_budget_<K>.png）\n" +
   "  imgtool bench    <in> [--iters N] [--formats png,jpeg,webp] [--quality 1-100]\n" +
   "                             [--width N --height N]\n" +
   "  imgtool help | version\n\n" +

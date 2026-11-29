@@ -11261,7 +11261,7 @@ function _M0FP37walkzzz11image_2embt10playground14hex__to__bytes(hex) {
   return _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(data.buf, 0, data.len));
 }
 function _M0FP37walkzzz11image_2embt10playground12img__version() {
-  return "0.1.43";
+  return "0.1.44";
 }
 function _M0FP37walkzzz11image_2embt10playground17img__qr__png__hex(text, module_px, quiet_zone) {
   const payload = _M0FPC28encoding4utf814encode_2einner(new _M0TPC16string10StringView(text, 0, text.length), false);
@@ -11519,4 +11519,88 @@ function _M0FP37walkzzz11image_2embt10playground18img__partial__plan() {
   }
   return "";
 }
-export { _M0FP37walkzzz11image_2embt10playground12img__version as img_version, _M0FP37walkzzz11image_2embt10playground17img__qr__png__hex as img_qr_png_hex, _M0FP37walkzzz11image_2embt10playground19img__qr__max__bytes as img_qr_max_bytes, _M0FP37walkzzz11image_2embt10playground25img__qr__filter__png__hex as img_qr_filter_png_hex, _M0FP37walkzzz11image_2embt10playground17img__png__summary as img_png_summary, _M0FP37walkzzz11image_2embt10playground18img__partial__demo as img_partial_demo, _M0FP37walkzzz11image_2embt10playground18img__partial__scan as img_partial_scan, _M0FP37walkzzz11image_2embt10playground18img__partial__plan as img_partial_plan }
+function _M0FP37walkzzz11image_2embt10playground11img__budget(kb) {
+  let _try_err;
+  _L: {
+    const img = _M0FP37walkzzz11image_2embt10playground15pg__demo__image();
+    const _bind = _M0FP37walkzzz13image_2ecodec5codec30encode__jpeg__progressive__420(img, 72);
+    let jpg;
+    if (_bind.$tag === 1) {
+      const _ok = _bind;
+      jpg = _ok._0;
+    } else {
+      const _err = _bind;
+      _try_err = _err._0;
+      break _L;
+    }
+    const _bind$2 = _M0FP37walkzzz13image_2ecodec5codec32jpeg__progressive__partial__open(jpg);
+    let part;
+    if (_bind$2.$tag === 1) {
+      const _ok = _bind$2;
+      part = _ok._0;
+    } else {
+      const _err = _bind$2;
+      _try_err = _err._0;
+      break _L;
+    }
+    const total = part.header.scans.len;
+    _M0FP37walkzzz13image_2ecodec5codec32jpeg__progressive__partial__feed(part, jpg.length);
+    const limit = Math.imul(kb, 1024) | 0;
+    let pick = 1;
+    let pick_png = 0;
+    const _bind$3 = total + 1 | 0;
+    let _tmp = 1;
+    while (true) {
+      const k = _tmp;
+      if (k < _bind$3) {
+        const _bind$4 = _M0FP37walkzzz13image_2ecodec5codec45jpeg__progressive__partial__advance__to__scan(part, k);
+        if (_bind$4.$tag === 1) {
+          const _ok = _bind$4;
+          _ok._0;
+        } else {
+          const _err = _bind$4;
+          _try_err = _err._0;
+          break _L;
+        }
+        const png = _M0FP37walkzzz13image_2ecodec3lib11encode__png(_M0FP37walkzzz13image_2ecodec5codec33jpeg__progressive__partial__image(part));
+        const n = png.length;
+        if (k === 1) {
+          pick_png = n;
+        }
+        if (n <= limit) {
+          pick = k;
+          pick_png = n;
+        }
+        _tmp = k + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    const _bind$4 = _M0FP37walkzzz13image_2ecodec5codec32jpeg__progressive__partial__open(jpg);
+    let part2;
+    if (_bind$4.$tag === 1) {
+      const _ok = _bind$4;
+      part2 = _ok._0;
+    } else {
+      const _err = _bind$4;
+      _try_err = _err._0;
+      break _L;
+    }
+    _M0FP37walkzzz13image_2ecodec5codec32jpeg__progressive__partial__feed(part2, jpg.length);
+    const _bind$5 = _M0FP37walkzzz13image_2ecodec5codec45jpeg__progressive__partial__advance__to__scan(part2, pick);
+    if (_bind$5.$tag === 1) {
+      const _ok = _bind$5;
+      _ok._0;
+    } else {
+      const _err = _bind$5;
+      _try_err = _err._0;
+      break _L;
+    }
+    const frame = _M0FP37walkzzz13image_2ecodec3lib11encode__png(_M0FP37walkzzz13image_2ecodec5codec33jpeg__progressive__partial__image(part2));
+    const used = _M0FP37walkzzz13image_2ecodec5codec39jpeg__progressive__partial__bytes__used(part2);
+    return `{\"kb\":${_M0MPC13int3Int18to__string_2einner(kb, 10)},\"scans\":${_M0MPC13int3Int18to__string_2einner(total, 10)},\"scan\":${_M0MPC13int3Int18to__string_2einner(pick, 10)},\"bytes\":${_M0MPC13int3Int18to__string_2einner(used, 10)},\"png\":${_M0MPC13int3Int18to__string_2einner(frame.length, 10)},\"fit\":${pick_png <= limit && pick_png > 0 ? "true" : "false"},\"hex\":\"${_M0FP37walkzzz11image_2embt10playground14bytes__to__hex(frame)}\"}`;
+  }
+  return "";
+}
+export { _M0FP37walkzzz11image_2embt10playground12img__version as img_version, _M0FP37walkzzz11image_2embt10playground17img__qr__png__hex as img_qr_png_hex, _M0FP37walkzzz11image_2embt10playground19img__qr__max__bytes as img_qr_max_bytes, _M0FP37walkzzz11image_2embt10playground25img__qr__filter__png__hex as img_qr_filter_png_hex, _M0FP37walkzzz11image_2embt10playground17img__png__summary as img_png_summary, _M0FP37walkzzz11image_2embt10playground18img__partial__demo as img_partial_demo, _M0FP37walkzzz11image_2embt10playground18img__partial__scan as img_partial_scan, _M0FP37walkzzz11image_2embt10playground18img__partial__plan as img_partial_plan, _M0FP37walkzzz11image_2embt10playground11img__budget as img_budget }

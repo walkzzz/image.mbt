@@ -45,7 +45,7 @@ fn hex_to_bytes(hex : String) -> Bytes {
 ///|
 #export_name("img_version")
 pub fn img_version() -> String {
-  "0.1.43"
+  "0.1.44"
 }
 
 ///|
@@ -253,6 +253,58 @@ pub fn img_partial_plan() -> String {
     ",\"plan\":[" +
     plan +
     "]}"
+  } catch {
+    _ => ""
+  }
+}
+
+///|
+/// 预算反解：给「成型帧 PNG 的 KB 上限」，反推最深的可用停点 K，并附该档帧的 hex。
+/// 返回 `{"kb":n,"scans":n,"scan":k,"bytes":n,"png":n,"fit":bool,"hex":"…"}`。
+/// 与 `img_partial_plan` 互为正反向：那条回答「停在 K 要付多少字节」，这条回答「有 N KB 能到哪」。
+#export_name("img_budget")
+pub fn img_budget(kb : Int32) -> String {
+  try {
+    let img = pg_demo_image()
+    let jpg = @codec.encode_jpeg_progressive_420(img, 72)
+    let part = @codec.jpeg_progressive_partial_open(jpg)
+    let total = @codec.jpeg_progressive_partial_scan_count(part)
+    @codec.jpeg_progressive_partial_feed(part, jpg.length())
+    let limit = (kb * 1024).to_int()
+    let mut pick = 1
+    let mut pick_png = 0
+    for k in 1..<(total + 1) {
+      let _ = @codec.jpeg_progressive_partial_advance_to_scan(part, k)
+      let png = @lib.encode_png(@codec.jpeg_progressive_partial_image(part))
+      let n = png.length().to_int()
+      if k == 1 {
+        pick_png = n
+      }
+      if n <= limit {
+        pick = k
+        pick_png = n
+      }
+    }
+    let part2 = @codec.jpeg_progressive_partial_open(jpg)
+    @codec.jpeg_progressive_partial_feed(part2, jpg.length())
+    let _ = @codec.jpeg_progressive_partial_advance_to_scan(part2, pick)
+    let frame = @lib.encode_png(@codec.jpeg_progressive_partial_image(part2))
+    let used = @codec.jpeg_progressive_partial_bytes_used(part2)
+    "{\"kb\":" +
+    kb.to_string() +
+    ",\"scans\":" +
+    total.to_string() +
+    ",\"scan\":" +
+    pick.to_string() +
+    ",\"bytes\":" +
+    used.to_string() +
+    ",\"png\":" +
+    frame.length().to_string() +
+    ",\"fit\":" +
+    (if pick_png <= limit && pick_png > 0 { "true" } else { "false" }) +
+    ",\"hex\":\"" +
+    bytes_to_hex(frame) +
+    "\"}"
   } catch {
     _ => ""
   }

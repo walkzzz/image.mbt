@@ -7,6 +7,7 @@ import {
   img_partial_demo,
   img_partial_scan,
   img_partial_plan,
+  img_budget,
 } from "./playground.js";
 
 const $ = (sel) => document.querySelector(sel);
@@ -331,6 +332,57 @@ function renderPlan() {
   scanPlan.textContent =
     `停点代价（JPEG ${kb(data.jpeg)} / ${data.scans} 条扫描，收多少字节 → 帧多大）：` +
     parts.join(" · ");
+}
+
+/* ---------- 预算反解（体积 → 停点） ---------- */
+
+const budgetInput = $("#budget-kb");
+const budgetImage = $("#budget-img");
+const budgetOut = $("#budget-out");
+const budgetHint = $("#budget-hint");
+
+function renderBudget(kbTarget) {
+  const raw = img_budget(kbTarget);
+  let data = null;
+  try {
+    data = JSON.parse(raw);
+  } catch {
+    data = null;
+  }
+  if (!data || !data.hex) {
+    if (budgetHint) budgetHint.textContent = "预算反解不可用（wasm 返回空）";
+    return;
+  }
+  const shown = showPng(budgetImage, data.hex);
+  const limit = kbTarget * 1024;
+  const kb = (n) => `${(n / 1024).toFixed(1)}KB`;
+  const label = $("#budget-kb-value");
+  if (label) label.textContent = `${kbTarget}KB`;
+  if (budgetHint) {
+    budgetHint.textContent =
+      `预算 ${kb(limit)} → 反解 K${data.scan}/${data.scans} · 帧 ${kb(shown)} · 已收 JPEG ${kb(data.bytes)} · 余量 ${kb(limit - shown)}`;
+  }
+  if (budgetOut) {
+    budgetOut.textContent = data.fit
+      ? `在 ${kbTarget}KB 预算内能解到第 ${data.scan} 条扫描（共 ${data.scans} 条）：帧 ${shown.toLocaleString()} B，收 ${kb(data.bytes)} JPEG 字节就够。`
+      : `连第 1 条扫描的帧（${kb(shown)}）都超过 ${kbTarget}KB，退回最小档作参考。`;
+  }
+}
+
+if (budgetInput) {
+  let queuedBudget = false;
+  const runBudget = () => {
+    queuedBudget = false;
+    renderBudget(Number(budgetInput.value));
+  };
+  budgetInput.addEventListener("input", () => {
+    if (queuedBudget) return;
+    queuedBudget = true;
+    requestAnimationFrame(runBudget);
+  });
+  const firstBudget = () => setTimeout(runBudget, 520);
+  if ("requestIdleCallback" in window) requestIdleCallback(firstBudget);
+  else firstBudget();
 }
 
 /* ---------- 复制 ---------- */

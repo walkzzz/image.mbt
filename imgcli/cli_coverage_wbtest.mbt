@@ -695,3 +695,27 @@ test "clicov: previews 目录参数变体与两位数扫描号" {
   assert_eq(pad2(3), "03")
   assert_eq(pad2(12), "12")
 }
+
+///|
+test "clicov: previews 预算反解（--budget）" {
+  if !cli_fs_writable() {
+    return
+  }
+  // 正常档：预算够大 → 能一路解到底
+  let big = cli_dispatch([
+    "previews", "_build_cli_pv.jpg", "_build", "--budget", "5000", "--dry-run",
+  ])
+  assert_true(cli_ok(big))
+  assert_true(cli_has(big, "budget"))
+  // 极低预算：连第 1 条扫描的帧都超 → fit=false，仍给 K=1 的帧
+  let tiny = cli_dispatch([
+    "previews", "_build_cli_pv.jpg", "_build", "--budget", "1", "--dry-run",
+  ])
+  assert_true(cli_ok(tiny))
+  assert_true(cli_has(tiny, "budget"))
+  // 落盘路径：非 dry-run 真的写 partial_budget_<K>.png
+  let real = cli_dispatch([
+    "previews", "_build_cli_pv.jpg", "_build", "--budget", "5000",
+  ])
+  assert_true(cli_ok(real))
+}

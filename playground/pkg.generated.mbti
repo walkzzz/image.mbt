@@ -2,6 +2,8 @@
 package "walkzzz/image.mbt/playground"
 
 // Values
+pub fn img_budget(Int32) -> String
+
 pub fn img_partial_demo(Int32) -> String
 
 pub fn img_partial_plan() -> String

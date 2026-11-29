@@ -146,6 +146,7 @@ for (const name of [
   "img_partial_demo",
   "img_partial_scan",
   "img_partial_plan",
+  "img_budget",
 ]) {
   check(`export: ${name}`, typeof mod[name] === "function");
 }
@@ -250,5 +251,39 @@ check(
   planRows.length ? `${planRows[0].bytes}B/${planRows[0].png}B → ${planRows[planRows.length - 1].bytes}B/${planRows[planRows.length - 1].png}B` : "null",
 );
 
+
+// 预算反解：体积 → 停点，必须和代价表对齐（同一图同一参数，结果确定）
+const parseBudget = (kb) => {
+  try {
+    return JSON.parse(mod.img_budget(kb));
+  } catch {
+    return null;
+  }
+};
+const b120 = parseBudget(120);
+const expect120 = planRows.filter((r) => r.png <= 120 * 1024).pop();
+check(
+  "预算反解 120KB 命中代价表档位",
+  Boolean(b120) &&
+    Boolean(expect120) &&
+    b120.scan === expect120.scan &&
+    b120.png === expect120.png &&
+    b120.fit === true &&
+    typeof b120.hex === "string" &&
+    b120.hex.startsWith("89504e47"),
+  b120 ? `budget 120KB → K${b120.scan} ${b120.png}B / expect K${expect120 ? expect120.scan : "?"}` : "null",
+);
+const b8 = parseBudget(8);
+check(
+  "预算反解 8KB 退化为最小档且标记 fit=false",
+  Boolean(b8) && b8.fit === false && b8.scan === 1 && planRows.length > 0 && b8.png === planRows[0].png,
+  b8 ? `budget 8KB → K${b8.scan} ${b8.png}B fit=${b8.fit}` : "null",
+);
+const b300 = parseBudget(300);
+check(
+  "预算反解 300KB 一路解到底",
+  Boolean(b300) && b300.fit === true && b300.scan === planRows.length && planRows.length > 1,
+  b300 ? `budget 300KB → K${b300.scan}/${planRows.length} ${b300.png}B` : "null",
+);
 console.log(`\n=== pages check: ${failures === 0 ? "PASS" : `FAIL (${failures})`} · ${checks} checks ===`);
 if (failures > 0) process.exit(1);
