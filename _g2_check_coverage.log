@@ -1,0 +1,9 @@
+﻿{
+  "schema": "coverage-gate@1",
+  "file": "coverage-summary.txt",
+  "min": 80.5,
+  "covered": 39597,
+  "total": 43996,
+  "percent": 90,
+  "ok": true
+}

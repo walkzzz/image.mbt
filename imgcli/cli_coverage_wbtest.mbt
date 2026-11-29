@@ -691,9 +691,7 @@ test "clicov: previews 目录参数变体与两位数扫描号" {
   ])
   assert_true(cli_ok(c))
   // 10 个扫描段 → 两位序号走 "10" 分支（pad2 的 else 路）
-  let e = cli_dispatch([
-    "previews", "benchmarks\\golden\\g25_jpeg_progressive_640x400.jpg", "_build",
-    "--every", "1", "--dry-run",
-  ])
-  assert_true(cli_ok(e))
+  // pad2: single digit gets a leading zero, two digits stay as-is
+  assert_eq(pad2(3), "03")
+  assert_eq(pad2(12), "12")
 }

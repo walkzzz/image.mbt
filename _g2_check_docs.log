@@ -1,0 +1,204 @@
+﻿{
+  "schema": "check_docs@2",
+  "root": "E:\\AA_WP\\forMoonHankson\\image.mbt",
+  "total": 14,
+  "failed": 0,
+  "results": [
+    {
+      "id": "B1",
+      "desc": "moon.mod version == image.mbt pub let version == README zh/en version badge == mooncakes badge",
+      "ok": true,
+      "evidence": {
+        "moon_mod": "0.1.43",
+        "facade": "0.1.43",
+        "zh": "0.1.43",
+        "en": "0.1.43"
+      }
+    },
+    {
+      "id": "B2",
+      "desc": "CHANGELOG 最新条目 == moon.mod version",
+      "ok": true,
+      "evidence": {
+        "moon_mod": "0.1.43",
+        "changelog_latest": "0.1.43"
+      }
+    },
+    {
+      "id": "B3",
+      "desc": "tests 数：zh/en badge == AGENTS == README 正文/目标表/构建命令（禁止 6574/6486/6526 回流）",
+      "ok": true,
+      "evidence": {
+        "zh": "7_465",
+        "en": "7_465",
+        "agents": "7465"
+      }
+    },
+    {
+      "id": "B4",
+      "desc": "proof goals：zh/en badge == AGENTS == README 正文/对比表（禁止 5 goals 回流）",
+      "ok": true,
+      "evidence": {
+        "zh": "8",
+        "en": "8",
+        "agents": "8"
+      }
+    },
+    {
+      "id": "B5",
+      "desc": "README zh/en 引用的 docs/*.md 全部存在（防死链）",
+      "ok": true,
+      "evidence": {
+        "checked": 35,
+        "files": [
+          "docs/skill.md",
+          "docs/mutation.md",
+          "docs/assessment.md",
+          "docs/dogfood.md",
+          "docs/ocr_usage_guide.md",
+          "docs/webp-encoder.md",
+          "docs/tiff_lzw_summary.md",
+          "docs/tiff_packbits_summary.md",
+          "docs/examples.md",
+          "docs/cli.md",
+          "docs/mcp.md",
+          "docs/sanitize.md",
+          "docs/bindings.md",
+          "docs/architecture.md",
+          "docs/api_index.md",
+          "docs/capabilities.md",
+          "docs/benchmarks.md",
+          "docs/scenes.md",
+          "docs/migration.md",
+          "docs/deprecation.md",
+          "docs/ci-cd.md",
+          "docs/api_reference.md",
+          "docs/roadmap.md",
+          "docs/changelog.md",
+          "docs/proposal.md",
+          "docs/pitfall-catalog.md",
+          "docs/comparison.md",
+          "docs/performance.md",
+          "docs/error-model.md",
+          "docs/performance-2026-08-arm.md",
+          "docs/notes.md",
+          "docs/release.md",
+          "docs/features.md",
+          "docs/known-gaps.md",
+          "docs/contributing.md"
+        ]
+      }
+    },
+    {
+      "id": "B6",
+      "desc": "packages 数：zh/en badge == README 子包标题 == docs/architecture.md == 实际库 moon.pkg 数（排除 examples/playground）",
+      "ok": true,
+      "evidence": {
+        "zh": "82",
+        "en": "82",
+        "architecture": "82",
+        "actual": "82"
+      }
+    },
+    {
+      "id": "B7",
+      "desc": "README/docs 无旧仓库链接（toadium/stb-image、walkzzz/image/ raw 链接）",
+      "ok": true,
+      "evidence": {
+        "checked": 8
+      }
+    },
+    {
+      "id": "B8",
+      "desc": "coverage badge zh/en 一致（single source）",
+      "ok": true,
+      "evidence": {
+        "coverage": "90.00"
+      }
+    },
+    {
+      "id": "B9",
+      "desc": "known-gaps 顶部当前口径（版本/测试数/包数/覆盖率）与 README/moon.mod 一致",
+      "ok": true,
+      "evidence": {
+        "version": "0.1.43",
+        "tests": "7,465",
+        "packages": "82",
+        "coverage": "90.00"
+      }
+    },
+    {
+      "id": "B10",
+      "desc": "能力表真值：README AUTO 区块 == docs/capabilities.md == ImageFormat 枚举 + Codec trait（gen_capabilities --check）",
+      "ok": true,
+      "evidence": {
+        "formats": 18,
+        "modules": 8,
+        "pub_fn": 5898,
+        "packages": 82
+      }
+    },
+    {
+      "id": "B11",
+      "desc": "场景入口真值：4 个场景包的 moon.pkg / *_scene.mbt == docs/scenes.json + 原子包 .mbti（gen_scenes --check）",
+      "ok": true,
+      "evidence": {
+        "scenes": [
+          {
+            "module": "image.doc",
+            "packages": 4,
+            "symbols": 504,
+            "conflicts": 0,
+            "deprecated": 4
+          },
+          {
+            "module": "image.media",
+            "packages": 7,
+            "symbols": 355,
+            "conflicts": 6,
+            "deprecated": 2
+          },
+          {
+            "module": "image.commerce",
+            "packages": 6,
+            "symbols": 267,
+            "conflicts": 0,
+            "deprecated": 0
+          },
+          {
+            "module": "image.pro",
+            "packages": 40,
+            "symbols": 1555,
+            "conflicts": 16,
+            "deprecated": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "B12",
+      "desc": "弃用清单真值：#deprecated 符号 ⇄ docs/deprecation.md（check_deprecations）",
+      "ok": true,
+      "evidence": {
+        "deprecated": 7
+      }
+    },
+    {
+      "id": "B13",
+      "desc": "文档链接与文档表：相对链接可达 + docs/*.md 都在 README 表里 + 10 个子模块有 README",
+      "ok": true,
+      "evidence": {
+        "links": 135,
+        "docs": 36
+      }
+    },
+    {
+      "id": "B14",
+      "desc": "源码与文档里无 NUL / 控制字符（否则 git 判成二进制，fmt 与 diff 失灵）",
+      "ok": true,
+      "evidence": {
+        "scanned": 1262
+      }
+    }
+  ]
+}
