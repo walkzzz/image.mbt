@@ -192,6 +192,8 @@ pub fn jpeg_progressive_partial_advance(JpegProgPartial, Int32) -> JpegProgAdvan
 
 pub fn jpeg_progressive_partial_advance_to_scan(JpegProgPartial, Int32) -> JpegProgAdvance raise @types.LoadError
 
+pub fn jpeg_progressive_partial_bytes_used(JpegProgPartial) -> Int32
+
 pub fn jpeg_progressive_partial_feed(JpegProgPartial, Int32) -> Unit
 
 pub fn jpeg_progressive_partial_image(JpegProgPartial) -> @types.Image

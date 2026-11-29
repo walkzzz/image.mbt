@@ -22,7 +22,7 @@ moon build --release cmd/imgtool
 | `analyze` | 尺寸/通道/均值/极值/标准差 | `<in>` |
 | `sanitize` | 三档脱敏（剥元数据/区域打码/整图模糊） | `--policy` `--regions` `--block` `--blur` |
 | `bench` | decode / encode / resize 的每轮均值（微秒） | `--iters` `--formats` `--width` `--height` |
-| `previews` | progressive JPEG 逐扫描帧落成 `scan_01.png`…（末帧即完整解码），可早停、可合成循环 GIF、可半扫描暂停出图（单档 / 五档扫掠 / 按扫描号停） | `--every` `--first` `--anim` `--frame-ms` `--partial-percent` `--partial-sweep` `--partial-scan` |
+| `previews` | progressive JPEG 逐扫描帧落成 `scan_01.png`…（末帧即完整解码），可早停、可合成循环 GIF、可半扫描暂停出图（单档 / 五档扫掠 / 按扫描号停） | `--every` `--first` `--anim` `--frame-ms` `--partial-percent` `--partial-sweep` `--partial-scan` `--partial-plan` |
 
 通用：`--format`（省略时按输出扩展名推断，再无则 PNG）、`--quality 1-100`、`--mem-budget`、`--max-pixels`。
 
@@ -54,7 +54,7 @@ DC 细化 → Y `Ah=2 Al=1` → 三通道逐级细化。它换来更细腻的渐
 每条 AC 扫描要各带一张 DHT、EOBRUN 也各扫描重置一次。默认保持 8 段，此开关按需显式开启。
 单独给 `--jpeg-progressive-10scan` 会报错——它只选扫描脚本，不开关 progressive。
 
-`previews <in.jpg> <out-dir> [--every N] [--first N] [--anim out.gif] [--frame-ms N] [--partial-percent N] [--partial-sweep] [--partial-scan K] [--dry-run]`（仅 progressive JPEG，SOF2）：
+`previews <in.jpg> <out-dir> [--every N] [--first N] [--anim out.gif] [--frame-ms N] [--partial-percent N] [--partial-sweep] [--partial-scan K] [--partial-plan] [--dry-run]`（仅 progressive JPEG，SOF2）：
 用扫描游标 `jpeg_progressive_stream_open/step` 逐条推进，把每帧写成 `scan_01.png`、`scan_02.png`…，输出 JSON 的 `frames` 数组给出每帧的序号、路径、尺寸与 PNG 体积。
 `--every 4` 表示每 4 条扫描出一帧（8 段脚本 → 只有 `scan_04`、`scan_08`）；末帧恒等于完整解码结果。
 实测 256×256 噪声图（我们自编 Q82 4:2:0，8 段）：scan 1 是 16×16 马赛克（纯 DC），scan 2 起高频全部出现，
@@ -72,6 +72,8 @@ JSON 顶层因此多一个 `anim` 对象（`path`/`bytes`/`frames`/`frame_ms`/`w
 `--partial-sweep` 是同一探针的五档批量版：固定按 10 / 30 / 50 / 70 / 90% 各跑一遍，落 `partial_10pct.png`…`partial_90pct.png`，JSON 顶层多一个 `sweep` 数组（每项字段与 `partial` 对象相同）。同一样本实测：10% → scan 1 的 289/1000（14,121 B）、30% → scan 3 的 470/1000（40,177 B）、50% → scan 7 的 478/1000（64,423 B）、70% → scan 10 的 412/4,000（101,285 B）、90% → scan 10 的 2804/4,000（130,849 B），完整解码 145,683 B；五档全部 `stuck=true`。Pages 的 `#demo` 用它生成了 5 联对照图 `docs/partial_sweep.jpg`。
 
 `--partial-scan K` 是**第二条停轴**：字节给足，但只解完前 K 条扫描就停（`advance_to_scan` 停在扫描边界，`scan_complete=true`），落 `partial_scan_<K>.png`；JSON 顶层多一个 `partial_scan` 对象：`scan_no` / `total_scans` / `scan_index` / `unit_done` / `unit_total` / `scan_complete` / `stuck` / `finished` / `path` / `bytes` / `wrote`。
+
+`--partial-plan` 是**停点代价表**：一次 `open` + `K=1..扫描总数` 逐个 `advance_to_scan`，算出每档「已消费字节 → 成型帧 PNG 体积」，JSON 顶层多一个 `plan` 数组（`{"scan":K,"bytes":n,"png":n}…`），**不落盘**。用途是先查代价再决定喂多少：同一样本实测 K=1 收 2,423 B 得 29,808 B 帧、K=8 收 16,035 B 得 228,159 B 帧，`bytes` 与 `png` 均单调不减；页面的滑杆刻度提示即由它生成。
 与 `--partial-percent`（按字节停，可能落在扫描中间）互补：按 K 停的结果是确定的，同一 K 每次产出同一张帧。`K` 超出扫描总数时被夹到最后一条（全解完）。Pages `#demo` 的「只解完前几条扫描」滑杆走的就是这条路径（wasm 导出 `img_partial_scan`）。
 
 ## 输出约定

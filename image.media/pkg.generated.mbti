@@ -419,6 +419,8 @@ pub fn jpeg_progressive_partial_advance(@codec.JpegProgPartial, Int32) -> @codec
 
 pub fn jpeg_progressive_partial_advance_to_scan(@codec.JpegProgPartial, Int32) -> @codec.JpegProgAdvance raise @types.LoadError
 
+pub fn jpeg_progressive_partial_bytes_used(@codec.JpegProgPartial) -> Int32
+
 pub fn jpeg_progressive_partial_feed(@codec.JpegProgPartial, Int32) -> Unit
 
 pub fn jpeg_progressive_partial_image(@codec.JpegProgPartial) -> @types.Image

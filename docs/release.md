@@ -1,7 +1,7 @@
 # 发布与分发
 
 > 本页只讲**怎么把 `walkzzz/image.*` 发到 mooncakes 让下游 `moon add` 能用**，以及 `moon publish --dry-run` 到底在校验什么。
-> 当前状态：**已发布 0.1.42**（2026-11-29，十一个模块齐发，`publish.ps1` 逐环 `moon update` 后全部 200 OK，registry 复核 11 包均 0.1.42）。本轮动到库层：新增 `jpeg_progressive_partial_advance_to_scan` / `_scan_count`（按扫描停），全量复测 7,463 测试、覆盖率 39,546/43,941 = 90.00%。dry-run 结构性阻塞（依赖钉）已闭环，下游验收见文末。
+> 当前状态：**已发布 0.1.43**（2026-11-29，十一个模块齐发，`publish.ps1` 逐环 `moon update` 后全部 200 OK，registry 复核 11 包均 0.1.43）。本轮动到库层：新增 `jpeg_progressive_partial_bytes_used`（停点已消费字节）、CLI `--partial-plan`（停点代价表）、Pages 滑杆刻度提示，`imgtool run()` 拆出可测的 `run_main(args) -> Int`。全量复测 7,465 测试、覆盖率 39,597/43,996 = 90.00%。dry-run 结构性阻塞（依赖钉）已闭环，下游验收见文末。
 
 ## 一、十一个模块与发布顺序
 

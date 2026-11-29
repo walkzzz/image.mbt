@@ -4,6 +4,23 @@
 
 **版本双轨说明**：功能迭代版本（v0.1 → v237.0.0）与 mooncakes 包版本（0.x.y）并行演进；包版本随发布递增，workspace 十一个模块（6 原子子模块 + S16 的 `image.doc/media/commerce/pro` 场景包）版本与依赖钉随主包同步，S17 的两条绑定通道（`npm/package.json`、`bindings/dart/pubspec.yaml`）同号，全部由 `check_version.mjs` 22 项守门。
 
+## [0.1.43] - 2026-11-29
+
+### Added
+
+- **`jpeg_progressive_partial_bytes_used(p)`**：第三条读数——**已消费字节**（`r_pos - r_bit_cnt / 8`，不会为负）。前两条停轴只回答「停在哪」，这条回答「为此付了多少字节」，和 `png_bytes` 一起构成停点代价的横纵两轴。
+- **`imgtool previews --partial-plan`**：一次 `open` + `K=1..扫描总数` 逐个 `advance_to_scan`，算出每档的 `{scan, bytes_used, png_bytes, jpeg_total, scan_complete}`，**不落盘**只回 JSON 顶层 `plan` 数组。补上「先知道停在 K 要多少字节、能看到多大一帧，再决定喂多少」这个决策入口。
+- Pages 第二根滑杆下方新增**停点代价行**（`#scan-plan`）：页面空闲时跑一次 `img_partial_plan()`，把每档渲染成 `K1: 2.4KB→29.1KB · K2: … ` 的刻度提示，滑杆从"盲试"变成"读数可预期"。wasm 新导出 `img_partial_plan()` 回 `{jpeg, scans, plan:[{scan,bytes,png}…]}`。
+- `scripts/check_pages.mjs` 由 56 项涨到 **59 项**：`img_partial_plan` 导出存在、代价表行数 == 扫描总数且首行 `scan=1`、`bytes` 与 `png_bytes` 双单调不减且末档等于全解帧体积。
+
+### Verified
+
+- 实测（480×300 渐变演示图，渐进 JPEG 全长 **16,037 B / 8 条扫描**）：K=1 收 **2,423 B** 得 29,808 B 帧 → K=8 收 **16,035 B** 得 228,159 B 帧，8 档 `bytes` 与 `png` 均单调不减。
+- CLI 测试串 `--partial-plan`：JSON 顶层 `plan` 存在；imgcli 包 **242 条**测试全绿。
+- `run()` 拆成 `run_main(args) -> Int` + 薄壳：`help` / `version` / 正常 / 失败四条入口第一次能被测试直接跑到（原先 22 行只能靠真进程 argv）。
+- Pages 门禁实跑 **59 项全 PASS**。
+- 全量复测：测试 **7,465**、覆盖率 **39,597 / 43,996 = 90.00%**（分母因新增 55 行库代码上升，仍守在 90% 门槛）。
+
 ## [0.1.42] - 2026-11-29
 
 ### Added

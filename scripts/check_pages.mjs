@@ -145,6 +145,7 @@ for (const name of [
   "img_png_summary",
   "img_partial_demo",
   "img_partial_scan",
+  "img_partial_plan",
 ]) {
   check(`export: ${name}`, typeof mod[name] === "function");
 }
@@ -223,6 +224,30 @@ check(
   "解完全部扫描 = 整帧（帧不同于第 1 条）",
   Boolean(s1) && Boolean(sLast) && sLast.png !== s1.png && sLast.png.length > s1.png.length,
   s1 && sLast ? `${s1.png.length} → ${sLast.png.length} hex chars` : "null",
+);
+
+// 停点代价表：K=1..总数，字节位置与帧体积都要单调
+let plan = null;
+try {
+  plan = JSON.parse(mod.img_partial_plan());
+} catch {
+  plan = null;
+}
+const planRows = plan && Array.isArray(plan.plan) ? plan.plan : [];
+check(
+  "停点代价表覆盖全部扫描",
+  planRows.length === (s1 ? s1.scans : 0) && planRows.length > 1 && planRows[0].scan === 1,
+  plan ? `${planRows.length} rows / scans=${plan.scans} / jpeg=${plan.jpeg}` : "null",
+);
+let monotone = planRows.length > 1;
+for (let i = 1; i < planRows.length; i++) {
+  if (!(planRows[i].bytes >= planRows[i - 1].bytes)) monotone = false;
+  if (!(planRows[i].png >= planRows[i - 1].png)) monotone = false;
+}
+check(
+  "代价表字节与帧体积单调不减",
+  monotone && planRows[planRows.length - 1].png === sLast.png.length / 2,
+  planRows.length ? `${planRows[0].bytes}B/${planRows[0].png}B → ${planRows[planRows.length - 1].bytes}B/${planRows[planRows.length - 1].png}B` : "null",
 );
 
 console.log(`\n=== pages check: ${failures === 0 ? "PASS" : `FAIL (${failures})`} · ${checks} checks ===`);

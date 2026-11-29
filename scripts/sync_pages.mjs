@@ -59,8 +59,15 @@ const sub = (name, re, to) => {
     slots.push({ name, ok: false, detail: '槽位未找到' });
     return;
   }
-  html = html.replace(re, to);
-  slots.push({ name, ok: true, from: hits[0].slice(0, 60), to: String(to).slice(0, 60) });
+  // `to` 允许传函数：捕获组要靠它拼，字符串里的 `$1` 只在 replace 时解析，
+  // 但 slots 里记的是「替换后长什么样」，所以函数形态要就地算一次真实结果。
+  const rep = typeof to === 'function' ? to : to;
+  let replaced = '';
+  html = html.replace(re, (...m) => {
+    replaced = typeof rep === 'function' ? String(rep(...m)) : String(rep).replace(/\$(\d)/g, (_, i) => m[Number(i)] ?? '');
+    return replaced;
+  });
+  slots.push({ name, ok: true, from: hits[0].slice(0, 60), to: String(replaced).slice(0, 60) });
 };
 
 sub('brand 版本', /class="brand-ver">v[\d.]+</, `class="brand-ver">v${version}<`);

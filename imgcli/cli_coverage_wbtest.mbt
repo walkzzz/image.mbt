@@ -580,6 +580,12 @@ test "clicov: previews 逐扫描导出（dry-run）" {
   assert_true(sklast.length() > 8)
   // 只解完 2 条扫描的帧必然比全解完的帧小
   assert_true(sklast.length() > sk2.length())
+  // --partial-plan：一次遍历算出 K=1..总扫描数 每档的 bytes_used 与 png_bytes（不落盘）
+  let plan_run = cli_dispatch([
+    "previews", "_build_cli_pv.jpg", "_build", "--partial-plan",
+  ])
+  assert_true(cli_ok(plan_run))
+  assert_true(cli_has(plan_run, "plan"))
 }
 
 ///|
@@ -635,4 +641,59 @@ test "clicov: stdout 判定" {
   assert_true(json_to_stderr(["sanitize", "a.png", "-"]))
   assert_true(json_to_stderr(["decode", "a.png", "-"]))
   assert_true(json_to_stderr(["encode", "a.png", "-"]))
+}
+
+///|
+test "clicov: run_main 四条入口路径" {
+  // help / version 走人类可读输出，返回 0
+  assert_eq(run_main(["help"]), 0)
+  assert_eq(run_main(["version"]), 0)
+  if !cli_fs_writable() {
+    return
+  }
+  // 正常路径：子命令成功 → 0
+  cli_write_png("_build_cli_cov_in3.png")
+  assert_eq(run_main(["info", "_build_cli_cov_in3.png"]), 0)
+  // 未知子命令 → dispatch 抛错 → error_json → 1
+  assert_eq(run_main(["definitely-not-a-subcommand"]), 1)
+  // 目标写 `-` 时 JSON 改走 stderr（覆盖 json_to_stderr 分支）
+  let _ = run_main(["convert", "_build_cli_cov_in3.png", "-", "--dry-run"])
+  // 非渐进 JPEG 走 --partial-plan：open 失败 → 1（覆盖 partial_plan 的 catch 分支）
+  let baseline = "benchmarks\\golden\\g07_jpeg_photo_1280x720.jpg"
+  let r = run_main([
+    "previews", baseline, "_build", "--partial-plan", "--dry-run",
+  ])
+  assert_eq(r, 1)
+}
+
+///|
+test "clicov: previews 目录参数变体与两位数扫描号" {
+  if !cli_fs_writable() {
+    return
+  }
+  // dir 给 "." → 文件名不带目录前缀
+  let a = cli_dispatch([
+    "previews", "_build_cli_pv.jpg", ".", "--partial-percent", "40", "--dry-run",
+  ])
+  assert_true(cli_ok(a))
+  // dir 以 "/" 结尾 → 拼接时不再补反斜杠（半扫描与按扫描停两条路各走一次）
+  let b = cli_dispatch([
+    "previews", "_build_cli_pv.jpg", "_build/", "--partial-scan", "2", "--dry-run",
+  ])
+  assert_true(cli_ok(b))
+  let d = cli_dispatch([
+    "previews", "_build_cli_pv.jpg", ".", "--partial-scan", "2", "--dry-run",
+  ])
+  assert_true(cli_ok(d))
+  // 逐扫描帧也走尾斜杠分支
+  let c = cli_dispatch([
+    "previews", "_build_cli_pv.jpg", "_build/", "--first", "2", "--dry-run",
+  ])
+  assert_true(cli_ok(c))
+  // 10 个扫描段 → 两位序号走 "10" 分支（pad2 的 else 路）
+  let e = cli_dispatch([
+    "previews", "benchmarks\\golden\\g25_jpeg_progressive_640x400.jpg", "_build",
+    "--every", "1", "--dry-run",
+  ])
+  assert_true(cli_ok(e))
 }

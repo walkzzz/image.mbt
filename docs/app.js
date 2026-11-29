@@ -6,6 +6,7 @@ import {
   img_png_summary,
   img_partial_demo,
   img_partial_scan,
+  img_partial_plan,
 } from "./playground.js";
 
 const $ = (sel) => document.querySelector(sel);
@@ -300,9 +301,36 @@ if (scanInput) {
     queuedScan = true;
     requestAnimationFrame(runScan);
   });
-  const first = () => setTimeout(runScan, 350);
+  const first = () => {
+    renderPlan();
+    setTimeout(runScan, 350);
+  };
   if ("requestIdleCallback" in window) requestIdleCallback(first);
   else first();
+}
+
+/* ---------- 停点代价表（滑杆刻度） ---------- */
+
+const scanPlan = $("#scan-plan");
+
+function renderPlan() {
+  if (!scanPlan) return;
+  const raw = img_partial_plan();
+  let data = null;
+  try {
+    data = JSON.parse(raw);
+  } catch {
+    data = null;
+  }
+  if (!data || !Array.isArray(data.plan)) {
+    scanPlan.textContent = "停点代价表不可用";
+    return;
+  }
+  const kb = (n) => `${(n / 1024).toFixed(1)}KB`;
+  const parts = data.plan.map((p) => `K${p.scan}: ${kb(p.bytes)}→${kb(p.png)}`);
+  scanPlan.textContent =
+    `停点代价（JPEG ${kb(data.jpeg)} / ${data.scans} 条扫描，收多少字节 → 帧多大）：` +
+    parts.join(" · ");
 }
 
 /* ---------- 复制 ---------- */

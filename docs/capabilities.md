@@ -66,15 +66,15 @@
 
 | 模块 | 包数 | pub fn | 公开类型/trait |
 |---|---:|---:|---:|
-| `(root)` | 16 | 2055 | 6 |
+| `(root)` | 16 | 2056 | 6 |
 | `image.core` | 4 | 152 | 15 |
-| `image.codec` | 7 | 263 | 47 |
+| `image.codec` | 7 | 264 | 47 |
 | `image.process` | 11 | 519 | 71 |
 | `image.photography` | 12 | 408 | 84 |
 | `image.vision` | 13 | 1507 | 282 |
 | `image.domain` | 17 | 992 | 222 |
 | `cmd` | 2 | 0 | 0 |
-| **合计** | **82** | **5896** | **727** |
+| **合计** | **82** | **5898** | **727** |
 
 统计口径：包 = 含 `pkg.generated.mbti` 的目录（排除 `examples` / `playground` / `scripts`）；
 `pub fn` 只计顶层函数；公开类型 = `pub`/`pub(all)` 的 `struct|enum|type` + `pub trait`。

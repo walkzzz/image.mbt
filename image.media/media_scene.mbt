@@ -192,6 +192,7 @@ pub using @codec {
   jpeg_info_extended,
   jpeg_progressive_partial_advance,
   jpeg_progressive_partial_advance_to_scan,
+  jpeg_progressive_partial_bytes_used,
   jpeg_progressive_partial_feed,
   jpeg_progressive_partial_image,
   jpeg_progressive_partial_open,

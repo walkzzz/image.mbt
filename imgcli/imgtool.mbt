@@ -614,9 +614,43 @@ fn partial_scan_probe(
 }
 
 ///|
+/// 停点代价表：一次 open 逐条推进，记录「解完前 K 条扫描需要多少字节 / 出多大 PNG」
+///
+/// 一次遍历就把全部 K 档算完（每档只多解一条扫描），比循环调 K 次 CLI 便宜得多。
+fn partial_plan(input : Bytes) -> Array[@json.Json] raise @types.ImageError {
+  let items : Array[@json.Json] = []
+  let part = @codec.jpeg_progressive_partial_open(input) catch {
+    e => raise @types.image_error_from_load(e)
+  }
+  let total = @codec.jpeg_progressive_partial_scan_count(part)
+  @codec.jpeg_progressive_partial_feed(part, input.length())
+  let total_bytes = input.length().to_int()
+  for k in 1..<(total + 1) {
+    let adv = @codec.jpeg_progressive_partial_advance_to_scan(part, k) catch {
+      e => raise @types.image_error_from_load(e)
+    }
+    let used = @codec.jpeg_progressive_partial_bytes_used(part)
+    let png = encode_image(
+      @codec.jpeg_progressive_partial_image(part),
+      @types.ImageFormat::Png,
+      0,
+    )
+    let item : Out = {
+      "scan": jnum(k),
+      "bytes_used": jnum(used),
+      "png_bytes": jnum(png.length().to_int()),
+      "jpeg_total": jnum(total_bytes),
+      "scan_complete": jbool(adv.scan_complete),
+    }
+    items.push(@json.Json::object(item))
+  }
+  items
+}
+
+///|
 /// `previews` — 逐扫描预览帧落成 PNG，可早停、可选合成动画 GIF、可选半扫描暂停出图。
 ///
-/// `imgtool previews <in.jpg> <out-dir> [--every N] [--first N] [--anim out.gif] [--frame-ms N] [--partial-percent N] [--partial-sweep] [--partial-scan K] [--dry-run]`
+/// `imgtool previews <in.jpg> <out-dir> [--every N] [--first N] [--anim out.gif] [--frame-ms N] [--partial-percent N] [--partial-sweep] [--partial-scan K] [--partial-plan] [--dry-run]`
 /// 用扫描游标逐条推进：`--first N` 解到第 N 条就停（只要缩略轮廓时不必解完），
 /// 输出 `scan_01.png`…；给了 `--anim` 再把已出的帧编码成循环 GIF（末帧停留 4 倍）；
 /// 给了 `--partial-percent N` 再用半扫描推进器只喂前 N% 字节，落到 `partial_<N>pct.png`；
@@ -633,6 +667,7 @@ fn cmd_previews(flags : Flags) -> Out raise @types.ImageError {
   let partial_pct = flags.int("partial-percent", 0)
   let partial_scan = flags.int("partial-scan", 0)
   let sweep = flags.has("partial-sweep")
+  let plan = flags.has("partial-plan")
   let dry = flags.has("dry-run")
   let input = src_bytes(src)
   let stream = @codec.jpeg_progressive_stream_open(input) catch {
@@ -646,7 +681,8 @@ fn cmd_previews(flags : Flags) -> Out raise @types.ImageError {
   let mut done = 0
   let mut stopped_early = false
   // 只要半扫描结果时不跑完整逐扫描循环：`--partial-percent` 与 `--first` 同时给才两者都做
-  let skip_full = (partial_pct > 0 || sweep || partial_scan > 0) && first == 0
+  let skip_full = (partial_pct > 0 || sweep || partial_scan > 0 || plan) &&
+    first == 0
   if !skip_full {
     while true {
       let next = @codec.jpeg_progressive_stream_step(stream) catch {
@@ -748,6 +784,11 @@ fn cmd_previews(flags : Flags) -> Out raise @types.ImageError {
   if partial_scan > 0 {
     partial_scan_entry = partial_scan_probe(input, partial_scan, dir, dry)
   }
+  // 停点代价表：K=1..总扫描数 的字节位置与 PNG 体积（一次遍历算完，不落盘）
+  let mut plan_items : Array[@json.Json] = []
+  if plan {
+    plan_items = partial_plan(input)
+  }
   // 扫掠：固定五档各出一张，用来看「字节进度 → 图像质量」的曲线
   let sweep_items : Array[@json.Json] = []
   if sweep {
@@ -770,6 +811,7 @@ fn cmd_previews(flags : Flags) -> Out raise @types.ImageError {
     "partial": @json.Json::object(partial_entry),
     "partial_scan": @json.Json::object(partial_scan_entry),
     "sweep": @json.Json::array(sweep_items),
+    "plan": @json.Json::array(plan_items),
     "dry_run": jbool(dry),
     "wrote": jbool(!dry),
   })
@@ -777,7 +819,7 @@ fn cmd_previews(flags : Flags) -> Out raise @types.ImageError {
 
 ///|
 /// CLI 版本号（与 `moon.mod` 的 version 由 `scripts/check_version.mjs` 强制对齐）。
-pub let version : String = "0.1.42"
+pub let version : String = "0.1.43"
 
 ///|
 /// `imgtool help` / `--help` / `-h` 打印的人类可读用法（不输出 JSON）。
@@ -796,11 +838,12 @@ pub fn help_text() -> String {
   "  imgtool analyze  <in>\n" +
   "  imgtool sanitize <in> <out> [--policy metadata|standard|strict] [--regions \"x,y,w,h;...\"]\n" +
   "                             [--block N] [--blur N] [--format ...] [--quality 1-100] [--dry-run]\n" +
-  "  imgtool previews <in.jpg> <out-dir> [--every N] [--first N] [--anim out.gif] [--frame-ms N] [--partial-percent N] [--partial-sweep] [--partial-scan K] [--dry-run]\n" +
+  "  imgtool previews <in.jpg> <out-dir> [--every N] [--first N] [--anim out.gif] [--frame-ms N] [--partial-percent N] [--partial-sweep] [--partial-scan K] [--partial-plan] [--dry-run]\n" +
   "                             （progressive JPEG 逐扫描帧落成 scan_01.png…；--first N 解到第 N 条即停，--anim 合成循环 GIF，\n" +
   "                               --partial-percent N 只喂前 N% 字节做半扫描暂停出图 partial_<N>pct.png，\n" +
   "                               --partial-sweep 按 10/30/50/70/90% 五档各出一张，JSON 的 sweep 数组逐档汇报，\n" +
-  "                               --partial-scan K 字节给足、只解完前 K 条扫描 partial_scan_<K>.png，JSON 的 partial_scan 对象）\n" +
+  "                               --partial-scan K 字节给足、只解完前 K 条扫描 partial_scan_<K>.png，JSON 的 partial_scan 对象，\n" +
+  "                               --partial-plan 一次算出 K=1..总数 每档的 bytes_used 与 png_bytes，JSON 的 plan 数组）\n" +
   "  imgtool bench    <in> [--iters N] [--formats png,jpeg,webp] [--quality 1-100]\n" +
   "                             [--width N --height N]\n" +
   "  imgtool help | version\n\n" +
@@ -859,14 +902,11 @@ pub fn dispatch(args : Array[String]) -> Out raise @types.ImageError {
 }
 
 ///|
-pub fn run() -> Unit {
-  let argv = @env.args()
-  let args : Array[String] = []
-  let mut i = 1
-  while i < argv.length() {
-    args.push(argv[i])
-    i += 1
-  }
+/// 可注入的入口内核：不读进程 argv、不 `exit`，只返回退出码（0 成功 / 1 失败）。
+///
+/// 拆出来是为了让 `help` / `version` / 正常 / 失败四条路都能被测试直接跑到——
+/// `run()` 里那层 `@env.args()` + `@env.exit()` 在测试进程里既读不准也调不得。
+fn run_main(args : Array[String]) -> Int32 {
   // help / version 走人类可读输出（其余子命令一律单行 JSON，方便 agent 解析）。
   // 这两个是 S07 dogfood 的第一号 friction：早先连 `imgtool --help` 都只回一句 JSON 报错。
   let mut want_help = false
@@ -881,11 +921,11 @@ pub fn run() -> Unit {
   }
   if want_help {
     println(help_text())
-    return
+    return 0
   }
   if want_version {
     println(version_text())
-    return
+    return 0
   }
   let out = dispatch(args) catch { e => error_json(e) }
   // stdout 已经被二进制占用（dst 写 `-`）时，JSON 结果改走 stderr，
@@ -896,11 +936,22 @@ pub fn run() -> Unit {
   } else {
     println(line)
   }
-  let ok = match out.get("ok") {
-    Some(@json.Json::True) => true
-    _ => false
+  match out.get("ok") {
+    Some(@json.Json::True) => 0
+    _ => 1
   }
-  if !ok {
+}
+
+///|
+pub fn run() -> Unit {
+  let argv = @env.args()
+  let args : Array[String] = []
+  let mut i = 1
+  while i < argv.length() {
+    args.push(argv[i])
+    i += 1
+  }
+  if run_main(args) != 0 {
     @env.exit(1)
   }
 }

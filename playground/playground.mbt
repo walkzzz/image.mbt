@@ -45,7 +45,7 @@ fn hex_to_bytes(hex : String) -> Bytes {
 ///|
 #export_name("img_version")
 pub fn img_version() -> String {
-  "0.1.42"
+  "0.1.43"
 }
 
 ///|
@@ -212,6 +212,47 @@ pub fn img_partial_scan(k : Int32) -> String {
     ",\"finished\":" +
     (if adv.finished { "true" } else { "false" }) +
     "}"
+  } catch {
+    _ => ""
+  }
+}
+
+///|
+/// 停点代价表：一次遍历算出 K=1..总扫描数 每档的「已消费字节 / 成型帧 PNG 体积」，
+/// 返回 JSON：`{"jpeg":n,"scans":n,"plan":[{"scan":1,"bytes":n,"png":n}, ...]}`。
+/// 给 Pages 滑杆画刻度用：调用方据此知道「收多少字节能看到多大/多清楚的一帧」。
+#export_name("img_partial_plan")
+pub fn img_partial_plan() -> String {
+  try {
+    let img = pg_demo_image()
+    let jpg = @codec.encode_jpeg_progressive_420(img, 72)
+    let part = @codec.jpeg_progressive_partial_open(jpg)
+    let total = @codec.jpeg_progressive_partial_scan_count(part)
+    @codec.jpeg_progressive_partial_feed(part, jpg.length())
+    let mut plan = ""
+    for k in 1..<(total + 1) {
+      let _ = @codec.jpeg_progressive_partial_advance_to_scan(part, k)
+      let used = @codec.jpeg_progressive_partial_bytes_used(part)
+      let png = @lib.encode_png(@codec.jpeg_progressive_partial_image(part))
+      if k > 1 {
+        plan = plan + ","
+      }
+      plan = plan +
+        "{\"scan\":" +
+        k.to_string() +
+        ",\"bytes\":" +
+        used.to_string() +
+        ",\"png\":" +
+        png.length().to_string() +
+        "}"
+    }
+    "{\"jpeg\":" +
+    jpg.length().to_string() +
+    ",\"scans\":" +
+    total.to_string() +
+    ",\"plan\":[" +
+    plan +
+    "]}"
   } catch {
     _ => ""
   }

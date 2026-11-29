@@ -159,6 +159,7 @@ button:hover { background: color-mix(in srgb, var(--accent) 18%, var(--panel)); 
 .pct-control { display: flex; align-items: center; gap: 14px; margin: 14px 0 4px; }
 .pct-control input[type="range"] { flex: 1; accent-color: var(--accent, #2563eb); }
 .pct-control output { width: auto; margin: 0; padding: 4px 10px; font-size: 13px; white-space: nowrap; }
+.plan-hint { margin: 10px 0 0; color: var(--muted, #6b7280); font-family: ui-monospace, monospace; font-size: 12.5px; line-height: 1.6; overflow-wrap: break-word; }
 output { display: block; width: 100%; margin-top: 14px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 9px; background: var(--panel-alt); color: var(--text); font-family: ui-monospace, monospace; font-size: 12.5px; white-space: pre-wrap; overflow-wrap: break-word; }
 .out-wide { min-height: 44px; }
 output.is-error { border-left: 2px solid #f87171; color: #b91c1c; }

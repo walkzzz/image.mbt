@@ -110,6 +110,21 @@ pub fn jpeg_progressive_partial_scan_count(p : JpegProgPartial) -> Int32 {
 }
 
 ///|
+/// 到目前为止真正消费掉的字节数（文件内偏移，已扣掉位缓冲里还没用的尾部位）
+///
+/// 用途：回答「解完前 K 条扫描需要多少字节」。解完第 K 条后立刻读它，
+/// 得到的值就是该档的字节位置（误差不超过位缓冲里未用完的 <1 字节）。
+pub fn jpeg_progressive_partial_bytes_used(p : JpegProgPartial) -> Int32 {
+  let tail = p.r_bit_cnt / 8
+  let used = p.r_pos - tail
+  if used < 0 {
+    0
+  } else {
+    used
+  }
+}
+
+///|
 /// 推进到「前 `max_scan` 条扫描解完」为止（1-based；`max_scan` 会被夹到扫描总数）
 ///
 /// 与 `advance` 的差别只在停点：`advance` 按单位预算停，这里按扫描边界停——
