@@ -79,3 +79,23 @@ test "wbtest: UPC-A（前导 0）生成 → 解码往返" {
     _ => assert_true(false)
   }
 }
+
+///|
+test "wbtest: EAN-13 模块放大 2/3/4 倍仍可解码（GAP-57 回归）" {
+  // 590123412345 + 校验位 7
+  let digits : Array[Int32] = [5, 9, 0, 1, 2, 3, 4, 1, 2, 3, 4, 5, 7]
+  for mp in 2..<5 {
+    let img = wb_render_ean13(digits, mp)
+    try {
+      match decode_ean13(img) {
+        Some(r) => {
+          assert_eq(r.data, "5901234123457")
+          assert_true(r.confidence > 0.9)
+        }
+        None => assert_true(false)
+      }
+    } catch {
+      _ => assert_true(false)
+    }
+  }
+}

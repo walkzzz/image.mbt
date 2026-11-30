@@ -4,6 +4,24 @@
 
 **版本双轨说明**：功能迭代版本（v0.1 → v237.0.0）与 mooncakes 包版本（0.x.y）并行演进；包版本随发布递增，workspace 十一个模块（6 原子子模块 + S16 的 `image.doc/media/commerce/pro` 场景包）版本与依赖钉随主包同步，S17 的两条绑定通道（`npm/package.json`、`bindings/dart/pubspec.yaml`）同号，全部由 `check_version.mjs` 22 项守门。
 
+## [0.1.55] — 2026-11-30
+
+### Fixed
+- **GAP-57 闭环：EAN-13 起始符检测不再假设 1px 模块。** 旧实现直接找相邻像素 `1,0,1`——模块宽 ≥2px 时
+  该序列在像素层不存在（每模块是 `11` / `00`，跨模块边界最多 `110` / `011`），而 `estimate_module_width`
+  在检测之后才估宽，于是任何放大图（真实拍照的常态）恒返回 `None`。`barcode` 原有的
+  `assert_true(results.length() >= 0)` 恒真断言把这个洞盖到了 0.1.54。
+- 新增 `start_guard_candidates`：把「黑 - 白 - 黑」三段游程确认成等宽（容差 ±50% + 1px，兼容缩放边缘抖动），
+  再取 `mw = round((b1+b2+b3)/3)`；起始符左侧静区改用 `quiet_left_of` 向左数白游程（`x=0` 起码视为图外为白）。
+  `decode_ean13_from_binary` 改成「候选逐个试」：checksum 通过的直接返回，否则留作兜底；
+  原 `estimate_module_width` 随之删除。
+
+### Verified
+- 回归：`wb_render_ean13` 造的 2 / 3 / 4 倍模块图全部解出 `5901234123457`（confidence 0.95）；
+  `code-intake` 的 226×60 图（mw=2、静区 11 模块）在 CLI 端到端命中 `x=22 width=190`。
+- 把乱条纹图的恒真断言改成负向断言（非标准图案 → 0 命中，不 panic、不误报）。
+- dogfood：`imgtool recipe code-intake _build/dogfood_ean13_2px.png` → `code_count:1`、`hits=1`；1px 图同样命中。
+
 ## [0.1.54] — 2026-11-30
 
 ### Added

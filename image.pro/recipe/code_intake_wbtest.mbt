@@ -98,9 +98,9 @@ fn rp_ean13_img() -> @types.Image {
   for _ in 0..<7 {
     bits.push(0)
   }
-  // 模块宽 1px：`decode_ean13_from_binary` 的起始符检测按 1px 模块硬编码，
-  // 放大图（mw>=2）的像素序列里不存在相邻 `1,0,1`，见 known-gaps 的 barcode 条目。
-  let mw = 1
+  // 模块宽 2px（放大图）：0.1.54 时 `decode_ean13_from_binary` 的起始符检测按 1px 模块
+  // 硬编码，这类图恒解不出；0.1.55 改成游程推模块宽后必须能解（GAP-57 回归）。
+  let mw = 2
   let w = bits.length() * mw
   let h = 60
   let data : Array[Byte] = Array::make(w * h, b'\xFF')
@@ -141,7 +141,7 @@ test "recipe/code-intake: 真 EAN-13 图解出 5901234123457" {
   assert_eq(first.data, "5901234123457")
   assert_true(first.confidence > 0.9)
   // 结构化 Recipe 不改像素：图尺寸一致、bytes 原样返回
-  assert_eq(r.image.width, 113)
+  assert_eq(r.image.width, 226)
   assert_eq(r.image.height, 60)
   assert_eq(r.bytes.length(), src.length())
   // 最后一步是 scan，note 带命中数

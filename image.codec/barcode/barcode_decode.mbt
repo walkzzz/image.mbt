@@ -223,42 +223,79 @@ fn binarize_scanline(pixels : Array[Int32]) -> Array[Int32] {
 }
 
 ///|
-/// 从二值化扫描线解码 EAN-13
-fn decode_ean13_from_binary(
-  binary : Array[Int32],
-  y : Int32,
-  _img_width : Int32,
-  _img_height : Int32,
-) -> BarcodeResult? {
+/// 从 `i` 起同色连续像素数（`binary` 只含 0 / 1）。
+fn run_of(binary : Array[Int32], i : Int32) -> Int32 {
   let w = binary.length()
-  if w < 95 { // EAN-13 至少需要 95 个模块
-    return None
+  if i < 0 || i >= w {
+    return 0
   }
-  // 寻找起始符（101）
-  let mut start_idx = -1
-  for i in 0..<(w - 94) {
-    if binary[i] == 1 && binary[i + 1] == 0 && binary[i + 2] == 1 {
-      // 检查左侧静区
-      let mut quiet = true
-      for q in 0..<5 {
-        if i - q - 1 >= 0 && binary[i - q - 1] == 1 {
-          quiet = false
+  let v = binary[i]
+  let mut n = 0
+  let mut j = i
+  while j < w && binary[j] == v {
+    n += 1
+    j += 1
+  }
+  n
+}
+
+///|
+/// 从 `i` 起向左连续白（0）的个数——起始符左侧静区宽度。
+fn quiet_left_of(binary : Array[Int32], i : Int32) -> Int32 {
+  let mut n = 0
+  let mut j = i
+  while j >= 0 && binary[j] == 0 {
+    n += 1
+    j -= 1
+  }
+  n
+}
+
+///|
+/// 起始符 `101` 的候选：由「黑 - 白 - 黑」三段游程推模块宽，返回 (起点像素, 模块宽)。
+///
+/// 不能直接找相邻像素 `1,0,1`——模块宽 ≥2px 时该序列在像素层不存在（每模块是 `11` 或 `00`，
+/// 跨模块边界最多出现 `110` / `011`），这正是放大图恒解不出（GAP-57）的根因。
+fn start_guard_candidates(binary : Array[Int32]) -> Array[(Int32, Int32)] {
+  let out : Array[(Int32, Int32)] = []
+  let w = binary.length()
+  let mut i = 0
+  while i + 2 < w && out.length() < 4 {
+    if binary[i] == 1 && (i == 0 || binary[i - 1] == 0) {
+      let b1 = run_of(binary, i)
+      let b2 = run_of(binary, i + b1)
+      let b3 = run_of(binary, i + b1 + b2)
+      let mn0 = if b1 < b2 { b1 } else { b2 }
+      let mn = if mn0 < b3 { mn0 } else { b3 }
+      let mx0 = if b1 > b2 { b1 } else { b2 }
+      let mx = if mx0 > b3 { mx0 } else { b3 }
+      // 三段等宽（容差 ±50% + 1，兼容缩放/抗锯齿边缘的 ±1px 抖动）
+      if mn > 0 && mx - mn <= 1 + mn / 2 {
+        let mw = (b1 + b2 + b3 + 1) / 3
+        // 起始符左侧必须是静区（至少一个模块宽的白）；码起于图首行（x=0）时图外视为白
+        let quiet_ok = if i == 0 {
+          true
+        } else {
+          quiet_left_of(binary, i - 1) >= mw
+        }
+        if quiet_ok {
+          out.push((i, mw))
         }
       }
-      if quiet {
-        start_idx = i
-        break
-      }
     }
+    i += 1
   }
-  if start_idx < 0 {
-    return None
-  }
-  // 估计模块宽度
-  let module_width = estimate_module_width(binary, start_idx)
-  if module_width < 1 {
-    return None
-  }
+  out
+}
+
+///|
+/// 以给定起点与模块宽解一条 EAN-13；解不出（含某位匹配不上）返回 `None`。
+fn decode_ean13_at(
+  binary : Array[Int32],
+  start_idx : Int32,
+  module_width : Int32,
+  y : Int32,
+) -> BarcodeResult? {
   // 解析左侧6位数字
   let left_digits : Array[Int32] = []
   let left_parity : Array[Int32] = []
@@ -312,19 +349,34 @@ fn decode_ean13_from_binary(
 }
 
 ///|
-/// 估计模块宽度
-fn estimate_module_width(binary : Array[Int32], start_idx : Int32) -> Int32 {
-  // 起始符是 101，测量第一个条的宽度
-  let mut width = 0
-  let mut i = start_idx
-  while i < binary.length() && binary[i] == 1 {
-    width += 1
-    i += 1
+/// 从二值化扫描线解码 EAN-13。起始符候选逐个试：checksum 通过的直接返回，否则留作兜底。
+fn decode_ean13_from_binary(
+  binary : Array[Int32],
+  y : Int32,
+  _img_width : Int32,
+  _img_height : Int32,
+) -> BarcodeResult? {
+  let w = binary.length()
+  if w < 95 { // EAN-13 至少需要 95 个模块
+    return None
   }
-  if width == 0 {
-    width = 1
+  let candidates = start_guard_candidates(binary)
+  let mut fallback : BarcodeResult? = None
+  for c in candidates {
+    match decode_ean13_at(binary, c.0, c.1, y) {
+      Some(r) =>
+        if r.confidence > 0.9 {
+          return Some(r)
+        } else {
+          match fallback {
+            None => fallback = Some(r)
+            Some(_) => ignore(())
+          }
+        }
+      None => ignore(())
+    }
   }
-  width
+  fallback
 }
 
 ///|

@@ -82,8 +82,8 @@
 > **`code-intake` 已落地（0.1.54，2026-11-30）**：`image.pro/recipe` 新增 `scan_codes` / `CodeHit`，
 > `RecipeResult` 补 `codes[]`，CLI `recipe code-intake <in> [out]` 输出 `codes[]`（`out` 可省，不改像素）。
 > 验收偏差：仓库 `benchmarks/golden` 的 26 张里**没有码样本**，改用测试内最小 EAN-13 渲染器造真图，
-> 解出 `5901234123457`、校验位通过、confidence 0.95。**已知局限**：`decode_ean13_from_binary` 的起始符
-> 检测按 1px 模块硬编码，模块宽 ≥2px 的放大图（真实照片常态）解不出，已进 `known-gaps.md`。
+> 解出 `5901234123457`、校验位通过、confidence 0.95。**原本的局限已闭环（0.1.55）**：起始符检测改为
+> 黑/白/黑三段游程等宽推模块宽（`start_guard_candidates`），2/3/4 倍模块的图都解得出，见 `known-gaps.md` GAP-57。
 > 余下四条（`redact-id` / `ecom-white` / `thumb-batch` / `doc-scan`）未开工。
 
 | Recipe | 步骤 | 验收（可核查） |

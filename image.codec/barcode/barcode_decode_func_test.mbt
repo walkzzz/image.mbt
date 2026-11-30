@@ -524,11 +524,12 @@ test "bcd_func: decode_barcode with custom config" {
 }
 
 ///|
-test "bcd_func: decode_barcode with ean13 pattern" {
+test "bcd_func: 非标准条码图案解码为 0 命中（不 panic、不误报）" {
+  // 该图只是等距黑白条纹，不是合法 EAN-13（无 L/G/R 编码结构），用来守负向路径
   let img = bcd_make_ean13_img()
   try {
     let results = @barcode.decode_barcode(img)
-    assert_true(results.length() >= 0)
+    assert_eq(results.length(), 0)
   } catch {
     _ => assert_true(false)
   }
