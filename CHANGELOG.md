@@ -4,6 +4,18 @@
 
 **版本双轨说明**：功能迭代版本（v0.1 → v237.0.0）与 mooncakes 包版本（0.x.y）并行演进；包版本随发布递增，workspace 十一个模块（6 原子子模块 + S16 的 `image.doc/media/commerce/pro` 场景包）版本与依赖钉随主包同步，S17 的两条绑定通道（`npm/package.json`、`bindings/dart/pubspec.yaml`）同号，全部由 `check_version.mjs` 22 项守门。
 
+## [0.1.45] - 2026-11-30
+
+### Added
+
+- **`imgtool previews --budget-strict`**：把「预算给不出帧」变成一个**可编程的退出信号**。不加这个开关时 `--budget` 在 `fit=false` 时退回 K=1 参考帧（部分成功）；加了之后结果标成 `ok:false` + `code:"budget/unsatisfiable"` + `exit_code:2`，进程以 **退出码 2** 结束——区别于普通失败的 1，脚本/agent 不必解析嵌套的 `budget.fit` 就能分流。
+- 结果顶层新增 `budget_strict`（Bool），`run_main` 优先读 `exit_code` 决定返回码，其余子命令行为零变化。
+
+### Verified
+
+- 实测 640×400 渐进样本：`--budget 1 --budget-strict` → 最小帧 33,443 B 超 1 KB 预算，返回 `{"ok":false,"code":"budget/unsatisfiable","exit_code":2}`，`run_main` 返回 2；`--budget 5000 --budget-strict` 正常返回 0。
+- 新增测试 `clicov: previews --budget-strict 预算不足走退出码 2`（dispatch 失败态 + run_main 返回码 + 宽松预算对照三路）。
+
 ## [0.1.44] - 2026-11-29
 
 ### Added

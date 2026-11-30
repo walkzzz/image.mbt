@@ -719,3 +719,28 @@ test "clicov: previews 预算反解（--budget）" {
   ])
   assert_true(cli_ok(real))
 }
+
+///|
+/// 严格预算：装不下最小帧时不再静默退回 K=1，而是 ok=false + 退出码 2。
+test "clicov: previews --budget-strict 预算不足走退出码 2" {
+  if !cli_fs_writable() {
+    return
+  }
+  let src = "benchmarks/golden/g25_jpeg_progressive_640x400.jpg"
+  // 1 KB 装不下 640×400 的任何一档帧 → 严格模式必须报失败
+  let bad = cli_dispatch([
+    "previews", src, "_build", "--budget", "1", "--budget-strict", "--dry-run",
+  ])
+  assert_false(cli_ok(bad))
+  assert_true(cli_has(bad, "code"))
+  assert_true(cli_has(bad, "exit_code"))
+  let rc = run_main([
+    "previews", src, "_build", "--budget", "1", "--budget-strict", "--dry-run",
+  ])
+  assert_eq(rc, 2)
+  // 预算给足时严格模式不干扰正常路径
+  let good = cli_dispatch([
+    "previews", src, "_build", "--budget", "5000", "--budget-strict", "--dry-run",
+  ])
+  assert_true(cli_ok(good))
+}

@@ -888,6 +888,14 @@ fn cmd_previews(flags : Flags) -> Out raise @types.ImageError {
   if budget > 0 {
     budget_entry = budget_probe(input, budget, dir, dry)
   }
+  // 严格预算：预算不可满足时不静默退回 K=1，而是把结果标成失败并给退出码 2，
+  // 让调用方（脚本 / agent）不必解析 JSON 就能判断「这个预算根本给不出帧」。
+  let strict = flags.has("budget-strict")
+  let budget_fit = match budget_entry.get("fit") {
+    Some(@json.Json::True) => true
+    _ => false
+  }
+  let budget_unsat = strict && budget > 0 && !budget_fit
   // 扫掠：固定五档各出一张，用来看「字节进度 → 图像质量」的曲线
   let sweep_items : Array[@json.Json] = []
   if sweep {
@@ -896,7 +904,7 @@ fn cmd_previews(flags : Flags) -> Out raise @types.ImageError {
       sweep_items.push(@json.Json::object(partial_probe(input, lv, dir, dry)))
     }
   }
-  result({
+  let out = result({
     "src": jstr(src),
     "dir": jstr(dir),
     "every": jnum(every),
@@ -912,14 +920,27 @@ fn cmd_previews(flags : Flags) -> Out raise @types.ImageError {
     "sweep": @json.Json::array(sweep_items),
     "plan": @json.Json::array(plan_items),
     "budget": @json.Json::object(budget_entry),
+    "budget_strict": jbool(strict),
     "dry_run": jbool(dry),
     "wrote": jbool(!dry),
   })
+  if budget_unsat {
+    out["ok"] = jbool(false)
+    out["code"] = jstr("budget/unsatisfiable")
+    out["message"] = jstr(
+      "预算 \{budget} KB 连最短的一条扫描都装不下：这张图的最小成型帧已超过该上限。",
+    )
+    out["hint"] = jstr(
+      "把 --budget 调大（先跑 --partial-plan 看每档帧体积），或去掉 --budget-strict 只取 K=1 参考帧。",
+    )
+    out["exit_code"] = jnum(2)
+  }
+  out
 }
 
 ///|
 /// CLI 版本号（与 `moon.mod` 的 version 由 `scripts/check_version.mjs` 强制对齐）。
-pub let version : String = "0.1.44"
+pub let version : String = "0.1.45"
 
 ///|
 /// `imgtool help` / `--help` / `-h` 打印的人类可读用法（不输出 JSON）。
@@ -938,13 +959,14 @@ pub fn help_text() -> String {
   "  imgtool analyze  <in>\n" +
   "  imgtool sanitize <in> <out> [--policy metadata|standard|strict] [--regions \"x,y,w,h;...\"]\n" +
   "                             [--block N] [--blur N] [--format ...] [--quality 1-100] [--dry-run]\n" +
-  "  imgtool previews <in.jpg> <out-dir> [--every N] [--first N] [--anim out.gif] [--frame-ms N] [--partial-percent N] [--partial-sweep] [--partial-scan K] [--partial-plan] [--budget KB] [--dry-run]\n" +
+  "  imgtool previews <in.jpg> <out-dir> [--every N] [--first N] [--anim out.gif] [--frame-ms N] [--partial-percent N] [--partial-sweep] [--partial-scan K] [--partial-plan] [--budget KB] [--budget-strict] [--dry-run]\n" +
   "                             （progressive JPEG 逐扫描帧落成 scan_01.png…；--first N 解到第 N 条即停，--anim 合成循环 GIF，\n" +
   "                               --partial-percent N 只喂前 N% 字节做半扫描暂停出图 partial_<N>pct.png，\n" +
   "                               --partial-sweep 按 10/30/50/70/90% 五档各出一张，JSON 的 sweep 数组逐档汇报，\n" +
   "                               --partial-scan K 字节给足、只解完前 K 条扫描 partial_scan_<K>.png，JSON 的 partial_scan 对象，\n" +
   "                               --partial-plan 一次算出 K=1..总数 每档的 bytes_used 与 png_bytes，JSON 的 plan 数组，\n" +
-  "                               --budget KB 反向求解：帧体积不超过 KB 时能解到的最深扫描号 partial_budget_<K>.png）\n" +
+  "                               --budget KB 反向求解：帧体积不超过 KB 时能解到的最深扫描号 partial_budget_<K>.png，\n" +
+  "                               --budget-strict 预算装不下最小帧时不退回 K=1，改为 ok=false + 退出码 2）\n" +
   "  imgtool bench    <in> [--iters N] [--formats png,jpeg,webp] [--quality 1-100]\n" +
   "                             [--width N --height N]\n" +
   "  imgtool help | version\n\n" +
@@ -1037,9 +1059,23 @@ fn run_main(args : Array[String]) -> Int32 {
   } else {
     println(line)
   }
-  match out.get("ok") {
-    Some(@json.Json::True) => 0
-    _ => 1
+  // `--budget-strict` 预算不可满足时结果带 exit_code=2：区分「这个预算根本给不出帧」
+  // 和普通失败（1），调用方不必解析嵌套 JSON 就能分流。
+  match out.get("exit_code") {
+    Some(@json.Json::Number(d, ..)) =>
+      if d > 1.0 {
+        return d.to_int()
+      } else {
+        match out.get("ok") {
+          Some(@json.Json::True) => 0
+          _ => 1
+        }
+      }
+    _ =>
+      match out.get("ok") {
+        Some(@json.Json::True) => 0
+        _ => 1
+      }
   }
 }
 
