@@ -4,6 +4,18 @@
 
 **版本双轨说明**：功能迭代版本（v0.1 → v237.0.0）与 mooncakes 包版本（0.x.y）并行演进；包版本随发布递增，workspace 十一个模块（6 原子子模块 + S16 的 `image.doc/media/commerce/pro` 场景包）版本与依赖钉随主包同步，S17 的两条绑定通道（`npm/package.json`、`bindings/dart/pubspec.yaml`）同号，全部由 `check_version.mjs` 22 项守门。
 
+## [0.1.46] - 2026-11-30
+
+### Changed
+
+- **`convert --best --max-bytes N` 超限时的行为**：原先走 `encode_best_limited` 直接 `raise Budget(LimitBytes)`，错误里只有一句 message，调用方**拿不到最小可达体积**。现在先 `encode_best` 拿到真实最小结果再自己判定：超限时不写任何文件，返回 `ok:false` + `code:"budget/limit_bytes"` + 可读诊断 `min_bytes` / `max_bytes` / `over_bytes` / `format` / `exit_code:2`。
+- **退出码语义统一到 `budget/*` 家族**：`run_main` 先看显式 `exit_code`、再按 `code` 前缀兜底——凡 `code` 以 `budget/` 开头一律返回 **2**（`1` 仍是其它失败，`0` 成功）。`--budget-strict` 的 `budget/unsatisfiable` 与这次的 `budget/limit_bytes` 走同一套规则，调用方不必逐个记。
+
+### Verified
+
+- 实测：`convert <png> out --best --max-bytes 10` → 最小体积远超 10 B，返回 `ok:false`、`code:"budget/limit_bytes"`，`run_main` 返回 2，且磁盘上不产生任何输出文件；`--max-bytes 1000000` 正常返回 0 并在结果里带 `max_bytes`。
+- 新增测试 `clicov: convert --best --max-bytes 超限走退出码 2`（失败态字段 / `run_main` 返回码 / 宽松上限对照三路）；imgcli 包 **245** 条测试全绿。
+
 ## [0.1.45] - 2026-11-30
 
 ### Added

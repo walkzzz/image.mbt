@@ -144,13 +144,16 @@ fn cmd_convert(flags : Flags) -> Out raise @types.ImageError {
       "--jpeg-progressive 与 --best 不能同时给：--best 自己选格式，progressive 只作用于 JPEG 输出",
     )
   }
+  // 体积上限不再走 `encode_best_limited` 那条 raise：超限时也要把「最小可达体积」
+  // 回给调用方（它得知道差多少才能决定降质量还是放弃），并且统一按 budget 家族返退出码 2。
+  let max_bytes = flags.int("max-bytes", 0).to_int64()
+  let mut over_bytes : Int64 = -1L
   let enc : @lib.EncodedImage = if best {
-    let max_bytes = flags.int("max-bytes", 0).to_int64()
-    if max_bytes > 0 {
-      @lib.encode_best_limited(img, quality, max_bytes)
-    } else {
-      @lib.encode_best(img, quality)
+    let e = @lib.encode_best(img, quality)
+    if max_bytes > 0L && e.bytes.length().to_int64() > max_bytes {
+      over_bytes = e.bytes.length().to_int64() - max_bytes
     }
+    e
   } else {
     let fmt = out_format(flags, dst, @types.ImageFormat::Png)
     if progressive && fmt != @types.ImageFormat::Jpeg {
@@ -182,6 +185,35 @@ fn cmd_convert(flags : Flags) -> Out raise @types.ImageError {
     }
     { format: fmt, bytes, }
   }
+  if over_bytes >= 0L {
+    let min_b = enc.bytes.length().to_int()
+    let out : Out = {
+      "ok": jbool(false),
+      "src": jstr(src),
+      "dst": jstr(dst),
+      "format": jstr(format_name(enc.format)),
+      "format_source": jstr("best"),
+      "width": jnum(img.width),
+      "height": jnum(img.height),
+      "channels": jnum(img.channels),
+      "bytes": jnum(min_b),
+      "min_bytes": jnum(min_b),
+      "max_bytes": jnum(max_bytes.to_int()),
+      "over_bytes": jnum(over_bytes.to_int()),
+      "dry_run": jbool(dry),
+      "wrote": jbool(false),
+      "to_stdout": jbool(false),
+      "code": jstr("budget/limit_bytes"),
+      "message": jstr(
+        "最小体积 \{min_b} 字节仍超过上限 \{max_bytes}：未写出任何文件",
+      ),
+      "hint": jstr(
+        "调高 --max-bytes、降 --quality 或先缩尺寸；确认装不下再放弃，别反复重试同一组参数",
+      ),
+      "exit_code": jnum(2),
+    }
+    return out
+  }
   let to_stdout = emit_bytes(dst, enc.bytes, dry)
   result({
     "src": jstr(src),
@@ -192,6 +224,7 @@ fn cmd_convert(flags : Flags) -> Out raise @types.ImageError {
     "height": jnum(img.height),
     "channels": jnum(img.channels),
     "bytes": jnum(enc.bytes.length().to_int()),
+    "max_bytes": jnum(max_bytes.to_int()),
     "dry_run": jbool(dry),
     "wrote": jbool(!dry),
     "to_stdout": jbool(to_stdout),

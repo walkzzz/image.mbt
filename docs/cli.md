@@ -82,7 +82,8 @@ Pages 的「给帧体积预算」滑杆走这条路径（wasm 导出 `img_budget
 
 ## 输出约定
 
-- 成功：`{"ok":true, ...}`；失败：`{"ok":false,"code":"...","message":"...","hint":"..."}`，退出码 1。
+- 成功：`{"ok":true, ...}`；失败：`{"ok":false,"code":"...","message":"...","hint":"..."}`。
+- 退出码：`0` 成功、`1` 其它失败、**`2` 预算类不可满足**（`code` 以 `budget/` 开头，如 `budget/limit_bytes`、`budget/unsatisfiable`）。脚本按退出码即可分流「参数/输入坏了」和「预算给不出来」。
 - 写盘类子命令统一带 `"dry_run"` / `"wrote"` / `"to_stdout"` 三个字段，脚本不必猜。
 - `help` / `version` 走人类可读文本（不走 JSON）。
 
@@ -113,7 +114,7 @@ imgtool convert photo.jpg out.webp --best --dry-run
 ## `convert --best`
 
 `--best` 调 S10 的 `encode_best`：对 PNG/JPEG/WebP/QOI 逐候选**实际编码**，取体积最小者。
-`--max-bytes N` 接 `encode_best_limited`，最小仍超限时返回 `budget/limit_bytes`。
+`--max-bytes N` 先跑 `encode_best` 拿到真实最小体积，再自己判定：超限时**不写任何文件**，返回 `ok:false` + `code:"budget/limit_bytes"` + 完整诊断（`min_bytes` 最小可达体积 / `max_bytes` 上限 / `over_bytes` 差多少 / 选中的 `format`），退出码 **2**。诊断带上最小体积是有意为之——调用方据此决定是降 `--quality`、缩尺寸还是放弃，而不是拿一个 raise 掉信息的错误反复盲试。
 
 - `--best` 与显式 `--format` **互斥**（避免"声称 PNG 又偷偷换格式"）。
 - `--max-bytes` 只能配 `--best`，否则报 `process/invalid_argument`。

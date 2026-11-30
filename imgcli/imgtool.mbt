@@ -940,12 +940,12 @@ fn cmd_previews(flags : Flags) -> Out raise @types.ImageError {
 
 ///|
 /// CLI 版本号（与 `moon.mod` 的 version 由 `scripts/check_version.mjs` 强制对齐）。
-pub let version : String = "0.1.45"
+pub let version : String = "0.1.46"
 
 ///|
 /// `imgtool help` / `--help` / `-h` 打印的人类可读用法（不输出 JSON）。
 pub fn help_text() -> String {
-  "imgtool \{version} — 图像命令行（结果走单行 JSON，错误也走 JSON 并以退出码 1 结束）\n\n" +
+  "imgtool \{version} — 图像命令行（结果走单行 JSON，错误也走 JSON；退出码 1，预算类不可满足 budget/* 为 2）\n\n" +
   "用法:\n" +
   "  imgtool info     <in>\n" +
   "  imgtool convert  <in> <out> [--format auto|png|jpeg|webp|bmp|qoi|pnm|tga|gif] [--quality 1-100]\n" +
@@ -1059,24 +1059,23 @@ fn run_main(args : Array[String]) -> Int32 {
   } else {
     println(line)
   }
-  // `--budget-strict` 预算不可满足时结果带 exit_code=2：区分「这个预算根本给不出帧」
-  // 和普通失败（1），调用方不必解析嵌套 JSON 就能分流。
-  match out.get("exit_code") {
-    Some(@json.Json::Number(d, ..)) =>
-      if d > 1.0 {
-        return d.to_int()
-      } else {
-        match out.get("ok") {
-          Some(@json.Json::True) => 0
-          _ => 1
-        }
-      }
+  // `--budget-strict` 预算装不下时结果带 exit_code=2；`budget/*` 家族的失败（含
+  // `--best --max-bytes` 压不到目标体积）也统一走 2，调用方按退出码即可分流
+  // 「预算类不可满足」与「其它失败（1）」。
+  let mut rc : Int32 = 1
+  match out.get("ok") {
+    Some(@json.Json::True) => rc = 0
     _ =>
-      match out.get("ok") {
-        Some(@json.Json::True) => 0
-        _ => 1
+      match out.get("code") {
+        Some(@json.Json::String(c)) => if c.has_prefix("budget/") { rc = 2 }
+        _ => ()
       }
   }
+  match out.get("exit_code") {
+    Some(@json.Json::Number(d, ..)) => if d > 1.0 { rc = d.to_int() }
+    _ => ()
+  }
+  rc
 }
 
 ///|

@@ -744,3 +744,29 @@ test "clicov: previews --budget-strict 预算不足走退出码 2" {
   ])
   assert_true(cli_ok(good))
 }
+
+///|
+/// `--best --max-bytes` 超限：不再 raise 掉体积信息，改为完整诊断 + 退出码 2。
+test "clicov: convert --best --max-bytes 超限走退出码 2" {
+  if !cli_fs_writable() {
+    return
+  }
+  let src = "_build_cli_cov_in3.png"
+  cli_write_png(src)
+  // 10 字节装不下任何格式的最小体积 → 必须报失败并给出最小可达体积
+  let over = cli_dispatch([
+    "convert", src, "_build", "--best", "--max-bytes", "10",
+  ])
+  assert_false(cli_ok(over))
+  assert_true(cli_has(over, "code"))
+  assert_true(cli_has(over, "min_bytes"))
+  assert_true(cli_has(over, "over_bytes"))
+  let rc = run_main(["convert", src, "_build", "--best", "--max-bytes", "10"])
+  assert_eq(rc, 2)
+  // 上限给足时正常通过，且结果里带 max_bytes 供对照
+  let fine = cli_dispatch([
+    "convert", src, "_build", "--best", "--max-bytes", "1000000", "--dry-run",
+  ])
+  assert_true(cli_ok(fine))
+  assert_true(cli_has(fine, "max_bytes"))
+}
