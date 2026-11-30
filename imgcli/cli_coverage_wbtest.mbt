@@ -770,3 +770,102 @@ test "clicov: convert --best --max-bytes 超限走退出码 2" {
   assert_true(cli_ok(fine))
   assert_true(cli_has(fine, "max_bytes"))
 }
+
+///|
+/// `resize --max-bytes` 超限：不写盘、给出诊断、退出码 2（且经 run() 真的传到进程）。
+test "clicov: resize --max-bytes 超限走退出码 2" {
+  if !cli_fs_writable() {
+    return
+  }
+  let src = "_build_cli_cov_in.png"
+  cli_write_png(src)
+  let args = [
+    "resize", src, "_build", "--width", "80", "--height", "60", "--max-bytes", "10",
+  ]
+  let over = cli_dispatch(args)
+  assert_false(cli_ok(over))
+  assert_true(cli_has(over, "min_bytes"))
+  assert_true(cli_has(over, "over_bytes"))
+  assert_eq(run_main(args), 2)
+  let fine = cli_dispatch([
+    "resize", src, "_build", "--width", "80", "--height", "60", "--max-bytes", "1000000",
+    "--dry-run",
+  ])
+  assert_true(cli_ok(fine))
+}
+
+///|
+/// `crop --max-bytes` 同一条闸门，确认不是只有 resize 接了。
+test "clicov: crop --max-bytes 超限走退出码 2" {
+  if !cli_fs_writable() {
+    return
+  }
+  let src = "_build_cli_cov_in.png"
+  cli_write_png(src)
+  let args = [
+    "crop", src, "_build", "--x", "0", "--y", "0", "--width", "3", "--height", "2",
+    "--max-bytes", "10",
+  ]
+  let over = cli_dispatch(args)
+  assert_false(cli_ok(over))
+  assert_true(cli_has(over, "code"))
+  assert_eq(run_main(args), 2)
+  assert_true(
+    cli_ok(
+      cli_dispatch([
+        "crop", src, "_build", "--x", "0", "--y", "0", "--width", "3", "--height",
+        "2", "--max-bytes", "1000000", "--dry-run",
+      ]),
+    ),
+  )
+}
+
+///|
+/// `filter --max-bytes`：滤镜输出通常更大，闸门要在落盘前拦。
+test "clicov: filter --max-bytes 超限走退出码 2" {
+  if !cli_fs_writable() {
+    return
+  }
+  let src = "_build_cli_cov_in.png"
+  cli_write_png(src)
+  let args = [
+    "filter", src, "_build", "--op", "box", "--radius", "2", "--max-bytes", "10",
+  ]
+  let over = cli_dispatch(args)
+  assert_false(cli_ok(over))
+  assert_true(cli_has(over, "over_bytes"))
+  assert_eq(run_main(args), 2)
+  assert_true(
+    cli_ok(
+      cli_dispatch([
+        "filter", src, "_build", "--op", "box", "--radius", "2", "--max-bytes", "1000000",
+        "--dry-run",
+      ]),
+    ),
+  )
+}
+
+///|
+/// `sanitize --max-bytes`：脱敏结果同样受体积闸门约束。
+test "clicov: sanitize --max-bytes 超限走退出码 2" {
+  if !cli_fs_writable() {
+    return
+  }
+  let src = "_build_cli_cov_in.png"
+  cli_write_png(src)
+  let args = [
+    "sanitize", src, "_build", "--policy", "strict", "--max-bytes", "10",
+  ]
+  let over = cli_dispatch(args)
+  assert_false(cli_ok(over))
+  assert_true(cli_has(over, "code"))
+  assert_eq(run_main(args), 2)
+  assert_true(
+    cli_ok(
+      cli_dispatch([
+        "sanitize", src, "_build", "--policy", "strict", "--max-bytes", "1000000",
+        "--dry-run",
+      ]),
+    ),
+  )
+}

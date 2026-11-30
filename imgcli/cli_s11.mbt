@@ -322,6 +322,10 @@ fn cmd_filter(flags : Flags) -> Out raise @types.ImageError {
   let quality = quality_of(flags)
   let data = encode_image(out, fmt, quality)
   let dry = flags.has("dry-run")
+  match budget_gate(src, dst, fmt, data, flags.int("max-bytes", 0), dry) {
+    Some(b) => return b
+    None => ()
+  }
   let to_stdout = emit_bytes(dst, data, dry)
   result({
     "src": jstr(src),

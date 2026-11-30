@@ -282,6 +282,10 @@ fn cmd_resize(flags : Flags) -> Out raise @types.ImageError {
   let quality = quality_of(flags)
   let data = encode_image(out, fmt, quality)
   let dry = flags.has("dry-run")
+  match budget_gate(src, dst, fmt, data, flags.int("max-bytes", 0), dry) {
+    Some(b) => return b
+    None => ()
+  }
   let to_stdout = emit_bytes(dst, data, dry)
   result({
     "src": jstr(src),
@@ -316,6 +320,10 @@ fn cmd_crop(flags : Flags) -> Out raise @types.ImageError {
   let quality = quality_of(flags)
   let data = encode_image(out, fmt, quality)
   let dry = flags.has("dry-run")
+  match budget_gate(src, dst, fmt, data, flags.int("max-bytes", 0), dry) {
+    Some(b) => return b
+    None => ()
+  }
   let to_stdout = emit_bytes(dst, data, dry)
   result({
     "src": jstr(src),
@@ -420,6 +428,11 @@ fn cmd_sanitize(flags : Flags) -> Out raise @types.ImageError {
   let quality = flags.int("quality", 90)
   let res = sanitize_image(img, policy, regions, block, blur, fmt, quality)
   let dry = flags.has("dry-run")
+  match
+    budget_gate(src, dst, res.format, res.bytes, flags.int("max-bytes", 0), dry) {
+    Some(b) => return b
+    None => ()
+  }
   let to_stdout = emit_bytes(dst, res.bytes, dry)
   let hits = metadata_hits(res.bytes)
   let mut hit_text = ""
@@ -939,8 +952,53 @@ fn cmd_previews(flags : Flags) -> Out raise @types.ImageError {
 }
 
 ///|
+/// 写盘前的体积预算闸门：`--max-bytes` 约束**输出体积**（解码内存预算走 `--mem-budget`，两者不混）。
+/// 超限时不写任何文件，返回带诊断的失败结果（`min_bytes` 真实体积 / `max_bytes` 上限 /
+/// `over_bytes` 差多少），并把 `exit_code` 置 2，由 `run_main` 统一映射退出码。
+/// 不超限返回 `None`，调用方照常写盘。
+fn budget_gate(
+  src : String,
+  dst : String,
+  fmt : @types.ImageFormat,
+  data : Bytes,
+  max_bytes : Int32,
+  dry : Bool,
+) -> Out? {
+  if max_bytes <= 0 {
+    return None
+  }
+  let n = data.length().to_int()
+  if n <= max_bytes {
+    return None
+  }
+  let over = n - max_bytes
+  let out : Out = {
+    "ok": jbool(false),
+    "src": jstr(src),
+    "dst": jstr(dst),
+    "format": jstr(format_name(fmt)),
+    "bytes": jnum(n),
+    "min_bytes": jnum(n),
+    "max_bytes": jnum(max_bytes),
+    "over_bytes": jnum(over),
+    "dry_run": jbool(dry),
+    "wrote": jbool(false),
+    "to_stdout": jbool(false),
+    "code": jstr("budget/limit_bytes"),
+    "message": jstr(
+      "输出体积 \{n} 字节超过 --max-bytes \{max_bytes}（差 \{over}）：未写出任何文件",
+    ),
+    "hint": jstr(
+      "调高 --max-bytes、降 --quality 或先缩尺寸；确认装不下再放弃，别反复重试同一组参数",
+    ),
+    "exit_code": jnum(2),
+  }
+  Some(out)
+}
+
+///|
 /// CLI 版本号（与 `moon.mod` 的 version 由 `scripts/check_version.mjs` 强制对齐）。
-pub let version : String = "0.1.46"
+pub let version : String = "0.1.47"
 
 ///|
 /// `imgtool help` / `--help` / `-h` 打印的人类可读用法（不输出 JSON）。
@@ -950,15 +1008,15 @@ pub fn help_text() -> String {
   "  imgtool info     <in>\n" +
   "  imgtool convert  <in> <out> [--format auto|png|jpeg|webp|bmp|qoi|pnm|tga|gif] [--quality 1-100]\n" +
   "                             [--best] [--max-bytes N] [--jpeg-progressive] [--jpeg-progressive-420] [--jpeg-progressive-10scan] [--dry-run]\n" +
-  "  imgtool resize   <in> <out> --width N --height N [--mode cover|contain] [--format ...] [--dry-run]\n" +
-  "  imgtool crop     <in> <out> --x N --y N --width N --height N [--format ...] [--dry-run]\n" +
+  "  imgtool resize   <in> <out> --width N --height N [--mode cover|contain] [--format ...] [--max-bytes N] [--dry-run]\n" +
+  "  imgtool crop     <in> <out> --x N --y N --width N --height N [--format ...] [--max-bytes N] [--dry-run]\n" +
   "  imgtool filter   <in> <out> --op box|gaussian|sharpen|median|bilateral|nlm\n" +
   "                             [--radius N] [--sigma F] [--amount F] [--ksize N]\n" +
   "                             [--sigma-color F] [--patch N] [--search N] [--h N]\n" +
-  "                             [--format ...] [--quality 1-100] [--dry-run]\n" +
+  "                             [--format ...] [--quality 1-100] [--max-bytes N] [--dry-run]\n" +
   "  imgtool analyze  <in>\n" +
   "  imgtool sanitize <in> <out> [--policy metadata|standard|strict] [--regions \"x,y,w,h;...\"]\n" +
-  "                             [--block N] [--blur N] [--format ...] [--quality 1-100] [--dry-run]\n" +
+  "                             [--block N] [--blur N] [--format ...] [--quality 1-100] [--max-bytes N] [--dry-run]\n" +
   "  imgtool previews <in.jpg> <out-dir> [--every N] [--first N] [--anim out.gif] [--frame-ms N] [--partial-percent N] [--partial-sweep] [--partial-scan K] [--partial-plan] [--budget KB] [--budget-strict] [--dry-run]\n" +
   "                             （progressive JPEG 逐扫描帧落成 scan_01.png…；--first N 解到第 N 条即停，--anim 合成循环 GIF，\n" +
   "                               --partial-percent N 只喂前 N% 字节做半扫描暂停出图 partial_<N>pct.png，\n" +
@@ -1087,7 +1145,8 @@ pub fn run() -> Unit {
     args.push(argv[i])
     i += 1
   }
-  if run_main(args) != 0 {
-    @env.exit(1)
+  let rc = run_main(args)
+  if rc != 0 {
+    @env.exit(rc)
   }
 }

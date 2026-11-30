@@ -1,7 +1,7 @@
 # 发布与分发
 
 > 本页只讲**怎么把 `walkzzz/image.*` 发到 mooncakes 让下游 `moon add` 能用**，以及 `moon publish --dry-run` 到底在校验什么。
-> 当前状态：**已发布 0.1.46**（2026-11-30，十一个模块齐发，`publish.ps1` 逐环 `moon update` 后全部 200 OK，registry 复核 11 包均 0.1.46）。本轮把 `convert --best --max-bytes N` 超限从「raise 掉一行错误」改成「不写文件 + 完整诊断（`min_bytes` / `max_bytes` / `over_bytes` / `format`）+ 退出码 2」，并让 `run_main` 对 `budget/*` 家族统一返回 2（`--budget-strict` 的 `budget/unsatisfiable` 与 `budget/limit_bytes` 同一套规则）。全量复测 7,469 测试、覆盖率 39,766/44,151 = 90.07%。下游验收见文末。
+> 当前状态：**已发行 0.1.47**（2026-11-30，十一个模块齐发，`publish.ps1` 逐环 `moon update` 后全部 200 OK，registry 复核 11 包均 0.1.47）。本轮把体积预算轴铺到全部写盘命令：`resize` / `crop` / `filter` / `sanitize` 接 `--max-bytes N`——超限不写文件、返回 `budget/limit_bytes` + `min_bytes` / `max_bytes` / `over_bytes`、退出码 2；同时修掉 `run()` 把任何非零都压成 1 的老问题（0.1.45 / 0.1.46 的「退出码 2」此前只在库层成立，真实进程仍退 1）。全量复测 7,473 测试、覆盖率 39,803 / 44,188 = 90.08%。下游验收见文末。
 
 ## 一、十一个模块与发布顺序
 

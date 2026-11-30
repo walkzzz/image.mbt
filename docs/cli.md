@@ -16,11 +16,11 @@ moon build --release cmd/imgtool
 |---|---|---|
 | `info` | 读头部（不整图解码） | `<in>` |
 | `convert` | 任意可写格式互转（`decode`/`encode` 为别名） | `--format` `--quality` `--best` `--max-bytes` `--jpeg-progressive` `--jpeg-progressive-420` `--jpeg-progressive-10scan` |
-| `resize` | 等比覆盖 / 包含缩放 | `--width` `--height` `--mode cover\|contain` |
-| `crop` | 裁剪，越界直接拒绝 | `--x` `--y` `--width` `--height` |
-| `filter` | 六种滤波/锐化/去噪 | `--op` `--radius` `--sigma` `--amount` `--ksize` `--sigma-color` `--patch` `--search` `--h` |
+| `resize` | 等比覆盖 / 包含缩放 | `--width` `--height` `--mode cover\|contain` `--max-bytes` |
+| `crop` | 裁剪，越界直接拒绝 | `--x` `--y` `--width` `--height` `--max-bytes` |
+| `filter` | 六种滤波/锐化/去噪 | `--op` `--radius` `--sigma` `--amount` `--ksize` `--sigma-color` `--patch` `--search` `--h` `--max-bytes` |
 | `analyze` | 尺寸/通道/均值/极值/标准差 | `<in>` |
-| `sanitize` | 三档脱敏（剥元数据/区域打码/整图模糊） | `--policy` `--regions` `--block` `--blur` |
+| `sanitize` | 三档脱敏（剥元数据/区域打码/整图模糊） | `--policy` `--regions` `--block` `--blur` `--max-bytes` |
 | `bench` | decode / encode / resize 的每轮均值（微秒） | `--iters` `--formats` `--width` `--height` |
 | `previews` | progressive JPEG 逐扫描帧落成 `scan_01.png`…（末帧即完整解码），可早停、可合成循环 GIF、可半扫描暂停出图（单档 / 五档扫掠 / 按扫描号停 / 按体积预算反解） | `--every` `--first` `--anim` `--frame-ms` `--partial-percent` `--partial-sweep` `--partial-scan` `--partial-plan` `--budget` `--budget-strict` |
 
@@ -83,6 +83,17 @@ Pages 的「给帧体积预算」滑杆走这条路径（wasm 导出 `img_budget
 ## 输出约定
 
 - 成功：`{"ok":true, ...}`；失败：`{"ok":false,"code":"...","message":"...","hint":"..."}`。
+### 体积上限（`--max-bytes`）的三种用法
+
+| 命令 | 语义 |
+| --- | --- |
+| `convert --best --max-bytes N` | 在 png/jpeg/webp/qoi/bmp 里挑**最小**的那个；连最小的都超 N 就失败 |
+| `resize` / `crop` / `filter` / `sanitize ... --max-bytes N` | 只约束**自己这一遍的输出体积**（格式由 `--format`/扩展名决定，不参与格式选优） |
+| `previews --budget KB --budget-strict` | 反解 progressive JPEG 能解到的最深扫描号 |
+
+三条路径共用同一套失败合同：不写任何文件、`code:"budget/limit_bytes"`（`previews` 为 `budget/unsatisfiable`）、带 `min_bytes` / `max_bytes` / `over_bytes`、退出码 **2**。
+`--max-bytes` 与解码侧预算 `--mem-budget` / `--max-pixels` 互不干扰：前者管输出字节，后者管读入时吃多少内存。
+
 - 退出码：`0` 成功、`1` 其它失败、**`2` 预算类不可满足**（`code` 以 `budget/` 开头，如 `budget/limit_bytes`、`budget/unsatisfiable`）。脚本按退出码即可分流「参数/输入坏了」和「预算给不出来」。
 - 写盘类子命令统一带 `"dry_run"` / `"wrote"` / `"to_stdout"` 三个字段，脚本不必猜。
 - `help` / `version` 走人类可读文本（不走 JSON）。

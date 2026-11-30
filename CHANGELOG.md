@@ -4,6 +4,28 @@
 
 **版本双轨说明**：功能迭代版本（v0.1 → v237.0.0）与 mooncakes 包版本（0.x.y）并行演进；包版本随发布递增，workspace 十一个模块（6 原子子模块 + S16 的 `image.doc/media/commerce/pro` 场景包）版本与依赖钉随主包同步，S17 的两条绑定通道（`npm/package.json`、`bindings/dart/pubspec.yaml`）同号，全部由 `check_version.mjs` 22 项守门。
 
+## [0.1.47] — 2026-11-30
+
+### Added
+
+- `resize` / `crop` / `filter` / `sanitize` 接 `--max-bytes N`：输出体积超限时**不写任何文件**，
+  返回 `budget/limit_bytes` + `min_bytes` / `max_bytes` / `over_bytes`，退出码 2。
+  与 `convert --best --max-bytes`、`previews --budget-strict` 共用一套预算失败合同。
+- 新增 `budget_gate()`：写盘前的单点体积闸门，四条命令共用，诊断字段一致。
+
+### Changed
+
+- `run()` 改为透传 `run_main` 的返回码。此前任何非零都被压成 `@env.exit(1)`，
+  0.1.45 / 0.1.46 的「预算类退出码 2」只在库层与测试里成立、真实进程仍退 1；现在 shell 拿到的是 2。
+- `help` 中四条命令的用法行补 `[--max-bytes N]`；`docs/cli.md` 增加「体积上限的三种用法」对照表。
+
+### Verified
+
+- 实测 g25 640×400：`resize 320×200 --max-bytes 1000` → 67,820 B 超限、`exit_code:2`、进程退出码 **2**、目录里无新文件；
+  `crop`（37,640 B）/ `sanitize --policy strict`（34,271 B）同为 2；不设上限时退出码 0。
+- 测试 7,473（imgcli 249 条，新增 4 条闸门用例，覆盖 Shape 与放行两侧）。
+
+
 ## [0.1.46] - 2026-11-30
 
 ### Changed
