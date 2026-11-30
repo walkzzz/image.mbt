@@ -311,9 +311,10 @@ test "clicov: 端到端 info / analyze / convert" {
   // --best 与 --format 冲突
   let e1 = cli_dispatch(["convert", path, "x.png", "--best", "--format", "png"])
   assert_true(!cli_ok(e1))
-  // --max-bytes 缺 --best
+  // --max-bytes 不再要求 --best：显式格式同样受体积上限约束，10 字节必然超限
   let e2 = cli_dispatch(["convert", path, "x.png", "--max-bytes", "10"])
   assert_true(!cli_ok(e2))
+  assert_true(cli_has(e2, "over_bytes"))
   // quality 越界
   let e3 = cli_dispatch(["convert", path, "x.png", "--quality", "0"])
   assert_true(!cli_ok(e3))
@@ -865,6 +866,29 @@ test "clicov: sanitize --max-bytes 超限走退出码 2" {
       cli_dispatch([
         "sanitize", src, "_build", "--policy", "strict", "--max-bytes", "1000000",
         "--dry-run",
+      ]),
+    ),
+  )
+}
+
+///|
+/// `convert --max-bytes` 不配 `--best` 时也生效：显式格式编码后判体积，超限不写盘、退出码 2。
+test "clicov: convert 显式格式 --max-bytes 超限走退出码 2" {
+  if !cli_fs_writable() {
+    return
+  }
+  let src = "_build_cli_cov_in.png"
+  cli_write_png(src)
+  let args = ["convert", src, "_build", "--format", "png", "--max-bytes", "10"]
+  let over = cli_dispatch(args)
+  assert_false(cli_ok(over))
+  assert_true(cli_has(over, "min_bytes"))
+  assert_true(cli_has(over, "over_bytes"))
+  assert_eq(run_main(args), 2)
+  assert_true(
+    cli_ok(
+      cli_dispatch([
+        "convert", src, "_build", "--format", "png", "--max-bytes", "1000000", "--dry-run",
       ]),
     ),
   )

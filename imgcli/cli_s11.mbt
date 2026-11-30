@@ -117,12 +117,6 @@ fn cmd_convert(flags : Flags) -> Out raise @types.ImageError {
       "--best 与 --format 不能同时给：--best 自己选最小体积的格式",
     )
   }
-  if !best && flags.has("max-bytes") {
-    raise @types.ImageError::Process(
-      @types.ErrorCode::InvalidArgument,
-      "--max-bytes 需要配合 --best 使用（它约束的是选格式后的体积上限）",
-    )
-  }
   let progressive = flags.has("jpeg-progressive")
   let subsample420 = flags.has("jpeg-progressive-420")
   let tenscan = flags.has("jpeg-progressive-10scan")
@@ -183,6 +177,9 @@ fn cmd_convert(flags : Flags) -> Out raise @types.ImageError {
     } else {
       encode_image(img, fmt, quality)
     }
+    if max_bytes > 0L && bytes.length().to_int64() > max_bytes {
+      over_bytes = bytes.length().to_int64() - max_bytes
+    }
     { format: fmt, bytes, }
   }
   if over_bytes >= 0L {
@@ -192,7 +189,7 @@ fn cmd_convert(flags : Flags) -> Out raise @types.ImageError {
       "src": jstr(src),
       "dst": jstr(dst),
       "format": jstr(format_name(enc.format)),
-      "format_source": jstr("best"),
+      "format_source": jstr(if best { "best" } else { "explicit" }),
       "width": jnum(img.width),
       "height": jnum(img.height),
       "channels": jnum(img.channels),
@@ -205,7 +202,11 @@ fn cmd_convert(flags : Flags) -> Out raise @types.ImageError {
       "to_stdout": jbool(false),
       "code": jstr("budget/limit_bytes"),
       "message": jstr(
-        "最小体积 \{min_b} 字节仍超过上限 \{max_bytes}：未写出任何文件",
+        if best {
+          "最小体积 \{min_b} 字节仍超过上限 \{max_bytes}：未写出任何文件"
+        } else {
+          "输出体积 \{min_b} 字节超过 --max-bytes \{max_bytes}（差 \{over_bytes}）：未写出任何文件"
+        },
       ),
       "hint": jstr(
         "调高 --max-bytes、降 --quality 或先缩尺寸；确认装不下再放弃，别反复重试同一组参数",

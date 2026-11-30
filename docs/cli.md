@@ -87,7 +87,7 @@ Pages 的「给帧体积预算」滑杆走这条路径（wasm 导出 `img_budget
 
 | 命令 | 语义 |
 | --- | --- |
-| `convert --best --max-bytes N` | 在 png/jpeg/webp/qoi/bmp 里挑**最小**的那个；连最小的都超 N 就失败 |
+| `convert --max-bytes N` | 不配 `--best`：按 `--format`/扩展名编码，超限即失败；配 `--best`：在 png/jpeg/webp/qoi/bmp 里挑**最小**，连最小的都超 N 才失败 |
 | `resize` / `crop` / `filter` / `sanitize ... --max-bytes N` | 只约束**自己这一遍的输出体积**（格式由 `--format`/扩展名决定，不参与格式选优） |
 | `previews --budget KB --budget-strict` | 反解 progressive JPEG 能解到的最深扫描号 |
 
@@ -128,7 +128,7 @@ imgtool convert photo.jpg out.webp --best --dry-run
 `--max-bytes N` 先跑 `encode_best` 拿到真实最小体积，再自己判定：超限时**不写任何文件**，返回 `ok:false` + `code:"budget/limit_bytes"` + 完整诊断（`min_bytes` 最小可达体积 / `max_bytes` 上限 / `over_bytes` 差多少 / 选中的 `format`），退出码 **2**。诊断带上最小体积是有意为之——调用方据此决定是降 `--quality`、缩尺寸还是放弃，而不是拿一个 raise 掉信息的错误反复盲试。
 
 - `--best` 与显式 `--format` **互斥**（避免"声称 PNG 又偷偷换格式"）。
-- `--max-bytes` 只能配 `--best`，否则报 `process/invalid_argument`。
+- `--max-bytes` 可以单独给（不再是「只能配 `--best`」）：不配 `--best` 时约束当前 `--format`/扩展名的输出体积，配 `--best` 时约束格式选优后的最小体积。
 
 实测（320×240 三色块 PNG，2,386 B）：`--best` 得 WebP **404 B**。
 

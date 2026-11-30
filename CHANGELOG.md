@@ -4,6 +4,21 @@
 
 **版本双轨说明**：功能迭代版本（v0.1 → v237.0.0）与 mooncakes 包版本（0.x.y）并行演进；包版本随发布递增，workspace 十一个模块（6 原子子模块 + S16 的 `image.doc/media/commerce/pro` 场景包）版本与依赖钉随主包同步，S17 的两条绑定通道（`npm/package.json`、`bindings/dart/pubspec.yaml`）同号，全部由 `check_version.mjs` 22 项守门。
 
+## [0.1.48] — 2026-11-30
+
+### Changed
+
+- `convert --max-bytes N` 不再要求 `--best`：不配 `--best` 时按 `--format` / 扩展名编码后判体积，
+  超限不写文件、返回 `budget/limit_bytes` + `min_bytes` / `max_bytes` / `over_bytes` / `format_source:"explicit"`、退出码 2。
+  配 `--best` 时行为不变（五格式取最小，`message` 仍是「最小体积 …」）。
+- 至此 `convert` / `resize` / `crop` / `filter` / `sanitize` / `previews` 六条写盘或出帧路径全部带预算轴。
+
+### Verified
+
+- 实测 g25 640×400：`convert --quality 90 --max-bytes 1000` → 20,481 B 超限、`format_source:"explicit"`、进程退出码 2、无文件写出；
+  `--max-bytes 30000` → `ok:true`、退出码 0；`--best --max-bytes 20000` 仍报「最小体积 20481 仍超过上限」。
+- 测试 7,474（imgcli 250 条）。
+
 ## [0.1.47] — 2026-11-30
 
 ### Added

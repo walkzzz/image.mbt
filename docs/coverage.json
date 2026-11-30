@@ -1,7 +1,7 @@
 {
-  "covered": 39803,
-  "total": 44188,
+  "covered": 39810,
+  "total": 44195,
   "percent": 90.08,
   "threshold": 90,
-  "note": "0.1.47: budget_gate 与四条命令的闸门分支，新增行全部被 clicov 用例覆盖。"
+  "note": "0.1.48: convert 显式格式的预算分支（explicit-gate + 分情况 message）由 clicov 用例覆盖。"
 }
