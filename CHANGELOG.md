@@ -4,6 +4,28 @@
 
 **版本双轨说明**：功能迭代版本（v0.1 → v237.0.0）与 mooncakes 包版本（0.x.y）并行演进；包版本随发布递增，workspace 十一个模块（6 原子子模块 + S16 的 `image.doc/media/commerce/pro` 场景包）版本与依赖钉随主包同步，S17 的两条绑定通道（`npm/package.json`、`bindings/dart/pubspec.yaml`）同号，全部由 `check_version.mjs` 22 项守门。
 
+## [0.1.50] — 2026-11-30
+
+### Added
+
+- `previews --max-bytes N`：把预览帧的体积预算从 KB 换成字节，与 `convert` / `resize` / `crop` / `filter` / `sanitize` 用同一个单位、同一套失败合同。
+- `previews --partial-plan --max-bytes N` 合并成一趟：`plan` 每档多一个 `fit` 布尔，顶层 `budget` 变 `plan_derived:true` + `budget_axis:"bytes"`，
+  `scan_no` 直接是装得下的最深档。挑档不再需要为同一张图把整条解码链跑第二遍。
+- 最浅档都装不下时返回 `budget/unsatisfiable` + `min_bytes`（最浅帧体积）/ `max_bytes` / `exit_code:2`，不需要 `--budget-strict` 就按硬轴处理。
+
+### Changed
+
+- `--budget`（KB）与 `--max-bytes`（字节）同时给会被拒（`process/invalid_argument`，退出 1）：两者描同一条预算轴，不静默取舍。
+- `budget_probe` 拆成按字节的 `budget_probe_bytes` + KB 包装，`budget_kb` 在字节轴上置 0，避免整除残值被误读成用户真给了 KB。
+
+### Verified
+
+- 实测 g25 640×400：`--partial-plan --max-bytes 100000` 一趟得 K=9 / 97,227 B / 余量 2,773 B（K=10 的 145,683 B 标 `fit:false`）。
+- `--partial-plan --max-bytes 20000` → 全档 `fit:false`、`min_bytes:33443`、退出码 2，不写盘。
+- 不带 `--partial-plan` 时 `--max-bytes 100000` 仍单独反解并落 `partial_budget_9.png`。
+- `--budget 120`（KB 旧路径）行为不变：K=9 / 97,227 B。
+- 测试 7,479（imgcli 251 条）。
+
 ## [0.1.49] — 2026-11-30
 
 ### Added

@@ -937,3 +937,54 @@ test "clicov: convert --max-bytes-solve 地板装不下走 budget/unsatisfiable"
     ),
   )
 }
+
+///|
+/// `previews --partial-plan --max-bytes N`：一趟遍历既出代价表又出挑档结论（plan_derived）。
+test "clicov: previews --partial-plan --max-bytes 一次出表并挑档" {
+  if !cli_fs_writable() {
+    return
+  }
+  let args = [
+    "previews", "benchmarks/golden/g25_jpeg_progressive_640x400.jpg", "_build", "--partial-plan",
+    "--max-bytes", "100000", "--dry-run",
+  ]
+  let out = cli_dispatch(args)
+  assert_true(cli_ok(out))
+  assert_true(cli_has(out, "budget"))
+  // plan_derived 与 fit 在 budget 子对象里，cli_has 只看顶层键，这里按序列化文本核对
+  let txt = @json.Json::object(out).stringify()
+  assert_true(txt.contains("plan_derived"))
+  assert_true(txt.contains("budget_axis"))
+  assert_eq(run_main(args), 0)
+}
+
+///|
+/// 预算连最浅一档都装不下：不给 scan_no=0 的假答案，直接 budget/unsatisfiable + 退出码 2。
+test "clicov: previews --partial-plan 预算装不下最浅帧" {
+  if !cli_fs_writable() {
+    return
+  }
+  let args = [
+    "previews", "benchmarks/golden/g25_jpeg_progressive_640x400.jpg", "_build", "--partial-plan",
+    "--max-bytes", "20000", "--dry-run",
+  ]
+  let out = cli_dispatch(args)
+  assert_false(cli_ok(out))
+  assert_true(cli_has(out, "min_bytes"))
+  assert_eq(run_main(args), 2)
+}
+
+///|
+/// 两种预算单位混给会被拒（KB 与字节描同一条轴），而不是静默挑一个。
+test "clicov: previews --budget 与 --max-bytes 互斥" {
+  if !cli_fs_writable() {
+    return
+  }
+  let args = [
+    "previews", "benchmarks/golden/g25_jpeg_progressive_640x400.jpg", "_build", "--budget",
+    "120", "--max-bytes", "100000", "--dry-run",
+  ]
+  let out = cli_dispatch(args)
+  assert_false(cli_ok(out))
+  assert_eq(run_main(args), 1)
+}

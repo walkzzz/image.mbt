@@ -1,6 +1,6 @@
 name = "walkzzz/image.commerce"
 
-version = "0.1.49"
+version = "0.1.50"
 
 license = "MIT"
 
@@ -13,9 +13,9 @@ readme = "README.md"
 preferred_target = "native"
 
 import {
-  "walkzzz/image.core@0.1.49",
-  "walkzzz/image.codec@0.1.49",
-  "walkzzz/image.process@0.1.49",
-  "walkzzz/image.domain@0.1.49",
-  "walkzzz/image.photography@0.1.49",
+  "walkzzz/image.core@0.1.50",
+  "walkzzz/image.codec@0.1.50",
+  "walkzzz/image.process@0.1.50",
+  "walkzzz/image.domain@0.1.50",
+  "walkzzz/image.photography@0.1.50",
 }

@@ -630,7 +630,10 @@ fn partial_scan_probe(
 /// 停点代价表：一次 open 逐条推进，记录「解完前 K 条扫描需要多少字节 / 出多大 PNG」
 ///
 /// 一次遍历就把全部 K 档算完（每档只多解一条扫描），比循环调 K 次 CLI 便宜得多。
-fn partial_plan(input : Bytes) -> Array[@json.Json] raise @types.ImageError {
+fn partial_plan(
+  input : Bytes,
+  budget_bytes : Int32,
+) -> (Array[@json.Json], Int32, Int32, Int32) raise @types.ImageError {
   let items : Array[@json.Json] = []
   let part = @codec.jpeg_progressive_partial_open(input) catch {
     e => raise @types.image_error_from_load(e)
@@ -638,6 +641,11 @@ fn partial_plan(input : Bytes) -> Array[@json.Json] raise @types.ImageError {
   let total = @codec.jpeg_progressive_partial_scan_count(part)
   @codec.jpeg_progressive_partial_feed(part, input.length())
   let total_bytes = input.length().to_int()
+  // pick 的三种含义：-1 这条调用没给预算；0 给了预算但一档都装不下；>0 装得下的最深停点。
+  // pick_png / pick_used 在不可满足时回落成 K=1 的值，让调用方能直接报「最小成型帧有多大」。
+  let mut pick : Int32 = if budget_bytes > 0 { 0 } else { -1 }
+  let mut pick_png : Int32 = 0
+  let mut pick_used : Int32 = 0
   for k in 1..<(total + 1) {
     let adv = @codec.jpeg_progressive_partial_advance_to_scan(part, k) catch {
       e => raise @types.image_error_from_load(e)
@@ -648,16 +656,27 @@ fn partial_plan(input : Bytes) -> Array[@json.Json] raise @types.ImageError {
       @types.ImageFormat::Png,
       0,
     )
+    let n = png.length().to_int()
+    if k == 1 {
+      pick_png = n
+      pick_used = used
+    }
+    if budget_bytes > 0 && n <= budget_bytes {
+      pick = k
+      pick_png = n
+      pick_used = used
+    }
     let item : Out = {
       "scan": jnum(k),
       "bytes_used": jnum(used),
-      "png_bytes": jnum(png.length().to_int()),
+      "png_bytes": jnum(n),
       "jpeg_total": jnum(total_bytes),
       "scan_complete": jbool(adv.scan_complete),
+      "fit": jbool(budget_bytes <= 0 || n <= budget_bytes),
     }
     items.push(@json.Json::object(item))
   }
-  items
+  (items, pick, pick_png, pick_used)
 }
 
 ///|
@@ -666,9 +685,9 @@ fn partial_plan(input : Bytes) -> Array[@json.Json] raise @types.ImageError {
 /// 与 `partial_plan` 是同一条链的上下游：plan 正向回答「停在 K 要多少字节、帧多大」，
 /// 这条反向回答「我有 N KB 的预算，能解到第几条扫描」。循环里只比较整数体积定 K，
 /// 选定后重开一次取出该档帧落盘（重开成本只是头部解析 + 推进到 K）。
-fn budget_probe(
+fn budget_probe_bytes(
   input : Bytes,
-  budget_kb : Int32,
+  budget_bytes : Int32,
   dir : String,
   dry : Bool,
 ) -> Out raise @types.ImageError {
@@ -677,7 +696,6 @@ fn budget_probe(
   }
   let total = @codec.jpeg_progressive_partial_scan_count(part)
   @codec.jpeg_progressive_partial_feed(part, input.length())
-  let budget_bytes = (budget_kb * 1024).to_int()
   let mut pick = 1
   let mut pick_png = 0
   for k in 1..<(total + 1) {
@@ -724,7 +742,7 @@ fn budget_probe(
     write_bytes(path, png)
   }
   let out : Out = {
-    "budget_kb": jnum(budget_kb),
+    "budget_kb": jnum(budget_bytes / 1024),
     "budget_bytes": jnum(budget_bytes),
     "scan_no": jnum(pick),
     "total_scans": jnum(total),
@@ -736,6 +754,17 @@ fn budget_probe(
     "wrote": jbool(!dry),
   }
   out
+}
+
+///|
+/// `--budget KB` 的旧入口：KB 是字节轴的粗单位，换算后交给 `budget_probe_bytes`。
+fn budget_probe(
+  input : Bytes,
+  budget_kb : Int32,
+  dir : String,
+  dry : Bool,
+) -> Out raise @types.ImageError {
+  budget_probe_bytes(input, budget_kb * 1024, dir, dry)
 }
 
 ///|
@@ -762,7 +791,21 @@ fn cmd_previews(flags : Flags) -> Out raise @types.ImageError {
   let sweep = flags.has("partial-sweep")
   let plan = flags.has("partial-plan")
   let budget = flags.int("budget", 0)
+  let max_bytes = flags.int("max-bytes", 0)
   let dry = flags.has("dry-run")
+  // 同一条预算轴的两种单位，混着给会让「到底按哪个算」变成猜谜
+  if budget > 0 && max_bytes > 0 {
+    return {
+      "ok": jbool(false),
+      "code": jstr("process/invalid_argument"),
+      "message": jstr(
+        "--budget（KB）与 --max-bytes（字节）描同一条预算轴，只能给一个。",
+      ),
+      "hint": jstr(
+        "用 --max-bytes N 更精确；--budget KB 是旧写法，保留只为兼容。",
+      ),
+    }
+  }
   let input = src_bytes(src)
   let stream = @codec.jpeg_progressive_stream_open(input) catch {
     e => raise @types.image_error_from_load(e)
@@ -776,7 +819,12 @@ fn cmd_previews(flags : Flags) -> Out raise @types.ImageError {
   let mut stopped_early = false
   // 只要半扫描结果时不跑完整逐扫描循环：`--partial-percent` 与 `--first` 同时给才两者都做
   let skip_full = (
-      partial_pct > 0 || sweep || partial_scan > 0 || plan || budget > 0
+      partial_pct > 0 ||
+      sweep ||
+      partial_scan > 0 ||
+      plan ||
+      budget > 0 ||
+      max_bytes > 0
     ) &&
     first == 0
   if !skip_full {
@@ -881,11 +929,26 @@ fn cmd_previews(flags : Flags) -> Out raise @types.ImageError {
     partial_scan_entry = partial_scan_probe(input, partial_scan, dir, dry)
   }
   // 停点代价表：K=1..总扫描数 的字节位置与 PNG 体积（一次遍历算完，不落盘）
+  // 给了预算就在同一趟遍历里顺手挑出「装得下的最深停点」，不必为同一个问题把链解第二遍。
   let mut plan_items : Array[@json.Json] = []
-  if plan {
-    plan_items = partial_plan(input)
+  let mut plan_pick : Int32 = -1
+  let mut plan_pick_png : Int32 = 0
+  let mut plan_pick_used : Int32 = 0
+  let plan_budget = if max_bytes > 0 {
+    max_bytes
+  } else if budget > 0 {
+    budget * 1024
+  } else {
+    0
   }
-  // 预算反解：给成型帧的 KB 上限，反推最深的可用停点 K
+  if plan {
+    let (items2, pk, pk_png, pk_used) = partial_plan(input, plan_budget)
+    plan_items = items2
+    plan_pick = pk
+    plan_pick_png = pk_png
+    plan_pick_used = pk_used
+  }
+  // 预算反解：给成型帧的上限，反推最深的可用停点 K
   let mut budget_entry : Out = {
     "budget_kb": jnum(0),
     "budget_bytes": jnum(0),
@@ -895,11 +958,36 @@ fn cmd_previews(flags : Flags) -> Out raise @types.ImageError {
     "png_bytes": jnum(0),
     "headroom_bytes": jnum(0),
     "fit": jbool(false),
+    "budget_axis": jstr(""),
+    "plan_derived": jbool(false),
     "path": jstr(""),
     "wrote": jbool(false),
   }
-  if budget > 0 {
+  if max_bytes > 0 && plan {
+    // plan 已经把每档都算完，直接取结论：省掉第二趟解码
+    let fit = plan_pick > 0
+    budget_entry = {
+      "budget_kb": jnum(0),
+      "budget_bytes": jnum(max_bytes),
+      "scan_no": jnum(plan_pick),
+      "total_scans": jnum(plan_items.length()),
+      "bytes_used": jnum(plan_pick_used),
+      "png_bytes": jnum(plan_pick_png),
+      "headroom_bytes": jnum(if fit { max_bytes - plan_pick_png } else { 0 }),
+      "fit": jbool(fit),
+      "budget_axis": jstr("bytes"),
+      "plan_derived": jbool(true),
+      "path": jstr(""),
+      "wrote": jbool(false),
+    }
+  } else if max_bytes > 0 {
+    budget_entry = budget_probe_bytes(input, max_bytes, dir, dry)
+    budget_entry["budget_axis"] = jstr("bytes")
+    // 走字节轴时 budget_kb 只是整除残值，留着会让调用方误读成「用户给了 97KB」
+    budget_entry["budget_kb"] = jnum(0)
+  } else if budget > 0 {
     budget_entry = budget_probe(input, budget, dir, dry)
+    budget_entry["budget_axis"] = jstr("kb")
   }
   // 严格预算：预算不可满足时不静默退回 K=1，而是把结果标成失败并给退出码 2，
   // 让调用方（脚本 / agent）不必解析 JSON 就能判断「这个预算根本给不出帧」。
@@ -908,7 +996,12 @@ fn cmd_previews(flags : Flags) -> Out raise @types.ImageError {
     Some(@json.Json::True) => true
     _ => false
   }
-  let budget_unsat = strict && budget > 0 && !budget_fit
+  // `--max-bytes` 是硬字节轴，天然按严格语义走；`--budget KB` 只有显式 `--budget-strict` 才严格。
+  let budget_unsat = if max_bytes > 0 {
+    !budget_fit
+  } else {
+    strict && budget > 0 && !budget_fit
+  }
   // 扫掠：固定五档各出一张，用来看「字节进度 → 图像质量」的曲线
   let sweep_items : Array[@json.Json] = []
   if sweep {
@@ -940,12 +1033,24 @@ fn cmd_previews(flags : Flags) -> Out raise @types.ImageError {
   if budget_unsat {
     out["ok"] = jbool(false)
     out["code"] = jstr("budget/unsatisfiable")
-    out["message"] = jstr(
-      "预算 \{budget} KB 连最短的一条扫描都装不下：这张图的最小成型帧已超过该上限。",
-    )
-    out["hint"] = jstr(
-      "把 --budget 调大（先跑 --partial-plan 看每档帧体积），或去掉 --budget-strict 只取 K=1 参考帧。",
-    )
+    if max_bytes > 0 {
+      // 报「最浅那一档就有多大」：调用方据此决定是抬上限还是改尺寸
+      out["min_bytes"] = jnum(plan_pick_png)
+      out["max_bytes"] = jnum(max_bytes)
+      out["message"] = jstr(
+        "最浅成型帧 \{plan_pick_png} 字节仍超过 --max-bytes \{max_bytes}：这条预算给不出任何可显示帧",
+      )
+      out["hint"] = jstr(
+        "抬 --max-bytes 到最浅帧之上（先跑 --partial-plan 看每档 png_bytes），或改用 --partial-percent 按字节停。",
+      )
+    } else {
+      out["message"] = jstr(
+        "预算 \{budget} KB 连最短的一条扫描都装不下：这张图的最小成型帧已超过该上限。",
+      )
+      out["hint"] = jstr(
+        "把 --budget 调大（先跑 --partial-plan 看每档帧体积），或去掉 --budget-strict 只取 K=1 参考帧。",
+      )
+    }
     out["exit_code"] = jnum(2)
   }
   out
@@ -998,7 +1103,7 @@ fn budget_gate(
 
 ///|
 /// CLI 版本号（与 `moon.mod` 的 version 由 `scripts/check_version.mjs` 强制对齐）。
-pub let version : String = "0.1.49"
+pub let version : String = "0.1.50"
 
 ///|
 /// `imgtool help` / `--help` / `-h` 打印的人类可读用法（不输出 JSON）。
@@ -1017,13 +1122,16 @@ pub fn help_text() -> String {
   "  imgtool analyze  <in>\n" +
   "  imgtool sanitize <in> <out> [--policy metadata|standard|strict] [--regions \"x,y,w,h;...\"]\n" +
   "                             [--block N] [--blur N] [--format ...] [--quality 1-100] [--max-bytes N] [--dry-run]\n" +
-  "  imgtool previews <in.jpg> <out-dir> [--every N] [--first N] [--anim out.gif] [--frame-ms N] [--partial-percent N] [--partial-sweep] [--partial-scan K] [--partial-plan] [--budget KB] [--budget-strict] [--dry-run]\n" +
+  "  imgtool previews <in.jpg> <out-dir> [--every N] [--first N] [--anim out.gif] [--frame-ms N] [--partial-percent N] [--partial-sweep] [--partial-scan K] [--partial-plan] [--max-bytes N] [--budget KB] [--budget-strict] [--dry-run]\n" +
   "                             （progressive JPEG 逐扫描帧落成 scan_01.png…；--first N 解到第 N 条即停，--anim 合成循环 GIF，\n" +
   "                               --partial-percent N 只喂前 N% 字节做半扫描暂停出图 partial_<N>pct.png，\n" +
   "                               --partial-sweep 按 10/30/50/70/90% 五档各出一张，JSON 的 sweep 数组逐档汇报，\n" +
   "                               --partial-scan K 字节给足、只解完前 K 条扫描 partial_scan_<K>.png，JSON 的 partial_scan 对象，\n" +
   "                               --partial-plan 一次算出 K=1..总数 每档的 bytes_used 与 png_bytes，JSON 的 plan 数组，\n" +
   "                               --budget KB 反向求解：帧体积不超过 KB 时能解到的最深扫描号 partial_budget_<K>.png，\n" +
+  "                               --max-bytes N 同一条轴按字节给，且能与 --partial-plan 合并成一趟：plan 每档带 fit，\n" +
+  "                                 顶层 budget.scan_no 就是装得下的最深档；连最浅档都装不下即 budget/unsatisfiable + 退出码 2，\n" +
+  "                                 与 --budget 同时给会被拒（两种单位描同一条轴），\n" +
   "                               --budget-strict 预算装不下最小帧时不退回 K=1，改为 ok=false + 退出码 2）\n" +
   "  imgtool bench    <in> [--iters N] [--formats png,jpeg,webp] [--quality 1-100]\n" +
   "                             [--width N --height N]\n" +

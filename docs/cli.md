@@ -22,7 +22,7 @@ moon build --release cmd/imgtool
 | `analyze` | 尺寸/通道/均值/极值/标准差 | `<in>` |
 | `sanitize` | 三档脱敏（剥元数据/区域打码/整图模糊） | `--policy` `--regions` `--block` `--blur` `--max-bytes` |
 | `bench` | decode / encode / resize 的每轮均值（微秒） | `--iters` `--formats` `--width` `--height` |
-| `previews` | progressive JPEG 逐扫描帧落成 `scan_01.png`…（末帧即完整解码），可早停、可合成循环 GIF、可半扫描暂停出图（单档 / 五档扫掠 / 按扫描号停 / 按体积预算反解） | `--every` `--first` `--anim` `--frame-ms` `--partial-percent` `--partial-sweep` `--partial-scan` `--partial-plan` `--budget` `--budget-strict` |
+| `previews` | progressive JPEG 逐扫描帧落成 `scan_01.png`…（末帧即完整解码），可早停、可合成循环 GIF、可半扫描暂停出图（单档 / 五档扫掠 / 按扫描号停 / 按体积预算反解） | `--every` `--first` `--anim` `--frame-ms` `--partial-percent` `--partial-sweep` `--partial-scan` `--partial-plan` `--max-bytes` `--budget` `--budget-strict` |
 
 通用：`--format`（省略时按输出扩展名推断，再无则 PNG）、`--quality 1-100`、`--mem-budget`、`--max-pixels`。
 
@@ -54,7 +54,7 @@ DC 细化 → Y `Ah=2 Al=1` → 三通道逐级细化。它换来更细腻的渐
 每条 AC 扫描要各带一张 DHT、EOBRUN 也各扫描重置一次。默认保持 8 段，此开关按需显式开启。
 单独给 `--jpeg-progressive-10scan` 会报错——它只选扫描脚本，不开关 progressive。
 
-`previews <in.jpg> <out-dir> [--every N] [--first N] [--anim out.gif] [--frame-ms N] [--partial-percent N] [--partial-sweep] [--partial-scan K] [--partial-plan] [--budget KB] [--budget-strict] [--dry-run]`（仅 progressive JPEG，SOF2）：
+`previews <in.jpg> <out-dir> [--every N] [--first N] [--anim out.gif] [--frame-ms N] [--partial-percent N] [--partial-sweep] [--partial-scan K] [--partial-plan] [--max-bytes N] [--budget KB] [--budget-strict] [--dry-run]`（仅 progressive JPEG，SOF2）：
 用扫描游标 `jpeg_progressive_stream_open/step` 逐条推进，把每帧写成 `scan_01.png`、`scan_02.png`…，输出 JSON 的 `frames` 数组给出每帧的序号、路径、尺寸与 PNG 体积。
 `--every 4` 表示每 4 条扫描出一帧（8 段脚本 → 只有 `scan_04`、`scan_08`）；末帧恒等于完整解码结果。
 实测 256×256 噪声图（我们自编 Q82 4:2:0，8 段）：scan 1 是 16×16 马赛克（纯 DC），scan 2 起高频全部出现，
@@ -73,11 +73,20 @@ JSON 顶层因此多一个 `anim` 对象（`path`/`bytes`/`frames`/`frame_ms`/`w
 
 `--partial-scan K` 是**第二条停轴**：字节给足，但只解完前 K 条扫描就停（`advance_to_scan` 停在扫描边界，`scan_complete=true`），落 `partial_scan_<K>.png`；JSON 顶层多一个 `partial_scan` 对象：`scan_no` / `total_scans` / `scan_index` / `unit_done` / `unit_total` / `scan_complete` / `stuck` / `finished` / `path` / `bytes` / `wrote`。
 
-`--partial-plan` 是**停点代价表**：一次 `open` + `K=1..扫描总数` 逐个 `advance_to_scan`，算出每档「已消费字节 → 成型帧 PNG 体积」，JSON 顶层多一个 `plan` 数组（`{"scan":K,"bytes":n,"png":n}…`），**不落盘**。用途是先查代价再决定喂多少：同一样本实测 K=1 收 2,423 B 得 29,808 B 帧、K=8 收 16,035 B 得 228,159 B 帧，`bytes` 与 `png` 均单调不减；页面的滑杆刻度提示即由它生成。
+`--partial-plan` 是**停点代价表**：一次 `open` + `K=1..扫描总数` 逐个 `advance_to_scan`，算出每档「已消费字节 → 成型帧 PNG 体积」，JSON 顶层多一个 `plan` 数组（`{"scan":K,"bytes_used":n,"png_bytes":n,"jpeg_total":n,"scan_complete":bool,"fit":bool}…`），**不落盘**。用途是先查代价再决定喂多少：同一样本实测 K=1 收 2,423 B 得 29,808 B 帧、K=8 收 16,035 B 得 228,159 B 帧，`bytes` 与 `png` 均单调不减；页面的滑杆刻度提示即由它生成。
 与 `--partial-percent`（按字节停，可能落在扫描中间）互补：按 K 停的结果是确定的，同一 K 每次产出同一张帧。`K` 超出扫描总数时被夹到最后一条（全解完）。Pages `#demo` 的「只解完前几条扫描」滑杆走的就是这条路径（wasm 导出 `img_partial_scan`）。
 
 `--budget KB` 是 `--partial-plan` 的**反向**用法：给「成型帧 PNG 的体积上限」，反解出不超过该上限的最深扫描号 K，落 `partial_budget_<K>.png`；JSON 顶层多一个 `budget` 对象：`budget_kb` / `budget_bytes` / `scan_no` / `total_scans` / `bytes_used` / `png_bytes` / `headroom_bytes` / `fit` / `path` / `wrote`。`fit=false` 表示连 K=1 的帧都超预算（此时仍退回 K=1 的那一帧作参考）。同一样本 `--budget 120` 反解得 K=2（收 7,816 B JPEG、帧 110,722 B、余量 12,158 B），`--budget 300` 一路解到底。`--budget` 配 `--budget-strict` 时改变**失败语义**：预算装不下最小一档帧（`fit=false`）不再静默退回 K=1 参考帧，而是把结果标成 `ok:false` + `code:"budget/unsatisfiable"` 并带 `exit_code:2`，进程以退出码 **2** 结束。这样脚本不必解析嵌套的 `budget.fit` 就能分流「预算根本给不出帧」和普通失败（1）。实测 640×400 样本 `--budget 1 --budget-strict` → 最小帧 33,443 B 超 1 KB，返回 `exit_code:2`。
 
+
+`--max-bytes N` 把这里的预算轴从 KB 换成字节，并**并入同一趟遍历**：`--partial-plan --max-bytes N` 不再先出表再单独反解，
+只在 `plan` 的每个档位上多一个 `fit` 布尔（这一档帧是否装得下 N），顶层 `budget` 对象变成 `"plan_derived":true` + `"budget_axis":"bytes"`，
+`scan_no` 直接就是装得下的最深档、`png_bytes` 是那一档的真实体积、`headroom_bytes` 是余量——省掉一次完整解码。
+实测 640×400 样本：`--partial-plan --max-bytes 100000` 一趟得到 K=9 / 97,227 B / 余量 2,773 B（K=10 的 145,683 B 标 `fit:false`）。
+不配 `--partial-plan` 时 `--max-bytes N` 仍会为挑档单独跑一次反解并落 `partial_budget_<K>.png`。
+连最浅一档都装不下时（K=1 就有 33,443 B），返回 `ok:false` + `code:"budget/unsatisfiable"` + `min_bytes`（最浅帧体积）/ `max_bytes` / `exit_code:2`，
+**不需要** `--budget-strict`——`--max-bytes` 本身就是硬字节轴，不给「退回去给你看个参考帧」的假答案。
+`--budget`（KB）与 `--max-bytes`（字节）描同一条轴，同时给会报 `process/invalid_argument` 并退出 1，不做静默取舍。
 Pages 的「给帧体积预算」滑杆走这条路径（wasm 导出 `img_budget`）。
 
 ## 输出约定
@@ -94,8 +103,9 @@ Pages 的「给帧体积预算」滑杆走这条路径（wasm 导出 `img_budget
 | `convert --max-bytes N --max-bytes-solve` | 反解「装得下这个上限的最大 quality」，直接落盘；quality 已到 1 仍超则 `budget/unsatisfiable` |
 | `resize` / `crop` / `filter` / `sanitize ... --max-bytes N` | 只约束**自己这一遍的输出体积**（格式由 `--format`/扩展名决定，不参与格式选优） |
 | `previews --budget KB --budget-strict` | 反解 progressive JPEG 能解到的最深扫描号 |
+| `previews --partial-plan --max-bytes N` | 代价表与挑档一起出：每档带 `fit`，顶层 `budget.scan_no` 即最深可用档；装不下最浅档即 `budget/unsatisfiable` |
 
-三条路径共用同一套失败合同：不写任何文件、`code:"budget/limit_bytes"`（`previews` 为 `budget/unsatisfiable`）、带 `min_bytes` / `max_bytes` / `over_bytes`、退出码 **2**。
+四条路径共用同一套失败合同：不写任何文件、`code:"budget/limit_bytes"`（`previews` 为 `budget/unsatisfiable`）、带 `min_bytes` / `max_bytes` / `over_bytes`、退出码 **2**。
 `--max-bytes` 与解码侧预算 `--mem-budget` / `--max-pixels` 互不干扰：前者管输出字节，后者管读入时吃多少内存。
 
 - 退出码：`0` 成功、`1` 其它失败、**`2` 预算类不可满足**（`code` 以 `budget/` 开头，如 `budget/limit_bytes`、`budget/unsatisfiable`）。脚本按退出码即可分流「参数/输入坏了」和「预算给不出来」。
