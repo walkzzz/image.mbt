@@ -1,6 +1,6 @@
 # image.mbt 架构文档
 
-> 版本 0.1.55（GAP-57 闭环：EAN-13 起始符改游程推模块宽，放大图可解；承接 0.1.54 的 `code-intake`）| 5,913 公开函数 + 730 公开类型（.mbti 口径，83 包）| 7,503 测试 × 4 目标 (native/wasm-gc/js/wasm)；playground 另有 4 个示例函数，含则 5,858 fn / 83 包
+> 版本 0.1.56（`thumb-batch` 批量缩略：逐张回执 + 峰值按单张最大帧算；承接 0.1.55 的 GAP-57 与 0.1.54 的 `code-intake`）| 5,915 公开函数 + 732 公开类型（.mbti 口径，83 包）| 7,507 测试 × 4 目标 (native/wasm-gc/js/wasm)；playground 另有 4 个示例函数，含则 5,860 fn / 83 包
 
 ## 概述
 

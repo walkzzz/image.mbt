@@ -4,6 +4,28 @@
 
 **版本双轨说明**：功能迭代版本（v0.1 → v237.0.0）与 mooncakes 包版本（0.x.y）并行演进；包版本随发布递增，workspace 十一个模块（6 原子子模块 + S16 的 `image.doc/media/commerce/pro` 场景包）版本与依赖钉随主包同步，S17 的两条绑定通道（`npm/package.json`、`bindings/dart/pubspec.yaml`）同号，全部由 `check_version.mjs` 22 项守门。
 
+## [0.1.56] — 2026-11-30
+
+### Added
+- **`thumb-batch` Recipe（S24 第二条 P0）**：多图批量缩略。库层 `image.pro/recipe/thumb_batch.mbt` 新增
+  `BatchItem` / `BatchOut` / `recipe_thumb_batch` / `pub fn run_thumb_batch(inputs : Array[(String, Bytes)], opts)`，
+  注册表扩为五条并挂进 `run_recipe`。单张形态内部调 `recipe_thumb` 后重建 `RecipeResult`（`recipe: "thumb-batch"`），
+  保证 CLI / 库 / 其他出口口径一致。
+- CLI `imgtool recipe thumb-batch <in...> --out-dir DIR --suffix _t --dry-run`：逐张落到
+  `<out-dir>/<原名主干><suffix>.<格式扩展名>`，目录不存在自动建；不给 `--out-dir` 只出回执不落盘。
+
+### Design
+- `BatchItem` **刻意不含 `Image` 字段**：N 张解码帧若同时存活，峰值内存会随张数线性涨；只回 `bytes/format/
+  width/height/src_width/src_height/quality/steps`，`src_*` 取 `steps[0]`（decode 步）记的原图尺寸。
+- `peak_frame_pixels` 是**单张最大帧像素**而非累计，直接对应"峰值内存 ≤ 预算"这类验收口径。
+- 任一张失败即整批失败，不做部分成功——批量接口要么给完整清单，要么给明确错误。
+
+### Verified
+- 白盒 3 条：两图批量（64×32 → 16×8、48×48 → 16×16、峰值 256 而非两帧之和）、`max_bytes` 逐张独立生效、
+  单张形态与 `thumb` 字节数一致。`image.pro/recipe` 22 条全绿。
+- CLI 端到端（native）：`recipe thumb-batch a.png b.png --out-dir _build/tbout --longest 16` → `count:2`、
+  `total_in_bytes:3989`、`total_out_bytes:1386`、`peak_frame_pixels:256`，`a_t.jpeg` / `b_t.jpeg` 落盘；
+  `--dry-run` 时 `wrote:false`、`written:0`。imgcli 52 条全绿。
 ## [0.1.55] — 2026-11-30
 
 ### Fixed

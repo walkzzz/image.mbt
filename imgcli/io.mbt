@@ -47,3 +47,20 @@ pub fn write_bytes(path : String, data : Bytes) -> Unit raise @types.ImageError 
     "imgtool 的读写依赖 native 文件系统，请以 native 目标构建",
   )
 }
+
+///|
+#cfg(target="native")
+pub fn ensure_dir(path : String) -> Unit {
+  if path == "" || path == "." {
+    return
+  }
+  @fs.create_dir(path) catch {
+    _ => ()
+  }
+}
+
+///|
+#cfg(not(target="native"))
+pub fn ensure_dir(path : String) -> Unit {
+  ignore(path)
+}

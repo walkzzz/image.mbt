@@ -12,11 +12,32 @@ pub fn recipe_names() -> Array[String]
 
 pub fn run_recipe(String, Bytes, RecipeOpts) -> RecipeResult raise @types.ImageError
 
+pub fn run_thumb_batch(Array[(String, Bytes)], RecipeOpts) -> BatchOut raise @types.ImageError
+
 pub fn scan_codes(@types.Image) -> Array[CodeHit] raise @types.ImageError
 
 // Errors
 
 // Types and methods
+pub(all) struct BatchItem {
+  name : String
+  bytes : Bytes
+  format : @types.ImageFormat
+  width : Int32
+  height : Int32
+  src_width : Int32
+  src_height : Int32
+  quality : Int32
+  steps : Array[StepRec]
+}
+
+pub(all) struct BatchOut {
+  items : Array[BatchItem]
+  total_in_bytes : Int32
+  total_out_bytes : Int32
+  peak_frame_pixels : Int32
+}
+
 pub(all) struct CodeHit {
   kind : String
   data : String

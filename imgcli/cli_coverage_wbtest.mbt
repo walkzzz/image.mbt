@@ -994,7 +994,7 @@ test "recipe: recipes 列出四条注册项" {
   let out = cmd_recipes(parse_flags([]))
   assert_true(cli_ok(out))
   match out.get("count") {
-    Some(@json.Json::Number(d, ..)) => assert_eq(d.to_int(), 4)
+    Some(@json.Json::Number(d, ..)) => assert_eq(d.to_int(), 5)
     _ => assert_true(false)
   }
 }
@@ -1043,5 +1043,34 @@ test "recipe: code-intake 不给 out 时不落盘，codes 为空数组仍输出"
   match out.get("codes") {
     Some(@json.Json::Array(items)) => assert_eq(items.length(), 0)
     _ => assert_true(false)
+  }
+}
+
+///|
+#cfg(target="native")
+test "recipe: thumb-batch 多输入 dry-run 出批量回执（count/峰值/合计）" {
+  let a = "_build/cli_tb_a.png"
+  let b = "_build/cli_tb_b.png"
+  cli_write_png(a)
+  cli_write_png(b)
+  let out = cmd_recipe(
+    parse_flags(["thumb-batch", a, b, "--longest", "16", "--dry-run"]),
+  )
+  assert_true(cli_ok(out))
+  match out.get("count") {
+    Some(@json.Json::Number(d, ..)) => assert_eq(d.to_int(), 2)
+    _ => assert_true(false)
+  }
+  match out.get("peak_frame_pixels") {
+    Some(@json.Json::Number(d, ..)) => assert_true(d.to_int() > 0)
+    _ => assert_true(false)
+  }
+  match out.get("items") {
+    Some(@json.Json::Array(items)) => assert_eq(items.length(), 2)
+    _ => assert_true(false)
+  }
+  match out.get("wrote") {
+    Some(j) => assert_eq(j.stringify(), "false")
+    None => assert_true(false)
   }
 }

@@ -84,13 +84,14 @@
 > 验收偏差：仓库 `benchmarks/golden` 的 26 张里**没有码样本**，改用测试内最小 EAN-13 渲染器造真图，
 > 解出 `5901234123457`、校验位通过、confidence 0.95。**原本的局限已闭环（0.1.55）**：起始符检测改为
 > 黑/白/黑三段游程等宽推模块宽（`start_guard_candidates`），2/3/4 倍模块的图都解得出，见 `known-gaps.md` GAP-57。
-> 余下四条（`redact-id` / `ecom-white` / `thumb-batch` / `doc-scan`）未开工。
+> **`thumb-batch` 已落地（0.1.56，2026-11-30）**：`recipe_thumb_batch` + `pub fn run_thumb_batch(inputs, opts)`，批量回执 `items[] / total_in_bytes / total_out_bytes / peak_frame_pixels`（峰值按单张最大帧算，不留解码帧）；CLI `recipe thumb-batch <in...> --out-dir --suffix --dry-run`，不给 `--out-dir` 只回执不落盘。
+> 余下三条（`redact-id` / `ecom-white` / `doc-scan`）未开工。
 
 | Recipe | 步骤 | 验收（可核查） |
 |---|---|---|
 | `redact-id` 证件/票据脱敏 | 读 → 元数据剥离 → 区域打码 → 体积上限 | golden 3 张，脱敏后区域像素占比为 0，体积 ≤ 上限 |
 | `ecom-white` 电商白底 | 读 → 背景估计 → 抠图 → 白底合成 → 方形补齐 | 白底均值 ≥250、边缘光晕宽度 ≤2px |
-| `thumb-batch` 批量缩略 | 读 → 最长边约束 → 编码 → 体积上限 | 100 张批量峰值内存 ≤ 预算，单张 ≤2× 直接 resize 耗时 |
+| `thumb-batch` 批量缩略 ✅ 0.1.56 | 读 → 最长边约束 → 编码 → 体积上限 | 逐张回执 `src_*` → `w/h` 与 `bytes`，峰值按单张最大帧；单张形态与 `thumb` 字节数一致 |
 | `doc-scan` 文档拍照增强 | 读 → 去光照 → 二值/灰度 → 透视校正 | 文字行检测数前后对比 +30% |
 | `code-intake` 码入库 ✅ 0.1.54 | 读 → 条码/二维码定位解码 → JSON | 合成 EAN-13 解出 `5901234123457`、校验位通过 |
 

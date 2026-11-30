@@ -59,6 +59,9 @@ fn cmd_recipe(flags : Flags) -> Out raise @types.ImageError {
     )
   }
   let name = pos[0]
+  if name == "thumb-batch" {
+    return cmd_recipe_batch(pos, flags)
+  }
   let src = pos[1]
   let dst = if pos.length() >= 3 { pos[2] } else { "" }
   let raw_regions = match flags.values.get("regions") {
@@ -121,5 +124,107 @@ fn cmd_recipes(_flags : Flags) -> Out {
   result({
     "count": jnum(@recipe.recipe_names().length()),
     "recipes": @json.Json::array(items),
+  })
+}
+
+///|
+/// 取路径的文件名主干（去目录、去最后一个扩展名）。批量落盘要按原文件名派生输出名。
+fn stem_of(path : String) -> String {
+  let n = path.length()
+  let mut last_sep = -1
+  for i in 0..<n {
+    let c = path[i]
+    if c == '/' || c == '\\' {
+      last_sep = i
+    }
+  }
+  let start = last_sep + 1
+  let mut dot = n
+  for i in start..<n {
+    if path[i] == '.' {
+      dot = i
+    }
+  }
+  path[start:dot].to_owned()
+}
+
+///|
+/// `imgtool recipe thumb-batch <in...> [--out-dir DIR] [--suffix _t]` —— 多图批量缩略。
+///
+/// 不给 `--out-dir` 就只出回执（不落盘），避免"调一次批量顺手写一堆文件"。
+/// 给了则每张落到 `<out-dir>/<原名主干><suffix>.<格式扩展名>`，`--dry-run` 只算不写。
+fn cmd_recipe_batch(
+  pos : Array[String],
+  flags : Flags,
+) -> Out raise @types.ImageError {
+  if pos.length() < 2 {
+    raise @types.ImageError::Process(
+      @types.ErrorCode::InvalidArgument,
+      "用法: imgtool recipe thumb-batch <in...> [--out-dir DIR] [--suffix _t] [--longest N] [--max-bytes N] [--quality N] [--format X] [--dry-run]",
+    )
+  }
+  let out_dir = flags.str("out-dir", "")
+  let suffix = flags.str("suffix", "_t")
+  let dry = flags.has("dry-run")
+  let opts : @recipe.RecipeOpts = {
+    format: out_format(flags, "", @types.ImageFormat::Unknown),
+    longest: flags.int("longest", 0),
+    max_bytes: flags.int("max-bytes", 0),
+    quality: flags.int("quality", 85),
+    block: flags.int("block", 8),
+    blur_radius: flags.int("blur", 0),
+    policy: flags.str("policy", "standard"),
+    regions: [],
+  }
+  let inputs : Array[(String, Bytes)] = []
+  for i in 1..<pos.length() {
+    inputs.push((pos[i], src_bytes(pos[i])))
+  }
+  let batch = @recipe.run_thumb_batch(inputs, opts)
+  let write = out_dir != "" && !dry
+  if write {
+    ensure_dir(out_dir)
+  }
+  let items : Array[@json.Json] = []
+  for it in batch.items {
+    let ext = format_name(it.format)
+    let file = stem_of(it.name) + suffix + "." + ext
+    let path = if out_dir == "." || out_dir == "" {
+      file
+    } else if out_dir.has_suffix("\\") || out_dir.has_suffix("/") {
+      out_dir + file
+    } else {
+      out_dir + "\\" + file
+    }
+    if write {
+      write_bytes(path, it.bytes)
+    }
+    let item : Out = {
+      "name": jstr(it.name),
+      "out": jstr(path),
+      "format": jstr(ext),
+      "width": jnum(it.width),
+      "height": jnum(it.height),
+      "src_width": jnum(it.src_width),
+      "src_height": jnum(it.src_height),
+      "quality": jnum(it.quality),
+      "bytes": jnum(it.bytes.length().to_int()),
+      "steps": recipe_steps_json(it.steps),
+    }
+    items.push(@json.Json::object(item))
+  }
+  result({
+    "recipe": jstr("thumb-batch"),
+    "about": jstr(@recipe.recipe_about("thumb-batch")),
+    "count": jnum(batch.items.length()),
+    "out_dir": jstr(out_dir),
+    "suffix": jstr(suffix),
+    "total_in_bytes": jnum(batch.total_in_bytes),
+    "total_out_bytes": jnum(batch.total_out_bytes),
+    "peak_frame_pixels": jnum(batch.peak_frame_pixels),
+    "items": @json.Json::array(items),
+    "dry_run": jbool(dry),
+    "wrote": jbool(write),
+    "written": jnum(if write { batch.items.length() } else { 0 }),
   })
 }
