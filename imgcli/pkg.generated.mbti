@@ -7,8 +7,6 @@ import {
 }
 
 // Values
-pub fn blur_whole(@types.Image, Int32) -> @types.Image raise @types.ImageError
-
 pub fn contains_ascii(Bytes, String) -> Bool
 
 pub fn dispatch(Array[String]) -> Map[String, @json.Json] raise @types.ImageError
@@ -47,13 +45,7 @@ pub fn read_bytes(String) -> Bytes raise @types.ImageError
 
 pub fn read_stdin_bytes() -> Bytes?
 
-pub fn redact_all(@types.Image, Int32) -> @types.Image raise @types.ImageError
-
-pub fn redact_region(@types.Image, Region, Int32) -> @types.Image raise @types.ImageError
-
 pub fn run() -> Unit
-
-pub fn sanitize_image(@types.Image, String, Array[Region], Int32, Int32, @types.ImageFormat, Int32) -> SanitizeResult raise @types.ImageError
 
 pub fn src_bytes(String) -> Bytes raise @types.ImageError
 
@@ -79,15 +71,6 @@ pub struct Region {
   h : Int32
 }
 pub fn Region::to_string(Self) -> String
-
-pub struct SanitizeResult {
-  image : @types.Image
-  bytes : Bytes
-  format : @types.ImageFormat
-  redacted : Int32
-  blurred : Bool
-  quality : Int32
-}
 
 // Type aliases
 

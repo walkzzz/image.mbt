@@ -28,9 +28,10 @@ moon build --release cmd/imgtool
 
 通用：`--format`（省略时按输出扩展名推断，再无则 PNG）、`--quality 1-100`、`--mem-budget`、`--max-pixels`。
 
-`recipe` 与 `sanitize` 的分工：`sanitize` 是这条业务的历史 CLI 实现（自己解码、自己打码、自己选格式）；
-`recipe` 走库层 `image.pro/recipe` 的注册表与执行器，native / wasm / MCP 拿到的 `steps[]` 与 CLI 完全同源。
-两条并存到 S24 收口。`thumb` 给了 `--max-bytes` 而质量降到 1 仍超时，会自动按 4/5 缩长边重试（最多 5 轮），
+`recipe` 与 `sanitize` 的分工：`sanitize` 是这条业务的固定入口，**实现已委托给库层 `image.pro/recipe` 的 `sanitize` Recipe**——
+CLI 只解析参数、做像素/体积守卫、落盘，打码/模糊/重编码不再在 CLI 里各写一份；
+`recipe` 是同一实现的通用入口（`sanitize` / `thumb` / `avatar` 三条），native / wasm / MCP 拿到的 `steps[]` 与 CLI 完全同源。
+`thumb` 给了 `--max-bytes` 而质量降到 1 仍超时，会自动按 4/5 缩长边重试（最多 5 轮），
 每跳都记一条 `resize note:fit-budget`，所以"缩到装得下"是 Recipe 的语义，不是调用方自己循环。
 
 `--jpeg-progressive`（仅 `convert`，且输出格式必须是 JPEG）：产出 progressive（SOF2）文件。

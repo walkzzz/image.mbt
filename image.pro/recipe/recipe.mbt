@@ -16,6 +16,8 @@ pub(all) struct RecipeOpts {
   max_bytes : Int32
   quality : Int32
   block : Int32
+  /// strict 档全图模糊半径；0 表示按 `max(2, block)` 推导。
+  blur_radius : Int32
   policy : String
   regions : Array[@types.Region]
 }
@@ -29,6 +31,7 @@ pub fn RecipeOpts::new() -> RecipeOpts {
     max_bytes: 0,
     quality: 85,
     block: 8,
+    blur_radius: 0,
     policy: "standard",
     regions: [],
   }
@@ -46,6 +49,7 @@ pub(all) struct StepRec {
 
 ///|
 /// 执行回执：最终像素 + 编码字节 + 逐步记录。
+/// `redacted` / `blurred` 只有 sanitize 有语义，其余 Recipe 恒为 0 / false。
 pub(all) struct RecipeResult {
   recipe : String
   image : @types.Image
@@ -53,6 +57,8 @@ pub(all) struct RecipeResult {
   format : @types.ImageFormat
   steps : Array[StepRec]
   quality : Int32
+  redacted : Int32
+  blurred : Bool
 }
 
 ///|
@@ -251,7 +257,13 @@ fn recipe_sanitize(
     }
   }
   if use_blur {
-    let radius = if opts.block < 2 { 2 } else { opts.block }
+    let radius = if opts.blur_radius > 0 {
+      opts.blur_radius
+    } else if opts.block < 2 {
+      2
+    } else {
+      opts.block
+    }
     img = @filter.box_blur(img, radius) catch {
       e => raise @types.image_error_from_load(e)
     }
@@ -265,7 +277,16 @@ fn recipe_sanitize(
   })
   let fmt0 = pick_format(img, opts.format)
   let (bytes, q) = step_encode(img, fmt0, opts.quality, opts.max_bytes, steps)
-  { recipe: "sanitize", image: img, bytes, format: fmt0, steps, quality: q, }
+  {
+    recipe: "sanitize",
+    image: img,
+    bytes,
+    format: fmt0,
+    steps,
+    quality: q,
+    redacted,
+    blurred: use_blur,
+  }
 }
 
 ///|
@@ -351,6 +372,8 @@ fn recipe_thumb(
         format: fmt0,
         steps,
         quality: q0,
+        redacted: 0,
+        blurred: false,
       }
     }
     None => {
@@ -403,7 +426,16 @@ fn recipe_avatar(
   }
   let fmt0 = pick_format(img, opts.format)
   let (bytes, q) = step_encode(img, fmt0, opts.quality, opts.max_bytes, steps)
-  { recipe: "avatar", image: img, bytes, format: fmt0, steps, quality: q, }
+  {
+    recipe: "avatar",
+    image: img,
+    bytes,
+    format: fmt0,
+    steps,
+    quality: q,
+    redacted: 0,
+    blurred: false,
+  }
 }
 
 ///|

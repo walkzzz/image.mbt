@@ -47,6 +47,7 @@ test "recipe/thumb: 最长边 16 等比缩到 16x8，步骤含 decode/resize/enc
     max_bytes: 0,
     quality: 85,
     block: 8,
+    blur_radius: 0,
     policy: "standard",
     regions: [],
   }
@@ -71,6 +72,7 @@ test "recipe/thumb: longest 不小于原图时不缩，只有 decode+encode" {
     max_bytes: 0,
     quality: 85,
     block: 8,
+    blur_radius: 0,
     policy: "standard",
     regions: [],
   }
@@ -89,6 +91,7 @@ test "recipe/avatar: 64x32 中心方裁 32 后缩到指定边长 32" {
     max_bytes: 0,
     quality: 85,
     block: 8,
+    blur_radius: 0,
     policy: "standard",
     regions: [],
   }
@@ -113,6 +116,7 @@ test "recipe/sanitize: standard 全图区域被打成均值，像素均一" {
     max_bytes: 0,
     quality: 85,
     block: 8,
+    blur_radius: 0,
     policy: "standard",
     regions: [{ x: 0, y: 0, w: 8, h: 8, }],
   }
@@ -139,6 +143,7 @@ test "recipe/sanitize: metadata 策略不动像素，standard 无区域等同 me
     max_bytes: 0,
     quality: 85,
     block: 8,
+    blur_radius: 0,
     policy: "metadata",
     regions: [],
   }
@@ -148,6 +153,7 @@ test "recipe/sanitize: metadata 策略不动像素，standard 无区域等同 me
     max_bytes: 0,
     quality: 85,
     block: 8,
+    blur_radius: 0,
     policy: "standard",
     regions: [],
   }
@@ -171,6 +177,7 @@ test "recipe/sanitize: 非法 policy 报 invalid_argument" {
     max_bytes: 0,
     quality: 85,
     block: 8,
+    blur_radius: 0,
     policy: "loose",
     regions: [],
   }
@@ -209,6 +216,7 @@ test "recipe/thumb: max_bytes 走质量二分，装得下就给出真实体积" 
     max_bytes: 0,
     quality: 95,
     block: 8,
+    blur_radius: 0,
     policy: "standard",
     regions: [],
   })
@@ -219,6 +227,7 @@ test "recipe/thumb: max_bytes 走质量二分，装得下就给出真实体积" 
     max_bytes: cap,
     quality: 95,
     block: 8,
+    blur_radius: 0,
     policy: "standard",
     regions: [],
   })
@@ -237,6 +246,7 @@ test "recipe/thumb: 上限小到地板都装不下时报 LimitBytes" {
       max_bytes: 8,
       quality: 85,
       block: 8,
+      blur_radius: 0,
       policy: "standard",
       regions: [],
     })

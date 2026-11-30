@@ -1,6 +1,6 @@
 name: image_mbt
 description: Dart binding for walkzzz/image.mbt (decode / resize / encode via imgtool).
-version: 0.1.52
+version: 0.1.53
 publish_to: none
 
 environment:

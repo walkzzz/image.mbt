@@ -56,6 +56,7 @@ fn cmd_recipe(flags : Flags) -> Out raise @types.ImageError {
     max_bytes: flags.int("max-bytes", 0),
     quality: flags.int("quality", 85),
     block: flags.int("block", 8),
+    blur_radius: flags.int("blur", 0),
     policy: flags.str("policy", "standard"),
     regions: to_type_regions(parse_regions(raw_regions)),
   }

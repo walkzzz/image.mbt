@@ -4,6 +4,33 @@
 
 **版本双轨说明**：功能迭代版本（v0.1 → v237.0.0）与 mooncakes 包版本（0.x.y）并行演进；包版本随发布递增，workspace 十一个模块（6 原子子模块 + S16 的 `image.doc/media/commerce/pro` 场景包）版本与依赖钉随主包同步，S17 的两条绑定通道（`npm/package.json`、`bindings/dart/pubspec.yaml`）同号，全部由 `check_version.mjs` 22 项守门。
 
+## [0.1.53] — 2026-11-30
+
+### Changed
+
+- **S24 收口：`sanitize` 只剩一处实现。** CLI 的 `sanitize` 子命令不再在 CLI 层解码 / 打码 / 选格式，
+  整体委托给库层 `image.pro/recipe` 的 `sanitize` Recipe；CLI 只保留参数解析、`--max-pixels` 守卫解码与落盘。
+  删除 `imgcli` 里的重复实现 `clamp_region` / `redact_region` / `redact_all` / `blur_whole` /
+  `SanitizeResult` / `sanitize_image`（约 150 行），块均值打码仍由 `image.process/filter` 的
+  `redact_blocks` / `redact_blocks_all` 承担。
+- `RecipeOpts` 新增 `blur_radius`（`0` = 沿用 `max(2, block)` 推导），让 CLI 的 `--blur` 在委托后行为不变；
+  `RecipeResult` 新增 `redacted` / `blurred`（仅 sanitize 有语义，其余 Recipe 恒为 `0` / `false`），
+  CLI 不再需要从 `steps[]` 的 note 字符串反解这两个值。
+
+### Removed
+
+- `imgcli` 的 6 个旧实现与 1 条旧白盒测试（`redact_region 把区域压成块均值`）随之下线；
+  另补 5 条 `image.pro/recipe` 覆盖测试（avatar 默认 256 不裁、pick_format 的 alpha 分支、
+  无质量轴 + 体积上限的 `LimitBytes`、quality 0/200 归一、strict 给区域 + `blur_radius`）。
+  测试总数 7,493 → 7,497（native）；三目标（wasm-gc / js / wasm）7,496，差的 1 条是 `#cfg(target="native")` 的文件端到端用例。
+
+### Verified
+
+- `moon test`：native 7,497 / wasm-gc 7,496 / js 7,496 / wasm 7,496，全 0 失败。
+- `moon check --deny-warn` × 4 目标零警告；`moon fmt --check` 零 diff。
+- `sanitize` 三档在新路径上等价：metadata 不打码不模糊、standard 给区域打码、strict 无区域全图打码 + 模糊、
+  strict 给两区域 `redacted=2`、非法 policy 抛 `invalid_argument`（均在 `imgcli/recipe_wbcov_wbtest.mbt`）。
+
 ## [0.1.52] — 2026-11-30
 
 ### Added

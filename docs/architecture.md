@@ -1,6 +1,6 @@
 # image.mbt 架构文档
 
-> 版本 0.1.52（S23 Recipe 层：`image.pro/recipe` 子包）| 5,906 公开函数 + 733 公开类型（.mbti 口径，83 包）| 7,493 测试 × 4 目标 (native/wasm-gc/js/wasm)；playground 另有 4 个示例函数，含则 5,851 fn / 83 包
+> 版本 0.1.53（S24 收口：`sanitize` 委托库层 `image.pro/recipe`，CLI 删重复实现）| 5,902 公开函数 + 729 公开类型（.mbti 口径，83 包）| 7,497 测试 × 4 目标 (native/wasm-gc/js/wasm)；playground 另有 4 个示例函数，含则 5,847 fn / 83 包
 
 ## 概述
 

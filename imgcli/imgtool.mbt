@@ -393,13 +393,15 @@ fn cmd_analyze(flags : Flags) -> Out raise @types.ImageError {
 }
 
 ///|
-/// `sanitize` — 三档脱敏（metadata / standard / strict）：
-/// 重编码剥元数据 + 已知区域块均值打码 + strict 全图 box blur。
+/// `sanitize` — 三档脱敏（metadata / standard / strict）。
+/// 实现委托给库层 `image.pro/recipe` 的 `sanitize` Recipe：CLI 只负责参数解析与落盘，
+/// 打码/模糊/重编码不再在 CLI 里各写一份（S24 收口）。
 fn cmd_sanitize(flags : Flags) -> Out raise @types.ImageError {
   let src = flags.positional[0]
   let dst = flags.positional[1]
   let input = src_bytes(src)
-  let img = @lib.decode_with_limits(input, limits_of(flags))
+  // Recipe 内部解码不带 limits，先按 CLI 的像素/字节上限守卫一次，避免绕过 --max-pixels。
+  ignore(@lib.decode_with_limits(input, limits_of(flags)))
   let policy = flags.str("policy", "metadata")
   // 格式优先级：`--format` > 输出扩展名 > policy 默认（strict 强制 png，其余沿用源格式能写的那支）。
   // 早先只有 `--format` 与「源格式」两条路，`sanitize a.jpg out.png` 会写出 JPEG 字节，
@@ -422,11 +424,17 @@ fn cmd_sanitize(flags : Flags) -> Out raise @types.ImageError {
         None => ""
       }
   }
-  let regions = parse_regions(raw_regions)
-  let block = flags.int("block", 12)
-  let blur = flags.int("blur", 8)
-  let quality = flags.int("quality", 90)
-  let res = sanitize_image(img, policy, regions, block, blur, fmt, quality)
+  let opts : @recipe.RecipeOpts = {
+    format: fmt,
+    longest: 0,
+    max_bytes: 0,
+    quality: flags.int("quality", 90),
+    block: flags.int("block", 12),
+    blur_radius: flags.int("blur", 8),
+    policy,
+    regions: to_type_regions(parse_regions(raw_regions)),
+  }
+  let res = @recipe.run_recipe("sanitize", input, opts)
   let dry = flags.has("dry-run")
   match
     budget_gate(src, dst, res.format, res.bytes, flags.int("max-bytes", 0), dry) {
@@ -1103,7 +1111,7 @@ fn budget_gate(
 
 ///|
 /// CLI 版本号（与 `moon.mod` 的 version 由 `scripts/check_version.mjs` 强制对齐）。
-pub let version : String = "0.1.52"
+pub let version : String = "0.1.53"
 
 ///|
 /// `imgtool help` / `--help` / `-h` 打印的人类可读用法（不输出 JSON）。

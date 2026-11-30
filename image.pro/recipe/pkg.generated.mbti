@@ -21,6 +21,7 @@ pub(all) struct RecipeOpts {
   max_bytes : Int32
   quality : Int32
   block : Int32
+  blur_radius : Int32
   policy : String
   regions : Array[@types.Region]
 }
@@ -33,6 +34,8 @@ pub(all) struct RecipeResult {
   format : @types.ImageFormat
   steps : Array[StepRec]
   quality : Int32
+  redacted : Int32
+  blurred : Bool
 }
 
 pub(all) struct StepRec {

@@ -75,6 +75,11 @@
 
 ### S24 五条 P0 Recipe
 
+> **前置收口已完成（0.1.53，2026-11-30）**：CLI `sanitize` 整体委托库层 `image.pro/recipe`，删掉 `imgcli` 里
+> `clamp_region` / `redact_region` / `redact_all` / `blur_whole` / `SanitizeResult` / `sanitize_image` 约 150 行重复实现；
+> `RecipeOpts` 补 `blur_radius`（保住 CLI `--blur` 语义）、`RecipeResult` 补 `redacted` / `blurred`；顺手补 5 条覆盖测试。测试 7,493 → 7,497（native）。
+> 下面五条业务 Recipe 尚未开工。
+
 | Recipe | 步骤 | 验收（可核查） |
 |---|---|---|
 | `redact-id` 证件/票据脱敏 | 读 → 元数据剥离 → 区域打码 → 体积上限 | golden 3 张，脱敏后区域像素占比为 0，体积 ≤ 上限 |
