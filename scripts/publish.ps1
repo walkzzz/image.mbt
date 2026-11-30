@@ -11,6 +11,9 @@
     .\scripts\publish.ps1 -From image.codec      # resume after a stop / after a manual ring
     .\scripts\publish.ps1 -DryRun                # same sequence with --dry-run
 
+  Idempotent: before each ring it compares the local moon.mod version with the registry's
+  latest version; an equal version is skipped instead of failing with `409 Conflict`.
+
   Success is read from the output text, not from the exit code: on this machine `moon publish`
   has returned 0 while nothing was uploaded (registry stayed at the previous version for ten
   rings). The reliable marker is `Server status: 200 OK` (real publish) / `202 Accepted`
@@ -57,7 +60,28 @@ function Test-Published($r) {
   return [bool]($r.Text -match 'Server status:\s*(200 OK|202 Accepted)')
 }
 
+# Local version from moon.mod (used by the idempotent skip)
+function Get-LocalVersion([string]$Dir) {
+  $mp = Join-Path $Dir 'moon.mod'
+  if (-not (Test-Path $mp)) { return $null }
+  $line = Get-Content $mp -Encoding UTF8 |
+    Where-Object { $_ -match '^\s*version\s*=' } |
+    Select-Object -First 1
+  if ($line -match '"([^"]+)"') { return $matches[1] }
+  return $null
+}
+
+# Latest version of the module on the registry; $null on network failure (treated as "not published")
+function Get-RegistryVersion([string]$Mod) {
+  try {
+    $r = Invoke-RestMethod "https://mooncakes.io/api/v0/modules/$Mod" -TimeoutSec 20
+    if ($null -ne $r.version) { return [string]$r.version }
+  } catch { }
+  return $null
+}
+
 Write-Host ("publish rings | {0} | from {1}" -f $(if ($DryRun) { 'DRY-RUN' } else { 'PUBLISH' }), $all[0]) -ForegroundColor Cyan
+$skipped = 0
 
 # Refresh the registry index BEFORE the first ring: a ring published in an earlier session is
 # only resolvable from an empty directory once `moon update` has pulled the new index entry.
@@ -72,6 +96,21 @@ foreach ($m in $all) {
   $dir = if ($m -eq '.') { $root } else { Join-Path $root $m }
   $label = if ($m -eq '.') { 'walkzzz/image.mbt (root)' } else { "walkzzz/$m" }
   Write-Host "`n=== publish $label ===" -ForegroundColor Cyan
+
+  # Idempotent: a ring whose exact version is already on the registry cannot be published
+  # again (409 Conflict), and stopping there would waste the rest of the sequence.
+  if (-not $DryRun) {
+    $localVer = Get-LocalVersion $dir
+    $regVer = Get-RegistryVersion $(if ($m -eq '.') { 'walkzzz/image.mbt' } else { "walkzzz/$m" })
+    if ($localVer -and $regVer -eq $localVer) {
+      Write-Host "already on registry ($localVer) - skipped" -ForegroundColor DarkGreen
+      $skipped++
+      continue
+    }
+    if ($localVer -and $regVer) {
+      Write-Host "registry=$regVer local=$localVer - publishing" -ForegroundColor DarkGray
+    }
+  }
 
   if ($m -eq '.' -and -not $DryRun) {
     Write-Host 'root dry-run check first' -ForegroundColor DarkGray
@@ -100,4 +139,4 @@ foreach ($m in $all) {
   }
 }
 
-Write-Host "`nall rings done ($(if ($DryRun) { 'DRY-RUN' } else { 'PUBLISH' }))" -ForegroundColor Green
+Write-Host "`nall rings done ($(if ($DryRun) { 'DRY-RUN' } else { 'PUBLISH' }); skipped $skipped)" -ForegroundColor Green
