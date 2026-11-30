@@ -9,7 +9,7 @@ fn rp_grad(w : Int32, h : Int32, ch : Int32) -> @types.Image {
   for i in 0..<n {
     arr.push((i % 251).to_byte())
   }
-  { width: w, height: h, channels: ch, data: Bytes::from_array(arr) }
+  { width: w, height: h, channels: ch, data: Bytes::from_array(arr), }
 }
 
 ///|
@@ -24,7 +24,7 @@ fn rp_checker(w : Int32, h : Int32) -> @types.Image {
       }
     }
   }
-  { width: w, height: h, channels: 1, data: Bytes::from_array(arr) }
+  { width: w, height: h, channels: 1, data: Bytes::from_array(arr), }
 }
 
 ///|
@@ -114,7 +114,7 @@ test "recipe/sanitize: standard 全图区域被打成均值，像素均一" {
     quality: 85,
     block: 8,
     policy: "standard",
-    regions: [ { x: 0, y: 0, w: 8, h: 8 } ],
+    regions: [{ x: 0, y: 0, w: 8, h: 8, }],
   }
   let r = run_recipe("sanitize", src, o)
   let d = r.image
@@ -178,7 +178,8 @@ test "recipe/sanitize: 非法 policy 报 invalid_argument" {
   try {
     let _ = run_recipe("sanitize", src, o)
   } catch {
-    @types.ImageError::Process(@types.ErrorCode::InvalidArgument, _) => hit = true
+    @types.ImageError::Process(@types.ErrorCode::InvalidArgument, _) =>
+      hit = true
     _ => ()
   }
   assert_true(hit)
@@ -192,7 +193,8 @@ test "recipe: 未知名字报 invalid_argument，不返回空结果" {
   try {
     let _ = run_recipe("resize-me", src, o)
   } catch {
-    @types.ImageError::Process(@types.ErrorCode::InvalidArgument, _) => hit = true
+    @types.ImageError::Process(@types.ErrorCode::InvalidArgument, _) =>
+      hit = true
     _ => ()
   }
   assert_true(hit)
@@ -201,33 +203,25 @@ test "recipe: 未知名字报 invalid_argument，不返回空结果" {
 ///|
 test "recipe/thumb: max_bytes 走质量二分，装得下就给出真实体积" {
   let src = @lib.encode_png(rp_grad(128, 128, 3))
-  let free = run_recipe(
-    "thumb",
-    src,
-    {
-      format: @types.ImageFormat::Unknown,
-      longest: 128,
-      max_bytes: 0,
-      quality: 95,
-      block: 8,
-      policy: "standard",
-      regions: [],
-    },
-  )
+  let free = run_recipe("thumb", src, {
+    format: @types.ImageFormat::Unknown,
+    longest: 128,
+    max_bytes: 0,
+    quality: 95,
+    block: 8,
+    policy: "standard",
+    regions: [],
+  })
   let cap = free.bytes.length().to_int() / 2
-  let r = run_recipe(
-    "thumb",
-    src,
-    {
-      format: @types.ImageFormat::Unknown,
-      longest: 128,
-      max_bytes: cap,
-      quality: 95,
-      block: 8,
-      policy: "standard",
-      regions: [],
-    },
-  )
+  let r = run_recipe("thumb", src, {
+    format: @types.ImageFormat::Unknown,
+    longest: 128,
+    max_bytes: cap,
+    quality: 95,
+    block: 8,
+    policy: "standard",
+    regions: [],
+  })
   assert_true(r.bytes.length().to_int() <= cap)
   assert_true(r.quality < 95)
 }
@@ -237,19 +231,15 @@ test "recipe/thumb: 上限小到地板都装不下时报 LimitBytes" {
   let src = @lib.encode_png(rp_grad(64, 64, 3))
   let mut hit = false
   try {
-    let _ = run_recipe(
-      "thumb",
-      src,
-      {
-        format: @types.ImageFormat::Unknown,
-        longest: 64,
-        max_bytes: 8,
-        quality: 85,
-        block: 8,
-        policy: "standard",
-        regions: [],
-      },
-    )
+    let _ = run_recipe("thumb", src, {
+      format: @types.ImageFormat::Unknown,
+      longest: 64,
+      max_bytes: 8,
+      quality: 85,
+      block: 8,
+      policy: "standard",
+      regions: [],
+    })
   } catch {
     @types.ImageError::Process(@types.ErrorCode::LimitBytes, _) => hit = true
     _ => ()

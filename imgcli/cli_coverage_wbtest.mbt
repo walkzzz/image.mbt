@@ -1000,11 +1000,12 @@ test "recipe: recipes 列出三条注册项" {
 }
 
 ///|
+#cfg(target="native")
 test "recipe: thumb 端到端，steps 含 decode/resize/encode 且尺寸对得上" {
   let path = "_build/cli_recipe_in.png"
   cli_write_png(path)
   let out = cmd_recipe(
-    parse_flags([ "thumb", path, "_build/cli_recipe_out.png", "--longest", "3" ]),
+    parse_flags(["thumb", path, "_build/cli_recipe_out.png", "--longest", "3"]),
   )
   assert_true(cli_ok(out))
   match out.get("width") {
@@ -1021,7 +1022,7 @@ test "recipe: thumb 端到端，steps 含 decode/resize/encode 且尺寸对得�
 test "recipe: 参数不足报 invalid_argument（不越界取下标）" {
   let mut hit = false
   try {
-    let _ = cmd_recipe(parse_flags([ "thumb" ]))
+    let _ = cmd_recipe(parse_flags(["thumb"]))
   } catch {
     _ => hit = true
   }

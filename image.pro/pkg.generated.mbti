@@ -1735,6 +1735,10 @@ pub fn record_snapshot(@imgir.IRPipeline, String) -> @self_evolve.HistoryEntry
 
 pub fn recursive_sr(Array[@types.Image], @video.VideoSRConfig) -> Array[@types.Image]
 
+pub fn redact_blocks(@types.Image, @types.Region, Int32) -> @types.Image raise @types.ImageError
+
+pub fn redact_blocks_all(@types.Image, Int32) -> @types.Image raise @types.ImageError
+
 pub fn refine_bounding_box(@detection.YoloBoundingBox, Double, Double, Double, Double) -> @detection.YoloBoundingBox raise @types.LoadError
 
 pub fn refine_subpixel(@types.Image, @types.Image, Int32, Int32, @video.MotionVector, Int32) -> @video.SubpixelMotionVector

@@ -58,15 +58,17 @@ pub(all) struct RecipeResult {
 ///|
 /// 已注册的 Recipe 名，顺序即文档顺序。
 pub fn recipe_names() -> Array[String] {
-  [ "sanitize", "thumb", "avatar" ]
+  ["sanitize", "thumb", "avatar"]
 }
 
 ///|
 /// 一句话用途；未知名字返回空串（由 `run_recipe` 负责报错）。
 pub fn recipe_about(name : String) -> String {
   match name {
-    "sanitize" => "剥元数据 + 已知区域块均值打码，输出可外发版本（policy: metadata/standard/strict）"
-    "thumb" => "按最长边等比缩小，可选体积上限（超限自动降质量二分）"
+    "sanitize" =>
+      "剥元数据 + 已知区域块均值打码，输出可外发版本（policy: metadata/standard/strict）"
+    "thumb" =>
+      "按最长边等比缩小，可选体积上限（超限自动降质量二分）"
     "avatar" => "中心方形裁切后等比缩放，输出正方形头像"
     _ => ""
   }
@@ -122,13 +124,7 @@ fn encode_fit(
   quality : Int32,
   max_bytes : Int32,
 ) -> (Bytes, Int32) raise @types.ImageError {
-  let q0 = if quality <= 0 {
-    85
-  } else if quality > 100 {
-    100
-  } else {
-    quality
-  }
+  let q0 = if quality <= 0 { 85 } else if quality > 100 { 100 } else { quality }
   let first = encode_at(img, fmt, q0)
   let n0 = first.length().to_int()
   if max_bytes <= 0 || n0 <= max_bytes {
@@ -210,7 +206,12 @@ fn pick_format(
   want : @types.ImageFormat,
 ) -> @types.ImageFormat {
   match want {
-    @types.ImageFormat::Unknown => if @lib.has_alpha(img) { @types.ImageFormat::Png } else { @types.ImageFormat::Jpeg }
+    @types.ImageFormat::Unknown =>
+      if @lib.has_alpha(img) {
+        @types.ImageFormat::Png
+      } else {
+        @types.ImageFormat::Jpeg
+      }
     f => f
   }
 }
@@ -264,14 +265,7 @@ fn recipe_sanitize(
   })
   let fmt0 = pick_format(img, opts.format)
   let (bytes, q) = step_encode(img, fmt0, opts.quality, opts.max_bytes, steps)
-  {
-    recipe: "sanitize",
-    image: img,
-    bytes,
-    format: fmt0,
-    steps,
-    quality: q,
-  }
+  { recipe: "sanitize", image: img, bytes, format: fmt0, steps, quality: q, }
 }
 
 ///|
@@ -292,16 +286,20 @@ fn recipe_thumb(
     ) catch {
       e => raise @types.image_error_from_load(e)
     }
-    steps.push({ name: "resize", note: "", width: img.width, height: img.height, bytes: -1 })
+    steps.push({
+      name: "resize",
+      note: "",
+      width: img.width,
+      height: img.height,
+      bytes: -1,
+    })
   }
   let fmt0 = pick_format(img, opts.format)
   let mut cur = img
   let mut res : (Bytes, Int32)? = None
   let mut tries = 0
   while res is None && tries < 5 {
-    let attempt = try {
-      Some(encode_fit(cur, fmt0, opts.quality, opts.max_bytes))
-    } catch {
+    let attempt = Some(encode_fit(cur, fmt0, opts.quality, opts.max_bytes)) catch {
       @types.ImageError::Process(@types.ErrorCode::LimitBytes, _) => None
       e => raise e
     }
@@ -326,7 +324,13 @@ fn recipe_thumb(
         ) catch {
           e => raise @types.image_error_from_load(e)
         }
-        steps.push({ name: "resize", note: "fit-budget", width: cur.width, height: cur.height, bytes: -1 })
+        steps.push({
+          name: "resize",
+          note: "fit-budget",
+          width: cur.width,
+          height: cur.height,
+          bytes: -1,
+        })
         tries = tries + 1
       }
     }
@@ -340,7 +344,14 @@ fn recipe_thumb(
         height: cur.height,
         bytes: b.length().to_int(),
       })
-      { recipe: "thumb", image: cur, bytes: b, format: fmt0, steps, quality: q0 }
+      {
+        recipe: "thumb",
+        image: cur,
+        bytes: b,
+        format: fmt0,
+        steps,
+        quality: q0,
+      }
     }
     None => {
       let n0 = @lib.save_image_with_quality(cur, fmt0, 1) catch {
@@ -369,18 +380,30 @@ fn recipe_avatar(
     img = @transform.crop(img, ox, oy, side, side) catch {
       e => raise @types.image_error_from_load(e)
     }
-    steps.push({ name: "crop", note: "center", width: side, height: side, bytes: -1 })
+    steps.push({
+      name: "crop",
+      note: "center",
+      width: side,
+      height: side,
+      bytes: -1,
+    })
   }
   let target = if opts.longest <= 0 { 256 } else { opts.longest }
   if target != side {
     img = @transform.resize_to_cover(img, target, target) catch {
       e => raise @types.image_error_from_load(e)
     }
-    steps.push({ name: "resize", note: "", width: target, height: target, bytes: -1 })
+    steps.push({
+      name: "resize",
+      note: "",
+      width: target,
+      height: target,
+      bytes: -1,
+    })
   }
   let fmt0 = pick_format(img, opts.format)
   let (bytes, q) = step_encode(img, fmt0, opts.quality, opts.max_bytes, steps)
-  { recipe: "avatar", image: img, bytes, format: fmt0, steps, quality: q }
+  { recipe: "avatar", image: img, bytes, format: fmt0, steps, quality: q, }
 }
 
 ///|

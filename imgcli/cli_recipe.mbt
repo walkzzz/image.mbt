@@ -9,7 +9,7 @@
 fn to_type_regions(rs : Array[Region]) -> Array[@types.Region] {
   let out : Array[@types.Region] = []
   for r in rs {
-    out.push({ x: r.x, y: r.y, w: r.w, h: r.h })
+    out.push({ x: r.x, y: r.y, w: r.w, h: r.h, })
   }
   out
 }
@@ -88,10 +88,7 @@ fn cmd_recipe(flags : Flags) -> Out raise @types.ImageError {
 fn cmd_recipes(_flags : Flags) -> Out {
   let items : Array[@json.Json] = []
   for n in @recipe.recipe_names() {
-    let item : Out = {
-      "name": jstr(n),
-      "about": jstr(@recipe.recipe_about(n)),
-    }
+    let item : Out = { "name": jstr(n), "about": jstr(@recipe.recipe_about(n)) }
     items.push(@json.Json::object(item))
   }
   result({

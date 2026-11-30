@@ -1,7 +1,7 @@
 # API 索引（自动生成）
 
 > 由 `node scripts/gen_api_index.mjs` 从各包 `pkg.generated.mbti` 生成，请勿手工编辑。
-> 生成日期口径：每次运行覆盖；当前共 **83** 个包、**5907** 个 `pub fn`、**727** 个公开类型/trait。
+> 生成日期口径：每次运行覆盖；当前共 **84** 个包、**5916** 个 `pub fn`、**730** 个公开类型/trait。
 > 详细用法见各包 `.mbti` 与 [api_reference.md](api_reference.md)（后者为历史快照，以本索引与 `.mbti` 为准）。
 
 | 包 | pub fn | 公开类型/trait |
@@ -58,7 +58,8 @@
 | `image.photography/stitch` | 20 | 4 |
 | `image.photography/style_transfer` | 36 | 7 |
 | `image.photography/superres` | 38 | 6 |
-| `image.pro` | 1081 | 0 |
+| `image.pro` | 1083 | 0 |
+| `image.pro/recipe` | 4 | 3 |
 | `image.process` | 0 | 0 |
 | `image.process/cmd/main` | 0 | 0 |
 | `image.process/color` | 106 | 1 |
@@ -66,7 +67,7 @@
 | `image.process/edge` | 32 | 5 |
 | `image.process/enhance` | 39 | 9 |
 | `image.process/feature` | 91 | 14 |
-| `image.process/filter` | 33 | 0 |
+| `image.process/filter` | 35 | 0 |
 | `image.process/frequency` | 29 | 4 |
 | `image.process/segment` | 76 | 17 |
 | `image.process/stereo3d` | 16 | 10 |
@@ -87,6 +88,6 @@
 | `image.vision/vlm_multimodal` | 47 | 12 |
 | `imgcli` | 30 | 2 |
 | `mp4` | 2 | 4 |
-| `playground` | 9 | 0 |
+| `playground` | 10 | 0 |
 | `wasm` | 3 | 0 |
-| **合计** | **5907** | **727** |
+| **合计** | **5916** | **730** |
