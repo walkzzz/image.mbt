@@ -30,7 +30,7 @@ fn rp_checker(w : Int32, h : Int32) -> @types.Image {
 ///|
 test "recipe: 注册表四条且用途文案可读" {
   let names = recipe_names()
-  assert_eq(names.length(), 7)
+  assert_eq(names.length(), 8)
   assert_eq(names[0], "sanitize")
   assert_eq(names[1], "thumb")
   assert_eq(names[2], "avatar")
@@ -38,6 +38,7 @@ test "recipe: 注册表四条且用途文案可读" {
   assert_eq(names[4], "thumb-batch")
   assert_eq(names[5], "doc-scan")
   assert_eq(names[6], "ecom-white")
+  assert_eq(names[7], "redact-id")
   assert_true(recipe_about("thumb").length() > 0)
   assert_true(recipe_about("code-intake").length() > 0)
   assert_eq(recipe_about("no-such"), "")

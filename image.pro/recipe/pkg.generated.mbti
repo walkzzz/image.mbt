@@ -10,6 +10,8 @@ pub fn border_white_mean(@types.Image) -> Double
 
 pub fn count_text_lines(@types.Image) -> Int32
 
+pub fn diff_pixels(@types.Image, @types.Image) -> Int32
+
 pub fn halo_pixels(@types.Image, Int32) -> Int32
 
 pub fn recipe_about(String) -> String
@@ -21,6 +23,10 @@ pub fn run_recipe(String, Bytes, RecipeOpts) -> RecipeResult raise @types.ImageE
 pub fn run_thumb_batch(Array[(String, Bytes)], RecipeOpts) -> BatchOut raise @types.ImageError
 
 pub fn scan_codes(@types.Image) -> Array[CodeHit] raise @types.ImageError
+
+pub fn solid_fill(@types.Image, @types.Region, Byte, Byte, Byte) -> @types.Image
+
+pub fn solid_pixels(@types.Image, Byte, Byte, Byte) -> Int32
 
 // Errors
 

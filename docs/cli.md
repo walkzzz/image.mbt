@@ -23,14 +23,14 @@ moon build --release cmd/imgtool
 | `sanitize` | 三档脱敏（剥元数据/区域打码/整图模糊） | `--policy` `--regions` `--block` `--blur` `--max-bytes` |
 | `bench` | decode / encode / resize 的每轮均值（微秒） | `--iters` `--formats` `--width` `--height` |
 | `previews` | progressive JPEG 逐扫描帧落成 `scan_01.png`…（末帧即完整解码），可早停、可合成循环 GIF、可半扫描暂停出图（单档 / 五档扫掠 / 按扫描号停 / 按体积预算反解） | `--every` `--first` `--anim` `--frame-ms` `--partial-percent` `--partial-sweep` `--partial-scan` `--partial-plan` `--max-bytes` `--budget` `--budget-strict` |
-| `recipe` | 一次调用完成一件业务事（Recipe 层：`sanitize` / `thumb` / `avatar` / `code-intake` / `thumb-batch` / `doc-scan` / `ecom-white`），回执含逐步 `steps[]` 与 `codes[]` | `<name>` `[in...]` `[out]` `--out-dir` `--suffix` `--dry-run` `--longest` `--max-bytes` `--quality` `--policy` `--block` `--region` |
+| `recipe` | 一次调用完成一件业务事（Recipe 层：`sanitize` / `thumb` / `avatar` / `code-intake` / `thumb-batch` / `doc-scan` / `ecom-white` / `redact-id`），回执含逐步 `steps[]` 与 `codes[]` | `<name>` `[in...]` `[out]` `--out-dir` `--suffix` `--dry-run` `--longest` `--max-bytes` `--quality` `--policy` `--block` `--region` |
 | `recipes` | 列出已注册 Recipe（给 agent 发现能力用，不需要输入文件） | 无 |
 
 通用：`--format`（省略时按输出扩展名推断，再无则 PNG）、`--quality 1-100`、`--mem-budget`、`--max-pixels`。
 
 `recipe` 与 `sanitize` 的分工：`sanitize` 是这条业务的固定入口，**实现已委托给库层 `image.pro/recipe` 的 `sanitize` Recipe**——
 CLI 只解析参数、做像素/体积守卫、落盘，打码/模糊/重编码不再在 CLI 里各写一份；
-`recipe` 是同一实现的通用入口（`sanitize` / `thumb` / `avatar` / `code-intake` / `thumb-batch` 七条），native / wasm / MCP 拿到的 `steps[]` 与 CLI 完全同源。
+`recipe` 是同一实现的通用入口（`sanitize` / `thumb` / `avatar` / `code-intake` / `thumb-batch` 八条），native / wasm / MCP 拿到的 `steps[]` 与 CLI 完全同源。
 `code-intake` 是唯一**不改像素**的 Recipe：`out` 可省（`imgtool recipe code-intake in.png` 只出回执），
 产物在 `codes[]`（`kind` / `data` / `confidence` / `x,y,w,h`），`bytes` 原样回传输入字节、`quality` 恒为 0。
 `thumb` 给了 `--max-bytes` 而质量降到 1 仍超时，会自动按 4/5 缩长边重试（最多 5 轮），
@@ -53,6 +53,13 @@ CLI 只解析参数、做像素/体积守卫、落盘，打码/模糊/重编码�
 这就是"边缘光晕 ≤2px"的落地方式。最后居中 pad 成正方形。
 `--tol` 是这条专用的宽容度（默认 36，越大越把接近背景的浅色商品当前景）；掩膜为空时原图直接方补，`steps` 记 `no-foreground`。
 验收口径两个数：`border_white_mean(img)`（外框均值 ≥250）、`halo_pixels(img, tol)`（非纯白但近白的像素数，白底干净时为 0）。
+`redact-id` 是唯一**不可逆覆盖**的 Recipe：`imgtool recipe redact-id id.jpg out.png`。
+自动命中复用 `scan_codes` 的条码/二维码结果，每个命中框外扩 `--block`（默认 4）像素；
+`--regions x,y,w,h` 的手工框同样处理（人脸、签名这类没有码的地方）。覆盖是**整块填纯黑**，
+不是块均值也不是模糊——均值可能被反解，实心填才叫脱敏；编码本就不写 EXIF，元数据随之剥掉。
+关键细节：解码器只在一条扫描线上定位，回执 `height` 常为 1，所以本 Recipe 会从命中行向上/下
+连续找「条纹行」（带内相邻像素跳变 >40 至少 6 次）把框扩成整条码带再涂——不扩高就只涂一条线，等于没脱。
+验收口径：`diff_pixels(orig, out)` 在脱敏区内全部不同、`solid_pixels(out,0,0,0)` ≥ 码区面积。
 
 `--jpeg-progressive`（仅 `convert`，且输出格式必须是 JPEG）：产出 progressive（SOF2）文件。
 形态是 **8 条扫描**（完整 successive approximation）：DC 首扫（`Ss=0 Se=0`、`Al=1`，交错 3 分量）

@@ -1,6 +1,6 @@
 name = "walkzzz/image.pro"
 
-version = "0.1.58"
+version = "0.1.59"
 
 license = "MIT"
 
@@ -13,10 +13,10 @@ readme = "README.md"
 preferred_target = "native"
 
 import {
-  "walkzzz/image.core@0.1.58",
-  "walkzzz/image.codec@0.1.58",
-  "walkzzz/image.process@0.1.58",
-  "walkzzz/image.photography@0.1.58",
-  "walkzzz/image.vision@0.1.58",
-  "walkzzz/image.domain@0.1.58",
+  "walkzzz/image.core@0.1.59",
+  "walkzzz/image.codec@0.1.59",
+  "walkzzz/image.process@0.1.59",
+  "walkzzz/image.photography@0.1.59",
+  "walkzzz/image.vision@0.1.59",
+  "walkzzz/image.domain@0.1.59",
 }

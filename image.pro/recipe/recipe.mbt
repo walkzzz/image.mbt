@@ -68,6 +68,7 @@ pub(all) struct RecipeResult {
 pub fn recipe_names() -> Array[String] {
   [
     "sanitize", "thumb", "avatar", "code-intake", "thumb-batch", "doc-scan", "ecom-white",
+    "redact-id",
   ]
 }
 
@@ -88,6 +89,8 @@ pub fn recipe_about(name : String) -> String {
       "拍照文档增强：灰度 + CLAHE 去光照 + 自适应二值化，steps 里记文本行数前后对比"
     "ecom-white" =>
       "电商白底图：边框估背景 → 距离掩膜 → 最大连通域 → 掩膜收缩 → 白底合成 → 方形补齐"
+    "redact-id" =>
+      "证件/票据脱敏：自动命中条码区 + 手工框，实心黑覆盖（不可逆），编码即剥元数据"
     _ => ""
   }
 }
@@ -469,6 +472,7 @@ pub fn run_recipe(
     "thumb-batch" => recipe_thumb_batch(data, opts)
     "doc-scan" => recipe_doc_scan(data, opts)
     "ecom-white" => recipe_ecom_white(data, opts)
+    "redact-id" => recipe_redact_id(data, opts)
     _ => {
       let mut names = ""
       let all = recipe_names()

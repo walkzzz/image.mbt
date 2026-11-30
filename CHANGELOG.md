@@ -4,6 +4,29 @@
 
 **版本双轨说明**：功能迭代版本（v0.1 → v237.0.0）与 mooncakes 包版本（0.x.y）并行演进；包版本随发布递增，workspace 十一个模块（6 原子子模块 + S16 的 `image.doc/media/commerce/pro` 场景包）版本与依赖钉随主包同步，S17 的两条绑定通道（`npm/package.json`、`bindings/dart/pubspec.yaml`）同号，全部由 `check_version.mjs` 22 项守门。
 
+## [0.1.59] — 2026-12-01
+
+### Added
+- **`redact-id` Recipe（S24 第五条 P0，S24 收口）**：证件 / 票据脱敏。`image.pro/recipe/redact_id.mbt`
+  复用 `scan_codes` 自动命中条码/二维码区，叠加 `opts.regions` 手工框，**整块填纯黑**（不可逆），编码天然不带 EXIF。
+  注册表扩为八条，S24 五条 P0 全部落地。
+- 新增 `pub fn solid_fill(img, region, r, g, b)`（越界夹边界、4 通道保 alpha）、
+  `pub fn diff_pixels(a, b)`（同步尺寸下差异像素数，尺寸/通道不符返回 -1）、
+  `pub fn solid_pixels(img, r, g, b)`（统计指定纯色像素数）。
+
+### Fixed
+- **条码框只有一条扫描线高（`height == 1`），实心覆盖只涂 17px，脱敏等于没脱。**
+  实测 `_build/dogfood_ean13_2px.png`（226×60、条高 40）只被涂掉中间一条，条码几乎原样保留。
+  补 `ri_row_is_striped`（带内相邻像素亮度跳变 >40 至少 6 次）与 `ri_code_band`：从命中行向上/下连续
+  扩到整条码带再涂，实测覆盖 190×40 全高，产物 220 B，条码不可再解。
+
+### Verified
+- 自动命中：真 EAN-13 图 `scan hits=1` → `redact-auto blocks=1` → `solid_pixels ≥ 190×40`、`diff_pixels > 0`。
+- 手工框 10×10 于渐变图：`diff_pixels == 100`，其余像素不动。
+- 无目标：`redacted == 0`、`diff_pixels == 0`、`steps` 记 `nothing-to-redact`，不误伤。
+- 边界 6 条：越界框只填图内 25 像素、空框/全越界/负尺寸框零改动、4 通道只改 RGB 保 alpha、
+  `diff_pixels` 尺寸或通道不符返 -1、3 通道条纹图同样能整带扩展、带 `longest=60` 时先脱敏再缩（60×15）。
+- `image.pro/recipe` 39 条全绿；四目标 7,524 / 7,521 × 3；覆盖率 40,477 / 44,964 = 90.02%。
 ## [0.1.58] — 2026-12-01
 
 ### Added
