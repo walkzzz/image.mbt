@@ -31,17 +31,36 @@ fn recipe_steps_json(steps : Array[@recipe.StepRec]) -> @json.Json {
 }
 
 ///|
+/// `code-intake` 的产物：命中数组。其余 Recipe 恒为空数组，仍照常输出以保持字段稳定。
+fn recipe_codes_json(codes : Array[@recipe.CodeHit]) -> @json.Json {
+  let items : Array[@json.Json] = []
+  for c in codes {
+    let item : Out = {
+      "kind": jstr(c.kind),
+      "data": jstr(c.data),
+      "confidence": @json.Json::number(c.confidence),
+      "x": jnum(c.x),
+      "y": jnum(c.y),
+      "width": jnum(c.width),
+      "height": jnum(c.height),
+    }
+    items.push(@json.Json::object(item))
+  }
+  @json.Json::array(items)
+}
+
+///|
 fn cmd_recipe(flags : Flags) -> Out raise @types.ImageError {
   let pos = flags.positional
-  if pos.length() < 3 {
+  if pos.length() < 2 {
     raise @types.ImageError::Process(
       @types.ErrorCode::InvalidArgument,
-      "用法: imgtool recipe <sanitize|thumb|avatar> <in> <out> [--longest N] [--max-bytes N] [--quality N] [--policy metadata|standard|strict] [--block N] [--region x,y,w,h;...] [--dry-run]",
+      "用法: imgtool recipe <sanitize|thumb|avatar|code-intake> <in> [out] [--longest N] [--max-bytes N] [--quality N] [--policy metadata|standard|strict] [--block N] [--region x,y,w,h;...] [--dry-run]",
     )
   }
   let name = pos[0]
   let src = pos[1]
-  let dst = pos[2]
+  let dst = if pos.length() >= 3 { pos[2] } else { "" }
   let raw_regions = match flags.values.get("regions") {
     Some(v) => v
     None =>
@@ -63,7 +82,12 @@ fn cmd_recipe(flags : Flags) -> Out raise @types.ImageError {
   let input = src_bytes(src)
   let res = @recipe.run_recipe(name, input, opts)
   let dry = flags.has("dry-run")
-  let to_stdout = emit_bytes(dst, res.bytes, dry)
+  // code-intake 不改像素：没给 out 就别落盘，给了 out 才写原字节
+  let to_stdout = if dst == "" {
+    false
+  } else {
+    emit_bytes(dst, res.bytes, dry)
+  }
   result({
     "recipe": jstr(res.recipe),
     "about": jstr(@recipe.recipe_about(res.recipe)),
@@ -78,8 +102,10 @@ fn cmd_recipe(flags : Flags) -> Out raise @types.ImageError {
     "policy": jstr(opts.policy),
     "max_bytes": jnum(opts.max_bytes),
     "steps": recipe_steps_json(res.steps),
+    "code_count": jnum(res.codes.length()),
+    "codes": recipe_codes_json(res.codes),
     "dry_run": jbool(dry),
-    "wrote": jbool(!dry),
+    "wrote": jbool(!dry && dst != ""),
     "to_stdout": jbool(to_stdout),
   })
 }

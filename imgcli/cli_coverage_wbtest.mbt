@@ -990,11 +990,11 @@ test "clicov: previews --budget 与 --max-bytes 互斥" {
 }
 
 ///|
-test "recipe: recipes 列出三条注册项" {
+test "recipe: recipes 列出四条注册项" {
   let out = cmd_recipes(parse_flags([]))
   assert_true(cli_ok(out))
   match out.get("count") {
-    Some(@json.Json::Number(d, ..)) => assert_eq(d.to_int(), 3)
+    Some(@json.Json::Number(d, ..)) => assert_eq(d.to_int(), 4)
     _ => assert_true(false)
   }
 }
@@ -1027,4 +1027,21 @@ test "recipe: 参数不足报 invalid_argument（不越界取下标）" {
     _ => hit = true
   }
   assert_true(hit)
+}
+
+///|
+#cfg(target="native")
+test "recipe: code-intake 不给 out 时不落盘，codes 为空数组仍输出" {
+  let path = "_build/cli_recipe_code_in.png"
+  cli_write_png(path)
+  let out = cmd_recipe(parse_flags(["code-intake", path]))
+  assert_true(cli_ok(out))
+  match out.get("code_count") {
+    Some(@json.Json::Number(d, ..)) => assert_eq(d.to_int(), 0)
+    _ => assert_true(false)
+  }
+  match out.get("codes") {
+    Some(@json.Json::Array(items)) => assert_eq(items.length(), 0)
+    _ => assert_true(false)
+  }
 }

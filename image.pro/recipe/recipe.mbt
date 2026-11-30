@@ -49,7 +49,8 @@ pub(all) struct StepRec {
 
 ///|
 /// 执行回执：最终像素 + 编码字节 + 逐步记录。
-/// `redacted` / `blurred` 只有 sanitize 有语义，其余 Recipe 恒为 0 / false。
+/// `redacted` / `blurred` 只有 sanitize 有语义，其余 Recipe 恒为 0 / false；
+/// `codes` 只有 code-intake 有语义，其余 Recipe 为空数组。
 pub(all) struct RecipeResult {
   recipe : String
   image : @types.Image
@@ -59,12 +60,13 @@ pub(all) struct RecipeResult {
   quality : Int32
   redacted : Int32
   blurred : Bool
+  codes : Array[CodeHit]
 }
 
 ///|
 /// 已注册的 Recipe 名，顺序即文档顺序。
 pub fn recipe_names() -> Array[String] {
-  ["sanitize", "thumb", "avatar"]
+  ["sanitize", "thumb", "avatar", "code-intake"]
 }
 
 ///|
@@ -76,6 +78,8 @@ pub fn recipe_about(name : String) -> String {
     "thumb" =>
       "按最长边等比缩小，可选体积上限（超限自动降质量二分）"
     "avatar" => "中心方形裁切后等比缩放，输出正方形头像"
+    "code-intake" =>
+      "识别图里的条码/二维码，输出结构化记录（不改像素，bytes 原样返回）"
     _ => ""
   }
 }
@@ -286,6 +290,7 @@ fn recipe_sanitize(
     quality: q,
     redacted,
     blurred: use_blur,
+    codes: [],
   }
 }
 
@@ -374,6 +379,7 @@ fn recipe_thumb(
         quality: q0,
         redacted: 0,
         blurred: false,
+        codes: [],
       }
     }
     None => {
@@ -435,6 +441,7 @@ fn recipe_avatar(
     quality: q,
     redacted: 0,
     blurred: false,
+    codes: [],
   }
 }
 
@@ -450,6 +457,7 @@ pub fn run_recipe(
     "sanitize" => recipe_sanitize(data, opts)
     "thumb" => recipe_thumb(data, opts)
     "avatar" => recipe_avatar(data, opts)
+    "code-intake" => recipe_code_intake(data, opts)
     _ => {
       let mut names = ""
       let all = recipe_names()

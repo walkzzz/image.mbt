@@ -1,7 +1,7 @@
 # 已知边界与缺口（真话台账）
 
 > 维护者人工维护的诚实台账。README 只描述能力；本文件描述边界与未完成项。
-> 当前口径（2026-11-30）：版本 0.1.53 · 7,497 测试 × 4 目标 · 83 包 · 覆盖率 90.07% · prove 8 goals。
+> 当前口径（2026-11-30）：版本 0.1.54 · 7,502 测试 × 4 目标 · 83 包 · 覆盖率 90.07% · prove 8 goals。
 
 ## 功能边界
 
@@ -74,6 +74,8 @@
 | GAP-52 | **两条绑定通道的元信息面不对称（S17）** | ① JS `info().channels` 恒为 `0`：`abi_info` 只读头部、不解码，wasm 侧把 channels 写死 0，调用方会把 0 当「单通道灰度图」；② Dart 的 `resize` / `convert` 直接吞掉 CLI 回执里的 `width`/`height`/`format`，拿不到输出元信息；③ CLI `resize` 回执本身不回 `channels`（`convert` 有）；④ `docs/bindings.md` 的 JS 示例签名写成 `convertMeta(bytes, 'png')` / `resize(bytes, 64, 64, 'cover')`，与实现的 options 对象不符 | ✅ JS `info` 的 `channels` 改 `null`（显式未知）并加测试；CLI `resize` 回执补 `channels`；Dart 新增 `ImageMeta` + `convertMeta` / `resizeMeta`（复用同一次进程的 JSON，不多起进程），`convert` / `resize` 委托给它们；示例修正为 options 写法；Dart 自测 8 → 10 项、JS 自测 15 → 16 项 |
 | GAP-53 | **基准集封签只对磁盘敏感，不对生成器敏感** | `check_benchmarks.mjs` 校验的是「磁盘文件 ↔ manifest」的 sha256 一致，不校验「磁盘文件 ↔ 当前生成器的产出」。后果实测：GAP-42 修好 TGA 描述符（`0x30` → `0x20`）后没有重生成 `g11`，样本仍是旧字节、manifest 照旧封签——六条契约全绿，但样本已不代表当前编码器输出；本轮扩容重生成时才暴露出这 1 字节差 | ✅ 已加机器拦：`check_benchmarks.mjs --regen` 把 `benchmarks/gen` 重跑产物写到 `_build/benchmarks_regen` 后逐文件比 sha256（外部脚本生成的样本按 manifest `generator` 字段跳过），本机增量 7.2 s / 32 verified / 2 skipped；口径同时写进 `docs/benchmarks.md` §4/§6。**未进 CI 主门禁**（+30 s 预算不划算），由发布前手动跑。另注一条实测陷阱：`imgtool_path.mjs` 默认取 `_build/native/release`，该目录里的二进制若早于当前源码（如 progressive 解码实现），会把能解的样本判成解码失败——校验前先 `moon build --release cmd/imgtool` |
 | GAP-56 | ~~progressive 编码只到"能看"的最简形态~~ **已闭环（2026-11-27，0.1.28）** | `encode_jpeg_progressive` / `encode_jpeg_progressive_420` 现在 = **8 条扫描**（DC 首扫 `Al=1` → 3×AC 首扫 `Al=1` → DC 细化 → 3×AC 细化，完整 successive approximation）+ **EOBRUN 合并**（整块全零累计，上限 1023 块）+ **按频次自建霍夫曼表**（libjpeg `jpeg_gen_optimal_table` 移植，首扫/细化各两张，DHT 共 6 张），采样支持 4:4:4 与 4:2:0（色度 2×2 盒式平均）。体积实测：1280×720 Q55 79,638 → 4:4:4 75,268 B（−5.5%）/ 4:2:0 **51,837 B（−34.9%）**；128×128 渐变 Q80 3,120 → 2,440 / **1,540 B（−50.6%）**。4:4:4 两级补齐后量化系数与 baseline 完全相同（逐像素 max |Δ|=0），4:2:0 与 libjpeg 4:2:0 解码 mean 差 0.68；自身解码/Pillow 均通过，DHT 六张表 Kraft ≤ 1（黑盒测试）。**0.1.31 补齐**：扫描脚本可配置 + spectral selection 分段——`encode_jpeg_progressive_420_scripted(img, quality, script)` 按 `JpegProgScan` 数组逐条发射，内置 `jpeg_progressive_script_libjpeg()`（10 段，对齐 libjpeg `jpeg_simple_progression()`：Y 的 `Ss=1..5` / `Ss=6..63` 分段 + `Ah=2` 三级细化）与 `jpeg_progressive_script_eight()`（等价 8 段）；实测 10 段不更省（720p Q55 +2.0%、Q80 +0.1%、128×128 Q80 +8.4%），故默认仍 8 段。**0.1.32 补齐三角滤波上采样**：`codec/jpeg_upsample.mbt` 复刻 `h2v2_fancy_upsample`/`h2v1_fancy_upsample`，对 Pillow 解码逐像素差 mean 7.66/max 103 → **mean 0.48/max 1**；≤ 200 万像素上限不变 | F-01 条目全部关闭，只剩可选的"按内容自适配脚本" |
+
+| GAP-57 | **`decode_ean13_from_binary` 只认 1px 模块** | 起始符检测直接找相邻像素 `1,0,1`；模块宽 ≥2px 时该像素序列根本不存在，而 `estimate_module_width` 在检测**之后**才估宽，于是放大图（真实拍照的常态）恒返回 `None`。`barcode` 原有用例写的是 `assert_true(results.length() >= 0)`（恒真空断言），问题被掩盖到 0.1.54 才暴露 | 0.1.54 的 `code-intake` 改用测试内最小 EAN-13 渲染器（1px 模块）验证真值 `5901234123457`；放大图上只能报 0 命中。修法：起始符搜索先做游程统计取得模块宽、再按 `k × module_width ± half` 取样，未排期 |
 
 ## 测试口径
 

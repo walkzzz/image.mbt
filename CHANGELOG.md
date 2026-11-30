@@ -4,6 +4,29 @@
 
 **版本双轨说明**：功能迭代版本（v0.1 → v237.0.0）与 mooncakes 包版本（0.x.y）并行演进；包版本随发布递增，workspace 十一个模块（6 原子子模块 + S16 的 `image.doc/media/commerce/pro` 场景包）版本与依赖钉随主包同步，S17 的两条绑定通道（`npm/package.json`、`bindings/dart/pubspec.yaml`）同号，全部由 `check_version.mjs` 22 项守门。
 
+## [0.1.54] — 2026-11-30
+
+### Added
+- **`code-intake` Recipe（S24 第一条 P0）**：图 → 条码/二维码结构化记录。库层新增
+  `image.pro/recipe/code_intake.mbt`：`pub fn scan_codes(@types.Image) -> Array[CodeHit]` 与
+  `pub(all) struct CodeHit { kind, data, confidence, x, y, width, height }`，
+  `RecipeResult` 新增 `codes : Array[CodeHit]`（其余三条 Recipe 恒为空数组）。
+  它是唯一**不改像素**的 Recipe：`bytes` 原样回传输入、`format` 走 `detect_format`、`quality` 恒 0。
+- CLI `recipe` 的 `out` 参数改为可选：`imgtool recipe code-intake in.png` 只出回执不落盘；
+  回执新增 `code_count` 与 `codes[]`（`kind` / `data` / `confidence` / `x,y,w,h`），四条 Recipe 字段结构统一。
+- `recipe_names()` 由三条扩为四条，`recipe_about("code-intake")` 同步；`imgtool recipes` 的 `count` 断言 3 → 4。
+
+### Verified
+- 验收用测试内最小 EAN-13 渲染器造**真**码图（11 模块静区 + 95 模块码 + 7 模块静区），
+  解出 `5901234123457`、校验位通过、confidence 0.95；无码渐变图 0 命中且 `scan` 步记 `hits=0`；
+  空图抛 `ImageError` 不静默返回空数组；`barcode_kind_name` 五种短名全覆盖。
+- dogfood（native CLI，2026-11-30）：`moon run --target native cmd/imgtool -- recipe code-intake _build/dogfood_ean13.png` 回执 `code_count:1`、`codes[0] = {kind:"ean13", data:"5901234123457", confidence:0.95, x:11, y:10, width:95, height:1}`、`wrote:false`（不给 out 就不落盘）；`recipes` 回 `count:4`。
+- 用例数：native 7,502 / wasm-gc 7,500 / js 7,500 / wasm 7,500，全 0 失败。
+
+### Known limits
+- `decode_ean13_from_binary` 的起始符检测按 1px 模块硬编码，模块宽 ≥2px 的放大图解不出，
+  已登记 `docs/known-gaps.md` GAP-57。
+
 ## [0.1.53] — 2026-11-30
 
 ### Changed

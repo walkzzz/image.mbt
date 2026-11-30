@@ -12,9 +12,21 @@ pub fn recipe_names() -> Array[String]
 
 pub fn run_recipe(String, Bytes, RecipeOpts) -> RecipeResult raise @types.ImageError
 
+pub fn scan_codes(@types.Image) -> Array[CodeHit] raise @types.ImageError
+
 // Errors
 
 // Types and methods
+pub(all) struct CodeHit {
+  kind : String
+  data : String
+  confidence : Double
+  x : Int32
+  y : Int32
+  width : Int32
+  height : Int32
+}
+
 pub(all) struct RecipeOpts {
   format : @types.ImageFormat
   longest : Int32
@@ -36,6 +48,7 @@ pub(all) struct RecipeResult {
   quality : Int32
   redacted : Int32
   blurred : Bool
+  codes : Array[CodeHit]
 }
 
 pub(all) struct StepRec {

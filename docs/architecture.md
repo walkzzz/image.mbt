@@ -1,6 +1,6 @@
 # image.mbt 架构文档
 
-> 版本 0.1.53（S24 收口：`sanitize` 委托库层 `image.pro/recipe`，CLI 删重复实现）| 5,902 公开函数 + 729 公开类型（.mbti 口径，83 包）| 7,497 测试 × 4 目标 (native/wasm-gc/js/wasm)；playground 另有 4 个示例函数，含则 5,847 fn / 83 包
+> 版本 0.1.54（S24 第一条 P0 Recipe `code-intake` 落地：`scan_codes` / `CodeHit` / `RecipeResult.codes`，CLI `recipe` 的 out 可省）| 5,913 公开函数 + 730 公开类型（.mbti 口径，83 包）| 7,502 测试 × 4 目标 (native/wasm-gc/js/wasm)；playground 另有 4 个示例函数，含则 5,858 fn / 83 包
 
 ## 概述
 

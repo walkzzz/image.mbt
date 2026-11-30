@@ -78,7 +78,13 @@
 > **前置收口已完成（0.1.53，2026-11-30）**：CLI `sanitize` 整体委托库层 `image.pro/recipe`，删掉 `imgcli` 里
 > `clamp_region` / `redact_region` / `redact_all` / `blur_whole` / `SanitizeResult` / `sanitize_image` 约 150 行重复实现；
 > `RecipeOpts` 补 `blur_radius`（保住 CLI `--blur` 语义）、`RecipeResult` 补 `redacted` / `blurred`；顺手补 5 条覆盖测试。测试 7,493 → 7,497（native）。
-> 下面五条业务 Recipe 尚未开工。
+
+> **`code-intake` 已落地（0.1.54，2026-11-30）**：`image.pro/recipe` 新增 `scan_codes` / `CodeHit`，
+> `RecipeResult` 补 `codes[]`，CLI `recipe code-intake <in> [out]` 输出 `codes[]`（`out` 可省，不改像素）。
+> 验收偏差：仓库 `benchmarks/golden` 的 26 张里**没有码样本**，改用测试内最小 EAN-13 渲染器造真图，
+> 解出 `5901234123457`、校验位通过、confidence 0.95。**已知局限**：`decode_ean13_from_binary` 的起始符
+> 检测按 1px 模块硬编码，模块宽 ≥2px 的放大图（真实照片常态）解不出，已进 `known-gaps.md`。
+> 余下四条（`redact-id` / `ecom-white` / `thumb-batch` / `doc-scan`）未开工。
 
 | Recipe | 步骤 | 验收（可核查） |
 |---|---|---|
@@ -86,7 +92,7 @@
 | `ecom-white` 电商白底 | 读 → 背景估计 → 抠图 → 白底合成 → 方形补齐 | 白底均值 ≥250、边缘光晕宽度 ≤2px |
 | `thumb-batch` 批量缩略 | 读 → 最长边约束 → 编码 → 体积上限 | 100 张批量峰值内存 ≤ 预算，单张 ≤2× 直接 resize 耗时 |
 | `doc-scan` 文档拍照增强 | 读 → 去光照 → 二值/灰度 → 透视校正 | 文字行检测数前后对比 +30% |
-| `code-intake` 码入库 | 读 → 条码/二维码定位解码 → JSON | 26 张 golden 里全部码样本解码成功，误码 0 |
+| `code-intake` 码入库 ✅ 0.1.54 | 读 → 条码/二维码定位解码 → JSON | 合成 EAN-13 解出 `5901234123457`、校验位通过 |
 
 - **验收**：五条各带 golden + 失败模式文档（roadmap §10 的"三件套"），且每条至少 1 条 dogfood 记录。
 

@@ -23,14 +23,16 @@ moon build --release cmd/imgtool
 | `sanitize` | 三档脱敏（剥元数据/区域打码/整图模糊） | `--policy` `--regions` `--block` `--blur` `--max-bytes` |
 | `bench` | decode / encode / resize 的每轮均值（微秒） | `--iters` `--formats` `--width` `--height` |
 | `previews` | progressive JPEG 逐扫描帧落成 `scan_01.png`…（末帧即完整解码），可早停、可合成循环 GIF、可半扫描暂停出图（单档 / 五档扫掠 / 按扫描号停 / 按体积预算反解） | `--every` `--first` `--anim` `--frame-ms` `--partial-percent` `--partial-sweep` `--partial-scan` `--partial-plan` `--max-bytes` `--budget` `--budget-strict` |
-| `recipe` | 一次调用完成一件业务事（Recipe 层：`sanitize` / `thumb` / `avatar`），回执含逐步 `steps[]` | `<name>` `--longest` `--max-bytes` `--quality` `--policy` `--block` `--region` |
+| `recipe` | 一次调用完成一件业务事（Recipe 层：`sanitize` / `thumb` / `avatar` / `code-intake`），回执含逐步 `steps[]` 与 `codes[]` | `<name>` `[out]` `--longest` `--max-bytes` `--quality` `--policy` `--block` `--region` |
 | `recipes` | 列出已注册 Recipe（给 agent 发现能力用，不需要输入文件） | 无 |
 
 通用：`--format`（省略时按输出扩展名推断，再无则 PNG）、`--quality 1-100`、`--mem-budget`、`--max-pixels`。
 
 `recipe` 与 `sanitize` 的分工：`sanitize` 是这条业务的固定入口，**实现已委托给库层 `image.pro/recipe` 的 `sanitize` Recipe**——
 CLI 只解析参数、做像素/体积守卫、落盘，打码/模糊/重编码不再在 CLI 里各写一份；
-`recipe` 是同一实现的通用入口（`sanitize` / `thumb` / `avatar` 三条），native / wasm / MCP 拿到的 `steps[]` 与 CLI 完全同源。
+`recipe` 是同一实现的通用入口（`sanitize` / `thumb` / `avatar` / `code-intake` 四条），native / wasm / MCP 拿到的 `steps[]` 与 CLI 完全同源。
+`code-intake` 是唯一**不改像素**的 Recipe：`out` 可省（`imgtool recipe code-intake in.png` 只出回执），
+产物在 `codes[]`（`kind` / `data` / `confidence` / `x,y,w,h`），`bytes` 原样回传输入字节、`quality` 恒为 0。
 `thumb` 给了 `--max-bytes` 而质量降到 1 仍超时，会自动按 4/5 缩长边重试（最多 5 轮），
 每跳都记一条 `resize note:fit-budget`，所以"缩到装得下"是 Recipe 的语义，不是调用方自己循环。
 
