@@ -23,7 +23,7 @@ moon build --release cmd/imgtool
 | `sanitize` | 三档脱敏（剥元数据/区域打码/整图模糊） | `--policy` `--regions` `--block` `--blur` `--max-bytes` |
 | `bench` | decode / encode / resize 的每轮均值（微秒） | `--iters` `--formats` `--width` `--height` |
 | `previews` | progressive JPEG 逐扫描帧落成 `scan_01.png`…（末帧即完整解码），可早停、可合成循环 GIF、可半扫描暂停出图（单档 / 五档扫掠 / 按扫描号停 / 按体积预算反解） | `--every` `--first` `--anim` `--frame-ms` `--partial-percent` `--partial-sweep` `--partial-scan` `--partial-plan` `--max-bytes` `--budget` `--budget-strict` |
-| `recipe` | 一次调用完成一件业务事（Recipe 层：`sanitize` / `thumb` / `avatar` / `code-intake` / `thumb-batch` / `doc-scan` / `ecom-white` / `redact-id`），回执含逐步 `steps[]` 与 `codes[]` | `<name>` `[in...]` `[out]` `--out-dir` `--suffix` `--dry-run` `--longest` `--max-bytes` `--quality` `--policy` `--block` `--region` |
+| `recipe` | 一次调用完成一件业务事（Recipe 层：`sanitize` / `thumb` / `avatar` / `code-intake` / `thumb-batch` / `doc-scan` / `ecom-white` / `redact-id`），回执含逐步 `steps[]` 与 `codes[]` | `<name>` `[in...]` `[out]` `--out-dir` `--suffix` `--dry-run` `--longest` `--max-bytes` `--quality` `--policy` `--block` `--region` `--preview` |
 | `recipes` | 列出已注册 Recipe（给 agent 发现能力用，不需要输入文件） | 无 |
 
 通用：`--format`（省略时按输出扩展名推断，再无则 PNG）、`--quality 1-100`、`--mem-budget`、`--max-pixels`。
@@ -40,7 +40,8 @@ CLI 只解析参数、做像素/体积守卫、落盘，打码/模糊/重编码�
 回执给 `items[]`（每张 `src_width/src_height` → `width/height`、`bytes`、`steps[]`）与批量合计
 `total_in_bytes` / `total_out_bytes` / `peak_frame_pixels`——峰值是**单张最大帧**而非 N 帧之和（实现刻意不留 `Image` 句柄），
 所以"峰值内存 ≤ 预算"可以直接拿这个数判。不给 `--out-dir` 就只回执不落盘（避免顺手写一堆文件），
-`--dry-run` 只算不写；任一张解码失败整批失败，不做部分成功。
+`--dry-run` 逐张出计划（`items[]` 各带 `out_width/out_height` 与 `decode_pixels`，扩展名在没给 `--format` 时标 `ext_guess:true`），
+`--preview` 真跑一遍但不写；任一张解码失败整批失败，不做部分成功。
 `doc-scan` 是唯一**输出固定 1 通道**的 Recipe：`imgtool recipe doc-scan shot.jpg out.png`
 走 灰度 → CLAHE（tile 8 / clip 2.0）去局部光照 → 自适应高斯二值化（block 15 / C 10），
 产出纯黑白文本图（可直接喂 OCR）。验收不看"清楚不清楚"，`steps` 里留一条 `text-lines`
@@ -61,6 +62,15 @@ CLI 只解析参数、做像素/体积守卫、落盘，打码/模糊/重编码�
 连续找「条纹行」（带内相邻像素跳变 >40 至少 6 次）把框扩成整条码带再涂——不扩高就只涂一条线，等于没脱。
 验收口径：`diff_pixels(orig, out)` 在脱敏区内全部不同、`solid_pixels(out,0,0,0)` ≥ 码区面积。
 
+`--dry-run` 与 `--preview` 是两种"不落盘"，代价不同：
+`--dry-run` **只出计划**——只解析容器头（`get_image_info`），不解一个像素，毫秒级返回 `mode:"plan"`、
+`steps[]`（推算尺寸）、`out_width/out_height`、`decode_pixels`、`peak_frame_bytes`、`budget`；
+`--preview` 真解码真编码、回执带真实 `bytes` 与事后 `steps[]`，只是不写文件。
+计划阶段**不估输出字节**（同一 quality 下纯色图和照片差一个量级，拍脑袋的数字比不给更坏），
+也**不判 `--max-bytes` 是否可满足**：字节轴只能执行期反解，计划只如实标 `budget.axis:"bytes"` + `solve:"runtime"`。
+八条 Recipe 全支持 `--dry-run`，退出码沿用老合同（0 成功 / 1 其它失败 / 2 预算不可满足）——
+计划阶段给不出 `budget/*`，所以 `--dry-run` 只会以 0 或 1 结束。
+`imgtool recipe thumb a.png --longest 16 --dry-run` 回 `out_width:16 out_height:8 step_count:3 decode_pixels:2048 peak_frame_bytes:6144`，全程不解码。
 `--jpeg-progressive`（仅 `convert`，且输出格式必须是 JPEG）：产出 progressive（SOF2）文件。
 形态是 **8 条扫描**（完整 successive approximation）：DC 首扫（`Ss=0 Se=0`、`Al=1`，交错 3 分量）
 → 每分量一条 AC 首扫（`Ss=1 Se=63`、`Ah=0 Al=1`）→ DC 细化（`Ss=0 Se=0`、`Ah=1 Al=0`）

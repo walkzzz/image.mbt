@@ -4,6 +4,29 @@
 
 **版本双轨说明**：功能迭代版本（v0.1 → v237.0.0）与 mooncakes 包版本（0.x.y）并行演进；包版本随发布递增，workspace 十一个模块（6 原子子模块 + S16 的 `image.doc/media/commerce/pro` 场景包）版本与依赖钉随主包同步，S17 的两条绑定通道（`npm/package.json`、`bindings/dart/pubspec.yaml`）同号，全部由 `check_version.mjs` 22 项守门。
 
+## [0.1.60] — 2026-12-01
+
+### Added
+- **Recipe 计划层（S25 CLI 出口）**：`image.pro/recipe/plan.mbt` 新增 `pub fn plan_recipe(name, data, opts)`，
+  只走 `@lib.get_image_info` 解析容器头、**不解一个像素**，回 `RecipePlan`（`steps` 的步骤名与真实执行的
+  `StepRec.name` 同源、`out_width/out_height` 为推算值、`decode_pixels` / `peak_frame_bytes` 给内存代价、`budget_axis` 标预算轴）。
+  八条 Recipe 全覆盖（`thumb-batch` 按单张 `thumb` 推）。
+- CLI：`--dry-run` 语义改为**只出计划**（`mode:"plan"`，毫秒级，回执 `steps[]` / `out_*` / `decode_pixels` / `peak_frame_bytes` / `budget`），
+  旧"真跑不写"拆成新开关 `--preview`（`mode:"preview"`，回执带真实 `bytes`）。`thumb-batch --dry-run` 逐张出计划并给
+  `peak_frame_pixels` / `total_decode_pixels` / `ext_guess`。
+
+### Fixed
+- **`--preview` 会真的写文件。** 写盘判定原本只看 `dry`，`preview` 走执行分支且 `dry=false`，于是 `--preview` 等于正常执行。
+  改为统一走 `no_write = dry || preview`，落盘、`mode`、`wrote`、`dry_run` 四处共用同一判定。
+
+### Verified
+- 计划阶段**不估输出字节、不判 `--max-bytes` 可满足性**：字节轴只能执行期反解，回执如实标 `budget.axis:"bytes"` + `solve:"runtime"`，
+  因此 `--dry-run` 的退出码恒为 0 或 1，与 `budget/*`（2）合同互不重叠。
+- dogfood：`recipe thumb _build/tbin/a.png --longest 16 --dry-run` → `out 16×8 step_count 3 decode_pixels 2048`，`_build/tbin/planout` 未创建；
+  `recipe doc-scan _build/tbin/doc.png --dry-run` → 6 步（decode/grayscale/flatten/binarize/text-lines/encode）。
+- 白盒 18 条（八条 Recipe 的步骤链与尺寸推算、竖图分支、`longest` 在脱敏/二值化之后缩、非法 policy 与未知 recipe 必 raise）；
+  CLI 10 条端到端（plan / 带 `--max-bytes` 只标轴 / preview 不写盘 / batch plan 的 `ext_guess` / batch apply 真落盘 / `codes` JSON / `--regions` 与 `--tol`）。
+- native 7,552、wasm-gc / js / wasm 各 7,541 全绿；覆盖率 40,705 / 45,174 = 90.11%。
 ## [0.1.59] — 2026-12-01
 
 ### Added

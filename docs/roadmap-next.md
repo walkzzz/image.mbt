@@ -103,11 +103,18 @@
 
 | Sprint | 交付 | 验收 |
 |---|---|---|
-| S25 | CLI `imgtool recipe <name> [--key=value]`，`--dry-run` 只出步骤计划 | 五条 Recipe 全可 `--dry-run`；退出码与 `budget/*` 合同一致 |
+| S25 ✅ | CLI `imgtool recipe <name> [--key=value]`，`--dry-run` 只出步骤计划、`--preview` 真跑不写 | 八条 Recipe 全可 `--dry-run`（0.1.60）；计划阶段给不出 `budget/*`，退出码只可能是 0 / 1 |
 | S26 | MCP 工具 6 → 10（每个 Recipe 一个工具，schema 稳定） | 10 个工具在 stdio 下可枚举、可调用；`--mem-budget` 透传 |
 | S27 | Pages 每 Recipe 一张卡（参数滑杆 + 步骤耗时条） | 5 张卡可跑；步骤耗时与 CLI 回执同源 |
 | S28 | Recipe 索引页 `docs/recipes.md`（由注册表生成，禁止手写） | `check_recipes.mjs` 双向比对，手写漂移即红灯 |
 
+> **`--dry-run` 计划层已落地（0.1.60，2026-12-01）**：`image.pro/recipe/plan.mbt` 新增 `pub fn plan_recipe(name, data, opts)`，
+> 只走 `@lib.get_image_info` 解析容器头、不解一个像素，回 `PlanStep[]`（步骤名与 `StepRec.name` 同源）、`out_width/out_height`、
+> `decode_pixels`、`peak_frame_bytes`、`budget_axis`。CLI 把 `--dry-run` 改成**计划**语义（毫秒级、`mode:"plan"`），
+> 旧"真跑不写"改名 `--preview`（`mode:"preview"`，回执带真实 `bytes`）。刻意不做两件事：不估输出字节、不判 `--max-bytes` 可满足性
+> ——字节轴只能执行期反解，计划只标 `solve:"runtime"`，因此 `--dry-run` 的退出码恒为 0 或 1，与 `budget/*`（2）互不重叠。
+> 白盒 12 条（thumb/avatar/code-intake/doc-scan/ecom-white/redact-id/sanitize/thumb-batch 的尺寸与步骤链、非法 policy 与未知 recipe 必 raise），
+> CLI 3 条端到端（plan / 带 max-bytes 只标轴 / preview 不写盘）。
 ## 4. 阶段 B：质量与可复算（S29–S34，约 30 人日）
 
 目标：把"有实现"变成"有承诺"。

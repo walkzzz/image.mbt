@@ -1074,3 +1074,230 @@ test "recipe: thumb-batch 多输入 dry-run 出批量回执（count/峰值/合�
     None => assert_true(false)
   }
 }
+
+///|
+#cfg(target="native")
+test "recipe: --dry-run 只出计划（不解码、不落盘、step_count 与 out 尺寸）" {
+  let src = "_build/cli_plan_a.png"
+  cli_write_png(src)
+  let out = cmd_recipe(
+    parse_flags(["thumb", src, "--longest", "2", "--dry-run"]),
+  )
+  assert_true(cli_ok(out))
+  match out.get("mode") {
+    Some(j) => assert_eq(j.stringify(), "\"plan\"")
+    None => assert_true(false)
+  }
+  match out.get("out_width") {
+    Some(@json.Json::Number(d, ..)) => assert_eq(d.to_int(), 2)
+    _ => assert_true(false)
+  }
+  match out.get("step_count") {
+    Some(@json.Json::Number(d, ..)) => assert_eq(d.to_int(), 3)
+    _ => assert_true(false)
+  }
+  match out.get("decode_pixels") {
+    Some(@json.Json::Number(d, ..)) => assert_eq(d.to_int(), 24)
+    _ => assert_true(false)
+  }
+  match out.get("wrote") {
+    Some(j) => assert_eq(j.stringify(), "false")
+    None => assert_true(false)
+  }
+}
+
+///|
+#cfg(target="native")
+test "recipe: --dry-run 带 max-bytes 只标字节轴，不提前判可满足" {
+  let src = "_build/cli_plan_b.png"
+  cli_write_png(src)
+  let out = cmd_recipe(
+    parse_flags([
+      "thumb", src, "--longest", "2", "--max-bytes", "500", "--dry-run",
+    ]),
+  )
+  // 计划阶段不判预算：成功回执、不带 code
+  assert_true(cli_ok(out))
+  match out.get("code") {
+    Some(_) => assert_true(false)
+    None => assert_true(true)
+  }
+  match out.get("step_count") {
+    Some(@json.Json::Number(d, ..)) => assert_eq(d.to_int(), 3)
+    _ => assert_true(false)
+  }
+}
+
+///|
+#cfg(target="native")
+test "recipe: --preview 真跑一遍但不写文件" {
+  let src = "_build/cli_prev_a.png"
+  cli_write_png(src)
+  let out = cmd_recipe(
+    parse_flags([
+      "thumb", src, "_build/cli_prev_out.png", "--longest", "2", "--preview",
+    ]),
+  )
+  assert_true(cli_ok(out))
+  match out.get("mode") {
+    Some(j) => assert_eq(j.stringify(), "\"preview\"")
+    None => assert_true(false)
+  }
+  match out.get("bytes") {
+    Some(@json.Json::Number(d, ..)) => assert_true(d.to_int() > 0)
+    _ => assert_true(false)
+  }
+  match out.get("wrote") {
+    Some(j) => assert_eq(j.stringify(), "false")
+    None => assert_true(false)
+  }
+}
+
+///|
+#cfg(target="native")
+test "recipe: thumb-batch --dry-run 指定 --format 时 ext_guess 为 false" {
+  let a = "_build/cli_plan_ba.png"
+  cli_write_png(a)
+  let out = cmd_recipe(
+    parse_flags([
+      "thumb-batch", a, "--out-dir", "_build/", "--format", "jpeg", "--longest",
+      "2", "--dry-run",
+    ]),
+  )
+  assert_true(cli_ok(out))
+  match out.get("will_write") {
+    Some(j) => assert_eq(j.stringify(), "true")
+    None => assert_true(false)
+  }
+  match out.get("items") {
+    Some(@json.Json::Array(items)) =>
+      match items[0] {
+        @json.Json::Object(m) =>
+          match m.get("ext_guess") {
+            Some(j) => assert_eq(j.stringify(), "false")
+            None => assert_true(false)
+          }
+        _ => assert_true(false)
+      }
+    _ => assert_true(false)
+  }
+}
+
+///|
+#cfg(target="native")
+test "recipe: sanitize --dry-run 出 policy 与 encode 计划" {
+  let src = "_build/cli_plan_s.png"
+  cli_write_png(src)
+  let out = cmd_recipe(
+    parse_flags(["sanitize", src, "--policy", "metadata", "--dry-run"]),
+  )
+  assert_true(cli_ok(out))
+  match out.get("step_count") {
+    Some(@json.Json::Number(d, ..)) => assert_eq(d.to_int(), 3)
+    _ => assert_true(false)
+  }
+}
+
+///|
+#cfg(target="native")
+test "recipe: doc-scan --dry-run 带 longest 出现 resize 步" {
+  let src = "_build/cli_plan_d.png"
+  cli_write_png(src)
+  let out = cmd_recipe(
+    parse_flags(["doc-scan", src, "--longest", "2", "--dry-run"]),
+  )
+  assert_true(cli_ok(out))
+  match out.get("step_count") {
+    Some(@json.Json::Number(d, ..)) => assert_eq(d.to_int(), 7)
+    _ => assert_true(false)
+  }
+}
+
+///|
+#cfg(target="native")
+test "recipe: thumb-batch apply 真落盘并回执逐张字节" {
+  let a = "_build/cli_tb_ap_a.png"
+  let b = "_build/cli_tb_ap_b.png"
+  cli_write_png(a)
+  cli_write_png(b)
+  let out = cmd_recipe(
+    parse_flags([
+      "thumb-batch", a, b, "--out-dir", "_build/cli_tb_out", "--longest", "2",
+    ]),
+  )
+  assert_true(cli_ok(out))
+  match out.get("mode") {
+    Some(j) => assert_eq(j.stringify(), "\"apply\"")
+    None => assert_true(false)
+  }
+  match out.get("written") {
+    Some(@json.Json::Number(d, ..)) => assert_eq(d.to_int(), 2)
+    _ => assert_true(false)
+  }
+  match out.get("total_out_bytes") {
+    Some(@json.Json::Number(d, ..)) => assert_true(d.to_int() > 0)
+    _ => assert_true(false)
+  }
+}
+
+///|
+test "recipe: codes JSON 逐字段序列化" {
+  let codes : Array[@recipe.CodeHit] = [
+    {
+      kind: "ean13",
+      data: "5901234123457",
+      confidence: 0.98,
+      x: 11,
+      y: 8,
+      width: 190,
+      height: 40,
+    },
+  ]
+  let js = recipe_codes_json(codes)
+  match js {
+    @json.Json::Array(items) => {
+      assert_eq(items.length(), 1)
+      match items[0] {
+        @json.Json::Object(m) => {
+          match m.get("kind") {
+            Some(j) => assert_eq(j.stringify(), "\"ean13\"")
+            None => assert_true(false)
+          }
+          match m.get("width") {
+            Some(@json.Json::Number(d, ..)) => assert_eq(d.to_int(), 190)
+            _ => assert_true(false)
+          }
+        }
+        _ => assert_true(false)
+      }
+    }
+    _ => assert_true(false)
+  }
+}
+
+///|
+#cfg(target="native")
+test "recipe: --regions 与 --tol 走对参数分支" {
+  let src = "_build/cli_plan_r.png"
+  cli_write_png(src)
+  let out = cmd_recipe(
+    parse_flags([
+      "sanitize", src, "--policy", "standard", "--regions", "0,0,2,2", "--dry-run",
+    ]),
+  )
+  assert_true(cli_ok(out))
+  let out2 = cmd_recipe(
+    parse_flags(["ecom-white", src, "--tol", "48", "--dry-run"]),
+  )
+  assert_true(cli_ok(out2))
+  match out2.get("step_count") {
+    Some(@json.Json::Number(d, ..)) => assert_eq(d.to_int(), 8)
+    _ => assert_true(false)
+  }
+}
+
+///|
+test "recipe: 参数不足 raise InvalidArgument" {
+  let r = Some(cmd_recipe(parse_flags(["thumb"]))) catch { _ => None }
+  assert_true(r is None)
+}
