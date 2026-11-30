@@ -23,14 +23,14 @@ moon build --release cmd/imgtool
 | `sanitize` | 三档脱敏（剥元数据/区域打码/整图模糊） | `--policy` `--regions` `--block` `--blur` `--max-bytes` |
 | `bench` | decode / encode / resize 的每轮均值（微秒） | `--iters` `--formats` `--width` `--height` |
 | `previews` | progressive JPEG 逐扫描帧落成 `scan_01.png`…（末帧即完整解码），可早停、可合成循环 GIF、可半扫描暂停出图（单档 / 五档扫掠 / 按扫描号停 / 按体积预算反解） | `--every` `--first` `--anim` `--frame-ms` `--partial-percent` `--partial-sweep` `--partial-scan` `--partial-plan` `--max-bytes` `--budget` `--budget-strict` |
-| `recipe` | 一次调用完成一件业务事（Recipe 层：`sanitize` / `thumb` / `avatar` / `code-intake` / `thumb-batch`），回执含逐步 `steps[]` 与 `codes[]` | `<name>` `[in...]` `[out]` `--out-dir` `--suffix` `--dry-run` `--longest` `--max-bytes` `--quality` `--policy` `--block` `--region` |
+| `recipe` | 一次调用完成一件业务事（Recipe 层：`sanitize` / `thumb` / `avatar` / `code-intake` / `thumb-batch` / `doc-scan`），回执含逐步 `steps[]` 与 `codes[]` | `<name>` `[in...]` `[out]` `--out-dir` `--suffix` `--dry-run` `--longest` `--max-bytes` `--quality` `--policy` `--block` `--region` |
 | `recipes` | 列出已注册 Recipe（给 agent 发现能力用，不需要输入文件） | 无 |
 
 通用：`--format`（省略时按输出扩展名推断，再无则 PNG）、`--quality 1-100`、`--mem-budget`、`--max-pixels`。
 
 `recipe` 与 `sanitize` 的分工：`sanitize` 是这条业务的固定入口，**实现已委托给库层 `image.pro/recipe` 的 `sanitize` Recipe**——
 CLI 只解析参数、做像素/体积守卫、落盘，打码/模糊/重编码不再在 CLI 里各写一份；
-`recipe` 是同一实现的通用入口（`sanitize` / `thumb` / `avatar` / `code-intake` / `thumb-batch` 五条），native / wasm / MCP 拿到的 `steps[]` 与 CLI 完全同源。
+`recipe` 是同一实现的通用入口（`sanitize` / `thumb` / `avatar` / `code-intake` / `thumb-batch` 六条），native / wasm / MCP 拿到的 `steps[]` 与 CLI 完全同源。
 `code-intake` 是唯一**不改像素**的 Recipe：`out` 可省（`imgtool recipe code-intake in.png` 只出回执），
 产物在 `codes[]`（`kind` / `data` / `confidence` / `x,y,w,h`），`bytes` 原样回传输入字节、`quality` 恒为 0。
 `thumb` 给了 `--max-bytes` 而质量降到 1 仍超时，会自动按 4/5 缩长边重试（最多 5 轮），
@@ -41,6 +41,11 @@ CLI 只解析参数、做像素/体积守卫、落盘，打码/模糊/重编码�
 `total_in_bytes` / `total_out_bytes` / `peak_frame_pixels`——峰值是**单张最大帧**而非 N 帧之和（实现刻意不留 `Image` 句柄），
 所以"峰值内存 ≤ 预算"可以直接拿这个数判。不给 `--out-dir` 就只回执不落盘（避免顺手写一堆文件），
 `--dry-run` 只算不写；任一张解码失败整批失败，不做部分成功。
+`doc-scan` 是唯一**输出固定 1 通道**的 Recipe：`imgtool recipe doc-scan shot.jpg out.png`
+走 灰度 → CLAHE（tile 8 / clip 2.0）去局部光照 → 自适应高斯二值化（block 15 / C 10），
+产出纯黑白文本图（可直接喂 OCR）。验收不看"清楚不清楚"，`steps` 里留一条 `text-lines`
+记 `before=N after=M`（`count_text_lines` 对行投影数连续墨行段，采样步长 2），调用方自己比阈值。
+`--longest` 在二值化**之后**才缩——先增强再缩，免得细笔画先被插值糊掉。
 
 `--jpeg-progressive`（仅 `convert`，且输出格式必须是 JPEG）：产出 progressive（SOF2）文件。
 形态是 **8 条扫描**（完整 successive approximation）：DC 首扫（`Ss=0 Se=0`、`Al=1`，交错 3 分量）

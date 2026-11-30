@@ -66,7 +66,7 @@ pub(all) struct RecipeResult {
 ///|
 /// 已注册的 Recipe 名，顺序即文档顺序。
 pub fn recipe_names() -> Array[String] {
-  ["sanitize", "thumb", "avatar", "code-intake", "thumb-batch"]
+  ["sanitize", "thumb", "avatar", "code-intake", "thumb-batch", "doc-scan"]
 }
 
 ///|
@@ -82,6 +82,8 @@ pub fn recipe_about(name : String) -> String {
       "识别图里的条码/二维码，输出结构化记录（不改像素，bytes 原样返回）"
     "thumb-batch" =>
       "多图批量缩略：逐张同一条缩略逻辑，回执给每张尺寸/字节与批量合计（不留解码帧）"
+    "doc-scan" =>
+      "拍照文档增强：灰度 + CLAHE 去光照 + 自适应二值化，steps 里记文本行数前后对比"
     _ => ""
   }
 }
@@ -461,6 +463,7 @@ pub fn run_recipe(
     "avatar" => recipe_avatar(data, opts)
     "code-intake" => recipe_code_intake(data, opts)
     "thumb-batch" => recipe_thumb_batch(data, opts)
+    "doc-scan" => recipe_doc_scan(data, opts)
     _ => {
       let mut names = ""
       let all = recipe_names()

@@ -994,7 +994,7 @@ test "recipe: recipes 列出四条注册项" {
   let out = cmd_recipes(parse_flags([]))
   assert_true(cli_ok(out))
   match out.get("count") {
-    Some(@json.Json::Number(d, ..)) => assert_eq(d.to_int(), 5)
+    Some(@json.Json::Number(d, ..)) => assert_eq(d.to_int(), 6)
     _ => assert_true(false)
   }
 }

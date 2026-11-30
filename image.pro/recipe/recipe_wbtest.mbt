@@ -30,12 +30,13 @@ fn rp_checker(w : Int32, h : Int32) -> @types.Image {
 ///|
 test "recipe: 注册表四条且用途文案可读" {
   let names = recipe_names()
-  assert_eq(names.length(), 5)
+  assert_eq(names.length(), 6)
   assert_eq(names[0], "sanitize")
   assert_eq(names[1], "thumb")
   assert_eq(names[2], "avatar")
   assert_eq(names[3], "code-intake")
   assert_eq(names[4], "thumb-batch")
+  assert_eq(names[5], "doc-scan")
   assert_true(recipe_about("thumb").length() > 0)
   assert_true(recipe_about("code-intake").length() > 0)
   assert_eq(recipe_about("no-such"), "")
@@ -258,4 +259,11 @@ test "recipe/thumb: 上限小到地板都装不下时报 LimitBytes" {
     _ => ()
   }
   assert_true(hit)
+}
+
+///|
+fn rp_white(w : Int32, h : Int32) -> @types.Image {
+  let n = w * h
+  let arr : Array[Byte] = Array::make(n, (255 : Byte))
+  { width: w, height: h, channels: 1, data: Bytes::from_array(arr), }
 }

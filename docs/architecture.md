@@ -1,6 +1,6 @@
 # image.mbt 架构文档
 
-> 版本 0.1.56（`thumb-batch` 批量缩略：逐张回执 + 峰值按单张最大帧算；承接 0.1.55 的 GAP-57 与 0.1.54 的 `code-intake`）| 5,915 公开函数 + 732 公开类型（.mbti 口径，83 包）| 7,507 测试 × 4 目标 (native/wasm-gc/js/wasm)；playground 另有 4 个示例函数，含则 5,860 fn / 83 包
+> 版本 0.1.57（`doc-scan` 拍照文档增强：CLAHE 去光照 + 自适应二值化，`steps` 记文本行数前后对比；承接 0.1.56 的 `thumb-batch`）| 5,916 公开函数 + 732 公开类型（.mbti 口径，83 包）| 7,511 测试 × 4 目标 (native/wasm-gc/js/wasm)；playground 另有 4 个示例函数，含则 5,861 fn / 83 包
 
 ## 概述
 

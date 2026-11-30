@@ -3,5 +3,6 @@ import {
   "walkzzz/image.codec/lib",
   "walkzzz/image.codec/barcode",
   "walkzzz/image.process/transform",
+  "walkzzz/image.process/color",
   "walkzzz/image.process/filter",
 }

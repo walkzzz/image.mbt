@@ -6,6 +6,8 @@ import {
 }
 
 // Values
+pub fn count_text_lines(@types.Image) -> Int32
+
 pub fn recipe_about(String) -> String
 
 pub fn recipe_names() -> Array[String]

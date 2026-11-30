@@ -4,6 +4,27 @@
 
 **版本双轨说明**：功能迭代版本（v0.1 → v237.0.0）与 mooncakes 包版本（0.x.y）并行演进；包版本随发布递增，workspace 十一个模块（6 原子子模块 + S16 的 `image.doc/media/commerce/pro` 场景包）版本与依赖钉随主包同步，S17 的两条绑定通道（`npm/package.json`、`bindings/dart/pubspec.yaml`）同号，全部由 `check_version.mjs` 22 项守门。
 
+## [0.1.57] — 2026-11-30
+
+### Added
+- **`doc-scan` Recipe（S24 第三条 P0）**：拍照文档增强。`image.pro/recipe/doc_scan.mbt` 链路为
+  灰度 → CLAHE（tile 8 / clip 2.0）去局部光照 → 自适应高斯二值化（block 15 / C 10）→ 编码，
+  输出固定 1 通道纯黑白文本图（可直接喂 OCR）。注册表扩为六条并挂进 `run_recipe`，CLI 沿用 `recipe doc-scan <in> [out]`。
+- 新增 `pub fn count_text_lines(img) -> Int32`：行投影数文本行（某行暗像素 ≥ 宽度 1/4 记墨行，连续墨行段高 ≥3 算一行，
+  采样步长 2）。`steps` 里留 `text-lines` 一条，`note` 记 `before=N after=M`，验收可核查而不靠肉眼。
+
+### Design
+- **不新造算子**：去光照用 `image.process/color` 的 `clahe`，二值化用同包的 `adaptive_threshold_gaussian`，
+  只补一条链路与一套可核查口径。`moon.pkg` 加 `walkzzz/image.process/color`。
+- `--longest` 在二值化**之后**才缩：先增强再缩，避免细笔画先被插值糊掉。
+
+### Verified
+- 病图（白底黑字 10 行 + 左→右 30% 光照衰减，右侧纸被压到 ~76）：`before=1 → after=10`，
+  远超 roadmap 的"+30%"验收线；产图目视为 10 条清晰纯黑行、无灰底残留。
+- 纯白图（64×64）`count_text_lines == 0`，不把纸纹当字。
+- `image.pro/recipe` 26 条全绿（新增 4 条 doc-scan）；四目标 7,511 / 7,508 × 3 全绿。
+- CLI 端到端：`recipe doc-scan _build/tbin/doc.png out.png` → `channels:1`、`bytes:553`、`steps` 含
+  `grayscale` / `flatten` / `binarize` / `text-lines(before=1 after=10)`。
 ## [0.1.56] — 2026-11-30
 
 ### Added
