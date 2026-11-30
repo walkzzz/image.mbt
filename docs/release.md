@@ -1,7 +1,7 @@
 # 发布与分发
 
 > 本页只讲**怎么把 `walkzzz/image.*` 发到 mooncakes 让下游 `moon add` 能用**，以及 `moon publish --dry-run` 到底在校验什么。
-> 当前状态：**已发布 0.1.44**（2026-11-29，十一个模块齐发，`publish.ps1` 逐环 `moon update` 后全部 200 OK，registry 复核 11 包均 0.1.44）。本轮动到 CLI 与演示层：新增 `imgtool previews --budget KB`（给成型帧体积预算、反解不超过它的最深扫描号 K 并落 `partial_budget_<K>.png`，与 `--partial-plan` 互为正反向）、Pages 第三张卡「体积预算 → 停点」滑杆（wasm 导出 `img_budget`）、`check_pages.mjs` 59 → 63 项。全量复测 7,467 测试、覆盖率 39,716/44,096 = 90.07%。下游验收见文末。
+> 当前状态：**已发布 0.1.45**（2026-11-30，十一个模块齐发，`publish.ps1` 逐环 `moon update` 后全部 200 OK，registry 复核 11 包均 0.1.45）。本轮补 `--budget` 的失败语义：新增 `--budget-strict`，预算装不下最小帧时不再静默退回 K=1，改为 `ok:false` + `code:"budget/unsatisfiable"` + `exit_code:2`（进程退出码 2，区别于普通失败的 1）。全量复测 7,468 测试、覆盖率 39,734/44,119 = 90.07%。下游验收见文末。
 
 ## 一、十一个模块与发布顺序
 
