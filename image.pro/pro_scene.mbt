@@ -268,6 +268,8 @@ pub using @filter {
   nlm_denoise_fast,
   nlm_denoise_fast_16,
   nlm_denoise_fast_f,
+  redact_blocks,
+  redact_blocks_all,
   sharpen,
   sharpen_16,
   sharpen_f,
