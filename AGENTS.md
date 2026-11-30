@@ -136,6 +136,7 @@ README 中英文，美化，默认中文；每个子包也要 README.md。
 
 ### R12 — 根包门面
 项目根包（`walkzzz/image.mbt`，根目录 `moon.pkg` + `image.mbt`）仅含 version + 文档，不做 reexport。用户直接 import 子模块包（如 `import "walkzzz/image.process/filter"`）。
+模块根包（如 `image.pro` 的根目录包）**不能**被任何 `moon.pkg` 引用——`@pro` / `@image_pro` 两种别名都编译失败（仓库内无先例）；要放跨包能力，新建子包（如 `image.pro/recipe`）并在模块根 `moon.mod` 里声明该模块版本。
 
 ### R13 — Warning 治理
 每次迭代完成后都要进行 **warning 治理**：运行 `moon check` / `moon test`，对所有 warning 逐一处理（修复根因，禁止注释/ignore 压制），目标 0 warning。
