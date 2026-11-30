@@ -23,14 +23,14 @@ moon build --release cmd/imgtool
 | `sanitize` | 三档脱敏（剥元数据/区域打码/整图模糊） | `--policy` `--regions` `--block` `--blur` `--max-bytes` |
 | `bench` | decode / encode / resize 的每轮均值（微秒） | `--iters` `--formats` `--width` `--height` |
 | `previews` | progressive JPEG 逐扫描帧落成 `scan_01.png`…（末帧即完整解码），可早停、可合成循环 GIF、可半扫描暂停出图（单档 / 五档扫掠 / 按扫描号停 / 按体积预算反解） | `--every` `--first` `--anim` `--frame-ms` `--partial-percent` `--partial-sweep` `--partial-scan` `--partial-plan` `--max-bytes` `--budget` `--budget-strict` |
-| `recipe` | 一次调用完成一件业务事（Recipe 层：`sanitize` / `thumb` / `avatar` / `code-intake` / `thumb-batch` / `doc-scan`），回执含逐步 `steps[]` 与 `codes[]` | `<name>` `[in...]` `[out]` `--out-dir` `--suffix` `--dry-run` `--longest` `--max-bytes` `--quality` `--policy` `--block` `--region` |
+| `recipe` | 一次调用完成一件业务事（Recipe 层：`sanitize` / `thumb` / `avatar` / `code-intake` / `thumb-batch` / `doc-scan` / `ecom-white`），回执含逐步 `steps[]` 与 `codes[]` | `<name>` `[in...]` `[out]` `--out-dir` `--suffix` `--dry-run` `--longest` `--max-bytes` `--quality` `--policy` `--block` `--region` |
 | `recipes` | 列出已注册 Recipe（给 agent 发现能力用，不需要输入文件） | 无 |
 
 通用：`--format`（省略时按输出扩展名推断，再无则 PNG）、`--quality 1-100`、`--mem-budget`、`--max-pixels`。
 
 `recipe` 与 `sanitize` 的分工：`sanitize` 是这条业务的固定入口，**实现已委托给库层 `image.pro/recipe` 的 `sanitize` Recipe**——
 CLI 只解析参数、做像素/体积守卫、落盘，打码/模糊/重编码不再在 CLI 里各写一份；
-`recipe` 是同一实现的通用入口（`sanitize` / `thumb` / `avatar` / `code-intake` / `thumb-batch` 六条），native / wasm / MCP 拿到的 `steps[]` 与 CLI 完全同源。
+`recipe` 是同一实现的通用入口（`sanitize` / `thumb` / `avatar` / `code-intake` / `thumb-batch` 七条），native / wasm / MCP 拿到的 `steps[]` 与 CLI 完全同源。
 `code-intake` 是唯一**不改像素**的 Recipe：`out` 可省（`imgtool recipe code-intake in.png` 只出回执），
 产物在 `codes[]`（`kind` / `data` / `confidence` / `x,y,w,h`），`bytes` 原样回传输入字节、`quality` 恒为 0。
 `thumb` 给了 `--max-bytes` 而质量降到 1 仍超时，会自动按 4/5 缩长边重试（最多 5 轮），
@@ -46,6 +46,13 @@ CLI 只解析参数、做像素/体积守卫、落盘，打码/模糊/重编码�
 产出纯黑白文本图（可直接喂 OCR）。验收不看"清楚不清楚"，`steps` 里留一条 `text-lines`
 记 `before=N after=M`（`count_text_lines` 对行投影数连续墨行段，采样步长 2），调用方自己比阈值。
 `--longest` 在二值化**之后**才缩——先增强再缩，免得细笔画先被插值糊掉。
+`ecom-white` 做电商主图：`imgtool recipe ecom-white sku.jpg out.png --tol 36`。
+没有语义分割模型，走**边框估计 + 距离掩膜 + 最大连通域 + 掩膜收缩**：四条边 5% 环均值当背景色，
+逐像素与背景色的曼哈顿距离和超过 `--tol * 3` 判前景，`connected_components(8)` 只留面积最大的块（滤掉反光尘点），
+掩膜闭运算补洞后 `erode` 一次把 1px 边吃掉，再**硬判**合成（>0 才拷原像素）——所以边界不存在半透明混色，
+这就是"边缘光晕 ≤2px"的落地方式。最后居中 pad 成正方形。
+`--tol` 是这条专用的宽容度（默认 36，越大越把接近背景的浅色商品当前景）；掩膜为空时原图直接方补，`steps` 记 `no-foreground`。
+验收口径两个数：`border_white_mean(img)`（外框均值 ≥250）、`halo_pixels(img, tol)`（非纯白但近白的像素数，白底干净时为 0）。
 
 `--jpeg-progressive`（仅 `convert`，且输出格式必须是 JPEG）：产出 progressive（SOF2）文件。
 形态是 **8 条扫描**（完整 successive approximation）：DC 首扫（`Ss=0 Se=0`、`Al=1`，交错 3 分量）

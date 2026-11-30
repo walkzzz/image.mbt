@@ -4,6 +4,28 @@
 
 **版本双轨说明**：功能迭代版本（v0.1 → v237.0.0）与 mooncakes 包版本（0.x.y）并行演进；包版本随发布递增，workspace 十一个模块（6 原子子模块 + S16 的 `image.doc/media/commerce/pro` 场景包）版本与依赖钉随主包同步，S17 的两条绑定通道（`npm/package.json`、`bindings/dart/pubspec.yaml`）同号，全部由 `check_version.mjs` 22 项守门。
 
+## [0.1.58] — 2026-12-01
+
+### Added
+- **`ecom-white` Recipe（S24 第四条 P0）**：电商白底主图。`image.pro/recipe/ecom_white.mbt` 链路为
+  边框 5% 环均值估背景色 → 与背景色的曼哈顿距离和 > `tol*3` 判前景 → `connected_components(8)` 取最大块 →
+  `morph_close` 补洞 + `erode` 收缩 1px → 硬判白底合成 → 居中 pad 成正方形 → 编码。注册表扩为七条。
+- 新增两个验收口径：`pub fn border_white_mean(img) -> Double`（外框均值，白底应 ≥250）、
+  `pub fn halo_pixels(img, tol) -> Int32`（非纯白但近白的像素数，干净白底为 0）。
+- CLI `--tol`（仅 `ecom-white`，默认 36）：越大越把接近背景的浅色商品当前景；其余 Recipe 仍用 `--block`。
+
+### Design
+- **没有语义分割模型就不假装有**：走几何/统计路线，并在 doc 里写清边界——
+  纯色影棚背景有效，复杂场景背景（木纹、渐变窗帘）会失效，这是能力边界而非 bug。
+- 「边缘光晕 ≤2px」的落地方式是**掩膜收缩 + 硬判合成**：`erode` 一次吃掉边界那圈混着背景色的像素，
+  合成时 >0 才拷原像素，不做 alpha 混合，所以输出里不可能出现半透明灰边。
+- 掩膜为空（整图就是背景色）时走 `no-foreground` 回退：原图直接方补，不硬抠成白板。
+
+### Verified
+- 240×180 蓝底商品图（中央红块 + 高光 + 满图 1px 尘点）→ 240×240 纯白底：`area=10618`、
+  `border_white_mean ≥250`、`halo_pixels(img, 36) == 0`，尘点被最大连通域全部清掉，产物 1,672 B。
+- 纯背景图走 `no-foreground` 分支，尺寸保持 64×64 不变。
+- `image.pro/recipe` 30 条全绿（新增 4 条）；四目标 7,515 / 7,512 × 3。
 ## [0.1.57] — 2026-11-30
 
 ### Added

@@ -6,7 +6,11 @@ import {
 }
 
 // Values
+pub fn border_white_mean(@types.Image) -> Double
+
 pub fn count_text_lines(@types.Image) -> Int32
+
+pub fn halo_pixels(@types.Image, Int32) -> Int32
 
 pub fn recipe_about(String) -> String
 

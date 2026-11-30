@@ -77,7 +77,11 @@ fn cmd_recipe(flags : Flags) -> Out raise @types.ImageError {
     longest: flags.int("longest", 0),
     max_bytes: flags.int("max-bytes", 0),
     quality: flags.int("quality", 85),
-    block: flags.int("block", 8),
+    block: if name == "ecom-white" {
+      flags.int("tol", 36)
+    } else {
+      flags.int("block", 8)
+    },
     blur_radius: flags.int("blur", 0),
     policy: flags.str("policy", "standard"),
     regions: to_type_regions(parse_regions(raw_regions)),

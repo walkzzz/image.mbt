@@ -1,6 +1,6 @@
 # image.mbt 架构文档
 
-> 版本 0.1.57（`doc-scan` 拍照文档增强：CLAHE 去光照 + 自适应二值化，`steps` 记文本行数前后对比；承接 0.1.56 的 `thumb-batch`）| 5,916 公开函数 + 732 公开类型（.mbti 口径，83 包）| 7,511 测试 × 4 目标 (native/wasm-gc/js/wasm)；playground 另有 4 个示例函数，含则 5,861 fn / 83 包
+> 版本 0.1.58（`ecom-white` 电商白底：边框估背景 + 距离掩膜 + 最大连通域 + 掩膜收缩硬判合成，`border_white_mean` / `halo_pixels` 双口径；承接 0.1.57 的 `doc-scan`）| 5,918 公开函数 + 732 公开类型（.mbti 口径，83 包）| 7,515 测试 × 4 目标 (native/wasm-gc/js/wasm)；playground 另有 4 个示例函数，含则 5,863 fn / 83 包
 
 ## 概述
 

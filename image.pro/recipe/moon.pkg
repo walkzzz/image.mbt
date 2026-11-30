@@ -4,5 +4,6 @@ import {
   "walkzzz/image.codec/barcode",
   "walkzzz/image.process/transform",
   "walkzzz/image.process/color",
+  "walkzzz/image.process/segment",
   "walkzzz/image.process/filter",
 }

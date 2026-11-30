@@ -86,12 +86,13 @@
 > 黑/白/黑三段游程等宽推模块宽（`start_guard_candidates`），2/3/4 倍模块的图都解得出，见 `known-gaps.md` GAP-57。
 > **`thumb-batch` 已落地（0.1.56，2026-11-30）**：`recipe_thumb_batch` + `pub fn run_thumb_batch(inputs, opts)`，批量回执 `items[] / total_in_bytes / total_out_bytes / peak_frame_pixels`（峰值按单张最大帧算，不留解码帧）；CLI `recipe thumb-batch <in...> --out-dir --suffix --dry-run`，不给 `--out-dir` 只回执不落盘。
 > **`doc-scan` 已落地（0.1.57，2026-11-30）**：`image.pro/recipe/doc_scan.mbt` 灰度 → CLAHE → 自适应高斯二值化，新增 `pub fn count_text_lines`（行投影数墨行段，采样步长 2）；`steps` 里 `text-lines` 记 `before/after`。实测光照不均的病图 `before=1 → after=10`，产图纯黑白。
-> 余下两条（`redact-id` / `ecom-white`）未开工。
+> **`ecom-white` 已落地（0.1.58，2026-12-01）**：`image.pro/recipe/ecom_white.mbt` 边框估背景 → 距离掩膜 → 最大连通域 → 闭运算 + `erode` 收缩 → 硬判白底合成 → 居中方补；新增 `pub fn border_white_mean` / `halo_pixels` 两个验收口径。实测 240×180 蓝底商品图 → 240×240 纯白底，`border_white_mean ≥250`、`halo_pixels == 0`，尘点全清。
+> 余下一条（`redact-id`）未开工。
 
 | Recipe | 步骤 | 验收（可核查） |
 |---|---|---|
 | `redact-id` 证件/票据脱敏 | 读 → 元数据剥离 → 区域打码 → 体积上限 | golden 3 张，脱敏后区域像素占比为 0，体积 ≤ 上限 |
-| `ecom-white` 电商白底 | 读 → 背景估计 → 抠图 → 白底合成 → 方形补齐 | 白底均值 ≥250、边缘光晕宽度 ≤2px |
+| `ecom-white` 电商白底 ✅ 0.1.58 | 读 → 边框估背景 → 距离掩膜 → 最大连通域 → 掩膜收缩 → 白底合成 → 方补 | `border_white_mean ≥250`、`halo_pixels == 0`（硬判合成，边界无混色） |
 | `thumb-batch` 批量缩略 ✅ 0.1.56 | 读 → 最长边约束 → 编码 → 体积上限 | 逐张回执 `src_*` → `w/h` 与 `bytes`，峰值按单张最大帧；单张形态与 `thumb` 字节数一致 |
 | `doc-scan` 文档拍照 ✅ 0.1.57 | 读 → CLAHE 去光照 → 自适应二值化 → 编码 | `text-lines` 记 `before/after`；病图实测 1 → 10；产图 1 通道纯黑白 |
 | `code-intake` 码入库 ✅ 0.1.54 | 读 → 条码/二维码定位解码 → JSON | 合成 EAN-13 解出 `5901234123457`、校验位通过 |
