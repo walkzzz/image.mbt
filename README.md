@@ -596,6 +596,7 @@ OCR 全链路 · 人脸识别 · 姿态估计 · SLAM · 视频处理 · 场景�
 | [docs/sanitize.md](docs/sanitize.md) | 发布前脱敏：三档 policy、区域打码、批量验收与失败模式 |
 | [docs/performance-2026-08-arm.md](docs/performance-2026-08-arm.md) | 旧性能报告（ARM/128²，已归档） |
 | [docs/roadmap.md](docs/roadmap.md) | 远期路线图（Sprint 级） |
+| [docs/roadmap-next.md](docs/roadmap-next.md) | **分层扩展评估 + S23–S40 新计划：Recipe 层成型 / 质量可复算 / 工程化外延** |
 | [docs/notes.md](docs/notes.md) | 使用说明与核心约束 |
 | [docs/examples.md](docs/examples.md) | 8 个可运行示例（含实测输出，`quickstart` 为下游视角的首选） |
 | [docs/release.md](docs/release.md) | 发布与分发：11 模块 / 11 环发布顺序、`publish --dry-run` 语义、未发布时的三种用法、Pages 部署 |

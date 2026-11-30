@@ -1,0 +1,138 @@
+# 分层扩展评估与远期计划（S23–S40）
+
+> 基线：0.1.51 / 7,480 测试 / 39,953 of 44,344 = 90.10% / 11 个模块 / 82 包 / golden 26 张
+> 制定：2026-11-30 | 承 [roadmap.md](roadmap.md)（S01–S22 已完成，第 6 节止于 S22）
+> 产能假设沿用 roadmap 第 1 节：**单人 1 Sprint = 5 人日**，超载砍交付物不改日期，一 Sprint 一主目标。
+
+## 0. 结论先行
+
+三条，按确定性排序：
+
+1. **最大的空间不在算法，在 Recipe 层。** 11 个模块共 90+ 算子，落到 "一次调用完成一件业务事" 的只有 `sanitize` 与 `previews` 两条；其余全是 Primitive。这是"能力很强但用不上"的唯一结构性原因，也是本计划三分之二的投入方向。
+2. **真正需要新写算法的只有 4 处**：形态学任意核、TIFF Huffman 块、OCR 模板匹配、VP8 lossy 重写。前三处工程量各 ≤5 人日，第四处 4–6 周且必须单独立项。
+3. **条件性扩展有 3 处被外部卡住**：CMYK/YCCK + 算术编码（无授权样本）、Windows `moon prove`（上游 `\\?\` 缺陷）、wasm 指针保活（只在异步往返时才需要）。这三处不排期，写死触发条件。
+
+## 1. 分层盘点
+
+| 层 | 模块 | 子目录 | 产物形态 | Primitive | Recipe | Product |
+|---|---|---|---|---|---|---|
+| L0 地基 | `image.core` | 4 | 类型、限额、错误码、流式接口 | 完备 | 无 | — |
+| L1 编解码 | `image.codec` | 7（barcode / codec / color / lib / meta / util + 根） | 18 格式读写、元数据、色彩、条码 | 完备（除 F-02、TIFF Huffman） | `best_format` 算半个 | CLI `convert` |
+| L1 算子 | `image.process` | 11（color / detection / edge / enhance / feature / filter / frequency / segment / stereo3d / transform） | 90+ 算子 | 完备但形态固定（形态学只 3×3） | 无 | CLI `filter` / `resize` / `crop` |
+| L2 影像 | `image.photography` | 12（advanced_imaging / compression / computational_imaging / fusion / inpainting / neural_rendering / photo_enhance / quality / stitch / style_transfer / superres） | 成像链路 | 有算子，缺质量判据 | 无 | 无 |
+| L2 视觉 | `image.vision` | 13（aoci / face_recognition / fieldimg / imgir / intelligent_vision / ocr / pose_estimation / scene_understanding / slam / spatiotemporal / video / vlm_multimodal） | 检测 / OCR / 码识别 | 有，OCR 模板匹配准确率无证据（289/348） | 无 | 无 |
+| L3 领域 | `image.domain` | 17（agent_kit / encryption / forensics / medical / performance / pipeline / production_utils / registration / remote_sensing / retrieval / self_evolve / util / watermark） | 领域算子 | 有 | 无 | 无 |
+| L4 场景 | `image.doc` / `media` / `commerce` / `pro` | 0（生成物） | 再导出入口包 | — | 无 | 半边：只做再导出 |
+| L5 出口 | `imgcli` / `npm` / `bindings/dart` / `playground` + MCP | — | CLI 9 功能命令、wasm 字节 ABI、Dart 进程 ABI、Pages 4 卡、MCP 6 工具 | — | — | 已成型，但工具数少、无 HTTP |
+
+一句话读法：**L0–L2 是"有零件"，L3–L4 是"有分类"，L5 是"有门"，中间那层"整机"缺着。**
+
+## 2. 扩展可能性矩阵
+
+五类方向逐层判定：**● 有空间** / **◐ 条件性** / **○ 否决或不变**。
+
+| 层 | Recipe 化（多算子一次调用） | 质量指标（可复核数字） | 格式/算子补全 | 出口扩展 | 工程化（取消/预算/流式） |
+|---|---|---|---|---|---|
+| core | ○ 不该有业务归组 | — | ○ 类型已稳 | — | ● `max_ms` 中断（GAP-31） |
+| codec | ● 格式嗅探 + 自动最优导出 | ● 各格式往返的 PSNR/体积对照 | ◐ F-02（需授权样本）；● TIFF Huffman | ● 解码限额前置校验 | ● 区域解码已成型，流式仍非增量（GAP-3） |
+| process | ● **主战场**：链式算子成 Recipe | ● 每算子 golden + 阈值 | ● 形态学任意核 | — | ● 分块处理 + 内存峰值 |
+| photography | ● 缝合 / 超分 / 降噪 / 去阴影 | ● **缺口最大**：无 PSNR/SSIM 口径 | ○ 不新增算子（roadmap 已定） | — | ○ 依赖 process 的分块 |
+| vision | ● 条码/二维码入库、文档 OCR | ◐ OCR 准确率需真实字形样本 | ◐ QR v6+/M/Q/H（GAP-48 边界） | ● 视觉结果 → JSON 结构化 | ○ |
+| domain | ● 医学"查看与测量"、遥感、取证 | ◐ 红线约束下只做可测项 | ○ 不做诊断/不做识别 | ● 领域回执字段化 | ○ |
+| 场景包 | ● **应由 Recipe 反推包边界** | ● 每包 ≥3 条 golden | ○ 不再拆包（7→11 已收口） | ● 包 = 一组 Recipe 的命名空间 | ○ |
+| 出口 | — | — | — | ● HTTP 服务（唯一缺的出口） | ● Recipe 级 `--dry-run` + 预算 |
+
+三条判定说明：
+
+- **photography 与 vision 的质量指标是真空白。** 现在 90.10% 覆盖率说的是"行被执行"，不是"结果正确"。缝合、超分、OCR 都没有可对外承诺的数字，因此它们不能被写进 README 的能力表，只能算"有实现"。
+- **codec 的 F-02 不是工程量问题，是素材授权问题。** CMYK/YCCK 的 progressive 样本必须能随库分发，否则写了也只能写死样本、无法进基准集，等于不可核查。
+- **出口只差 HTTP 一个。** CLI / wasm / Dart / MCP / Pages 都在，HTTP 不在；而 HTTP 恰恰是把 Recipe 变成"服务"的最后一米。
+
+## 3. 阶段 A：Recipe 层成型（S23–S28，约 30 人日）
+
+目标：让"一次调用完成一件业务事"成为库里的一等公民，而不是散落在 CLI 里的胶水。
+
+### S23 Recipe 运行时骨架
+
+- **交付**：`recipe` 注册表（名字 / 输入契约 / 步骤 / 输出契约 / 失败模式）、执行器 `run_recipe(name, input, opts)`、每步预算传递（`max_pixels` / `max_bytes` / `quality`）、结构化回执（`steps[]` 带每步耗时与字节）。
+- **验收**：同一 Recipe 在 native 与 wasm-gc 两个目标产出逐字节一致的 PNG；`run_recipe` 的失败返回 `recipe/*` 错误码族并与 `budget/*` 互不混淆；空步骤表编译期即报错。
+- **风险**：预算语义漂移 → 复用 `budget_gate` 与 `enc_out`，不另立一套。
+
+### S24 五条 P0 Recipe
+
+| Recipe | 步骤 | 验收（可核查） |
+|---|---|---|
+| `redact-id` 证件/票据脱敏 | 读 → 元数据剥离 → 区域打码 → 体积上限 | golden 3 张，脱敏后区域像素占比为 0，体积 ≤ 上限 |
+| `ecom-white` 电商白底 | 读 → 背景估计 → 抠图 → 白底合成 → 方形补齐 | 白底均值 ≥250、边缘光晕宽度 ≤2px |
+| `thumb-batch` 批量缩略 | 读 → 最长边约束 → 编码 → 体积上限 | 100 张批量峰值内存 ≤ 预算，单张 ≤2× 直接 resize 耗时 |
+| `doc-scan` 文档拍照增强 | 读 → 去光照 → 二值/灰度 → 透视校正 | 文字行检测数前后对比 +30% |
+| `code-intake` 码入库 | 读 → 条码/二维码定位解码 → JSON | 26 张 golden 里全部码样本解码成功，误码 0 |
+
+- **验收**：五条各带 golden + 失败模式文档（roadmap §10 的"三件套"），且每条至少 1 条 dogfood 记录。
+
+### S25–S28 三条出口 + 一条收口
+
+| Sprint | 交付 | 验收 |
+|---|---|---|
+| S25 | CLI `imgtool recipe <name> [--key=value]`，`--dry-run` 只出步骤计划 | 五条 Recipe 全可 `--dry-run`；退出码与 `budget/*` 合同一致 |
+| S26 | MCP 工具 6 → 10（每个 Recipe 一个工具，schema 稳定） | 10 个工具在 stdio 下可枚举、可调用；`--mem-budget` 透传 |
+| S27 | Pages 每 Recipe 一张卡（参数滑杆 + 步骤耗时条） | 5 张卡可跑；步骤耗时与 CLI 回执同源 |
+| S28 | Recipe 索引页 `docs/recipes.md`（由注册表生成，禁止手写） | `check_recipes.mjs` 双向比对，手写漂移即红灯 |
+
+## 4. 阶段 B：质量与可复算（S29–S34，约 30 人日）
+
+目标：把"有实现"变成"有承诺"。
+
+| Sprint | 交付 | 验收 |
+|---|---|---|
+| S29 | 质量口径：PSNR / SSIM / 体积比三件，`photo` 与 `vision` 各挂 3 条 golden | 每个指标有复现命令与阈值；退化 >阈值 的用例进 CI |
+| S30 | OCR 模板匹配专项（GAP-22，289/348 未提升） | 真实字形样本下字符准确率 ≥85%，或明确写下限并降到"不承诺" |
+| S31 | 形态学任意核（GAP-4）+ TIFF Huffman 块 | 5×5 / 7×7 核与参考实现逐字节一致；Huffman 块样本可解 |
+| S32 | CMYK/YCCK + 算术编码（F-02）**前置：授权样本** | 无样本则只做 4 分量拒绝语义加固（报 `decode/unsupported_format` 不再误判） |
+| S33 | 取消与超时（GAP-31）：分块循环插入让出点，`max_ms` 真中断 | 20000² 图 `max_ms=200` 在 ≤400ms 内返回 `budget/timeout` |
+| S34 | 外部可复算基准：bench 结果入 JSON + 方差带 | 任何人 `moon bench` 复跑落在带宽内；带宽外自动附环境指纹 |
+
+## 5. 阶段 C：工程化与外延（S35–S40，约 30 人日）
+
+| Sprint | 交付 | 验收 |
+|---|---|---|
+| S35 | HTTP 服务（`POST /recipe/:name`，单图 → 单图/JSON） | 并发 4 时峰值内存 ≤ 预算×4；错误码与 CLI 同族 |
+| S36 | wasm ABI 指针保活表（F-07） | 两段式调用（alloc → 延时写 → convert）产物一致；无 GC 后悬垂 |
+| S37 | VP8 lossy 决策（GAP-25/27，4–6 周） | **单独立项**：先出"能否只做 token partition 最小合法"的可行性结论，再决定要不要投入 |
+| S38 | 文档容器只读（PDF 页 → Image，不做编辑） | 10 页以内 PDF 每页可出图；不做版面解析，避免与 `image.doc` 定位冲突 |
+| S39 | 流式真增量（GAP-3）：bit reader 做成可暂停状态机 | 边下边解在 3 段喂入下与整解逐字节一致（progressive 已有此形态，推广到 PNG/WebP） |
+| S40 | 0.2.0 决策点 | 按"装得上/跑得动/错得清楚/我在用"四条判据投票；不达标则继续 0.1.x |
+
+## 6. 阻塞与前置（不排期，写死触发条件）
+
+| 项 | 阻塞事实 | 触发才立项 |
+|---|---|---|
+| F-02 CMYK/YCCK + 算术编码 | 无可分发的印刷类样本 | 拿到授权样本 |
+| GAP-15 / F-09 Windows `moon prove` / `coverage analyze` | 上游 `\\?\` canonicalize 缺陷 | 上游修复 |
+| F-07 / GAP-51 wasm 指针保活 | 只在异步或多段往返调用时才危险 | S36 启动 |
+| GAP-11 OS 矩阵 | 官方安装脚本无 Windows 包（403） | 官方提供包 |
+| GAP-30 MCP 无路径沙箱 | 依赖进程权限 | 接不可信输入前必须解决 |
+
+## 7. 产能与节奏
+
+- 18 个 Sprint × 5 人日 = **90 人日**，单人约 18 周；S28 / S34 / S40 是三个收口窗口，各发一次 11 环。
+- 每个 Sprint 的测试预算：**新增代码行数 ≤ 新增测试覆盖行数**。理由：0.1.51 覆盖率 90.10%，门槛 90%，余量只有 45 行（F-08）。超了就先补测试再写功能。
+- 一 Sprint 一主目标。S24 五条 Recipe 视为一个整体目标，S25–S27 三条出口各算一个。
+
+## 8. 与现行 roadmap 的关系
+
+| 项 | 处理 |
+|---|---|
+| [roadmap.md](roadmap.md) 第 5、6 节（S01–S22） | 不动，作历史 |
+| [roadmap.md](roadmap.md) 第 8 节不做清单 | 继承，本计划未放开任何一条 |
+| [roadmap.md](roadmap.md) §11 冻结遗留 F-01…F-11 | F-01/F-03/F-04/F-05/F-06/F-11 已关；F-02/F-07/F-08/F-09/F-10 转入本计划第 6 节 |
+| 本计划新增 S23–S40 | 新开编号，S23 起连续，不回填 |
+
+## 9. 判据（每个 Sprint 必须同时满足）
+
+沿用 [roadmap.md](roadmap.md) §1 四条，不改口径：
+
+1. **装得上**：`moon add walkzzz/image.mbt` 后 5 分钟出图；registry = README 徽章 = Pages 可用。
+2. **跑得动**：1MP 编辑 ≤100ms 量级；20000² 不 OOM。
+3. **错得清楚**：稳定错误码 + 建议动作，不 panic、不空返回。
+4. **我自己在用**：每 Sprint ≥1 条 dogfood 记录，无记录视为未完成。

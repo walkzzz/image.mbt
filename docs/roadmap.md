@@ -3,6 +3,7 @@
 > 目标只有两条：**下游开发者能装上、跑通、看得懂错误；我自己在日常项目里真的会用。**
 > 制定：2026-11-25 | 版本轨道：0.1.x（一个 Sprint 一个 patch） | Sprint 编号：S01 起连续
 > 历史（v0.1 起的功能迭代流水、mermaid 甘特图）：[roadmap-history.md](roadmap-history.md)
+> S22 之后的远期计划（分层扩展评估 + S23–S40）：[roadmap-next.md](roadmap-next.md)
 
 ## 0. 战略一句话
 
