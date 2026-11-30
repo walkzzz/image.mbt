@@ -1103,7 +1103,7 @@ fn budget_gate(
 
 ///|
 /// CLI 版本号（与 `moon.mod` 的 version 由 `scripts/check_version.mjs` 强制对齐）。
-pub let version : String = "0.1.51"
+pub let version : String = "0.1.52"
 
 ///|
 /// `imgtool help` / `--help` / `-h` 打印的人类可读用法（不输出 JSON）。
@@ -1123,6 +1123,9 @@ pub fn help_text() -> String {
   "  imgtool sanitize <in> <out> [--policy metadata|standard|strict] [--regions \"x,y,w,h;...\"]\n" +
   "                             [--block N] [--blur N] [--format ...] [--quality 1-100] [--max-bytes N] [--dry-run]\n" +
   "  imgtool previews <in.jpg> <out-dir> [--every N] [--first N] [--anim out.gif] [--frame-ms N] [--partial-percent N] [--partial-sweep] [--partial-scan K] [--partial-plan] [--max-bytes N] [--budget KB] [--budget-strict] [--dry-run]\n" +
+  "  imgtool recipe   <name> <in> <out> [--longest N] [--max-bytes N] [--quality N] [--policy metadata|standard|strict] [--block N] [--region x,y,w,h;...] [--dry-run]\n" +
+  "                              (sanitize 脱敏 / thumb 等比缩 / avatar 中心方裁+缩; 逐步回执见 steps)\n" +
+  "  imgtool recipes  (列出已注册 Recipe, 不需要输入文件)\n" +
   "                             （progressive JPEG 逐扫描帧落成 scan_01.png…；--first N 解到第 N 条即停，--anim 合成循环 GIF，\n" +
   "                               --partial-percent N 只喂前 N% 字节做半扫描暂停出图 partial_<N>pct.png，\n" +
   "                               --partial-sweep 按 10/30/50/70/90% 五档各出一张，JSON 的 sweep 数组逐档汇报，\n" +
@@ -1186,6 +1189,8 @@ pub fn dispatch(args : Array[String]) -> Out raise @types.ImageError {
     "sanitize" => cmd_sanitize(flags)
     "bench" => cmd_bench(flags)
     "previews" => cmd_previews(flags)
+    "recipe" => cmd_recipe(flags)
+    "recipes" => cmd_recipes(flags)
     _ => usage()
   }
 }

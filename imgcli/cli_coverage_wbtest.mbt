@@ -988,3 +988,42 @@ test "clicov: previews --budget 与 --max-bytes 互斥" {
   assert_false(cli_ok(out))
   assert_eq(run_main(args), 1)
 }
+
+///|
+test "recipe: recipes 列出三条注册项" {
+  let out = cmd_recipes(parse_flags([]))
+  assert_true(cli_ok(out))
+  match out.get("count") {
+    Some(@json.Json::Number(d, ..)) => assert_eq(d.to_int(), 3)
+    _ => assert_true(false)
+  }
+}
+
+///|
+test "recipe: thumb 端到端，steps 含 decode/resize/encode 且尺寸对得上" {
+  let path = "_build/cli_recipe_in.png"
+  cli_write_png(path)
+  let out = cmd_recipe(
+    parse_flags([ "thumb", path, "_build/cli_recipe_out.png", "--longest", "3" ]),
+  )
+  assert_true(cli_ok(out))
+  match out.get("width") {
+    Some(@json.Json::Number(d, ..)) => assert_eq(d.to_int(), 3)
+    _ => assert_true(false)
+  }
+  match out.get("steps") {
+    Some(@json.Json::Array(items)) => assert_eq(items.length(), 3)
+    _ => assert_true(false)
+  }
+}
+
+///|
+test "recipe: 参数不足报 invalid_argument（不越界取下标）" {
+  let mut hit = false
+  try {
+    let _ = cmd_recipe(parse_flags([ "thumb" ]))
+  } catch {
+    _ => hit = true
+  }
+  assert_true(hit)
+}

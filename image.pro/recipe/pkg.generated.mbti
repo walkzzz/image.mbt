@@ -1,0 +1,48 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "walkzzz/image.pro/recipe"
+
+import {
+  "walkzzz/image.core/types",
+}
+
+// Values
+pub fn recipe_about(String) -> String
+
+pub fn recipe_names() -> Array[String]
+
+pub fn run_recipe(String, Bytes, RecipeOpts) -> RecipeResult raise @types.ImageError
+
+// Errors
+
+// Types and methods
+pub(all) struct RecipeOpts {
+  format : @types.ImageFormat
+  longest : Int32
+  max_bytes : Int32
+  quality : Int32
+  block : Int32
+  policy : String
+  regions : Array[@types.Region]
+}
+pub fn RecipeOpts::new() -> Self
+
+pub(all) struct RecipeResult {
+  recipe : String
+  image : @types.Image
+  bytes : Bytes
+  format : @types.ImageFormat
+  steps : Array[StepRec]
+  quality : Int32
+}
+
+pub(all) struct StepRec {
+  name : String
+  note : String
+  width : Int32
+  height : Int32
+  bytes : Int32
+}
+
+// Type aliases
+
+// Traits

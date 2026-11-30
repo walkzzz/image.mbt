@@ -10,7 +10,7 @@ moon build --release cmd/imgtool
 # 产物：_build/native/release/build/walkzzz/image.mbt/cmd/imgtool/imgtool.exe
 ```
 
-## 9 个子命令
+## 11 个子命令
 
 | 子命令 | 作用 | 关键参数 |
 |---|---|---|
@@ -23,8 +23,15 @@ moon build --release cmd/imgtool
 | `sanitize` | 三档脱敏（剥元数据/区域打码/整图模糊） | `--policy` `--regions` `--block` `--blur` `--max-bytes` |
 | `bench` | decode / encode / resize 的每轮均值（微秒） | `--iters` `--formats` `--width` `--height` |
 | `previews` | progressive JPEG 逐扫描帧落成 `scan_01.png`…（末帧即完整解码），可早停、可合成循环 GIF、可半扫描暂停出图（单档 / 五档扫掠 / 按扫描号停 / 按体积预算反解） | `--every` `--first` `--anim` `--frame-ms` `--partial-percent` `--partial-sweep` `--partial-scan` `--partial-plan` `--max-bytes` `--budget` `--budget-strict` |
+| `recipe` | 一次调用完成一件业务事（Recipe 层：`sanitize` / `thumb` / `avatar`），回执含逐步 `steps[]` | `<name>` `--longest` `--max-bytes` `--quality` `--policy` `--block` `--region` |
+| `recipes` | 列出已注册 Recipe（给 agent 发现能力用，不需要输入文件） | 无 |
 
 通用：`--format`（省略时按输出扩展名推断，再无则 PNG）、`--quality 1-100`、`--mem-budget`、`--max-pixels`。
+
+`recipe` 与 `sanitize` 的分工：`sanitize` 是这条业务的历史 CLI 实现（自己解码、自己打码、自己选格式）；
+`recipe` 走库层 `image.pro/recipe` 的注册表与执行器，native / wasm / MCP 拿到的 `steps[]` 与 CLI 完全同源。
+两条并存到 S24 收口。`thumb` 给了 `--max-bytes` 而质量降到 1 仍超时，会自动按 4/5 缩长边重试（最多 5 轮），
+每跳都记一条 `resize note:fit-budget`，所以"缩到装得下"是 Recipe 的语义，不是调用方自己循环。
 
 `--jpeg-progressive`（仅 `convert`，且输出格式必须是 JPEG）：产出 progressive（SOF2）文件。
 形态是 **8 条扫描**（完整 successive approximation）：DC 首扫（`Ss=0 Se=0`、`Al=1`，交错 3 分量）

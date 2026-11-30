@@ -66,6 +66,10 @@ pub fn nlm_denoise_fast_16(@types.Image16, patch_size? : Int32, search_size? : I
 
 pub fn nlm_denoise_fast_f(@types.ImageF, patch_size? : Int32, search_size? : Int32, h? : Int32, step? : Int32) -> @types.ImageF raise @types.LoadError
 
+pub fn redact_blocks(@types.Image, @types.Region, Int32) -> @types.Image raise @types.ImageError
+
+pub fn redact_blocks_all(@types.Image, Int32) -> @types.Image raise @types.ImageError
+
 pub fn sharpen(@types.Image, Float) -> @types.Image raise @types.LoadError
 
 pub fn sharpen_16(@types.Image16, Float) -> @types.Image16 raise @types.LoadError

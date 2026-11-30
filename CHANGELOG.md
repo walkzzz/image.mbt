@@ -1,8 +1,41 @@
-﻿# CHANGELOG
+# CHANGELOG
 
 > 本文件为变更**摘要**（面向评审与使用者的第一入口）。完整功能迭代历史（v0.1 → v237.0.0，3300+ 行）见 [docs/changelog.md](docs/changelog.md)。
 
 **版本双轨说明**：功能迭代版本（v0.1 → v237.0.0）与 mooncakes 包版本（0.x.y）并行演进；包版本随发布递增，workspace 十一个模块（6 原子子模块 + S16 的 `image.doc/media/commerce/pro` 场景包）版本与依赖钉随主包同步，S17 的两条绑定通道（`npm/package.json`、`bindings/dart/pubspec.yaml`）同号，全部由 `check_version.mjs` 22 项守门。
+
+## [0.1.52] — 2026-11-30
+
+### Added
+
+- **Recipe 层首个可用包 `image.pro/recipe`**（子包，包数 82 → 83）：一次调用完成一件业务事——输入编码字节，
+  输出编码字节 + 逐步回执。与 Primitive 的区别是「输入输出都是业务语义」；与 CLI 的区别是「不碰文件系统」，
+  所以 native / wasm-gc / js / wasm 四个目标与 MCP 共用同一份实现。
+  - `sanitize`：policy `metadata | standard | strict`，已知区域块均值打码，strict 追加全图模糊；
+  - `thumb`：按最长边等比缩小；给了 `max_bytes` 且质量到底仍超时，自动按 4/5 缩长边重试（≤5 轮）直到装下；
+  - `avatar`：中心方形裁切后缩到指定边长（默认 256）。
+- `RecipeOpts`（`format` / `longest` / `max_bytes` / `quality` / `block` / `policy` / `regions`）、
+  `StepRec`（每步名字 / 尺寸 / 字节）、`RecipeResult`；入口 `recipe_names` / `recipe_about` / `run_recipe`。
+  未知名字报 `invalid_argument` 并列出可用名，不返回空结果。
+- `image.process/filter` 新增 `redact_blocks` / `redact_blocks_all`：块均值打码从 CLI 下沉为算子层，
+  区域先按图边界夹取、完全落在图外才报错（差几个像素不该整单失败）。
+
+### Changed
+
+- CLI 新增 `imgtool recipe <name> <in> <out>` 与 `imgtool recipes`，输出仍是单行 JSON，含 `steps[]`。
+  输出格式按目标扩展名推断（`recipe avatar in.jpg out.webp` 真的写 webp）。
+
+### Verified
+
+- 实测 g25（640×400 渐进 JPEG）：
+  `thumb --longest 320` → 320×200 / 6,425 B；
+  `avatar --longest 128` → 中心方裁 400 → 128×128 / 2,408 B；
+  `sanitize --policy standard --region 0,0,200,150 --block 16` → 16,143 B；
+  `avatar --longest 96 --format webp`（按 `.webp` 扩展名）→ 96×96 / 8,280 B。
+- 预算分支：`thumb --max-bytes 4000` → 640×400 → 512×320 → 409×255 / Q22 / 3,946 B（两跳 resize 都记进 steps）；
+  `--max-bytes 100 --longest 200` → `process/limit_bytes`：「缩到 64×40 且质量 1 仍有 670 字节」。
+- 新增测试：`image.pro/recipe` 白盒 10 条（注册表 / 三条实现 / policy 校验 / 未知名 / 预算二分 / 地板失败）、
+  `imgcli` 3 条（`recipes` 计数、`recipe thumb` 端到端与 steps 长度、参数不足报错）。
 
 ## [0.1.51] — 2026-11-30
 
