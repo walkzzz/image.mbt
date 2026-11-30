@@ -1,6 +1,6 @@
 name = "walkzzz/image.core"
 
-version = "0.1.50"
+version = "0.1.51"
 
 license = "MIT"
 

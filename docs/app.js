@@ -7,6 +7,7 @@ import {
   img_partial_demo,
   img_partial_scan,
   img_partial_plan,
+  img_partial_plan_at,
   img_budget,
 } from "./playground.js";
 
@@ -310,77 +311,140 @@ if (scanInput) {
   else first();
 }
 
-/* ---------- 停点代价表（滑杆刻度） ---------- */
+/* ---------- 停点代价表 + 预算反解（同一条链的正反向） ---------- */
 
 const scanPlan = $("#scan-plan");
 
-function renderPlan() {
-  if (!scanPlan) return;
-  const raw = img_partial_plan();
-  let data = null;
+/** 全档代价表只算一次：滑杆拖动时拿它做零成本判定，wasm 只在停手后复核真实帧。 */
+let planCache = null;
+
+function parseJson(raw) {
   try {
-    data = JSON.parse(raw);
+    return JSON.parse(raw);
   } catch {
-    data = null;
+    return null;
   }
-  if (!data || !Array.isArray(data.plan)) {
-    scanPlan.textContent = "停点代价表不可用";
-    return;
-  }
-  const kb = (n) => `${(n / 1024).toFixed(1)}KB`;
-  const parts = data.plan.map((p) => `K${p.scan}: ${kb(p.bytes)}→${kb(p.png)}`);
-  scanPlan.textContent =
-    `停点代价（JPEG ${kb(data.jpeg)} / ${data.scans} 条扫描，收多少字节 → 帧多大）：` +
-    parts.join(" · ");
 }
 
-/* ---------- 预算反解（体积 → 停点） ---------- */
+function loadPlan() {
+  if (planCache) return planCache;
+  const data = parseJson(img_partial_plan());
+  if (!data || !Array.isArray(data.plan)) return null;
+  planCache = data;
+  return planCache;
+}
+
+/** 与 CLI / wasm 同一规则：装得下的最深档；一档都装不下记 0。 */
+function pickFromPlan(rows, limit) {
+  let pick = 0;
+  let png = 0;
+  let used = 0;
+  for (const r of rows) {
+    if (r.png <= limit) {
+      pick = r.scan;
+      png = r.png;
+      used = r.bytes;
+    }
+  }
+  return { pick, png, used };
+}
+
+const kbOf = (n) => `${(n / 1024).toFixed(1)}KB`;
+
+/** limit 为 0 时只列代价，不判装不装得下。 */
+function planText(limit) {
+  const base = loadPlan();
+  if (!base) return "停点代价表不可用";
+  const rows = base.plan;
+  const pick = limit > 0 ? pickFromPlan(rows, limit).pick : -1;
+  const marks = rows.map((r) => {
+    const tag = limit <= 0 ? "" : r.png <= limit ? (r.scan === pick ? " ✓选" : " ✓") : " ✗";
+    return `K${r.scan}: ${kbOf(r.bytes)}→${kbOf(r.png)}${tag}`;
+  });
+  const head =
+    `停点代价（JPEG ${kbOf(base.jpeg)} / ${base.scans} 条扫描，收多少字节 → 帧多大）` +
+    (limit > 0 ? `，按 ${kbOf(limit)} 预算打勾` : "");
+  return `${head}：${marks.join(" · ")}`;
+}
+
+function renderPlan() {
+  if (!scanPlan) return;
+  scanPlan.textContent = planText(0);
+}
 
 const budgetInput = $("#budget-kb");
 const budgetImage = $("#budget-img");
 const budgetOut = $("#budget-out");
 const budgetHint = $("#budget-hint");
 
-function renderBudget(kbTarget) {
-  const raw = img_budget(kbTarget);
-  let data = null;
-  try {
-    data = JSON.parse(raw);
-  } catch {
-    data = null;
-  }
-  if (!data || !data.hex) {
-    if (budgetHint) budgetHint.textContent = "预算反解不可用（wasm 返回空）";
-    return;
-  }
-  const shown = showPng(budgetImage, data.hex);
-  const limit = kbTarget * 1024;
-  const kb = (n) => `${(n / 1024).toFixed(1)}KB`;
+let budgetTimer = 0;
+
+/** 拖动过程：只用缓存的全档表，零解码给出挑档结论。 */
+function renderBudgetInstant(kbTarget) {
+  const limit = Math.max(1, Math.round(kbTarget)) * 1024;
+  if (scanPlan) scanPlan.textContent = planText(limit);
   const label = $("#budget-kb-value");
   if (label) label.textContent = `${kbTarget}KB`;
+  const base = loadPlan();
+  if (!base) return;
+  const rows = base.plan;
+  const p = pickFromPlan(rows, limit);
+  const minPng = rows.length > 0 ? rows[0].png : 0;
   if (budgetHint) {
     budgetHint.textContent =
-      `预算 ${kb(limit)} → 反解 K${data.scan}/${data.scans} · 帧 ${kb(shown)} · 已收 JPEG ${kb(data.bytes)} · 余量 ${kb(limit - shown)}`;
+      p.pick > 0
+        ? `预算 ${kbOf(limit)} → 最深 K${p.pick}/${base.scans} · 帧 ${kbOf(p.png)} · 已收 JPEG ${kbOf(p.used)} · 余量 ${kbOf(limit - p.png)}`
+        : `预算 ${kbOf(limit)} 装不下最浅一档（K1 帧 ${kbOf(minPng)}）`;
   }
   if (budgetOut) {
-    budgetOut.textContent = data.fit
-      ? `在 ${kbTarget}KB 预算内能解到第 ${data.scan} 条扫描（共 ${data.scans} 条）：帧 ${shown.toLocaleString()} B，收 ${kb(data.bytes)} JPEG 字节就够。`
-      : `连第 1 条扫描的帧（${kb(shown)}）都超过 ${kbTarget}KB，退回最小档作参考。`;
+    budgetOut.textContent =
+      p.pick > 0
+        ? `在 ${kbTarget}KB 预算内能解到第 ${p.pick} 条扫描（共 ${base.scans} 条）：帧 ${p.png.toLocaleString()} B。`
+        : `连第 1 条扫描的帧（${minPng.toLocaleString()} B）都超过 ${kbTarget}KB：这条预算给不出可显示帧，下面是 K1 参考帧。`;
+  }
+}
+
+/** 停手后：wasm 一趟同时出表、挑档与该档真实帧，用来确认即时判定。 */
+function renderBudgetConfirmed(kbTarget, bytes) {
+  const data = parseJson(img_partial_plan_at(bytes));
+  if (!data || !data.hex || !data.budget) return;
+  if (budgetImage) showPng(budgetImage, data.hex);
+  if (scanPlan) scanPlan.textContent = planText(bytes);
+  const b = data.budget;
+  if (budgetHint) {
+    budgetHint.textContent = b.fit
+      ? `预算 ${kbOf(bytes)} → 反解 K${b.scan_no}/${data.scans} · 帧 ${kbOf(b.png_bytes)} · 已收 JPEG ${kbOf(b.bytes_used)} · 余量 ${kbOf(b.headroom_bytes)}`
+      : `预算 ${kbOf(bytes)} 连 K1 的帧（${kbOf(b.png_bytes)}）都装不下；下图是退回的参考帧。`;
+  }
+  if (budgetOut) {
+    budgetOut.textContent = b.fit
+      ? `在 ${kbTarget}KB 预算内能解到第 ${b.scan_no} 条扫描（共 ${data.scans} 条）：帧 ${b.png_bytes.toLocaleString()} B，wasm 一趟出表与挑档。`
+      : `这条预算给不出可显示帧：最浅一档 ${b.png_bytes.toLocaleString()} B 已超上限。`;
   }
 }
 
 if (budgetInput) {
-  let queuedBudget = false;
-  const runBudget = () => {
-    queuedBudget = false;
-    renderBudget(Number(budgetInput.value));
+  let queued = false;
+  const fire = () => {
+    const kbTarget = Number(budgetInput.value) || 0;
+    renderBudgetInstant(kbTarget);
+    clearTimeout(budgetTimer);
+    budgetTimer = setTimeout(() => {
+      renderBudgetConfirmed(kbTarget, Math.max(1, Math.round(kbTarget)) * 1024);
+    }, 240);
   };
   budgetInput.addEventListener("input", () => {
-    if (queuedBudget) return;
-    queuedBudget = true;
-    requestAnimationFrame(runBudget);
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      fire();
+    });
   });
-  const firstBudget = () => setTimeout(runBudget, 520);
+  const firstBudget = () => setTimeout(() => {
+    if (scanPlan) scanPlan.textContent = planText(0);
+    renderBudgetInstant(Number(budgetInput.value) || 0);
+  }, 520);
   if ("requestIdleCallback" in window) requestIdleCallback(firstBudget);
   else firstBudget();
 }

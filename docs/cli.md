@@ -87,7 +87,10 @@ JSON 顶层因此多一个 `anim` 对象（`path`/`bytes`/`frames`/`frame_ms`/`w
 连最浅一档都装不下时（K=1 就有 33,443 B），返回 `ok:false` + `code:"budget/unsatisfiable"` + `min_bytes`（最浅帧体积）/ `max_bytes` / `exit_code:2`，
 **不需要** `--budget-strict`——`--max-bytes` 本身就是硬字节轴，不给「退回去给你看个参考帧」的假答案。
 `--budget`（KB）与 `--max-bytes`（字节）描同一条轴，同时给会报 `process/invalid_argument` 并退出 1，不做静默取舍。
-Pages 的「给帧体积预算」滑杆走这条路径（wasm 导出 `img_budget`）。
+Pages 的「给帧体积预算」滑杆走这条路径，但用的是与上面**同一趟遍历**的 wasm 导出 `img_partial_plan_at(max_bytes)`：
+它一次返回 `plan`（每档带 `fit`）+ `budget`（`plan_derived:true`、`budget_axis:"bytes"`）+ 该档帧的 `hex`，字段名与 CLI 对齐。
+拖动滑杆时前端只用已缓存的全档表做纯算术挑档（零解码、即时打勾），停手 240ms 后再调一次 wasm 复核真实帧，
+避免原来「每拖一格就整链解码一遍」的开销。旧导出 `img_budget`（KB 为单位、只返回一档）仍保留，供既有调用方使用。
 
 ## 输出约定
 

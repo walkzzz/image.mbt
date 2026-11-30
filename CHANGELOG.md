@@ -1,8 +1,29 @@
-# CHANGELOG
+﻿# CHANGELOG
 
 > 本文件为变更**摘要**（面向评审与使用者的第一入口）。完整功能迭代历史（v0.1 → v237.0.0，3300+ 行）见 [docs/changelog.md](docs/changelog.md)。
 
 **版本双轨说明**：功能迭代版本（v0.1 → v237.0.0）与 mooncakes 包版本（0.x.y）并行演进；包版本随发布递增，workspace 十一个模块（6 原子子模块 + S16 的 `image.doc/media/commerce/pro` 场景包）版本与依赖钉随主包同步，S17 的两条绑定通道（`npm/package.json`、`bindings/dart/pubspec.yaml`）同号，全部由 `check_version.mjs` 22 项守门。
+
+## [0.1.51] — 2026-11-30
+
+### Added
+
+- wasm 导出 `img_partial_plan_at(max_bytes)`：一趟遍历同时给出 `plan`（每档 `bytes_used` / `png_bytes` / `fit`）、
+  `budget`（`scan_no` / `png_bytes` / `bytes_used` / `headroom_bytes` / `fit` / `plan_derived:true` / `budget_axis:"bytes"`）与该档帧的 `hex`。
+  字段名与 CLI `previews --partial-plan --max-bytes` 对齐，页面不必为同一个预算跑第二趟解码。
+
+### Changed
+
+- Pages 的预算滑杆改成两层：拖动时用已缓存的全档代价表做纯前端挑档（零解码、即时标 `✓` / `✓选` / `✗`），
+  停手 240ms 后再调 `img_partial_plan_at` 复核真实帧；原来每拖一格都会整链解码一遍。
+- `#scan-plan` 的代价表文案带上当前预算的装得下/装不下的勾选，并把最深可用档标成 `✓选`。
+
+### Verified
+
+- `check_pages` 63 → 70 项：新增 `img_partial_plan_at` 导出存在、一趟出表与挑档（`plan_derived`）、字节轴、每档 `fit` 布尔、
+  挑档与代价表一致、预算不够时 `fit:false` 且 `scan_no:0`、不可满足仍给参考帧 hex 共 7 项，全部 PASS。
+- 演示图（480×300，8 条扫描）：预算 400,000 B → 挑档 K8；预算 4,000 B → `fit:false` / `scan_no:0` / `png_bytes:29808`，参考帧 hex 59,616 字符。
+- 测试 7,480（playground 新增 1 条 `img_partial_plan_at` 用例）。
 
 ## [0.1.50] — 2026-11-30
 

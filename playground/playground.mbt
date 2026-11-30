@@ -45,7 +45,7 @@ fn hex_to_bytes(hex : String) -> Bytes {
 ///|
 #export_name("img_version")
 pub fn img_version() -> String {
-  "0.1.50"
+  "0.1.51"
 }
 
 ///|
@@ -303,6 +303,86 @@ pub fn img_budget(kb : Int32) -> String {
     ",\"fit\":" +
     (if pick_png <= limit && pick_png > 0 { "true" } else { "false" }) +
     ",\"hex\":\"" +
+    bytes_to_hex(frame) +
+    "\"}"
+  } catch {
+    _ => ""
+  }
+}
+
+///|
+/// CLI `previews --partial-plan --max-bytes N` 的 wasm 版：一趟遍历既给每档 `fit`，
+/// 又给出「装得下的最深档」和它的帧 hex。字段名与 CLI 对齐（`bytes_used` / `png_bytes` /
+/// `budget_axis` / `plan_derived`），页面滑杆因此不必为同一个预算把解码链跑第二遍。
+/// 一档都装不下时 `budget.fit=false`、`scan_no=0`，`hex` 退回 K=1 的参考帧。
+#export_name("img_partial_plan_at")
+pub fn img_partial_plan_at(max_bytes : Int32) -> String {
+  try {
+    let img = pg_demo_image()
+    let jpg = @codec.encode_jpeg_progressive_420(img, 72)
+    let part = @codec.jpeg_progressive_partial_open(jpg)
+    let total = @codec.jpeg_progressive_partial_scan_count(part)
+    @codec.jpeg_progressive_partial_feed(part, jpg.length())
+    let mut plan = ""
+    let mut pick = 0
+    let mut pick_png = 0
+    let mut pick_used = 0
+    for k in 1..<(total + 1) {
+      let _ = @codec.jpeg_progressive_partial_advance_to_scan(part, k)
+      let used = @codec.jpeg_progressive_partial_bytes_used(part)
+      let png = @lib.encode_png(@codec.jpeg_progressive_partial_image(part))
+      let n = png.length().to_int()
+      if k == 1 {
+        pick_png = n
+        pick_used = used
+      }
+      let fits = n <= max_bytes
+      if fits {
+        pick = k
+        pick_png = n
+        pick_used = used
+      }
+      if k > 1 {
+        plan = plan + ","
+      }
+      plan = plan +
+        "{\"scan\":" +
+        k.to_string() +
+        ",\"bytes_used\":" +
+        used.to_string() +
+        ",\"png_bytes\":" +
+        n.to_string() +
+        ",\"fit\":" +
+        (if fits { "true" } else { "false" }) +
+        "}"
+    }
+    let shown_k = if pick > 0 { pick } else { 1 }
+    let part2 = @codec.jpeg_progressive_partial_open(jpg)
+    @codec.jpeg_progressive_partial_feed(part2, jpg.length())
+    let _ = @codec.jpeg_progressive_partial_advance_to_scan(part2, shown_k)
+    let frame = @lib.encode_png(@codec.jpeg_progressive_partial_image(part2))
+    let fit = pick > 0
+    "{\"jpeg\":" +
+    jpg.length().to_string() +
+    ",\"scans\":" +
+    total.to_string() +
+    ",\"max_bytes\":" +
+    max_bytes.to_string() +
+    ",\"plan\":[" +
+    plan +
+    "]," +
+    "\"budget\":{\"scan_no\":" +
+    pick.to_string() +
+    ",\"png_bytes\":" +
+    pick_png.to_string() +
+    ",\"bytes_used\":" +
+    pick_used.to_string() +
+    ",\"headroom_bytes\":" +
+    (if fit { (max_bytes - pick_png).to_string() } else { "0" }) +
+    ",\"fit\":" +
+    (if fit { "true" } else { "false" }) +
+    ",\"budget_axis\":\"bytes\",\"plan_derived\":true}," +
+    "\"hex\":\"" +
     bytes_to_hex(frame) +
     "\"}"
   } catch {

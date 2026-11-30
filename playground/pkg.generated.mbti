@@ -8,6 +8,8 @@ pub fn img_partial_demo(Int32) -> String
 
 pub fn img_partial_plan() -> String
 
+pub fn img_partial_plan_at(Int32) -> String
+
 pub fn img_partial_scan(Int32) -> String
 
 pub fn img_png_summary(String) -> String

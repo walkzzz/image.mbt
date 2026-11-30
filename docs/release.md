@@ -1,7 +1,7 @@
 # 发布与分发
 
 > 本页只讲**怎么把 `walkzzz/image.*` 发到 mooncakes 让下游 `moon add` 能用**，以及 `moon publish --dry-run` 到底在校验什么。
-> 当前状态：**已发行 0.1.50**（2026-11-30，十一个模块齐发，`publish.ps1` 逐环 `moon update` 后全部 200 OK，registry 复核 11 包均 0.1.50）。本轮把 `--max-bytes` 铺到 `previews`：预览帧的预算与其余五条写盘路径共用字节单位与失败合同，并且 `--partial-plan --max-bytes` 合成一趟遍历——代价表与挑档结论一次给出，装不下最浅档就 `budget/unsatisfiable` + 退出码 2。
+> 当前状态：**已发行 0.1.51**（2026-11-30，十一个模块齐发，`publish.ps1` 逐环 `moon update` 后全部 200 OK，registry 复核 11 包均 0.1.51）。本轮把「一趟出表 + 挑档」推到展示页：新 wasm 导出 `img_partial_plan_at` 与 CLI 同构，页面滑杆拖动时纯前端挑档（零解码）、停手后才复核真实帧。
 
 ## 一、十一个模块与发布顺序
 

@@ -147,9 +147,52 @@ for (const name of [
   "img_partial_scan",
   "img_partial_plan",
   "img_budget",
+  "img_partial_plan_at",
 ]) {
   check(`export: ${name}`, typeof mod[name] === "function");
 }
+
+// 一趟出表 + 挑档：与 CLI `previews --partial-plan --max-bytes` 同构
+const parsePlanAt = (bytes) => {
+  try {
+    return JSON.parse(mod.img_partial_plan_at(bytes));
+  } catch {
+    return null;
+  }
+};
+const atNoLimit = parsePlanAt(400000);
+const atSmall = parsePlanAt(4000);
+check(
+  "plan_at 一趟同时给表与挑档",
+  Boolean(atNoLimit && atNoLimit.budget && atNoLimit.budget.plan_derived === true),
+  atNoLimit && atNoLimit.budget ? atNoLimit.budget.scan_no : null,
+);
+check(
+  "plan_at 走字节轴",
+  Boolean(atNoLimit && atNoLimit.budget_axis === undefined && atNoLimit.budget.budget_axis === "bytes"),
+  atNoLimit && atNoLimit.budget ? atNoLimit.budget.budget_axis : null,
+);
+const atRows = atNoLimit && Array.isArray(atNoLimit.plan) ? atNoLimit.plan : [];
+check(
+  "plan_at 每档带 fit 布尔",
+  atRows.length > 0 && atRows.every((r) => typeof r.fit === "boolean"),
+  `${atRows.length} rows`,
+);
+check(
+  "plan_at 挑档与代价表一致",
+  Boolean(atNoLimit && atNoLimit.budget.scan_no === atRows[atRows.length - 1].scan),
+  atNoLimit && atNoLimit.budget ? atNoLimit.budget.scan_no : null,
+);
+check(
+  "plan_at 预算不够时不给假答案",
+  Boolean(atSmall && atSmall.budget && atSmall.budget.fit === false && atSmall.budget.scan_no === 0),
+  atSmall && atSmall.budget ? `${atSmall.budget.scan_no}/${atSmall.budget.png_bytes}` : null,
+);
+check(
+  "plan_at 不可满足仍给参考帧 hex",
+  Boolean(atSmall && typeof atSmall.hex === "string" && atSmall.hex.length > 100),
+  atSmall ? atSmall.hex.length : 0,
+);
 
 check("img_version = moon.mod", mod.img_version() === moonVersion, mod.img_version());
 const qr = mod.img_qr_png_hex("hello", 4, 2);
