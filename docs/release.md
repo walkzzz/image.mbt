@@ -1,7 +1,7 @@
 # 发布与分发
 
 > 本页只讲**怎么把 `walkzzz/image.*` 发到 mooncakes 让下游 `moon add` 能用**，以及 `moon publish --dry-run` 到底在校验什么。
-> 当前状态：**已发行 0.1.48**（2026-11-30，十一个模块齐发，`publish.ps1` 逐环 `moon update` 后全部 200 OK，registry 复核 11 包均 0.1.48）。本轮把 `--max-bytes` 从「必须配 `--best`」放宽成通用写盘预算：`convert` 显式格式（`--format`/扩展名）也走同一个闸门，超限不写文件、返回 `budget/limit_bytes` + `format_source:"explicit"`、退出码 2。至此 convert / resize / crop / filter / sanitize / previews 六条路径全部带预算轴。
+> 当前状态：**已发行 0.1.49**（2026-11-30，十一个模块齐发，`publish.ps1` 逐环 `moon update` 后全部 200 OK，registry 复核 11 包均 0.1.49）。本轮把预算轴从「判定」推进到「求解」：`convert --max-bytes N --max-bytes-solve` 在 quality 上二分反解能装下的最大质量，地板（quality=1）都装不下就走 `budget/unsatisfiable`，调用方不必再盲试 quality。
 
 ## 一、十一个模块与发布顺序
 

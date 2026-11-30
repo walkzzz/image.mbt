@@ -4,6 +4,27 @@
 
 **版本双轨说明**：功能迭代版本（v0.1 → v237.0.0）与 mooncakes 包版本（0.x.y）并行演进；包版本随发布递增，workspace 十一个模块（6 原子子模块 + S16 的 `image.doc/media/commerce/pro` 场景包）版本与依赖钉随主包同步，S17 的两条绑定通道（`npm/package.json`、`bindings/dart/pubspec.yaml`）同号，全部由 `check_version.mjs` 22 项守门。
 
+## [0.1.49] — 2026-11-30
+
+### Added
+
+- `convert --max-bytes N --max-bytes-solve`：在 quality 上二分反解「装得下这个上限的最大 quality」，
+  直接按解出的 quality 落盘；结果带 `quality` / `quality_source:"solved"` / `attempts` / `headroom_bytes` / `solve`。
+- 地板探测：先编一次 `quality=1`，都装不下就返回 `budget/unsatisfiable` + `min_bytes` / `quality_floor` / `attempts:1`，
+  明确告诉调用方「这条编码路径没有可行 quality」，而不是让它继续调 quality 盲试。
+- 抽出 `enc_out()` 统一编码入口，二分试算与最终落盘走同一函数，避免「解出来装得下、落盘却超限」。
+
+### Changed
+
+- `--max-bytes-solve` 与 `--best` 互斥（`process/invalid_argument`）：`--best` 已按体积选格式，再解 quality 会让两个旋钮互相抵消。
+- 成功结果新增 `quality` / `quality_source`；`--max-bytes-solve` 需要配 `--max-bytes`，否则报参数错误。
+
+### Verified
+
+- 实测 g25 640×400 JPEG：上限 15,000 → Q79 / 14,888 B（余量 112）；上限 10,000 → Q52 / 9,923 B（余量 77）；两者 `attempts:8`。
+- 上限 6,000 / 3,000 / 2,500 → `budget/unsatisfiable`，`min_bytes:7703`（quality=1 的地板），退出码 2。
+- 测试 7,476（imgcli 252 条）。
+
 ## [0.1.48] — 2026-11-30
 
 ### Changed

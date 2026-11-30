@@ -16,7 +16,7 @@
 CI 顶层 `permissions: contents: read`（最小权限）、`concurrency: ci-${{ github.ref }}` + `cancel-in-progress`（同分支新推送取消旧跑）。
 Pages 单独拿 `pages: write` / `id-token: write`，`concurrency: pages` 且不取消（部署不可打断）。
 
-> **实证（2026-11-27）**：run [`45869479035`](https://github.com/walkzzz/image.mbt/actions/runs/45869479035) —— 10 个作业全 success（quality / test×4 / bench / coverage / mutation / prove / bindings），Pages run `45866611065` 部署成功。覆盖率门禁在 Linux runner 上同样 ≥90%（与本地 90.08% 同口径）。
+> **实证（2026-11-27）**：run [`45869479035`](https://github.com/walkzzz/image.mbt/actions/runs/45869479035) —— 10 个作业全 success（quality / test×4 / bench / coverage / mutation / prove / bindings），Pages run `45866611065` 部署成功。覆盖率门禁在 Linux runner 上同样 ≥90%（与本地 90.09% 同口径）。
 
 > 注意 `concurrency: ci-${{ github.ref }}` + `cancel-in-progress: true`：连续推送时**前一次跑会被 cancelled**，看起来像红但不是失败，最终以最后一次运行为准（2026-11-27 实测）。
 
@@ -84,5 +84,5 @@ node scripts/check_release_ready.mjs               # 全量（含 moon check / t
 - `imgtool` 产物命名跨平台不一致：Linux runner 上 `moon build --release cmd/imgtool` 输出的是 **`imgtool.exe`**（不是 `imgtool`）。脚本统一走 `scripts/imgtool_path.mjs` 解析，新增脚本不要自己拼路径。
 - `prove` 作业依赖 `why3` + `z3` 的 apt 版本，与本地 WSL 里 8 goals 的版本不完全一致，可能多出/少掉个别 goal。
 - `mutation` 作业只跑 7 包 12 个变异点，不是全库变异。
-- 历史失败点留档（勿重查）：`45864604245`/`45865004140` 首因 `Failed to resolve registry dependency moonbitlang/x`（缺 `moon update`）；`45866611184` 首因 Linux 上产物也叫 `imgtool.exe`；`45868353134` 因缺 `npm/image.wasm`（构建产物不入库）被 concurrency 取消。**S22 推送 run `45921825558` 10/10 success，Pages run `45921825542` success**（0.1.24 / 7404 / 90.08% 已上线）。
+- 历史失败点留档（勿重查）：`45864604245`/`45865004140` 首因 `Failed to resolve registry dependency moonbitlang/x`（缺 `moon update`）；`45866611184` 首因 Linux 上产物也叫 `imgtool.exe`；`45868353134` 因缺 `npm/image.wasm`（构建产物不入库）被 concurrency 取消。**S22 推送 run `45921825558` 10/10 success，Pages run `45921825542` success**（0.1.24 / 7404 / 90.09% 已上线）。
 - CI 不做 `moon publish`：发布是手工不可逆动作，见 `docs/release.md`。

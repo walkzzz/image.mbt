@@ -83,11 +83,15 @@ Pages 的「给帧体积预算」滑杆走这条路径（wasm 导出 `img_budget
 ## 输出约定
 
 - 成功：`{"ok":true, ...}`；失败：`{"ok":false,"code":"...","message":"...","hint":"..."}`。
-### 体积上限（`--max-bytes`）的三种用法
+### 体积上限（`--max-bytes`）的四种用法
+
+`--max-bytes-solve` 与 `--best` 互斥（会报 `process/invalid_argument`）：`--best` 已经按体积选格式，再解 quality 会让两个旋钮互相抵消。
+解出的 quality 与 `attempts`（编码次数，地板 1 次 + 二分最多 7 次）、`headroom_bytes`（余量）一起返回，`quality_source` 标为 `solved`。
 
 | 命令 | 语义 |
 | --- | --- |
 | `convert --max-bytes N` | 不配 `--best`：按 `--format`/扩展名编码，超限即失败；配 `--best`：在 png/jpeg/webp/qoi/bmp 里挑**最小**，连最小的都超 N 才失败 |
+| `convert --max-bytes N --max-bytes-solve` | 反解「装得下这个上限的最大 quality」，直接落盘；quality 已到 1 仍超则 `budget/unsatisfiable` |
 | `resize` / `crop` / `filter` / `sanitize ... --max-bytes N` | 只约束**自己这一遍的输出体积**（格式由 `--format`/扩展名决定，不参与格式选优） |
 | `previews --budget KB --budget-strict` | 反解 progressive JPEG 能解到的最深扫描号 |
 

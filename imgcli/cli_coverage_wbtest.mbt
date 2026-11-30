@@ -893,3 +893,47 @@ test "clicov: convert 显式格式 --max-bytes 超限走退出码 2" {
     ),
   )
 }
+
+///|
+/// `--max-bytes-solve`：在 quality 上二分反解，解出的 quality 必须真的装得下。
+test "clicov: convert --max-bytes-solve 反解 quality" {
+  if !cli_fs_writable() {
+    return
+  }
+  let args = [
+    "convert", "benchmarks/golden/g25_jpeg_progressive_640x400.jpg", "_build", "--format",
+    "jpeg", "--max-bytes", "10000", "--max-bytes-solve", "--dry-run",
+  ]
+  let out = cli_dispatch(args)
+  assert_true(cli_ok(out))
+  assert_true(cli_has(out, "quality"))
+  assert_true(cli_has(out, "attempts"))
+  assert_true(cli_has(out, "headroom_bytes"))
+  assert_eq(run_main(args), 0)
+}
+
+///|
+/// 地板都装不下时走 `budget/unsatisfiable`：不要假装解出了一个 quality。
+test "clicov: convert --max-bytes-solve 地板装不下走 budget/unsatisfiable" {
+  if !cli_fs_writable() {
+    return
+  }
+  let args = [
+    "convert", "benchmarks/golden/g25_jpeg_progressive_640x400.jpg", "_build", "--format",
+    "jpeg", "--max-bytes", "2000", "--max-bytes-solve",
+  ]
+  let out = cli_dispatch(args)
+  assert_false(cli_ok(out))
+  assert_true(cli_has(out, "min_bytes"))
+  assert_true(cli_has(out, "quality_floor"))
+  assert_eq(run_main(args), 2)
+  // 与 --best 互斥：两个旋钮一起给会被拒，而不是静默忽略其中一个
+  assert_false(
+    cli_ok(
+      cli_dispatch([
+        "convert", "benchmarks/golden/g25_jpeg_progressive_640x400.jpg", "_build",
+        "--best", "--max-bytes", "10000", "--max-bytes-solve",
+      ]),
+    ),
+  )
+}

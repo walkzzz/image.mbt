@@ -49,6 +49,40 @@ pub fn encode_image(
 }
 
 ///|
+/// 按目标格式与渐进参数编码一次。`--max-bytes-solve` 二分 quality 时也走这条路径，
+/// 保证「试算体积」与「最终落盘字节」同源，不会出现解出来的 quality 落盘后超限。
+fn enc_out(
+  img : @types.Image,
+  fmt : @types.ImageFormat,
+  quality : Int32,
+  progressive : Bool,
+  tenscan : Bool,
+  subsample420 : Bool,
+) -> Bytes raise @types.ImageError {
+  if progressive {
+    if tenscan {
+      @lib.encode_jpeg_progressive_420_scripted(
+        img,
+        quality,
+        @lib.jpeg_progressive_script_libjpeg(),
+      ) catch {
+        e => raise @types.image_error_from_load(e)
+      }
+    } else if subsample420 {
+      @lib.encode_jpeg_progressive_420(img, quality) catch {
+        e => raise @types.image_error_from_load(e)
+      }
+    } else {
+      @lib.encode_jpeg_progressive(img, quality) catch {
+        e => raise @types.image_error_from_load(e)
+      }
+    }
+  } else {
+    encode_image(img, fmt, quality)
+  }
+}
+
+///|
 /// 写出：`-` 走 stdout，`--dry-run` 只算不写。返回是否写到了 stdout。
 pub fn emit_bytes(
   dst : String,
@@ -141,7 +175,22 @@ fn cmd_convert(flags : Flags) -> Out raise @types.ImageError {
   // 体积上限不再走 `encode_best_limited` 那条 raise：超限时也要把「最小可达体积」
   // 回给调用方（它得知道差多少才能决定降质量还是放弃），并且统一按 budget 家族返退出码 2。
   let max_bytes = flags.int("max-bytes", 0).to_int64()
+  let solve = flags.has("max-bytes-solve")
+  if solve && best {
+    raise @types.ImageError::Process(
+      @types.ErrorCode::InvalidArgument,
+      "--max-bytes-solve 与 --best 互斥：--best 已按体积选格式，再解 quality 会让两个旋钮互相抵消",
+    )
+  }
+  if solve && max_bytes <= 0L {
+    raise @types.ImageError::Process(
+      @types.ErrorCode::InvalidArgument,
+      "--max-bytes-solve 需要 --max-bytes N：没有上限就没有可解的目标",
+    )
+  }
   let mut over_bytes : Int64 = -1L
+  let mut solved_quality : Int32 = quality
+  let mut attempts : Int32 = 0
   let enc : @lib.EncodedImage = if best {
     let e = @lib.encode_best(img, quality)
     if max_bytes > 0L && e.bytes.length().to_int64() > max_bytes {
@@ -156,26 +205,63 @@ fn cmd_convert(flags : Flags) -> Out raise @types.ImageError {
         "--jpeg-progressive 只能用于输出 JPEG（当前目标格式为 \{format_name(fmt)}）",
       )
     }
-    let bytes = if progressive {
-      if tenscan {
-        @lib.encode_jpeg_progressive_420_scripted(
-          img,
-          quality,
-          @lib.jpeg_progressive_script_libjpeg(),
-        ) catch {
-          e => raise @types.image_error_from_load(e)
+    let bytes = if solve {
+      // 先测地板：quality=1 都装不下，说明这条编码路径没有可行解。
+      let floor_bytes = enc_out(img, fmt, 1, progressive, tenscan, subsample420)
+      attempts = 1
+      if floor_bytes.length().to_int64() > max_bytes {
+        let floor_n = floor_bytes.length().to_int()
+        let out : Out = {
+          "ok": jbool(false),
+          "src": jstr(src),
+          "dst": jstr(dst),
+          "format": jstr(format_name(fmt)),
+          "format_source": jstr("explicit"),
+          "width": jnum(img.width),
+          "height": jnum(img.height),
+          "channels": jnum(img.channels),
+          "bytes": jnum(floor_n),
+          "min_bytes": jnum(floor_n),
+          "max_bytes": jnum(max_bytes.to_int()),
+          "over_bytes": jnum(
+            (floor_bytes.length().to_int64() - max_bytes).to_int(),
+          ),
+          "quality_floor": jnum(1),
+          "attempts": jnum(attempts),
+          "solve": jbool(true),
+          "dry_run": jbool(dry),
+          "wrote": jbool(false),
+          "to_stdout": jbool(false),
+          "code": jstr("budget/unsatisfiable"),
+          "message": jstr(
+            "quality=1 时体积 \{floor_n} 仍超过上限 \{max_bytes}：这条编码路径没有可行 quality",
+          ),
+          "hint": jstr(
+            "先缩尺寸（--width/--height）或换格式；quality 已到地板，继续调它没有意义",
+          ),
+          "exit_code": jnum(2),
         }
-      } else if subsample420 {
-        @lib.encode_jpeg_progressive_420(img, quality) catch {
-          e => raise @types.image_error_from_load(e)
-        }
-      } else {
-        @lib.encode_jpeg_progressive(img, quality) catch {
-          e => raise @types.image_error_from_load(e)
+        return out
+      }
+      // 体积随 quality 单调递增，二分找「能装下的最大 quality」。
+      let mut lo = 1
+      let mut hi = 100
+      let mut best_q = 1
+      while lo <= hi {
+        let mid = (lo + hi) / 2
+        let probe = enc_out(img, fmt, mid, progressive, tenscan, subsample420)
+        attempts += 1
+        if probe.length().to_int64() <= max_bytes {
+          best_q = mid
+          lo = mid + 1
+        } else {
+          hi = mid - 1
         }
       }
+      solved_quality = best_q
+      enc_out(img, fmt, best_q, progressive, tenscan, subsample420)
     } else {
-      encode_image(img, fmt, quality)
+      enc_out(img, fmt, quality, progressive, tenscan, subsample420)
     }
     if max_bytes > 0L && bytes.length().to_int64() > max_bytes {
       over_bytes = bytes.length().to_int64() - max_bytes
@@ -216,7 +302,7 @@ fn cmd_convert(flags : Flags) -> Out raise @types.ImageError {
     return out
   }
   let to_stdout = emit_bytes(dst, enc.bytes, dry)
-  result({
+  let out = result({
     "src": jstr(src),
     "dst": jstr(dst),
     "format": jstr(format_name(enc.format)),
@@ -226,10 +312,20 @@ fn cmd_convert(flags : Flags) -> Out raise @types.ImageError {
     "channels": jnum(img.channels),
     "bytes": jnum(enc.bytes.length().to_int()),
     "max_bytes": jnum(max_bytes.to_int()),
+    "quality": jnum(solved_quality),
+    "quality_source": jstr(if solve { "solved" } else { "explicit" }),
     "dry_run": jbool(dry),
     "wrote": jbool(!dry),
     "to_stdout": jbool(to_stdout),
   })
+  if solve {
+    out["solve"] = jbool(true)
+    out["attempts"] = jnum(attempts)
+    out["headroom_bytes"] = jnum(
+      max_bytes.to_int() - enc.bytes.length().to_int(),
+    )
+  }
+  out
 }
 
 ///|
