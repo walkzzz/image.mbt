@@ -106,7 +106,7 @@
 | S25 ✅ | CLI `imgtool recipe <name> [--key=value]`，`--dry-run` 只出步骤计划、`--preview` 真跑不写 | 八条 Recipe 全可 `--dry-run`（0.1.60）；计划阶段给不出 `budget/*`，退出码只可能是 0 / 1 |
 | S26 ✅ | MCP 工具 6 → 13（八条 Recipe 全覆盖，schema 稳定，每条带 `dry_run` 计划档） | 13 个工具在 stdio 下可枚举、可调用（smoke 43 条全绿）；`--mem-budget` 透传 |
 | S27 ✅ | Pages 每 Recipe 一张卡（参数滑杆 + 步骤耗时条） | 5 张卡可跑；步骤耗时与 CLI 回执同源 |
-| S28 | Recipe 索引页 `docs/recipes.md`（由注册表生成，禁止手写） | `check_recipes.mjs` 双向比对，手写漂移即红灯 |
+| S28 ✅ | Recipe 索引页 `docs/recipes.md`（由注册表生成，禁止手写） | `check_recipes.mjs` 双向比对，手写漂移即红灯 |
 
 > **MCP 工具 6 → 13 已落地（0.1.61，2026-12-01）**：`mcp/server.mjs` 用 `recipeTool()` 统一生成 7 条 Recipe 工具
 > （`thumb` / `avatar` / `code_intake` / `doc_scan` / `ecom_white` / `redact_id` / `thumb_batch`），参数即 Recipe 标志位，
@@ -126,6 +126,12 @@
 > 页面 5 张卡（`thumb` / `avatar` / `doc-scan` / `ecom-white` / `sanitize`，每条一个滑杆）按 `ms` 比例铺彩条——页面自己不计时。
 > `moonx scripts/pages/recipe_parity.mbtx` 在 wasm 后端复核"每步都有 ms、合计为正"，与 CLI 同一份实现；`check_pages` 从 70 涨到 81 项。
 > 顺带修正：sanitize 卡在页面里显式走 `strict` 档（默认 standard 无 regions 时只做重编码，看不出效果）。
+
+> **Recipe 索引页已落地（0.1.62，2026-12-01）**：`scripts/gen_recipes.mjs` 跑 `imgtool recipes` 拿名字与用途、
+> 再对每条跑 `imgtool recipe <name> --dry-run` 拿计划步骤链与输出尺寸（`thumb-batch` 走 `items[0]`），
+> 生成 `docs/recipes.md` 的 8 行表格（用途 / 步骤链 / 输出 / 解码像素 / Pages / MCP 工具）。
+> `scripts/check_recipes.mjs` 7 项：生成物漂移给首个差异行号、注册表与表格名字集合双向相等、表格无重名、
+> 每条都有 MCP 工具、Pages 覆盖 5 张卡、`cli.md` 与 README 都链进来（否则成孤岛）。已接入 `check_release_ready.mjs`。
 
 ## 4. 阶段 B：质量与可复算（S29–S34，约 30 人日）
 

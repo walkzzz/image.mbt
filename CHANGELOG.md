@@ -17,6 +17,10 @@
   内部造 480×300 样图（左上纯色块 + 双向渐变）跑真 Recipe，回 `steps[]` / `total_ms` / 输出 PNG hex。
   `docs/index.html` 五张卡（`thumb` / `avatar` / `doc-scan` / `ecom-white` / `sanitize`）各带一个滑杆与一条
   按 `ms` 比例分宽的步骤条——页面自己不计时，读数全来自回执。
+- **Recipe 索引页 `docs/recipes.md`（S28）**：`scripts/gen_recipes.mjs` 从 `imgtool recipes` + 每条 `--dry-run` 计划回执生成表格，
+  8 行（用途 / 计划步骤链 / 输出尺寸 / 解码像素 / Pages 卡 / MCP 工具），全文无手写；
+  `scripts/check_recipes.mjs` 7 项双向比对（生成物漂移给首个差异行号、名字集合相等、每条都有 MCP 工具、
+  Pages 覆盖 5 卡、cli.md 与 README 都链入），已接入 `check_release_ready.mjs`。
 - `scripts/pages/recipe_parity.mbtx`：`moonx` 在 wasm 后端跑同样五条 Recipe，断言每步都有 `ms` 且合计为正，
   末行 `PASS 5/5`。这是"页面与 CLI 同源"的可复跑证据，不依赖浏览器。
 

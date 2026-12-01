@@ -258,7 +258,7 @@ imgtool convert photo.jpg out.webp --best --dry-run
 node mcp/server.mjs
 ```
 
-CLI ships 9 subcommands (`info / convert / resize / crop / filter / analyze / sanitize / bench / previews`; `decode`/`encode` are aliases of `convert`) with one-line JSON, `--dry-run` and `-` pipes; the MCP side keeps six tools, JSON Schema, `{code,message,hint}` errors and a decode-time `--mem-budget`. CLI reference (flags and JSON fields): [docs/cli.md](docs/cli.md); MCP: [docs/mcp.md](docs/mcp.md); the three sanitize policies, region syntax and the 200-sample acceptance are in [docs/sanitize.md](docs/sanitize.md).
+CLI ships 9 subcommands (`info / convert / resize / crop / filter / analyze / sanitize / bench / previews`; `decode`/`encode` are aliases of `convert`) with one-line JSON, `--dry-run` and `-` pipes; the MCP side keeps six tools, JSON Schema, `{code,message,hint}` errors and a decode-time `--mem-budget`. CLI reference (flags and JSON fields): [docs/cli.md](docs/cli.md); MCP: [docs/mcp.md](docs/mcp.md); the three sanitize policies, region syntax and the 200-sample acceptance are in [docs/sanitize.md](docs/sanitize.md); the recipe index (purpose / planned step chain / surface coverage) is in [docs/recipes.md](docs/recipes.md).
 
 ### Node / npm: three-line call
 

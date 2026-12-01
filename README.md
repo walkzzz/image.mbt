@@ -366,7 +366,7 @@ imgtool convert photo.jpg out.webp --best --dry-run
 node mcp/server.mjs
 ```
 
-CLI 9 个子命令（`info / convert / resize / crop / filter / analyze / sanitize / bench / previews`，`decode`/`encode` 是 `convert` 别名），统一单行 JSON、`--dry-run`、`-` 管道；MCP 侧 6 个工具、JSON Schema、`{code,message,hint}` 结构化错误、`--mem-budget` 解码前限额。CLI 全参数与 JSON 字段见 [docs/cli.md](docs/cli.md)；MCP 详见 [docs/mcp.md](docs/mcp.md)；脱敏三档 policy、区域语法与 200 张样本验收见 [docs/sanitize.md](docs/sanitize.md)。
+CLI 9 个子命令（`info / convert / resize / crop / filter / analyze / sanitize / bench / previews`，`decode`/`encode` 是 `convert` 别名），统一单行 JSON、`--dry-run`、`-` 管道；MCP 侧 6 个工具、JSON Schema、`{code,message,hint}` 结构化错误、`--mem-budget` 解码前限额。CLI 全参数与 JSON 字段见 [docs/cli.md](docs/cli.md)；MCP 详见 [docs/mcp.md](docs/mcp.md)；脱敏三档 policy、区域语法与 200 张样本验收见 [docs/sanitize.md](docs/sanitize.md)；八条 Recipe 的索引（用途 / 计划步骤链 / 出口覆盖）见 [docs/recipes.md](docs/recipes.md)。
 
 ### Node / npm：三行调用
 
