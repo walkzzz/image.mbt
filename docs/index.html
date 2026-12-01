@@ -34,7 +34,7 @@
       <a class="brand" href="#top">
         <span class="brand-mark" aria-hidden="true">◧</span>
         <span class="brand-name">image.mbt</span>
-        <span class="brand-ver">v0.1.69</span>
+        <span class="brand-ver">v0.1.70</span>
       </a>
       <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="展开导航">
         <span aria-hidden="true">☰</span>
@@ -71,7 +71,7 @@
         </div>
         <ul class="badges" aria-label="项目指标">
           <li>7645 × 4 测试</li>
-          <li>覆盖率 90.15%</li>
+          <li>覆盖率 90.07%</li>
           <li>变异 12 / 12</li>
           <li>18 种格式</li>
         </ul>
@@ -86,7 +86,7 @@
         </div>
         <img id="hero-qr" class="hero-qr" alt="示例二维码（image.mbt）" />
         <dl class="wasm-stats">
-          <div><dt>版本</dt><dd id="hero-version">0.1.69</dd></div>
+          <div><dt>版本</dt><dd id="hero-version">0.1.70</dd></div>
           <div><dt>导出函数</dt><dd id="hero-exports">—</dd></div>
           <div><dt>最近 PNG</dt><dd id="hero-size">—</dd></div>
         </dl>
@@ -366,9 +366,9 @@
         <div class="start-col">
           <div class="code">
             <div class="code-head"><span>安装子模块</span><button type="button" class="copy" data-copy-target="cmd-install">复制</button></div>
-            <pre id="cmd-install"><code>moon add walkzzz/image.core@0.1.69
-moon add walkzzz/image.codec@0.1.69
-moon add walkzzz/image.process@0.1.69</code></pre>
+            <pre id="cmd-install"><code>moon add walkzzz/image.core@0.1.70
+moon add walkzzz/image.codec@0.1.70
+moon add walkzzz/image.process@0.1.70</code></pre>
           </div>
           <div class="code">
             <div class="code-head"><span>构建浏览器演示产物</span><button type="button" class="copy" data-copy-target="cmd-build">复制</button></div>
@@ -442,7 +442,7 @@ let small = @transform.resize_f(@transform.resize(img, 320, 240), 320, 240)</cod
       <div class="stat-grid">
         <div class="stat"><strong>7645</strong><span>每后端测试</span></div>
         <div class="stat"><strong>30580</strong><span>四后端合计</span></div>
-        <div class="stat"><strong>90.15%</strong><span>核心覆盖率</span></div>
+        <div class="stat"><strong>90.07%</strong><span>核心覆盖率</span></div>
         <div class="stat"><strong>12 / 12</strong><span>变异点 KILLED</span></div>
         <div class="stat"><strong>18</strong><span>编解码格式</span></div>
         <div class="stat"><strong>83</strong><span>子包</span></div>
@@ -450,7 +450,7 @@ let small = @transform.resize_f(@transform.resize(img, 320, 240), 320, 240)</cod
         <div class="stat"><strong>0</strong><span>C FFI 依赖</span></div>
       </div>
       <div class="quality-notes">
-        <p><strong>覆盖率口径</strong>：41,578/46,122 = 90.15%，门槛 90%（<code>scripts/check_coverage.mjs</code>）。</p>
+        <p><strong>覆盖率口径</strong>：41,578/46,160 = 90.07%，门槛 90%（<code>scripts/check_coverage.mjs</code>）。</p>
         <p><strong>零 C FFI</strong>：全部纯 MoonBit；四后端共用同一份源码，无目标条件编译。</p>
         <p><strong>演示口径</strong>：QR/滤镜/摘要来自 <code>playground</code> 导出，发布后另有真实浏览器验收。</p>
       </div>

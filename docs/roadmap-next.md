@@ -255,7 +255,7 @@
 | Sprint | 交付 | 验收 |
 |---|---|---|
 | S35 ✅ | HTTP 服务（`POST /recipe/:name`，单图 → 单图/JSON） | `serve@1` 已落地（0.1.69）：4 路由全通、并发 4 全 200、413/405/404/400 各一次反向（`scripts/check_serve.mjs` 34 项）；`--max-ms` 为事后判定（Recipe 链路无 `Deadline`），已在 `--plan` 的 `missing` 字段写明 |
-| S36 | wasm ABI 指针保活表（F-07） | 两段式调用（alloc → 延时写 → convert）产物一致；无 GC 后悬垂 |
+| S36 ✅ | wasm ABI 指针保活表（F-07，0.1.70） | 环形 pin 表（窗口 8）+ 显式句柄（无上限）；两段式产物与同步逐字节一致，句柄过 300 轮压力不失效；`check_wasm_abi` 38 项 + wasm 白盒 7 项 |
 | S37 | VP8 lossy 决策（GAP-25/27，4–6 周） | **单独立项**：先出"能否只做 token partition 最小合法"的可行性结论，再决定要不要投入 |
 | S38 | 文档容器只读（PDF 页 → Image，不做编辑） | 10 页以内 PDF 每页可出图；不做版面解析，避免与 `image.doc` 定位冲突 |
 | S39 | 流式真增量（GAP-3）：bit reader 做成可暂停状态机 | 边下边解在 3 段喂入下与整解逐字节一致（progressive 已有此形态，推广到 PNG/WebP） |
@@ -267,7 +267,7 @@
 |---|---|---|
 | F-02 CMYK/YCCK + 算术编码 | 无可分发的印刷类样本 | 拿到授权样本 |
 | GAP-15 / F-09 Windows `moon prove` / `coverage analyze` | 上游 `\\?\` canonicalize 缺陷 | 上游修复 |
-| F-07 / GAP-51 wasm 指针保活 | 只在异步或多段往返调用时才危险 | S36 启动 |
+| F-07 / GAP-51 wasm 指针保活 | pin 表为防御性契约（mutation 不可证伪）；长链路请用句柄 | 0.1.70 已交付（见 docs/wasm_abi.md） |
 | GAP-11 OS 矩阵 | 官方安装脚本无 Windows 包（403） | 官方提供包 |
 | GAP-30 MCP 无路径沙箱 | 依赖进程权限 | 接不可信输入前必须解决 |
 

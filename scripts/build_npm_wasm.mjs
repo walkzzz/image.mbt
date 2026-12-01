@@ -40,10 +40,19 @@ console.log(`imports: ${importsList.length}`);
 if (gz.length > LIMIT) {
   throw new Error(`gzip ${(gz.length / 1024).toFixed(1)} KiB 超过 1.2 MiB 上限`);
 }
-if (importsList.length !== 0) {
-  throw new Error('wasm 不应有 import（Node 侧需零 shim）');
+// `moonbitlang/core/bench` 的 wasm 单调时钟是唯一的合法 import（`image.core/types` 引了它）。
+// 早先这里是「必须 0 import」，那条断言在 core/bench 进入依赖链之后就不再成立；
+// 现在收紧成「只允许这一个模块的两个函数」，多出别的依旧红灯。
+const ALLOWED_IMPORTS = new Set([
+  '__moonbit_time_unstable.instant_now',
+  '__moonbit_time_unstable.instant_elapsed_as_secs_f64',
+]);
+for (const imp of importsList) {
+  if (!ALLOWED_IMPORTS.has(`${imp.module}.${imp.name}`)) {
+    throw new Error(`出现未预期的 wasm import: ${imp.module}.${imp.name}`);
+  }
 }
-for (const name of ['memory', 'abi_alloc', 'abi_info', 'abi_convert', 'abi_resize']) {
+for (const name of ['memory', 'abi_alloc', 'abi_info', 'abi_convert', 'abi_resize', 'abi_pin_count', 'abi_stage', 'abi_stage_ptr', 'abi_stage_release']) {
   if (!exportsList.some((e) => e.name === name)) throw new Error(`缺少导出 ${name}`);
 }
 

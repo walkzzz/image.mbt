@@ -6,7 +6,18 @@ const WASM_PATH = process.env.IMAGE_MBT_WASM
   : fileURLToPath(new URL('./image.wasm', import.meta.url));
 
 const wasmModule = new WebAssembly.Module(readFileSync(WASM_PATH));
-const instance = new WebAssembly.Instance(wasmModule, {});
+
+// core/bench 的 wasm 单调时钟是 host import；只有 `moonbitlang/core/bench` 被链接进来时
+// 才出现（当前 `image.core/types` 引了它）。给一个真实实现，而不是让调用方看到
+// 「module 不是对象」这种和图像无关的报错。
+const clockImports = {
+  __moonbit_time_unstable: {
+    instant_now: () => process.hrtime.bigint(),
+    instant_elapsed_as_secs_f64: (ts) => Number(process.hrtime.bigint() - ts) / 1e9,
+  },
+};
+
+const instance = new WebAssembly.Instance(wasmModule, clockImports);
 const ex = instance.exports;
 
 const FORMAT_CODES = {

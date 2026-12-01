@@ -47,7 +47,8 @@ const steps = [
   { id: 'deprecations', what: '弃用清单 ⇄ 代码一致', cmd: ['node', 'scripts/check_deprecations.mjs', '--json'], slow: false },
   { id: 'links', what: '相对链接 / README 文档表 / 子模块 README', cmd: ['node', 'scripts/check_links.mjs', '--json'], slow: false },
   { id: 'pages_numbers', what: 'Pages 首页数字 = README + coverage.json', cmd: ['node', 'scripts/sync_pages.mjs', '--check'], slow: false },
-  { id: 'npm', what: 'JS 绑定 15 项', cmd: ['node', 'npm/test.mjs'], slow: false },
+  { id: 'npm', what: 'JS 绑定 16 项', cmd: ['node', 'npm/test.mjs'], slow: false },
+  { id: 'wasm_abi', what: 'wasm 字节 ABI 保活（两段式 / 句柄 / 压力）', cmd: ['node', 'scripts/check_wasm_abi.mjs'], slow: true },
   {
     id: 'dart',
     what: 'Dart 绑定 6 项（decode→resize→encode）',

@@ -4,6 +4,41 @@
 
 **版本双轨说明**：功能迭代版本（v0.1 → v237.0.0）与 mooncakes 包版本（0.x.y）并行演进；包版本随发布递增，workspace 十一个模块（6 原子子模块 + S16 的 `image.doc/media/commerce/pro` 场景包）版本与依赖钉随主包同步，S17 的两条绑定通道（`npm/package.json`、`bindings/dart/pubspec.yaml`）同号，全部由 `check_version.mjs` 22 项守门。
 
+## [0.1.70] — 2026-12-02
+
+S36 落地：wasm 字节 ABI 补上指针保活，两段式调用（alloc → 跨 tick 写 → convert）不再靠运气。
+
+### Added
+
+- `wasm/abi.mbt` 环形 pin 表：`abi_alloc` / `abi_convert` 输出 / `abi_resize` 输出 / `abi_last_error`
+  都进表，容量 `ABI_PIN_CAP = 8`，满后覆盖最老一块；新增导出 `abi_pin_count` / `abi_pin_cap` / `abi_pin_clear`。
+  裸指针语义不变，旧调用方零迁移。
+- 显式句柄表（F-07 的正解，不受 8 块窗口限制）：`abi_stage(n) -> 句柄`（`n<=0` 或 `>512 MiB` 回 `-1`）、
+  `abi_stage_ptr(h)`、`abi_stage_release(h)`（幂等）、`abi_stage_live()`。
+- `docs/wasm_abi.md`：三条保活通道的契约、导出清单、诚实边界（pin 表是防御性契约而非已证实的悬垂修复）。
+- `scripts/check_wasm_abi.mjs`：38 项门禁，自建 wasm 并在真实例上跑同步/两段式/200 轮压力/错误体跨 tick/
+  句柄 300 轮压力（stage 后地址不移动、产物与同步逐字节一致、release 后 live 归零）。
+- `wasm/abi_wbtest.mbt`：7 项 wasm 目标白盒测试，锁 pin 表计数与饱和、句柄生命周期、状态字段、错误体、
+  resize 守卫、格式码边界。`moon test --target wasm` 因此从 7,596 升到 7,603。
+
+### Changed
+
+- `scripts/build_npm_wasm.mjs`：wasm import 断言从「必须 0 import」改为白名单
+  （`__moonbit_time_unstable.instant_now` / `instant_elapsed_as_secs_f64`，来源 `core/bench` 的 wasm 单调时钟），
+  多出别的仍红；导出白名单同步扩到 9 个。
+- `npm/index.mjs`：实例化时补齐上述时钟 import（`process.hrtime.bigint()`），npm 产物与源码重新对齐。
+- `scripts/check_release_ready.mjs`：24 → 25 项，新增 `wasm_abi`；npm 项文案改为 16 项。
+
+### Fixed
+
+- `abi_alloc` 漏调 `pin_keep`（此前一次 mutation 实验把调用去掉后未恢复，e2e 因 GC 恰好未回收而保持绿灯）。
+  白盒测试 `abi_pin_table_saturates` 现在会直接抓到这条。
+
+### 口径
+
+native 7,645 / wasm 7,603 / wasm-gc·js 7,596；覆盖率 90.15%（native 口径，wasm-only 代码不计入）；
+`release-ready` 25 项。
+
 ## [0.1.69] — 2026-12-01
 
 S35 落地：`imgtool serve` 真的能起服务了（4 条路由 + Recipe 执行链）。
