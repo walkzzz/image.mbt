@@ -34,6 +34,15 @@ fn parity_image() -> @types.Image {
 ///|
 /// 一条 Recipe 的读数：`recipe w×h ch B total_ms 步骤链`。
 /// 断言全部成立才打 `PASS`，任一不成立打 `FAIL` 并以非 0 退出（CI 和文档里都直接看这一行）。
+///|
+/// 毫秒两位：读数和 Pages 卡上的数字同一形态（`pg_ms2` 同规则）。
+fn ms2(v : Double) -> String {
+  let n = (v * 100.0 + 0.5).to_int()
+  let ip = n / 100
+  let fp = n % 100
+  ip.to_string() + "." + (if fp < 10 { "0" } else { "" }) + fp.to_string()
+}
+
 fn main {
   let src = @lib.encode_png(parity_image())
   let cases = [
@@ -74,7 +83,7 @@ fn main {
         }
         println(
           "\{name}: \{r.image.width}×\{r.image.height} \{r.image.channels}ch \{r.bytes.length()}B " +
-          "\{total}ms [\{chain}]",
+          "\{ms2(total)}ms [\{chain}]",
         )
       }
     }
@@ -83,6 +92,6 @@ fn main {
     println("FAIL \{bad}/\{cases.length()}（有步骤缺 ms）")
     abort("recipe parity failed")
   } else {
-    println("PASS \{cases.length}/\{cases.length()}（steps[].ms 全有值，与 CLI 回执同源）")
+    println("PASS \{cases.length()}/\{cases.length()}（steps[].ms 全有值，与 CLI 回执同源）")
   }
 }
