@@ -218,11 +218,26 @@
   binary_bytes），一眼分出「回归」还是「换机器」。
 - 门禁 `check_bench.mjs` 接进 `check_release_ready`，成为第 22 项。
 
+**S35 命令面落地（0.1.68，监听仍待实现）**
+
+- 契约冻结为 `serve@1`：[docs/serve_contract.md](serve_contract.md) 写人读版，
+  `imgtool serve --plan` 输出机器读版，两者是同一张表的两个视图。
+- 4 条路由（`GET /healthz`、`GET /version`、`GET /recipes`、`POST /recipe/:name`）、
+  6 个 query 参数（与 CLI flags **同名同义**）、8 个状态码、9 个响应头、3 条进程退出码。
+- 失败体与 CLI 完全同形 `{ok:false, code, message, hint}`，同一个解析器通吃 CLI 与 HTTP。
+- `imgcli/serve_contract.mbt`（契约常量 + 列表 + plan JSON）、`imgcli/serve.mbt`
+  （`cmd_serve`：`--plan` 输出契约；其余参数先做范围校验再报 `serve/not_implemented`）。
+  为什么不先起空壳服务：空壳的每条行为都是「还没想清楚」的默认值，客户端接进来就当契约用了。
+- 门禁 `scripts/check_serve_contract.mjs`（67 项：路由集合固定、状态码全覆盖、
+  默认监听口径、文档 ⇄ plan 不漂移、未实现状态显式、`--port/--max-conn` 越界先报
+  `invalid_argument`）接进 `check_release_ready`，成为第 23 项。
+
+
 ## 5. 阶段 C：工程化与外延（S35–S40，约 30 人日）
 
 | Sprint | 交付 | 验收 |
 |---|---|---|
-| S35 | HTTP 服务（`POST /recipe/:name`，单图 → 单图/JSON） | 并发 4 时峰值内存 ≤ 预算×4；错误码与 CLI 同族 |
+| S35 🚧 | HTTP 服务（`POST /recipe/:name`，单图 → 单图/JSON） | 命令面已冻结为 `serve@1`（4 路由 / 6 参数 / 8 状态码 / 3 退出码，`--plan` ⇄ 文档由门禁锁死）；监听与 Recipe 接线待落地，验收口径不变：并发 4 时峰值内存 ≤ 预算×4；错误码与 CLI 同族 |
 | S36 | wasm ABI 指针保活表（F-07） | 两段式调用（alloc → 延时写 → convert）产物一致；无 GC 后悬垂 |
 | S37 | VP8 lossy 决策（GAP-25/27，4–6 周） | **单独立项**：先出"能否只做 token partition 最小合法"的可行性结论，再决定要不要投入 |
 | S38 | 文档容器只读（PDF 页 → Image，不做编辑） | 10 页以内 PDF 每页可出图；不做版面解析，避免与 `image.doc` 定位冲突 |

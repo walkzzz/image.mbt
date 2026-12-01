@@ -7,6 +7,14 @@ import {
 }
 
 // Values
+pub const SERVE_DEFAULT_ADDR : String = "127.0.0.1"
+
+pub const SERVE_DEFAULT_MAX_CONN : Int32 = 4
+
+pub const SERVE_DEFAULT_PORT : Int32 = 8730
+
+pub const SERVE_SCHEMA : String = "serve@1"
+
 pub fn contains_ascii(Bytes, String) -> Bool
 
 pub fn dispatch(Array[String]) -> Map[String, @json.Json] raise @types.ImageError
@@ -49,6 +57,22 @@ pub fn read_stdin_bytes() -> Bytes?
 
 pub fn run() -> Unit
 
+pub fn serve_concurrency_note() -> String
+
+pub fn serve_exit_codes() -> Array[(Int32, String)]
+
+pub fn serve_headers() -> Array[(String, String)]
+
+pub fn serve_plan_json() -> Map[String, @json.Json]
+
+pub fn serve_query_params() -> Array[(String, String)]
+
+pub fn serve_route_names() -> Array[String]
+
+pub fn serve_routes() -> Array[ServeRoute]
+
+pub fn serve_status_map() -> Array[(Int32, String)]
+
 pub fn src_bytes(String) -> Bytes raise @types.ImageError
 
 pub let version : String
@@ -73,6 +97,13 @@ pub struct Region {
   h : Int32
 }
 pub fn Region::to_string(Self) -> String
+
+pub(all) struct ServeRoute {
+  verb : String
+  path : String
+  semantics : String
+  success : String
+}
 
 // Type aliases
 

@@ -6,14 +6,14 @@
 
 [![MoonBit](https://img.shields.io/badge/MoonBit-0.1.20260819-6E40C9?logo=data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgMCAyMCAyMCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIxMCIgY3k9IjEwIiByPSI4IiBmaWxsPSIjNkU0MEM5Ii8+PC9zdmc+)](https://www.moonbitlang.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Version](https://img.shields.io/badge/version-0.1.67-orange)]()
-[![mooncakes.io](https://img.shields.io/badge/mooncakes-0.1.67-orange?style=flat-square)](https://mooncakes.io/package/walkzzz/image.mbt)
+[![Version](https://img.shields.io/badge/version-0.1.68-orange)]()
+[![mooncakes.io](https://img.shields.io/badge/mooncakes-0.1.68-orange?style=flat-square)](https://mooncakes.io/package/walkzzz/image.mbt)
 [![CI](https://github.com/walkzzz/image.mbt/actions/workflows/ci.yml/badge.svg)](https://github.com/walkzzz/image.mbt/actions/workflows/ci.yml)
 [![Pages](https://github.com/walkzzz/image.mbt/actions/workflows/pages.yml/badge.svg)](https://walkzzz.github.io/image.mbt/)
 
-[![Tests](https://img.shields.io/badge/tests-7_616×4-4CAF50?style=flat-square)]()
+[![Tests](https://img.shields.io/badge/tests-7_624×4-4CAF50?style=flat-square)]()
 [![Proved](https://img.shields.io/badge/formal__proof-8%20goals-6E40C9?style=flat-square)]()
-[![Coverage](https://img.shields.io/badge/coverage-90.01%25-4CAF50?style=flat-square)]()
+[![Coverage](https://img.shields.io/badge/coverage-90.02%25-4CAF50?style=flat-square)]()
 [![Targets](https://img.shields.io/badge/targets-native%20%7C%20wasm--gc%20%7C%20js%20%7C%20wasm-2196F3?style=flat-square)]()
 [![Formats](https://img.shields.io/badge/formats-18-FF9800?style=flat-square)]()
 [![Packages](https://img.shields.io/badge/packages-83-9C27B0?style=flat-square)]()
@@ -40,6 +40,7 @@ This project participates in the **2026 MoonBit Domestic Open Source Ecosystem C
 | [docs/tiff_ccitt_summary.md](docs/tiff_ccitt_summary.md) | TIFF CCITT (Compression=2/3): tables, polarity/row-alignment pitfalls, byte-exact acceptance |
 | [docs/morphology.md](docs/morphology.md) | Arbitrary-kernel morphology: structuring elements, clamp-to-edge, 6 byte-exact cases |
 | [docs/timeout.md](docs/timeout.md) | Cancel / timeout: `Deadline` yield points, `--max-ms` acceptance, non-promises |
+| [docs/serve_contract.md](docs/serve_contract.md) | HTTP command surface `serve@1`: 4 routes / 6 query params / 8 status codes / concurrency model / exit codes, `--plan` as truth |
 | [docs/bench_recompute.md](docs/bench_recompute.md) | Recomputable bench (`bench@1`): 9 cases p10/p50/p90, 2x ratio band, fingerprint diff |
 
 ---
@@ -74,7 +75,7 @@ Fully pure MoonBit, no C compiler needed. `moon add walkzzz/image.mbt` and you'r
 
 ### 🟢 Four Targets Native
 
-native / wasm-gc / js / wasm share one codebase, **no conditional compilation**. 7,616 tests × 4 targets all green.
+native / wasm-gc / js / wasm share one codebase, **no conditional compilation**. 7,624 tests × 4 targets all green.
 
 </td>
 </tr>
@@ -428,10 +429,10 @@ Full OCR pipeline · Face recognition · Pose estimation · SLAM · Video proces
 
 | Target | Backend | Tests | Status |
 |:------:|:-------:|------:|:------:|
-| **native** | Pure MoonBit | 7,616 | ✅ |
-| **wasm-gc** | Pure MoonBit | 7,616 | ✅ |
-| **js** | Pure MoonBit | 7,616 | ✅ |
-| **wasm** | Pure MoonBit | 7,616 | ✅ |
+| **native** | Pure MoonBit | 7,624 | ✅ |
+| **wasm-gc** | Pure MoonBit | 7,624 | ✅ |
+| **js** | Pure MoonBit | 7,624 | ✅ |
+| **wasm** | Pure MoonBit | 7,624 | ✅ |
 
 > Same codebase, **no conditional compilation**, all four targets share all source files.
 
@@ -461,7 +462,7 @@ Full OCR pipeline · Face recognition · Pose estimation · SLAM · Video proces
 | Document | Description |
 |----------|-------------|
 | [docs/architecture.md](docs/architecture.md) | Architecture diagram, module dependencies, design decisions |
-| [docs/api_index.md](docs/api_index.md) | **API index (auto-generated, 83 packages / 5,851 fns, incl. playground)** |
+| [docs/api_index.md](docs/api_index.md) | **API index (auto-generated, 84 packages / 5,974 fns, incl. playground)** |
 | [docs/capabilities.md](docs/capabilities.md) | **Capability matrix (auto-generated: `ImageFormat` × codec × module API surface, gated by B10)** |
 | [docs/benchmarks.md](docs/benchmarks.md) | **Public benchmark corpus: 20 golden + 6 malformed samples, sha256-sealed (S20)** |
 | [docs/scenes.md](docs/scenes.md) | **Scene entries: 4 facades (doc/media/commerce/pro), modules 7→11, 11-ring publish chain (S16)** |
@@ -497,7 +498,7 @@ Full OCR pipeline · Face recognition · Pose estimation · SLAM · Video proces
 # Compile check (four targets)
 moon check && moon check --target wasm-gc && moon check --target js && moon check --target wasm
 
-# Run tests (7,616 × 4 targets)
+# Run tests (7,624 × 4 targets)
 moon test --target native
 moon test --target wasm-gc
 moon test --target js

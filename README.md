@@ -6,14 +6,14 @@
 
 [![MoonBit](https://img.shields.io/badge/MoonBit-0.1.20260819-6E40C9?logo=data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgMCAyMCAyMCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIxMCIgY3k9IjEwIiByPSI4IiBmaWxsPSIjNkU0MEM5Ii8+PC9zdmc+)](https://www.moonbitlang.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Version](https://img.shields.io/badge/version-0.1.67-orange)]()
-[![mooncakes.io](https://img.shields.io/badge/mooncakes-0.1.67-orange?style=flat-square)](https://mooncakes.io/package/walkzzz/image.mbt)
+[![Version](https://img.shields.io/badge/version-0.1.68-orange)]()
+[![mooncakes.io](https://img.shields.io/badge/mooncakes-0.1.68-orange?style=flat-square)](https://mooncakes.io/package/walkzzz/image.mbt)
 [![CI](https://github.com/walkzzz/image.mbt/actions/workflows/ci.yml/badge.svg)](https://github.com/walkzzz/image.mbt/actions/workflows/ci.yml)
 [![Pages](https://github.com/walkzzz/image.mbt/actions/workflows/pages.yml/badge.svg)](https://walkzzz.github.io/image.mbt/)
 
-[![Tests](https://img.shields.io/badge/tests-7_616×4-4CAF50?style=flat-square)]()
+[![Tests](https://img.shields.io/badge/tests-7_624×4-4CAF50?style=flat-square)]()
 [![Proved](https://img.shields.io/badge/formal__proof-8%20goals-6E40C9?style=flat-square)]()
-[![Coverage](https://img.shields.io/badge/coverage-90.01%25-4CAF50?style=flat-square)]()
+[![Coverage](https://img.shields.io/badge/coverage-90.02%25-4CAF50?style=flat-square)]()
 [![Targets](https://img.shields.io/badge/targets-native%20%7C%20wasm--gc%20%7C%20js%20%7C%20wasm-2196F3?style=flat-square)]()
 [![Formats](https://img.shields.io/badge/formats-18-FF9800?style=flat-square)]()
 [![Packages](https://img.shields.io/badge/packages-83-9C27B0?style=flat-square)]()
@@ -76,7 +76,7 @@
 
 ### 🟢 四目标原生
 
-native / wasm-gc / js / wasm 共用同一代码库，**无条件编译**。7,616 测试 × 4 目标全绿。形式化验证 8 goals proved（另有 8 条预留谓词，SMT 超时与前端限制清单见 core/safe_math）。
+native / wasm-gc / js / wasm 共用同一代码库，**无条件编译**。7,624 测试 × 4 目标全绿。形式化验证 8 goals proved（另有 8 条预留谓词，SMT 超时与前端限制清单见 core/safe_math）。
 
 </td>
 </tr>
@@ -366,11 +366,12 @@ imgtool convert photo.jpg out.webp --best --dry-run
 node mcp/server.mjs
 ```
 
-CLI 12 个子命令（`info / convert / resize / crop / filter / analyze / sanitize / bench / previews / quality / vision / ocrbench`，`decode`/`encode` 是 `convert` 别名），统一单行 JSON、`--dry-run`、`-` 管道；MCP 侧 6 个工具、JSON Schema、`{code,message,hint}` 结构化错误、`--mem-budget` 解码前限额。CLI 全参数与 JSON 字段见 [docs/cli.md](docs/cli.md)；MCP 详见 [docs/mcp.md](docs/mcp.md)；脱敏三档 policy、区域语法与 200 张样本验收见 [docs/sanitize.md](docs/sanitize.md)；八条 Recipe 的索引（用途 / 计划步骤链 / 出口覆盖）见 [docs/recipes.md](docs/recipes.md)；质量口径（PSNR / 窗口 SSIM / 体积比三件、阈值、6 条 golden）见 [docs/quality.md](docs/quality.md)；英文 OCR 的字库/极性/分割口径与不承诺清单见 [docs/ocr.md](docs/ocr.md)；TIFF CCITT 传真压缩的码表与两处实测坑见 [docs/tiff_ccitt_summary.md](docs/tiff_ccitt_summary.md)，形态学任意核的验收见 [docs/morphology.md](docs/morphology.md)，解码侧超时/取消的让出点与验收见 [docs/timeout.md](docs/timeout.md)。
+CLI 14 个子命令（`info / convert / resize / crop / filter / analyze / sanitize / bench / previews / quality / vision / ocrbench / recipe / recipes`，`decode`/`encode` 是 `convert` 别名）与 HTTP 命令面 `serve@1`（`imgtool serve --plan` 打印契约），统一单行 JSON、`--dry-run`、`-` 管道；MCP 侧 6 个工具、JSON Schema、`{code,message,hint}` 结构化错误、`--mem-budget` 解码前限额。CLI 全参数与 JSON 字段见 [docs/cli.md](docs/cli.md)；MCP 详见 [docs/mcp.md](docs/mcp.md)；脱敏三档 policy、区域语法与 200 张样本验收见 [docs/sanitize.md](docs/sanitize.md)；八条 Recipe 的索引（用途 / 计划步骤链 / 出口覆盖）见 [docs/recipes.md](docs/recipes.md)；质量口径（PSNR / 窗口 SSIM / 体积比三件、阈值、6 条 golden）见 [docs/quality.md](docs/quality.md)；英文 OCR 的字库/极性/分割口径与不承诺清单见 [docs/ocr.md](docs/ocr.md)；TIFF CCITT 传真压缩的码表与两处实测坑见 [docs/tiff_ccitt_summary.md](docs/tiff_ccitt_summary.md)，形态学任意核的验收见 [docs/morphology.md](docs/morphology.md)，解码侧超时/取消的让出点与验收见 [docs/timeout.md](docs/timeout.md)。
 | [docs/ocr.md](docs/ocr.md) | 英文 OCR：字库 / 极性 / 分割口径 / `ocrbench` 门禁 / 不承诺清单 |
 | [docs/tiff_ccitt_summary.md](docs/tiff_ccitt_summary.md) | TIFF CCITT（Compression=2/3）：码表来源、极性/行对齐两坑、逐字节验收、G4 边界 |
 | [docs/morphology.md](docs/morphology.md) | 形态学任意核：结构元素、clamp-to-edge 边界、6 组逐字节验收、CLI 用法 |
 | [docs/timeout.md](docs/timeout.md) | 取消与超时：`Deadline` 与让出点位置、`--max-ms` 验收、不承诺清单 |
+| [docs/serve_contract.md](docs/serve_contract.md) | HTTP 命令面 `serve@1`：4 路由 / 6 query 参数 / 8 状态码 / 并发模型 / 退出码、`--plan` 真值 |
 | [docs/bench_recompute.md](docs/bench_recompute.md) | 可复算基准（`bench@1`）：9 项 p10/p50/p90、2× 带宽比值判、环境指纹 diff |
 
 ### Node / npm：三行调用
@@ -547,10 +548,10 @@ OCR 全链路 · 人脸识别 · 姿态估计 · SLAM · 视频处理 · 场景�
 
 | 目标 | 后端 | 测试 | 状态 |
 |:----:|:----:|-----:|:----:|
-| **native** | 纯 MoonBit | 7,616 | ✅ |
-| **wasm-gc** | 纯 MoonBit | 7,616 | ✅ |
-| **js** | 纯 MoonBit | 7,616 | ✅ |
-| **wasm** | 纯 MoonBit | 7,616 | ✅ |
+| **native** | 纯 MoonBit | 7,624 | ✅ |
+| **wasm-gc** | 纯 MoonBit | 7,624 | ✅ |
+| **js** | 纯 MoonBit | 7,624 | ✅ |
+| **wasm** | 纯 MoonBit | 7,624 | ✅ |
 
 > 同一代码库，**无条件编译**，四目标共用所有源码。
 
@@ -580,7 +581,7 @@ OCR 全链路 · 人脸识别 · 姿态估计 · SLAM · 视频处理 · 场景�
 | 文档 | 说明 |
 |------|------|
 | [docs/architecture.md](docs/architecture.md) | 架构图、模块依赖、设计决策 |
-| [docs/api_index.md](docs/api_index.md) | **API 索引（自动生成，83 包 / 5,851 fn，含 playground）** |
+| [docs/api_index.md](docs/api_index.md) | **API 索引（自动生成，84 包 / 5,974 fn，含 playground）** |
 | [docs/capabilities.md](docs/capabilities.md) | **能力矩阵（自动生成：`ImageFormat` × 编解码 × 模块 API 面，B10 门禁）** |
 | [docs/benchmarks.md](docs/benchmarks.md) | **公开基准集：26 张 golden + 8 个畸形样本，sha256 封签（S20）** |
 | [docs/scenes.md](docs/scenes.md) | **场景入口：4 个入口（doc/media/commerce/pro）+ 模块 7→11 + 发布链 11 环（S16）** |
@@ -619,7 +620,7 @@ OCR 全链路 · 人脸识别 · 姿态估计 · SLAM · 视频处理 · 场景�
 # 编译检查（四目标）
 moon check && moon check --target wasm-gc && moon check --target js && moon check --target wasm
 
-# 运行测试（7,616 × 4 目标）
+# 运行测试（7,624 × 4 目标）
 moon test --target native
 moon test --target wasm-gc
 moon test --target js

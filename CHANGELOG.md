@@ -4,6 +4,34 @@
 
 **版本双轨说明**：功能迭代版本（v0.1 → v237.0.0）与 mooncakes 包版本（0.x.y）并行演进；包版本随发布递增，workspace 十一个模块（6 原子子模块 + S16 的 `image.doc/media/commerce/pro` 场景包）版本与依赖钉随主包同步，S17 的两条绑定通道（`npm/package.json`、`bindings/dart/pubspec.yaml`）同号，全部由 `check_version.mjs` 22 项守门。
 
+## [0.1.68] — 2026-12-01
+
+S35 命令面：`imgtool serve` 冻结为 `serve@1`（监听未实现，契约先立）。
+
+### Added
+
+- `imgcli/serve_contract.mbt`：契约常量（`SERVE_SCHEMA` / 默认 `127.0.0.1:8730` / `max-conn 4`）
+  与四张表（4 路由、6 query 参数、8 状态码、3 进程退出码、9 响应头），`serve_plan_json()` 输出机器读版。
+- `imgcli/serve.mbt`：`cmd_serve` —— `--plan` 打印契约 JSON；监听参数先做范围校验（`--port 1-65535`、
+  `--max-conn 1-64`），通过后显式回 `serve/not_implemented`（`exit_code 1`），不假装起服务。
+- `docs/serve_contract.md`：契约的人读版（启动开关 / 路由 / 参数 / 状态码 / 响应头 / 并发模型 / 退出码 / 不承诺）。
+- `scripts/check_serve_contract.mjs`：67 项门禁 —— 路由集合固定、状态码全覆盖、默认监听口径、
+  `--plan` 与文档不漂移、未实现状态显式、越界参数先报 `invalid_argument`。
+  `--plan` 的这一份 JSON 是 agent 侧可直接消费的真值，`--plan` 亦可当"契约没变"的回归基线。
+- `imgcli/serve_wbtest.mbt`：8 条白盒测试（路由集合 / 命名同义 / 状态码家族 / plan 形状 / 单行 JSON /
+  未实现显式 / 越界拒绝）。
+- `check_serve_contract.mjs` 接进 `check_release_ready`，成为第 23 项。
+
+### Changed
+
+- `imgtool` 子命令数 14 个（`recipe` / `recipes` 计入），`help` 与未知子命令文案同步加 `serve`。
+- README 中英文档表、`docs/cli.md` 子命令表补 `serve` 一行。
+
+### Not
+
+- 不监听端口、不接 Recipe 执行链：这些进 S35 落地段。理由写进 `docs/serve_contract.md` §8 ——
+  空壳服务的每条行为都是"还没想清楚"的默认值，客户端一接进来就当契约用了。
+
 ## [0.1.67] — 2026-12-01
 
 S34：外部可复算基准（`bench@1`）。

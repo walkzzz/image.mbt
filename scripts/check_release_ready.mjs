@@ -41,6 +41,7 @@ const steps = [
   { id: 'morph_golden', what: '形态学 5×5 / 7×7 核逐字节', cmd: ['node', 'scripts/check_morph_golden.mjs'], slow: false },
   { id: 'timeout', what: '超时真中断（max_ms 在分块循环里返回，≤400ms）', cmd: ['node', 'scripts/check_timeout.mjs'], slow: false },
   { id: 'bench', what: '可复算基准（9 项 p50 在 2× 带宽内）', cmd: ['node', 'scripts/check_bench.mjs'], slow: false },
+  { id: 'serve_contract', what: 'serve@1 命令面契约（plan ⇄ docs 不漂移）', cmd: ['node', 'scripts/check_serve_contract.mjs'], slow: false },
   { id: 'imports', what: 'moon.pkg 零冗余导入', cmd: ['node', 'scripts/check_pkg_imports.mjs'], slow: false },
   { id: 'deprecations', what: '弃用清单 ⇄ 代码一致', cmd: ['node', 'scripts/check_deprecations.mjs', '--json'], slow: false },
   { id: 'links', what: '相对链接 / README 文档表 / 子模块 README', cmd: ['node', 'scripts/check_links.mjs', '--json'], slow: false },
@@ -56,7 +57,7 @@ const steps = [
   },
   { id: 'fmt', what: 'moon fmt --check', cmd: ['moon', 'fmt', '--check'], slow: false },
   { id: 'check', what: 'moon check --deny-warn --target all（四目标零警告）', cmd: ['moon', 'check', '--deny-warn', '--target', 'all'], slow: true },
-  { id: 'test', what: 'moon test --target native（7,395）', cmd: ['moon', 'test', '--target', 'native'], slow: true },
+  { id: 'test', what: 'moon test --target native（7,624）', cmd: ['moon', 'test', '--target', 'native'], slow: true },
   { id: 'pages', what: 'Pages 展示页 49 项（构建 playground js）', cmd: ['node', 'scripts/check_pages.mjs'], slow: true },
 ];
 
