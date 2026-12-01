@@ -166,6 +166,9 @@ fn cmd_recipe(flags : Flags) -> Out raise @types.ImageError {
     "steps": recipe_steps_json(res.steps),
     "code_count": jnum(res.codes.length()),
     "codes": recipe_codes_json(res.codes),
+    // 脱敏块数与是否整图模糊：sanitize / redact-id 的验收口径，其它 Recipe 恒 0 / false
+    "redacted": jnum(res.redacted),
+    "blurred": jbool(res.blurred),
     "mode": jstr(if no_write { "preview" } else { "apply" }),
     "dry_run": jbool(no_write),
     "wrote": jbool(!no_write && dst != ""),

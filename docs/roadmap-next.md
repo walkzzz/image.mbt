@@ -104,10 +104,15 @@
 | Sprint | 交付 | 验收 |
 |---|---|---|
 | S25 ✅ | CLI `imgtool recipe <name> [--key=value]`，`--dry-run` 只出步骤计划、`--preview` 真跑不写 | 八条 Recipe 全可 `--dry-run`（0.1.60）；计划阶段给不出 `budget/*`，退出码只可能是 0 / 1 |
-| S26 | MCP 工具 6 → 10（每个 Recipe 一个工具，schema 稳定） | 10 个工具在 stdio 下可枚举、可调用；`--mem-budget` 透传 |
+| S26 ✅ | MCP 工具 6 → 13（八条 Recipe 全覆盖，schema 稳定，每条带 `dry_run` 计划档） | 13 个工具在 stdio 下可枚举、可调用（smoke 43 条全绿）；`--mem-budget` 透传 |
 | S27 | Pages 每 Recipe 一张卡（参数滑杆 + 步骤耗时条） | 5 张卡可跑；步骤耗时与 CLI 回执同源 |
 | S28 | Recipe 索引页 `docs/recipes.md`（由注册表生成，禁止手写） | `check_recipes.mjs` 双向比对，手写漂移即红灯 |
 
+> **MCP 工具 6 → 13 已落地（0.1.61，2026-12-01）**：`mcp/server.mjs` 用 `recipeTool()` 统一生成 7 条 Recipe 工具
+> （`thumb` / `avatar` / `code_intake` / `doc_scan` / `ecom_white` / `redact_id` / `thumb_batch`），参数即 Recipe 标志位，
+> 与库层注册表同源。每条都给 `dry_run:true` 只出计划（不解码、不落盘），直接复用 S25 的 `plan_recipe`。
+> 顺带补了 CLI Recipe 回执的两条验收口径 `redacted` / `blurred`——此前 `RecipeResult` 有这两个字段但 CLI 没透出，
+> `redact-id` 的块数只能从 `steps` 里读 note。smoke 从 27 条扩到 43 条（工具枚举、7 条 Recipe 的正路与计划档、缺参与非法边界）。
 > **`--dry-run` 计划层已落地（0.1.60，2026-12-01）**：`image.pro/recipe/plan.mbt` 新增 `pub fn plan_recipe(name, data, opts)`，
 > 只走 `@lib.get_image_info` 解析容器头、不解一个像素，回 `PlanStep[]`（步骤名与 `StepRec.name` 同源）、`out_width/out_height`、
 > `decode_pixels`、`peak_frame_bytes`、`budget_axis`。CLI 把 `--dry-run` 改成**计划**语义（毫秒级、`mode:"plan"`），

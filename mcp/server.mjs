@@ -12,7 +12,17 @@ import os from "node:os";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(HERE, "../..");
 
-const SERVER_INFO = { name: "imgtool", version: "0.1.5" };
+// 版本从 moon.mod 读，避免手写常量长期漂移
+function serverVersion() {
+  try {
+    const mod = fs.readFileSync(path.join(REPO_ROOT, "moon.mod"), "utf8");
+    return (mod.match(/version\s*=\s*"([^"]+)"/) || [])[1] || "0.0.0";
+  } catch {
+    return "0.0.0";
+  }
+}
+
+const SERVER_INFO = { name: "imgtool", version: serverVersion() };
 
 function findBinary() {
   const candidates = [
@@ -108,6 +118,88 @@ const int = (description, minimum) => ({
 });
 const outProp = str("输出文件路径；省略则直接以内联图片返回（base64）");
 
+// 7 条 Recipe 各一个工具：schema 稳定，参数即 recipe 的标志位。
+// dry_run=true 时只出计划（只读容器头、不解码、不落盘），给 agent 先看代价再决定。
+const dryProp = {
+  type: "boolean",
+  description:
+    "只出步骤计划：不解码、不落盘，回 steps[] / out 尺寸 / decode_pixels / peak_frame_bytes",
+};
+
+const recipeTool = (name, description, props, required = []) => ({
+  name,
+  description,
+  inputSchema: {
+    type: "object",
+    properties: { input: str("输入图像路径"), ...props, dry_run: dryProp, output: outProp },
+    required: ["input", ...required],
+    additionalProperties: false,
+  },
+});
+
+function recipeTools() {
+  return [
+    recipeTool(
+      "thumb",
+      "缩略图：按最长边等比缩小，可给体积上限（超限自动降质量再缩）。",
+      {
+        longest: int("目标最长边像素（默认 512）", 1),
+        max_bytes: int("输出体积上限（字节）；超限自动降质量并按 4/5 缩长边重试", 1),
+        format: str("输出格式；省略时按输出扩展名推断，再无则 png"),
+        quality: int("有损格式质量 1-100（默认 85）", 1),
+      },
+    ),
+    recipeTool(
+      "avatar",
+      "头像：先按中心取正方形，再缩到指定边长。",
+      { longest: int("正方形边长像素（默认 256）", 1) },
+    ),
+    recipeTool(
+      "code_intake",
+      "条码/二维码扫码入库：命中结果在 codes[]（kind/data/confidence/x,y,w,h），不改像素。",
+      {},
+    ),
+    recipeTool(
+      "doc_scan",
+      "拍照文档增强：灰度 + CLAHE 去光照 + 自适应二值化，输出固定 1 通道 png；steps 记 text-lines 前后行数。",
+      { longest: int("二值化之后再缩的最长边（默认不缩）", 1) },
+    ),
+    recipeTool(
+      "ecom_white",
+      "电商白底：边框估背景 + 距离掩膜 + 最大连通域 + 掩膜收缩，硬判合成后居中 pad 成正方形（纯色影棚背景有效）。",
+      { tol: int("前景宽容度（默认 36，越大越把浅色商品当前景）", 1) },
+    ),
+    recipeTool(
+      "redact_id",
+      "证件票据脱敏：自动命中条码区 + 手工 regions，整块填纯黑（不可逆），重编码天然不带 EXIF。",
+      {
+        regions: str("手工框，逗号分隔可多块：\"x,y,w,h\" 或 \"x,y,w,h;x,y,w,h\""),
+        block: int("命中框外扩像素（默认 4）", 0),
+      },
+    ),
+    {
+      name: "thumb_batch",
+      description:
+        "批量缩略：多输入逐张同一条 thumb 逻辑，回执给每张尺寸/字节与合计（peak_frame_pixels 是单张最大帧，不是累计）。",
+      inputSchema: {
+        type: "object",
+        properties: {
+          inputs: {
+            type: "array",
+            items: { type: "string" },
+            description: "输入图像路径列表",
+          },
+          out_dir: str("落盘目录；省略则只回执不落盘"),
+          suffix: str("输出名后缀（默认 _t）"),
+          longest: int("目标最长边像素（默认 512）", 1),
+          dry_run: dryProp,
+        },
+        required: ["inputs"],
+        additionalProperties: false,
+      },
+    },
+  ];
+}
 const TOOLS = [
   {
     name: "analyze",
@@ -208,6 +300,7 @@ const TOOLS = [
       additionalProperties: false,
     },
   },
+  ...recipeTools(),
 ];
 
 // ---------------------------------------------------------------------------
@@ -256,8 +349,13 @@ async function callTool(name, params, budget) {
   }
 
   const base = budget ? ["--mem-budget", String(budget)] : [];
-  const target = params.output || tmpOut(extFor(params.format, guessExt(params.input)));
-  const inline = !params.output;
+  // thumb_batch 的落盘由 out_dir 决定，没有单文件 target；dry_run 一律不产文件
+  const batch = name === "thumb_batch";
+  const dry = params.dry_run === true;
+  const target = batch
+    ? ""
+    : params.output || tmpOut(name === "doc_scan" ? "png" : extFor(params.format, guessExt(params.input)));
+  const inline = !params.output && !batch && !dry;
 
   let sub;
   let rest = [];
@@ -293,6 +391,33 @@ async function callTool(name, params, budget) {
       if (params.format) rest.push("--format", params.format);
       if (params.quality) rest.push("--quality", String(params.quality));
       break;
+    case "thumb":
+    case "avatar":
+    case "code_intake":
+    case "doc_scan":
+    case "ecom_white":
+    case "redact_id": {
+      sub = "recipe";
+      rest = [name.replace(/_/g, "-"), params.input];
+      if (!dry) rest.push(target);
+      if (params.longest) rest.push("--longest", String(params.longest));
+      if (params.max_bytes) rest.push("--max-bytes", String(params.max_bytes));
+      if (params.quality) rest.push("--quality", String(params.quality));
+      if (params.format) rest.push("--format", params.format);
+      if (params.tol) rest.push("--tol", String(params.tol));
+      if (params.regions) rest.push("--regions", params.regions);
+      if (params.block) rest.push("--block", String(params.block));
+      if (dry) rest.push("--dry-run");
+      break;
+    }
+    case "thumb_batch":
+      sub = "recipe";
+      rest = ["thumb-batch", ...(Array.isArray(params.inputs) ? params.inputs : [])];
+      if (params.out_dir) rest.push("--out-dir", params.out_dir);
+      if (params.suffix) rest.push("--suffix", params.suffix);
+      if (params.longest) rest.push("--longest", String(params.longest));
+      if (dry) rest.push("--dry-run");
+      break;
     case "sanitize":
       sub = "sanitize";
       rest = [params.input, target];
@@ -313,7 +438,7 @@ async function callTool(name, params, budget) {
   if (name === "analyze") return { isError: false, payload: res };
 
   const content = [{ type: "text", text: JSON.stringify(res) }];
-  if (inline) {
+  if (inline && target) {
     try {
       const bytes = fs.readFileSync(target);
       const fmt = res.format || guessExt(target);
@@ -366,7 +491,7 @@ function handle(msg) {
         capabilities: { tools: { listChanged: false } },
         serverInfo: SERVER_INFO,
         instructions:
-          "图像工具箱：analyze 体检、decode/encode 转格式、resize 缩放、crop 裁剪、sanitize 去元数据。失败统一返回 {ok:false,code,message,hint}。",
+          "图像工具箱：analyze 体检、decode/encode 转格式、resize 缩放、crop 裁剪、sanitize 去元数据，以及与库层同源的 7 条 Recipe（thumb / avatar / code_intake / doc_scan / ecom_white / redact_id / thumb_batch）。每条 Recipe 都接受 dry_run:true，先出步骤计划（不解码、不落盘）。失败统一返回 {ok:false,code,message,hint}。",
       },
     };
   }

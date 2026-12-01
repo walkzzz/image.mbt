@@ -1301,3 +1301,30 @@ test "recipe: 参数不足 raise InvalidArgument" {
   let r = Some(cmd_recipe(parse_flags(["thumb"]))) catch { _ => None }
   assert_true(r is None)
 }
+
+///|
+#cfg(target="native")
+test "recipe: 回执带 redacted/blurred 验收口径" {
+  let src = "_build/cli_red_f.png"
+  cli_write_png(src)
+  let out = cmd_recipe(
+    parse_flags(["sanitize", src, "--policy", "strict", "--preview"]),
+  )
+  assert_true(cli_ok(out))
+  match out.get("blurred") {
+    Some(j) => assert_eq(j.stringify(), "true")
+    None => assert_true(false)
+  }
+  match out.get("redacted") {
+    Some(@json.Json::Number(d, ..)) => assert_eq(d.to_int(), 1)
+    _ => assert_true(false)
+  }
+  let out2 = cmd_recipe(
+    parse_flags(["redact-id", src, "--region", "0,0,2,2", "--preview"]),
+  )
+  assert_true(cli_ok(out2))
+  match out2.get("redacted") {
+    Some(@json.Json::Number(d, ..)) => assert_eq(d.to_int(), 1)
+    _ => assert_true(false)
+  }
+}

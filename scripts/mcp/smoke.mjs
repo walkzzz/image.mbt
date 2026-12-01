@@ -144,10 +144,13 @@ const main = async () => {
 
   const list = await c.request("tools/list", {});
   const names = (list.result?.tools || []).map((t) => t.name).sort();
+  const EXPECTED = [
+    "analyze", "crop", "decode", "encode", "resize", "sanitize",
+    "thumb", "avatar", "code_intake", "doc_scan", "ecom_white", "redact_id", "thumb_batch",
+  ];
   check(
-    "03 tools/list 恰好 6 个且名字齐全",
-    names.length === 6 &&
-      ["analyze", "crop", "decode", "encode", "resize", "sanitize"].every((n) => names.includes(n)),
+    "03 tools/list 恰好 13 个且名字齐全",
+    names.length === EXPECTED.length && EXPECTED.every((n) => names.includes(n)),
     names.join(","),
   );
   const schemas = list.result?.tools || [];
@@ -282,6 +285,51 @@ const main = async () => {
 
   const unknown = await c.call("nope", {});
   check("26 未知工具 → isError", unknown.result?.isError === true, JSON.stringify(unknown.result).slice(0, 100));
+
+  // --- 7 条 Recipe 工具（S26）
+  const thPlan = await c.call("thumb", { input: sample, longest: 128, dry_run: true });
+  const thPlanP = payloadOf(thPlan);
+  check(
+    "34 recipe thumb dry_run 只出计划（128x72 / 3 步）",
+    thPlan.result?.isError === false && thPlanP?.mode === "plan" && thPlanP.out_width === 128 && thPlanP.step_count === 3,
+    JSON.stringify(thPlanP),
+  );
+
+  const th = await c.call("thumb", { input: sample, longest: 128, output: path.join(WORK, "thumb.png") });
+  const thP = payloadOf(th);
+  check("35 recipe thumb 真跑 128x72", thP?.ok === true && thP.width === 128 && thP.height === 72, JSON.stringify(thP));
+
+  const ds = await c.call("doc_scan", { input: sample, output: path.join(WORK, "docscan.png") });
+  const dsP = payloadOf(ds);
+  check("36 recipe doc_scan 输出 1 通道", dsP?.ok === true && dsP.channels === 1, JSON.stringify(dsP));
+  check("37 doc_scan 记录 text-lines 前后行数", Array.isArray(dsP?.steps) && dsP.steps.some((x) => x.step === "text-lines"), JSON.stringify(dsP?.steps));
+
+  const ci = await c.call("code_intake", { input: sample });
+  const ciP = payloadOf(ci);
+  check("38 recipe code_intake 无码图 code_count 0", ciP?.ok === true && ciP.code_count === 0, JSON.stringify(ciP));
+
+  const riPlan = await c.call("redact_id", { input: exifJpeg, regions: "10,10,100,60", dry_run: true });
+  const riPlanP = payloadOf(riPlan);
+  check(
+    "39 recipe redact_id dry_run 出计划（含手工框步）",
+    riPlanP?.mode === "plan" && riPlanP.step_count === 5,
+    JSON.stringify(riPlanP),
+  );
+
+  const ri = await c.call("redact_id", { input: exifJpeg, regions: "10,10,100,60", output: path.join(WORK, "redacted.png") });
+  const riP = payloadOf(ri);
+  check("40 recipe redact_id 手工框生效", riP?.ok === true && riP.redacted === 1, JSON.stringify(riP));
+
+  const tb = await c.call("thumb_batch", { inputs: [sample, sample], out_dir: WORK, longest: 128 });
+  const tbP = payloadOf(tb);
+  check("41 recipe thumb_batch 两输入落盘 2 张", tbP?.ok === true && tbP.count === 2 && tbP.written === 2, JSON.stringify(tbP));
+
+  const ew = await c.call("ecom_white", { input: sample, output: path.join(WORK, "white.png") });
+  const ewP = payloadOf(ew);
+  check("42 recipe ecom_white 出方图", ewP?.ok === true && ewP.width === ewP.height, JSON.stringify(ewP));
+
+  const badBatch = await c.call("thumb_batch", {});
+  check("43 thumb_batch 缺 inputs 被拦住", badBatch.result?.isError === true, JSON.stringify(payloadOf(badBatch)));
 
   const ping = await c.request("ping", {});
   check("27 ping 正常", ping.result !== undefined);

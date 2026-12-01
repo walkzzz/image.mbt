@@ -1,6 +1,6 @@
 ﻿# image.mbt 架构文档
 
-> 版本 0.1.60（Recipe 计划层：`plan_recipe` 只读容器头不解像素，`--dry-run` 改为出计划、`--preview` 真跑不写；S25 CLI 出口闭合）| 5,921 公开函数 + 732 公开类型（.mbti 口径，83 包）| 7,552 测试 × 4 目标 (native/wasm-gc/js/wasm)；playground 另有 4 个示例函数，含则 5,867 fn / 83 包
+> 版本 0.1.61（MCP 出口 6 → 13 个工具：七条 Recipe 共用 `recipeTool()` 生成 schema，每条带 `dry_run` 计划档；CLI Recipe 回执补 `redacted` / `blurred` 验收口径）| 5,921 公开函数 + 732 公开类型（.mbti 口径，83 包）| 7,553 测试 × 4 目标 (native/wasm-gc/js/wasm)；playground 另有 4 个示例函数，含则 5,867 fn / 83 包
 
 ## 概述
 

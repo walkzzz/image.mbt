@@ -4,6 +4,25 @@
 
 **版本双轨说明**：功能迭代版本（v0.1 → v237.0.0）与 mooncakes 包版本（0.x.y）并行演进；包版本随发布递增，workspace 十一个模块（6 原子子模块 + S16 的 `image.doc/media/commerce/pro` 场景包）版本与依赖钉随主包同步，S17 的两条绑定通道（`npm/package.json`、`bindings/dart/pubspec.yaml`）同号，全部由 `check_version.mjs` 22 项守门。
 
+## [0.1.61] — 2026-12-01
+
+### Added
+- **MCP 工具 6 → 13（S26 出口）**：`mcp/server.mjs` 新增 7 条 Recipe 工具——`thumb` / `avatar` / `code_intake` /
+  `doc_scan` / `ecom_white` / `redact_id` / `thumb_batch`，由 `recipeTool()` 统一生成 schema（参数即 Recipe 标志位），
+  与库层 `image.pro/recipe` 注册表同源。
+- 每条 Recipe 工具都接受 `dry_run:true`，直接复用 0.1.60 的 `plan_recipe`：只读容器头、不解一个像素、不落盘，
+  回 `steps[]` / `out_width,out_height` / `decode_pixels` / `peak_frame_bytes`。`thumb_batch` 逐张给计划并回 `peak_frame_pixels`。
+- `SERVER_INFO.version` 改为运行时读 `moon.mod`，不再手写常量（此前长期停在 `0.1.5`）。
+
+### Fixed
+- **CLI Recipe 回执不透出 `redacted` / `blurred`。** `RecipeResult` 本来有这两个字段，但 `imgtool recipe` 的 JSON 里没有，
+  调用方只能从 `steps` 的 note 里抠 `blocks=1`。补进回执后 `redact-id` / `sanitize` 的脱敏块数与是否整图模糊可直接读。
+
+### Verified
+- `scripts/mcp/smoke.mjs` 从 27 条扩到 43 条：工具枚举（13 个名字齐全）、7 条 Recipe 的正路与 `dry_run` 计划档、
+  `thumb_batch` 缺 `inputs` 被拦、`doc_scan` 输出 1 通道并记 `text-lines`、`redact_id` 手工框块数。43/43 全绿，冷启动 63 ms。
+- 新增 CLI 白盒断言 `redacted` / `blurred` 回执（sanitize strict = 1/true，redact-id 手工框 = 1）。
+- native 7,553、wasm-gc / js / wasm 各 7,541；覆盖率 40,710 / 45,176 = 90.12%。
 ## [0.1.60] — 2026-12-01
 
 ### Added

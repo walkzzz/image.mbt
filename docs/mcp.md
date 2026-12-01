@@ -44,7 +44,7 @@ Host 配置（Claude Code / Cursor / 任意 MCP stdio host）：
 
 `IMGTOOL_BIN` 可省略：server 会去 `_build/native/release/.../imgtool.exe` 找；找不到才报错。
 
-## 6 个工具
+## 13 个工具
 
 | 工具 | 必填参数 | 可选 | 作用 |
 |---|---|---|---|
@@ -53,7 +53,19 @@ Host 配置（Claude Code / Cursor / 任意 MCP stdio host）：
 | `encode` | `input`、`format` | `quality`、`output` | 显式指定输出格式 |
 | `resize` | `input`、`width`、`height` | `mode`(cover/contain)、`format`、`quality`、`output` | 缩放；cover 铺满后居中裁切，contain 等比装入留白 |
 | `crop` | `input`、`x`、`y`、`width`、`height` | `output` | 矩形裁剪，越界**直接报错** |
-| `sanitize` | `input` | `policy`(metadata/standard/strict)、`regions`、`block`、`blur`、`format`、`quality`、`output` | 剥 EXIF/GPS/XMP/ICC/缩略图；standard 按 regions 打码；strict 整图模糊并强制 png。细则见 [sanitize.md](sanitize.md) |
+| `sanitize` | `input` | `policy`(metadata/standard/strict)、`regions`、`block`、`blur`、`format`、`quality`、`output` | 剥 EXIF/GPS/XMP/ICC/缩略图；standard 按 regions 打码；strict 整图模糊并强制 png |
+| `thumb` | `input` | `longest`(512)、`max_bytes`、`format`、`quality`、`output`、`dry_run` | 缩略图：按最长边等比缩小，超体积上限自动降质量再缩 |
+| `avatar` | `input` | `longest`(256)、`output`、`dry_run` | 中心取正方形再缩到指定边长 |
+| `code_intake` | `input` | `output`、`dry_run` | 条码/二维码入库，命中在 `codes[]`，不改像素 |
+| `doc_scan` | `input` | `longest`、`output`、`dry_run` | 拍照文档增强（灰度 + CLAHE + 自适应二值化），输出固定 1 通道 |
+| `ecom_white` | `input` | `tol`(36)、`output`、`dry_run` | 电商白底方图（纯色影棚背景有效） |
+| `redact_id` | `input` | `regions`、`block`(4)、`output`、`dry_run` | 证件脱敏：自动命中条码区 + 手工框，整块填纯黑 |
+| `thumb_batch` | `inputs[]` | `out_dir`、`suffix`、`dry_run` | 批量缩略，回执逐张尺寸/字节与合计 |
+
+七条 Recipe 工具与库层 `image.pro/recipe` 同源，参数就是 Recipe 的标志位。
+都给 `dry_run:true` 时**只出计划**：只读容器头、不解一个像素、不落盘，回 `steps[]` / `out_width,out_height` /
+`decode_pixels` / `peak_frame_bytes`——agent 可以先看代价再决定跑不跑，`thumb_batch` 同理逐张给计划。
+`thumb_batch` 是唯一吃多输入的，落盘由 `out_dir` 决定（省略则只回执），因此不返回内联图。
 
 省略 `output` 时，结果以 MCP image content 直接返回（base64 + mimeType），一次调用即可看到图；给了 `output` 则落盘并只回 JSON。
 
