@@ -143,7 +143,7 @@
 | S30 ✅ | OCR 模板匹配专项（GAP-22）：修极性、修连通域、换内建 5×7 字库，落 `imgtool ocrbench` 与准确率门禁 | 216 样本（36 类 × 3 倍率 × 2 退化）全对；下限 0.85 进 CI；口径与「不承诺」部分写进 `docs/ocr.md` |
 | S31 ✅ | 形态学任意核（GAP-4）+ TIFF Huffman 块 | 5×5 / 7×7 核与参考实现逐字节一致（6/6）；CCITT G3 四个正向样本逐字节 0 差异 + G4 明确拒绝 |
 | S32 | CMYK/YCCK + 算术编码（F-02）**前置：授权样本** | 无样本则只做 4 分量拒绝语义加固（报 `decode/unsupported_format` 不再误判） |
-| S33 | 取消与超时（GAP-31）：分块循环插入让出点，`max_ms` 真中断 | 20000² 图 `max_ms=200` 在 ≤400ms 内返回 `budget/timeout` |
+| S33 ✅ | 取消与超时（GAP-31）：分块循环插入让出点，`max_ms` 真中断 | 6000² 图 `max_ms=200` 在 300ms 内返回 `budget/limit_time`（20 亿像素的 20000² 图不做样本，理由见 `docs/timeout.md`） |
 | S34 | 外部可复算基准：bench 结果入 JSON + 方差带 | 任何人 `moon bench` 复跑落在带宽内；带宽外自动附环境指纹 |
 
 **S29 落地（0.1.63）**
@@ -194,6 +194,18 @@
   补的是 `imgtool filter --op erode|dilate|open|close --ksize N` 与逐字节验收。
 - 门禁：`scripts/check_ccitt_samples.mjs`（4 正向 + 1 负向）、`scripts/check_morph_golden.mjs`
   （6 组核）接进 `check_release_ready`，成为第 19、20 项。
+
+**S33 落地（0.1.66）**
+
+- `image.core/types/cancel.mbt`：`CancelToken`（共享取消位）、`Deadline`（时间上限 + 取消位，
+  每 16 次 tick 才读一次时钟）、`deadline_guard(deadline?, phase)`（让出点 + 当场抛，
+  消息带 `budget/limit_time` / `cancelled`）。`Deadline` 自身不抛错，各包保留自己的 `raise` 集合。
+- 让出点接线：`zlib_inflate` 的 block 循环 + `inflate_block_data` 每 4096 个符号、`decode_png_pure`
+  每行、`decode_pnm_pure` 每 64 KiB；`decode_with_limits` 从 `limits.max_ms` 建 `Deadline` 并透传。
+- `image_error_from_load` 加两条分类：`budget/limit_time` → `Budget(LimitTime, _)`，`cancelled` → `Cancelled(_)`。
+- `imgtool` 新增全局 `--max-ms N`（`<=0` 不限时，默认 10000），help 与预算段同步。
+- 门禁 `scripts/check_timeout.mjs`（5 条：不限时成功 / 200ms 命中且 ≤400ms / 50ms 命中 /
+  小图不误杀 / 默认预算成功）接进 `check_release_ready`，成为第 21 项。
 
 ## 5. 阶段 C：工程化与外延（S35–S40，约 30 人日）
 

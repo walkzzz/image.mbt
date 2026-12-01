@@ -209,13 +209,15 @@ pub fn detect_format(data : Bytes) -> @types.ImageFormat {
 pub fn load_from_bytes_auto(
   data : Bytes,
   req_channels~ : Int32? = None,
+  deadline~ : @types.Deadline? = None,
 ) -> @types.Image raise @types.LoadError {
   let img = match detect_format(data) {
-    @types.ImageFormat::Png => @codec.decode_png_pure(data, req_channels~)
+    @types.ImageFormat::Png =>
+      @codec.decode_png_pure(data, req_channels~, deadline~)
     @types.ImageFormat::Jpeg => @codec.decode_jpeg_pure(data)
     @types.ImageFormat::Bmp => @codec.decode_bmp_pure(data)
     @types.ImageFormat::Qoi => @codec.decode_qoi_pure(data)
-    @types.ImageFormat::Pnm => @codec.decode_pnm_pure(data)
+    @types.ImageFormat::Pnm => @codec.decode_pnm_pure(data, deadline~)
     @types.ImageFormat::Psd => @codec.decode_psd_pure(data)
     @types.ImageFormat::Gif => @codec.decode_gif_pure(data)
     @types.ImageFormat::Webp => @codec.decode_webp_pure(data)

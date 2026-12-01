@@ -2,7 +2,9 @@
 package "walkzzz/image.core/types"
 
 import {
+  "moonbitlang/core/bench",
   "moonbitlang/core/debug",
+  "moonbitlang/core/ref",
 }
 
 // Values
@@ -13,6 +15,12 @@ pub const DOC_TEST_PNG_1X1_RGBA : Bytes = b"\x89\x50\x4e\x47\x0d\x0a\x1a\x0a\x00
 pub const DOC_TEST_PNM_1X1 : Bytes = b"P6\n1 1\n255\n\xff\x00\x00"
 
 pub const DOC_TEST_QOI_1X1 : Bytes = b"\x71\x6f\x69\x66\x00\x00\x00\x01\x00\x00\x00\x01\x04\x00\x00\xfe\x00\xff\x00\x00\x00\x00\x00\x00\x00\x01"
+
+pub const KIND_CANCELLED : Int32 = 2
+
+pub const KIND_OK : Int32 = 0
+
+pub const KIND_TIMEOUT : Int32 = 1
 
 pub const MAX_IMAGE_DIMENSION : Int32 = 65535
 
@@ -33,6 +41,8 @@ pub fn clamp_float(Float, Float, Float) -> Float
 pub fn clamp_int(Int32, Int32, Int32) -> Int32
 
 pub fn clamp_pixel_value(Int32) -> Int32
+
+pub fn deadline_guard(Deadline?, String) -> Unit raise LoadError
 
 pub fn dims_valid_check(Int32, Int32, Int32) -> Bool
 
@@ -55,6 +65,8 @@ pub fn int_min(Int32, Int32) -> Int32
 pub fn safe_mul(Int32, Int32) -> Int32?
 
 pub fn safe_mul3(Int32, Int32, Int32) -> Int32?
+
+pub fn tick_optional(Deadline?) -> Unit
 
 // Errors
 pub(all) suberror ImageError {
@@ -105,6 +117,28 @@ pub fn AnyImage::pixel_count(Self) -> Int32
 pub fn AnyImage::to_repr(Self) -> @debug.Repr
 pub fn AnyImage::width(Self) -> Int32
 pub impl ImageLike for AnyImage
+
+pub(all) struct CancelToken {
+  flag : @ref.Ref[Bool]
+}
+pub fn CancelToken::cancel(Self) -> Unit
+pub fn CancelToken::is_cancelled(Self) -> Bool
+pub fn CancelToken::new() -> Self
+
+pub(all) struct Deadline {
+  token : CancelToken
+  max_us : Double
+  started : @bench.Timestamp
+  ticks : @ref.Ref[Int32]
+  watch_every : Int32
+  tripped : @ref.Ref[Int32]
+}
+pub fn Deadline::cancel(Self) -> Unit
+pub fn Deadline::elapsed_ms(Self) -> Double
+pub fn Deadline::from_limits(DecodeLimits) -> Self
+pub fn Deadline::new(Int32) -> Self
+pub fn Deadline::tick(Self) -> Unit
+pub fn Deadline::tripped_kind(Self) -> Int32
 
 pub(all) struct DecodeLimits {
   max_pixels : Int64

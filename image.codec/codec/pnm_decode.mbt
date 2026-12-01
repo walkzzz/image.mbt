@@ -96,7 +96,10 @@ fn pnm_read_ascii_int(
 ///   }
 /// }
 /// ```
-pub fn decode_pnm_pure(data : Bytes) -> @types.Image raise @types.LoadError {
+pub fn decode_pnm_pure(
+  data : Bytes,
+  deadline~ : @types.Deadline? = None,
+) -> @types.Image raise @types.LoadError {
   let len = data.length()
   if len < 2 {
     raise @types.LoadError::DecodeFailed("PNM 数据过短")
@@ -152,8 +155,18 @@ pub fn decode_pnm_pure(data : Bytes) -> @types.Image raise @types.LoadError {
     raise @types.LoadError::DecodeFailed("PNM 像素数据不足")
   }
   let pixels : Array[Byte] = Array::make(pixel_bytes, b'\x00')
-  for i in 0..<pixel_bytes {
-    pixels[i] = data[pos.val + i]
+  let mut copied = 0
+  while copied < pixel_bytes {
+    @types.deadline_guard(deadline, "PNM 解码")
+    let step = if pixel_bytes - copied > 65536 {
+      65536
+    } else {
+      pixel_bytes - copied
+    }
+    for i in 0..<step {
+      pixels[copied + i] = data[pos.val + copied + i]
+    }
+    copied += step
   }
   @types.Image::{ width, height, channels, data: Bytes::from_array(pixels), }
 }

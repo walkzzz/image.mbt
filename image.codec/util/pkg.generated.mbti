@@ -52,7 +52,7 @@ pub fn set_flip_vertically_on_load_pure(Bool) -> Unit
 
 pub fn set_unpremultiply_on_load_pure(Bool) -> Unit
 
-pub fn zlib_inflate(Bytes) -> Bytes raise @types.LoadError
+pub fn zlib_inflate(Bytes, deadline? : @types.Deadline?) -> Bytes raise @types.LoadError
 
 // Errors
 

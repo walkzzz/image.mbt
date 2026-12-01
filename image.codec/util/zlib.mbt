@@ -145,7 +145,10 @@ fn bit_reader_read_huffman(
 
 ///|
 /// DEFLATE inflate 解压缩（纯 MoonBit，全目标可用）
-pub fn zlib_inflate(data : Bytes) -> Bytes raise @types.LoadError {
+pub fn zlib_inflate(
+  data : Bytes,
+  deadline~ : @types.Deadline? = None,
+) -> Bytes raise @types.LoadError {
   // 跳过 zlib 2 字节头 (CMF, FLG)
   if data.length() < 2 {
     raise @types.LoadError::DecodeFailed("zlib 数据过短")
@@ -155,6 +158,8 @@ pub fn zlib_inflate(data : Bytes) -> Bytes raise @types.LoadError {
   let output : Array[Byte] = []
   let mut done = false
   while !done {
+    // deflate 块的粒度天然是让出点：大图纯色 PNG 也能在 inflate 期间按时返回。
+    @types.deadline_guard(deadline, "PNG inflate")
     let bfinal = bit_reader_read_bits(reader, 1)
     let btype = bit_reader_read_bits(reader, 2)
     match btype {
@@ -183,12 +188,12 @@ pub fn zlib_inflate(data : Bytes) -> Bytes raise @types.LoadError {
       1 => {
         // Fixed Huffman codes
         let (lit_tree, dist_tree) = build_fixed_trees()
-        inflate_block_data(reader, output, lit_tree, dist_tree)
+        inflate_block_data(reader, output, lit_tree, dist_tree, deadline~)
       }
       2 => {
         // Dynamic Huffman codes
         let (lit_tree, dist_tree) = read_dynamic_trees(reader)
-        inflate_block_data(reader, output, lit_tree, dist_tree)
+        inflate_block_data(reader, output, lit_tree, dist_tree, deadline~)
       }
       _ => raise @types.LoadError::DecodeFailed("DEFLATE 无效 block type")
     }
@@ -205,9 +210,17 @@ fn inflate_block_data(
   output : Array[Byte],
   lit_tree : HuffmanTree,
   dist_tree : HuffmanTree,
+  deadline~ : @types.Deadline? = None,
 ) -> Unit raise @types.LoadError {
   let mut done = false
+  let mut symbols = 0
   while !done {
+    // 每 4096 个符号让出一次：单个 deflate block 可能覆盖整张大图，
+    // 只在 block 边界检查等于没检查。
+    symbols += 1
+    if symbols % 4096 == 0 {
+      @types.deadline_guard(deadline, "PNG inflate")
+    }
     let sym = bit_reader_read_huffman(reader, lit_tree)
     if sym < 256 {
       output.push(sym.to_byte())

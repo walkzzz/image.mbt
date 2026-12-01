@@ -223,6 +223,13 @@ pub fn limits_of(flags : Flags) -> @types.DecodeLimits {
       max_ms: l.max_ms,
     }
   }
+  if flags.has("max-ms") {
+    l = {
+      max_pixels: l.max_pixels,
+      max_bytes: l.max_bytes,
+      max_ms: flags.int("max-ms", 0).to_int64(),
+    }
+  }
   l
 }
 
@@ -1111,7 +1118,7 @@ fn budget_gate(
 
 ///|
 /// CLI 版本号（与 `moon.mod` 的 version 由 `scripts/check_version.mjs` 强制对齐）。
-pub let version : String = "0.1.65"
+pub let version : String = "0.1.66"
 
 ///|
 /// `imgtool help` / `--help` / `-h` 打印的人类可读用法（不输出 JSON）。
@@ -1156,7 +1163,9 @@ pub fn help_text() -> String {
   "  --format 省略时按**输出扩展名**推断，再无则 PNG（resize/crop 退回源格式）\n" +
   "  --dry-run 只算不写：仍然完整编码，返回体积与格式，但不落盘\n" +
   "  --mem-budget BYTES  解码前设内存上限（含 max_pixels = BYTES/8）\n" +
-  "  --max-pixels N      单独限制像素数\n"
+  "  --max-pixels N      单独限制像素数\n" +
+  "  --max-ms N          单次解码的软截止（毫秒；命中在分块循环里当场返回 budget/limit_time，\n" +
+  "                      不是跑完才判；<=0 表示不限时，默认 10000）\n"
 }
 
 ///|

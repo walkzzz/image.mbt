@@ -119,13 +119,13 @@ pub fn decode_jpeg_pure(Bytes) -> @types.Image raise @types.LoadError
 
 pub fn decode_png_16_pure(Bytes, req_channels? : Int32?) -> @types.Image16 raise @types.LoadError
 
-pub fn decode_png_pure(Bytes, req_channels? : Int32?) -> @types.Image raise @types.LoadError
+pub fn decode_png_pure(Bytes, req_channels? : Int32?, deadline? : @types.Deadline?) -> @types.Image raise @types.LoadError
 
 pub fn decode_png_region(Bytes, Int32, Int32, Int32, Int32) -> @types.Image raise @types.LoadError
 
 pub fn decode_pnm_16_pure(Bytes) -> @types.Image16 raise @types.LoadError
 
-pub fn decode_pnm_pure(Bytes) -> @types.Image raise @types.LoadError
+pub fn decode_pnm_pure(Bytes, deadline? : @types.Deadline?) -> @types.Image raise @types.LoadError
 
 pub fn decode_psd_pure(Bytes) -> @types.Image raise @types.LoadError
 
@@ -463,7 +463,7 @@ pub fn load_16_from_bytes_auto(Bytes, req_channels? : Int32?) -> @types.Image16 
 
 pub fn load_any_f(Bytes) -> @types.ImageF raise @types.LoadError
 
-pub fn load_from_bytes_auto(Bytes, req_channels? : Int32?) -> @types.Image raise @types.LoadError
+pub fn load_from_bytes_auto(Bytes, req_channels? : Int32?, deadline? : @types.Deadline?) -> @types.Image raise @types.LoadError
 
 pub fn multi_band_blend(@types.Image, @types.Image, @types.Image, num_bands? : Int32) -> @types.Image raise @types.LoadError
 
@@ -617,7 +617,7 @@ pub fn xor_encrypt(@types.Image, Array[Byte]) -> @encryption.EncryptionResult ra
 
 pub fn zlib_compress(Bytes) -> Bytes
 
-pub fn zlib_inflate(Bytes) -> Bytes raise @types.LoadError
+pub fn zlib_inflate(Bytes, deadline? : @types.Deadline?) -> Bytes raise @types.LoadError
 
 // Errors
 

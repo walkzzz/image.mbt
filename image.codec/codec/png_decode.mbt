@@ -54,6 +54,7 @@ fn paeth_predict(a : Int32, b : Int32, c : Int32) -> Int32 {
 pub fn decode_png_pure(
   data : Bytes,
   req_channels~ : Int32? = None,
+  deadline~ : @types.Deadline? = None,
 ) -> @types.Image raise @types.LoadError {
   let len = data.length()
   // 验证 PNG signature
@@ -140,13 +141,14 @@ pub fn decode_png_pure(
   }
   @types.check_dims(width, height, ch)
   // zlib inflate IDAT 数据
-  let raw = @util.zlib_inflate(Bytes::from_array(idat_data))
+  let raw = @util.zlib_inflate(Bytes::from_array(idat_data), deadline~)
   // unfilter scanlines
   let bpp = ch // bytes per pixel (8-bit)
   let stride = width * bpp
   let unfiltered : Array[Byte] = Array::make(height * stride, b'\x00')
   let mut raw_pos = 0
   for y in 0..<height {
+    @types.deadline_guard(deadline, "PNG 解码")
     if raw_pos >= raw.length() {
       raise @types.LoadError::DecodeFailed("PNG 解压数据过短")
     }

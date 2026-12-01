@@ -29,7 +29,7 @@ moon build --release cmd/imgtool
 | `vision` | 灰度 / Otsu / Sauvola / 阴影移除 / 归一化 | `<in> <out>` `--op` `--block` `--kappa` |
 | `ocrbench` | 英文识别基准：36 类 × 3 倍率 × 2 退化 | `--min`（默认 0.85，不达标 exit_code=1） |
 
-通用：`--format`（省略时按输出扩展名推断，再无则 PNG）、`--quality 1-100`、`--mem-budget`、`--max-pixels`。
+通用：`--format`（省略时按输出扩展名推断，再无则 PNG）、`--quality 1-100`、`--mem-budget`、`--max-pixels`、`--max-ms`。
 
 `recipe` 与 `sanitize` 的分工：`sanitize` 是这条业务的固定入口，**实现已委托给库层 `image.pro/recipe` 的 `sanitize` Recipe**——
 CLI 只解析参数、做像素/体积守卫、落盘，打码/模糊/重编码不再在 CLI 里各写一份；
@@ -163,7 +163,12 @@ Pages 的「给帧体积预算」滑杆走这条路径，但用的是与上面**
 | `previews --partial-plan --max-bytes N` | 代价表与挑档一起出：每档带 `fit`，顶层 `budget.scan_no` 即最深可用档；装不下最浅档即 `budget/unsatisfiable` |
 
 四条路径共用同一套失败合同：不写任何文件、`code:"budget/limit_bytes"`（`previews` 为 `budget/unsatisfiable`）、带 `min_bytes` / `max_bytes` / `over_bytes`、退出码 **2**。
-`--max-bytes` 与解码侧预算 `--mem-budget` / `--max-pixels` 互不干扰：前者管输出字节，后者管读入时吃多少内存。
+`--max-bytes` 与解码侧预算 `--mem-budget` / `--max-pixels` / `--max-ms` 互不干扰：前者管输出字节，后者管读入时吃多少内存与时间。
+
+`--max-ms N` 是解码侧的软截止（毫秒，`<=0` 不限时，默认 10000）：命中发生在分块循环里，
+回执 `code:"budget/limit_time"`，不落盘。已接线 PNG（inflate 每 4096 个 deflate 符号 + 逐行重建）
+与 PNM（每 64 KiB 拷贝）；其余格式目前只在入口生效。6000² 纯色 PNG `--max-ms 200` 实测
+300 ms 返回。机制与不承诺见 [timeout.md](timeout.md)。
 
 - 退出码：`0` 成功、`1` 其它失败、**`2` 预算类不可满足**（`code` 以 `budget/` 开头，如 `budget/limit_bytes`、`budget/unsatisfiable`）。脚本按退出码即可分流「参数/输入坏了」和「预算给不出来」。
 - 写盘类子命令统一带 `"dry_run"` / `"wrote"` / `"to_stdout"` 三个字段，脚本不必猜。

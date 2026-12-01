@@ -1,7 +1,7 @@
 ﻿# 已知边界与缺口（真话台账）
 
 > 维护者人工维护的诚实台账。README 只描述能力；本文件描述边界与未完成项。
-> 当前口径（2026-12-01）：版本 0.1.65 · 7,602 测试 × 4 目标 · 83 包 · 覆盖率 90.02% · prove 8 goals。
+> 当前口径（2026-12-01）：版本 0.1.66 · 7,616 测试 × 4 目标 · 83 包 · 覆盖率 90.01% · prove 8 goals。
 
 ## 功能边界
 
@@ -29,7 +29,7 @@
 | GAP-17 | ~~VP8 解码要求偶数宽高（YUV420 色度平面对齐）~~ **已闭环（2026-11-27）** | 旧实现色度平面按 `w/2 × h/2` 向下取整，奇数尺寸必越界，故加偶数守卫抛 `DecodeFailed`——比编码器（UV 已 ceil）窄一档 | ✅ 关键帧与 inter 两条路径 UV 平面改 `ceil(w/2) × ceil(h/2)`（平面分配、YUV→RGB、帧内/inter UV 预测、参考帧 `uv_size` 与拷贝、环路滤波边界共 13 处），两处守卫删除；`vp8_frame_wbtest` 15×13 奇数用例断言解出 |
 | GAP-29 | `imgtool` CLI / MCP 依赖 native 文件系统（`moonbitlang/x/fs`），`-` 管道另依赖 `imgcli/stdio_stub.c` | 库包四目标仍可编译，wasm/js 下同签名返回 `decode/unsupported_format` | 浏览器侧出口列 S12；`docs/mcp.md` 与 CLI `help` 已写明 |
 | GAP-30 | MCP 层无路径沙箱，读哪由进程用户权限决定 | 接不可信输入存在越权读文件可能 | 用容器/受限账号运行，并同时给 `--mem-budget` |
-| GAP-31 | `max_ms` 仍无强制中断（S04 遗留） | 纯同步解码循环无法中途 kill | 需要可让出/可取消的解码循环，未排期 |
+| GAP-31 | ~~`max_ms` 无强制中断~~ **已闭环（2026-12-01 · 0.1.66）** | 纯同步解码循环无法中途 kill | `Deadline` + 让出点接进 zlib inflate（每 4096 符号）/ PNG 行重建（每行）/ PNM 拷贝（每 64 KiB）；6000² 图 `--max-ms 200` 实测 300 ms 返回 `budget/limit_time`，见 `docs/timeout.md`；其余解码器与像素算子的接线列入 GAP-59 |
 | GAP-32 | 根 `moon.mod` 依赖钉停在 `@0.1.1`，与工作区 0.1.7 错配 → `moon publish --dry-run` 拿旧版子模块编新代码，报 56 个 API 缺失 | **钉子部分已闭环（2026-11-25）**：`bump_version.mjs` 同步改写 7 个 `moon.mod` 的 `walkzzz/image.*@x.y.z` 钉，`check_version.mjs` 新增第 14 项守门。残余只差发布顺序：registry 里没有 0.1.7 子模块 | ✅ 钉子现为 `@0.1.7`、门禁 14 项全绿；⏳ 待发六个子模块 0.1.7 后根包 dry-run 转绿（详见 `docs/release.md`） |
 | GAP-33 | wasm-gc 产物无法在 Node 直接实例化 | `use-js-builtin-string` 下每个字符串常量都被编成 `"_"` 模块的 `(ref extern)` 全局导入（本包 460 条）；JS 只能创建可空 `externref`，`WebAssembly.Global` 类型不匹配 → `LinkError` | npm 改走 **wasm MVP 字节 ABI**（导出 `memory`，`Bytes` = i32 指针，0 import，110.6 KiB gzip）；wasm-gc 导出仅保留给 MoonBit 自有 host，S17 若需要再评估 |
 | GAP-34 | ~~PNG 家族 chunk 长度整数回绕导致 panic~~ **已闭环（2026-11-26）** | 基准集 m2（chunk 声明 0x7FFFFFF0）实测打出 `0xC0000409`：`pos + chunk_len > len` 在 Int32 上回绕为负，越界检查被绕过 | ✅ `png_decode` / `png_decode_16` / `apng_codec` / `apng_extended` / `region_decode` 改为溢出安全比较 `chunk_len > len - pos`；m2 现返回 `decode/decode_failed` |
@@ -77,6 +77,7 @@
 
 | GAP-57 | ~~`decode_ean13_from_binary` 只认 1px 模块~~ **已闭环（2026-11-30，0.1.55）** | 旧起始符检测直接找相邻像素 `1,0,1`；模块宽 ≥2px 时该序列在像素层不存在（每模块是 `11`/`00`，跨模块最多 `110`/`011`），而 `estimate_module_width` 在检测之后才估宽，于是放大图（真实拍照常态）恒返回 `None`；`barcode` 原有 `assert_true(results.length() >= 0)` 恒真断言把问题盖到 0.1.54 | ✅ 改为 `start_guard_candidates`：黑/白/黑三段游程等宽（容差 ±50% + 1px）→ `mw = round((b1+b2+b3)/3)`，按 `k × mw ± half` 取样；左侧静区用 `quiet_left_of` 向左数白游程（`x=0` 起码视为图外为白）。回归：`wb_render_ean13` 的 2/3/4 倍模块往返全解出 `5901234123457`（conf 0.95），`code-intake` 的 226×60（mw=2、静区 11 模块）图 clinch 命中；那条恒真断言改为「非标准条纹 → 0 命中」负向断言 |
 | GAP-58 | **TIFF FillOrder=2 未处理（2026-12-01 新增）** | 本实现按 MSB-first 读位；FillOrder=2 的文件每字节位序反转，会解出错位的黑块 | CCITT（Compression=2/3）样本全为默认 FillOrder=1，四正向样本 0 差异（scripts/check_ccitt_samples.mjs） | 在 ccitt_bits 前置一次按字节位反转即可闭合；暂无真实 FillOrder=2 样本，故不做无样本的想当然实现 |
+| GAP-59 | **`--max-ms` 只覆盖 PNG / PNM 解码（2026-12-01 新增）** | JPEG / WebP / TIFF / GIF / BMP / QOI / PSD 的解码循环与 `resize` / `filter` / 形态学等像素算子尚未插让出点，超时对它们只在入口生效 | `check_timeout.mjs` 只断言 PNG 路径；接一个格式就在其行/块循环里加一次 `deadline_guard`，无额外设计成本 |
 
 ## 测试口径
 

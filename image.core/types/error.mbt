@@ -132,7 +132,13 @@ pub fn image_error_from_load(e : LoadError) -> ImageError {
     UnsupportedFormat(m) => Decode(UnsupportedFormat, m)
     EncodeFailed(m) => Encode(EncodeFailed, m)
     DecodeFailed(m) =>
-      if m.contains("截断") || m.contains("过短") || m.contains("truncated") {
+      if m.contains("budget/limit_time") || m.contains("limit_time") {
+        Budget(LimitTime, m)
+      } else if m.contains("cancelled") {
+        Cancelled(m)
+      } else if m.contains("截断") ||
+        m.contains("过短") ||
+        m.contains("truncated") {
         Decode(Truncated, m)
       } else if m.contains("超过") ||
         m.contains("溢出") ||

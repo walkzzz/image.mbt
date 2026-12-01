@@ -74,7 +74,10 @@ pub fn decode_with_limits(
   if w > 0L && h > 0L {
     limits.check_pixels(w, h)
   }
-  load_from_bytes_auto(data) catch {
+  // 软截止只在真正解码的分块循环里生效（PNG 行重建 / PNM 拷贝），
+  // 命中即抛 `budget/limit_time`，不再「跑完再看耗时」。
+  let deadline = @types.Deadline::from_limits(limits)
+  load_from_bytes_auto(data, deadline=Some(deadline)) catch {
     e => raise @types.image_error_from_load(e)
   }
 }

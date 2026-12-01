@@ -82,7 +82,7 @@ pub fn load_16_from_bytes_auto(Bytes, req_channels? : Int32?) -> @types.Image16 
 
 pub fn load_any_f(Bytes) -> @types.ImageF raise @types.LoadError
 
-pub fn load_from_bytes_auto(Bytes, req_channels? : Int32?) -> @types.Image raise @types.LoadError
+pub fn load_from_bytes_auto(Bytes, req_channels? : Int32?, deadline? : @types.Deadline?) -> @types.Image raise @types.LoadError
 
 pub fn save_any_f(@types.ImageF, @types.ImageFormat) -> Bytes raise @types.LoadError
 

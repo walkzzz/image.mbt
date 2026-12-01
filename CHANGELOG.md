@@ -4,6 +4,39 @@
 
 **版本双轨说明**：功能迭代版本（v0.1 → v237.0.0）与 mooncakes 包版本（0.x.y）并行演进；包版本随发布递增，workspace 十一个模块（6 原子子模块 + S16 的 `image.doc/media/commerce/pro` 场景包）版本与依赖钉随主包同步，S17 的两条绑定通道（`npm/package.json`、`bindings/dart/pubspec.yaml`）同号，全部由 `check_version.mjs` 22 项守门。
 
+## [0.1.66] — 2026-12-01
+
+S33：取消与超时的真中断（GAP-31 收口）。`max_ms` 不再「跑完再看耗时」。
+
+### Added
+
+- `image.core/types/cancel.mbt`：`CancelToken`（共享取消位）、`Deadline`（时间上限 + 取消位，
+  每 16 次 tick 才读一次时钟）、`Deadline::tripped_kind` / `elapsed_ms` / `from_limits`、
+  `tick_optional`、`deadline_guard(deadline?, phase)`。`Deadline` 自身不抛错，
+  各包保留自己的 `raise` 集合，既有调用点零迁移。
+- 让出点：`zlib_inflate` 的 deflate block 循环、`inflate_block_data` 每 4096 个符号、
+  `decode_png_pure` 每行、`decode_pnm_pure` 每 64 KiB。
+- `image_error_from_load` 新增分类：消息含 `budget/limit_time` → `Budget(LimitTime, _)`，
+  含 `cancelled` → `Cancelled(_)`。
+- `imgtool` 全局 `--max-ms N`（`<=0` 不限时，默认 10000），help 的预算段同步。
+- `scripts/check_timeout.mjs`：5 条断言（不限时成功 / 200ms 命中且 ≤400ms / 50ms 命中 /
+  小图不误杀 / 默认预算成功），接进 `check_release_ready` 第 21 项。
+- `benchmarks/golden/timing_big_flat_6000x6000.png`：6000×6000 灰度纯色（44 KB），超时靶。
+- `docs/timeout.md`：机制、让出点位置表、验收表、不承诺。
+- 新增 14 条测试（core 10 条 + codec lib 4 条）。
+
+### Fixed
+
+- `doc comment` 里的可选参数写成 `deadline? : Deadline = None` 会与 `None` 构造冲突；
+  MoonBit 的默认参数要写 `deadline~ : Deadline? = None`，调用方传 `deadline=Some(d)`。
+
+### Verified
+
+- 6000² 纯色 PNG：不限时 1242 ms；`--max-ms 200` → 已用 200.3 ms、wall 300 ms、
+  `budget/limit_time`、未落盘；`--max-ms 50` → wall 142 ms。
+- 小图 `--max-ms 50` 与不给 `--max-ms` 均成功（预算够时不误杀）。
+- `=== timeout gate: PASS · 5/5 ===`。
+
 ## [0.1.65] — 2026-12-01
 
 S31：TIFF CCITT 一维传真压缩 + 形态学任意核验收（GAP-4 收口）。
