@@ -39,12 +39,37 @@ pub fn RecipeOpts::new() -> RecipeOpts {
 
 ///|
 /// 一步回执。`bytes` 为该步产物的字节数，非编码步填 -1；`width/height` 同理由 -1 占位。
+/// `ms` 是"从上一次打点到这一步结束"的墙钟毫秒，计划层（`plan_recipe`）填 -1（没真跑）。
 pub(all) struct StepRec {
   name : String
   note : String
   width : Int32
   height : Int32
   bytes : Int32
+  ms : Double
+}
+
+///|
+/// 一次执行里的"上一个打点"。Recipe 全程同步单线程，所以用包级 Ref 而不是给 30 处
+/// `steps.push` 各加两个参数：每处只多一行 `ms: seg_ms(),`。
+let rc_seg : Ref[@bench.Timestamp?] = { val: None, }
+
+///|
+fn rc_seg_start() -> Unit {
+  rc_seg.val = Some(@bench.monotonic_clock_start())
+}
+
+///|
+/// 距上一次打点（或 `rc_seg_start`）的毫秒数，并把打点推进到现在。
+/// `monotonic_clock_end` 给微秒，这里除以 1000。
+fn seg_ms() -> Double {
+  let now = @bench.monotonic_clock_start()
+  let us = match rc_seg.val {
+    Some(t) => @bench.monotonic_clock_end(t)
+    None => 0.0
+  }
+  rc_seg.val = Some(now)
+  us / 1000.0
 }
 
 ///|
@@ -132,6 +157,7 @@ fn step_decode(
     width: img.width,
     height: img.height,
     bytes: -1,
+    ms: seg_ms(),
   })
   img
 }
@@ -201,6 +227,7 @@ fn step_encode(
     width: img.width,
     height: img.height,
     bytes: bytes.length().to_int(),
+    ms: seg_ms(),
   })
   (bytes, q)
 }
@@ -289,6 +316,7 @@ fn recipe_sanitize(
     width: -1,
     height: -1,
     bytes: -1,
+    ms: seg_ms(),
   })
   let fmt0 = pick_format(img, opts.format)
   let (bytes, q) = step_encode(img, fmt0, opts.quality, opts.max_bytes, steps)
@@ -329,6 +357,7 @@ fn recipe_thumb(
       width: img.width,
       height: img.height,
       bytes: -1,
+      ms: seg_ms(),
     })
   }
   let fmt0 = pick_format(img, opts.format)
@@ -367,6 +396,7 @@ fn recipe_thumb(
           width: cur.width,
           height: cur.height,
           bytes: -1,
+          ms: seg_ms(),
         })
         tries = tries + 1
       }
@@ -380,6 +410,7 @@ fn recipe_thumb(
         width: cur.width,
         height: cur.height,
         bytes: b.length().to_int(),
+        ms: seg_ms(),
       })
       {
         recipe: "thumb",
@@ -426,6 +457,7 @@ fn recipe_avatar(
       width: side,
       height: side,
       bytes: -1,
+      ms: seg_ms(),
     })
   }
   let target = if opts.longest <= 0 { 256 } else { opts.longest }
@@ -439,6 +471,7 @@ fn recipe_avatar(
       width: target,
       height: target,
       bytes: -1,
+      ms: seg_ms(),
     })
   }
   let fmt0 = pick_format(img, opts.format)
@@ -464,6 +497,7 @@ pub fn run_recipe(
   data : Bytes,
   opts : RecipeOpts,
 ) -> RecipeResult raise @types.ImageError {
+  rc_seg_start()
   match name {
     "sanitize" => recipe_sanitize(data, opts)
     "thumb" => recipe_thumb(data, opts)

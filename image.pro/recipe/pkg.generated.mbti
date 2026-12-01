@@ -114,6 +114,7 @@ pub(all) struct StepRec {
   width : Int32
   height : Int32
   bytes : Int32
+  ms : Double
 }
 
 // Type aliases

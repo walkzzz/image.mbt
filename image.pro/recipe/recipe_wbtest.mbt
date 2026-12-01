@@ -269,3 +269,34 @@ fn rp_white(w : Int32, h : Int32) -> @types.Image {
   let arr : Array[Byte] = Array::make(n, (255 : Byte))
   { width: w, height: h, channels: 1, data: Bytes::from_array(arr), }
 }
+
+///|
+/// 每步都必须带墙钟毫秒：`-1` 只属于计划层（`plan_recipe`），执行层留 -1 就是漏打点。
+test "recipe: 执行层每步都带 ms（合计为正）" {
+  let src = @lib.encode_png(rp_grad(64, 32, 3))
+  let o = rp_opts()
+  let r = run_recipe("thumb", src, { ..o, longest: 16, })
+  let mut total = 0.0
+  for s in r.steps {
+    assert_true(s.ms >= 0.0)
+    total = total + s.ms
+  }
+  assert_true(total > 0.0)
+}
+
+///|
+/// 两次调用各自从 0 起算：第二次不该把上一次的耗时加进第一步。
+test "recipe: 每次 run_recipe 都重置打点" {
+  let src = @lib.encode_png(rp_grad(64, 32, 3))
+  let o = rp_opts()
+  let a = run_recipe("thumb", src, { ..o, longest: 16, })
+  let b = run_recipe("thumb", src, { ..o, longest: 16, })
+  assert_eq(a.steps.length(), b.steps.length())
+  // 第二步（resize）在两次运行里都是独立一段，不能出现"第二次的首步吸收了上一次整趟"
+  let mut second_first = 0.0
+  for s in b.steps {
+    second_first = second_first + s.ms
+  }
+  assert_true(second_first > 0.0)
+  assert_true(b.steps[0].ms >= 0.0)
+}

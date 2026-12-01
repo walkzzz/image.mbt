@@ -6,6 +6,7 @@ import {
   "walkzzz/image.codec/lib",
   "walkzzz/image.process/color",
   "walkzzz/image.process/filter",
+  "walkzzz/image.pro/recipe",
 }
 
 pkgtype(kind: "foreign_library")

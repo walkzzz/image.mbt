@@ -257,6 +257,7 @@ fn recipe_ecom_white(
     width: img.width,
     height: img.height,
     bytes: -1,
+    ms: seg_ms(),
   })
   let raw = ew_mask(img, bg, tol)
   steps.push({
@@ -265,6 +266,7 @@ fn recipe_ecom_white(
     width: img.width,
     height: img.height,
     bytes: -1,
+    ms: seg_ms(),
   })
   let closed = @segment.morph_close(raw)
   let (big, area) = ew_largest(closed) catch {
@@ -276,6 +278,7 @@ fn recipe_ecom_white(
     width: img.width,
     height: img.height,
     bytes: -1,
+    ms: seg_ms(),
   })
   let mut out = if area > 0 {
     // 收缩 1px：掩膜边界那圈混着背景色，硬拷会把灰边带进白底
@@ -286,6 +289,7 @@ fn recipe_ecom_white(
       width: img.width,
       height: img.height,
       bytes: -1,
+      ms: seg_ms(),
     })
     ew_compose(img, shrunk)
   } else {
@@ -295,6 +299,7 @@ fn recipe_ecom_white(
       width: img.width,
       height: img.height,
       bytes: -1,
+      ms: seg_ms(),
     })
     img
   }
@@ -305,6 +310,7 @@ fn recipe_ecom_white(
       width: out.width,
       height: out.height,
       bytes: -1,
+      ms: seg_ms(),
     })
   }
   let squared = ew_pad_square(out)
@@ -315,6 +321,7 @@ fn recipe_ecom_white(
       width: squared.width,
       height: squared.height,
       bytes: -1,
+      ms: seg_ms(),
     })
     out = squared
   }
@@ -335,6 +342,7 @@ fn recipe_ecom_white(
       width: cur.width,
       height: cur.height,
       bytes: -1,
+      ms: seg_ms(),
     })
   }
   let fmt0 = pick_format(cur, opts.format)
@@ -345,6 +353,7 @@ fn recipe_ecom_white(
     width: cur.width,
     height: cur.height,
     bytes: bytes.length().to_int(),
+    ms: seg_ms(),
   })
   {
     recipe: "ecom-white",

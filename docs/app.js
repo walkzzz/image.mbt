@@ -9,6 +9,7 @@ import {
   img_partial_plan,
   img_partial_plan_at,
   img_budget,
+  img_recipe_run,
 } from "./playground.js";
 
 const $ = (sel) => document.querySelector(sel);
@@ -178,12 +179,73 @@ function runSummary() {
   }
 }
 
-const ACTIONS = { qr: runQr, filter: runFilter, summary: runSummary };
+
+/* ---------- Recipe 卡 ---------- */
+
+const STEP_COLORS = ["#2563eb", "#7c3aed", "#0ea5e9", "#f59e0b", "#10b981", "#ef4444"];
+
+/** 参数缺省：卡上没给滑杆的那维用库默认（longest=0 表示原尺寸、quality=85、block=8）。 */
+function recipeParams(card) {
+  const params = { longest: 0, quality: 85, block: 8 };
+  card.querySelectorAll("[data-param]").forEach((el) => {
+    const key = el.dataset.param;
+    if (key) params[key] = Number(el.value);
+  });
+    return params;
+}
+
+/** 按 ms 比例铺彩条；某一步太短（< 总量的 2%）时给个最小宽度，否则看不见也点不到。 */
+function renderStepBar(bar, steps, total) {
+  bar.textContent = "";
+  const sum = steps.reduce((acc, step) => acc + Math.max(step.ms, 0), 0);
+  steps.forEach((step, i) => {
+    const seg = document.createElement("span");
+    const ms = Math.max(step.ms, 0);
+    seg.className = "seg";
+    seg.style.flexGrow = String(sum > 0 ? ms / sum : 1 / steps.length);
+    seg.style.background = STEP_COLORS[i % STEP_COLORS.length];
+    const code = document.createElement("em");
+    code.textContent = step.step;
+    seg.appendChild(code);
+    seg.title = total > 0 ? `${step.step} · ${step.ms} ms（${((ms / sum) * 100).toFixed(0)}%）` : step.step;
+    bar.appendChild(seg);
+  });
+}
+
+function runRecipeCard(button) {
+  const card = button.closest(".recipe-card");
+  if (!card) return;
+  const name = card.dataset.recipe;
+  const params = recipeParams(card);
+  const image = card.querySelector(".demo-img");
+  const bar = card.querySelector(".step-bar");
+  const meta = card.querySelector(".rc-meta");
+  let raw = "";
+  try {
+    raw = img_recipe_run(name, params.longest, params.quality, params.block);
+  } catch {
+    raw = "";
+  }
+  if (!raw) {
+    hidePng(image);
+    bar.textContent = "";
+    meta.textContent = `${name} 失败：参数越界或图像无法解码`;
+    return;
+  }
+  const out = JSON.parse(raw);
+  showPng(image, out.png);
+  renderStepBar(bar, out.steps, out.total_ms);
+  const shape = `${out.w}×${out.h} · ${out.ch}ch · ${out.bytes} B · ${out.format}`;
+  meta.textContent = `${name} · ${shape} · 合计 ${out.total_ms} ms（${out.steps.length} 步，页面计时归零：ms 全来自回执）`;
+  image.alt = `${name} 输出：${shape}`;
+}
+
+const ACTIONS = { qr: runQr, filter: runFilter, summary: runSummary, recipe: runRecipeCard };
 
 $$("button[data-run]").forEach((button) => {
   button.addEventListener("click", () => {
     const action = ACTIONS[button.dataset.run];
-    if (action) action();
+    if (action) action(button);
   });
 });
 
@@ -550,3 +612,11 @@ try {
 }
 
 runQr();
+
+/* 滑杆旁的读数：拖动时先更新数字，点「运行」才真正算。 */
+$$(".recipe-card [data-param]").forEach((input) => {
+  input.addEventListener("input", () => {
+    const val = input.closest(".recipe-card").querySelector("[data-role='val']");
+    if (val) val.textContent = input.value;
+  });
+});

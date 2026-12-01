@@ -80,6 +80,7 @@ fn recipe_doc_scan(
     width: gray.width,
     height: gray.height,
     bytes: -1,
+    ms: seg_ms(),
   })
   let flat = @color.clahe(gray, 8, 2.0) catch {
     e => raise @types.image_error_from_load(e)
@@ -90,6 +91,7 @@ fn recipe_doc_scan(
     width: flat.width,
     height: flat.height,
     bytes: -1,
+    ms: seg_ms(),
   })
   let bin = @color.adaptive_threshold_gaussian(flat, 15, 10) catch {
     e => raise @types.image_error_from_load(e)
@@ -100,6 +102,7 @@ fn recipe_doc_scan(
     width: bin.width,
     height: bin.height,
     bytes: -1,
+    ms: seg_ms(),
   })
   let after = count_text_lines(bin)
   steps.push({
@@ -108,6 +111,7 @@ fn recipe_doc_scan(
     width: bin.width,
     height: bin.height,
     bytes: -1,
+    ms: seg_ms(),
   })
   let mut cur = bin
   let (tw, th) = fit_longest(cur, opts.longest)
@@ -126,6 +130,7 @@ fn recipe_doc_scan(
       width: cur.width,
       height: cur.height,
       bytes: -1,
+      ms: seg_ms(),
     })
   }
   let fmt0 = pick_format(cur, opts.format)
@@ -136,6 +141,7 @@ fn recipe_doc_scan(
     width: cur.width,
     height: cur.height,
     bytes: bytes.length().to_int(),
+    ms: seg_ms(),
   })
   {
     recipe: "doc-scan",

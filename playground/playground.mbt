@@ -45,7 +45,7 @@ fn hex_to_bytes(hex : String) -> Bytes {
 ///|
 #export_name("img_version")
 pub fn img_version() -> String {
-  "0.1.61"
+  "0.1.62"
 }
 
 ///|
@@ -387,5 +387,115 @@ pub fn img_partial_plan_at(max_bytes : Int32) -> String {
     "\"}"
   } catch {
     _ => ""
+  }
+}
+
+///|
+/// JSON 字符串转义（只处理引号与反斜杠：note 里不会出现控制字符）。
+fn pg_json_escape(s : String) -> String {
+  let sb = StringBuilder()
+  for ch in s.to_array() {
+    if ch == '"' || ch == '\\' {
+      sb.write_char('\\')
+    }
+    sb.write_char(ch)
+  }
+  sb.to_string()
+}
+
+///|
+/// 毫秒保留两位（`0.123456` → `0.12`），避免页面里的步条读数抖动。
+fn pg_ms2(v : Double) -> String {
+  let n = (v * 100.0).to_int()
+  let ip = n / 100
+  let fp = n % 100
+  ip.to_string() + "." + (if fp < 10 { "0" } else { "" }) + fp.to_string()
+}
+
+///|
+/// `steps[]` 的 JSON。字段与 CLI `imgtool recipe` 回执的 `steps[]` 同名（`step`/`note`/
+/// `width`/`height`/`bytes`/`ms`），页面渲染与 CLI 读数因此是同一份语义。
+fn pg_steps_json(steps : Array[@recipe.StepRec]) -> String {
+  let mut out = ""
+  for i in 0..<steps.length() {
+    let s = steps[i]
+    if i > 0 {
+      out = out + ","
+    }
+    out = out +
+      "{\"step\":\"" +
+      pg_json_escape(s.name) +
+      "\",\"note\":\"" +
+      pg_json_escape(s.note) +
+      "\",\"width\":" +
+      s.width.to_string() +
+      ",\"height\":" +
+      s.height.to_string() +
+      ",\"bytes\":" +
+      s.bytes.to_string() +
+      ",\"ms\":" +
+      pg_ms2(s.ms) +
+      "}"
+  }
+  out
+}
+
+///|
+/// Recipe 演示入口：内部造 480×300 样例图（左上纯色块 + 双向渐变）→ PNG → `run_recipe`。
+/// 返回 `{"ok":true,"recipe":..,"w":..,"h":..,"ch":..,"bytes":..,"format":..,"png":"<hex>",
+/// "total_ms":..,"steps":[{...}]}`；`ms` 由库里 `StepRec` 直接给出，与 CLI 回执同源。
+/// 同样一张图，`thumb` 只缩、`avatar` 先中心裁方、`doc-scan` 走灰度+二值、`ecom-white`
+/// 抠主体、`sanitize` 按 policy 打码。
+#export_name("img_recipe_run")
+pub fn img_recipe_run(
+  name : String,
+  longest : Int32,
+  quality : Int32,
+  block : Int32,
+) -> String {
+  let src = @lib.encode_png(pg_demo_image())
+  let base = { ..@recipe.RecipeOpts::new(), longest, quality, block, }
+  // 页面这张 sanitize 卡演的是 strict 档（无框时整图打码 + 全图模糊），
+  // 默认 standard 在没有 regions 时只做重编码，看不出任何效果。
+  let opts = if name == "sanitize" {
+    { ..base, policy: "strict", }
+  } else {
+    base
+  }
+  let res = Some(@recipe.run_recipe(name, src, opts)) catch { _ => None }
+  match res {
+    None => ""
+    Some(r) => {
+      let info = Some(@lib.get_image_info(r.bytes)) catch { _ => None }
+      let fmt = match info {
+        Some(i) => i.format_name
+        None => ""
+      }
+      let mut total = 0.0
+      for s in r.steps {
+        total = total + s.ms
+      }
+      "{\"ok\":true,\"recipe\":\"" +
+      pg_json_escape(r.recipe) +
+      "\",\"w\":" +
+      r.image.width.to_string() +
+      ",\"h\":" +
+      r.image.height.to_string() +
+      ",\"ch\":" +
+      r.image.channels.to_string() +
+      ",\"bytes\":" +
+      r.bytes.length().to_string() +
+      ",\"quality\":" +
+      r.quality.to_string() +
+      ",\"format\":\"" +
+      pg_json_escape(fmt) +
+      "\",\"total_ms\":" +
+      pg_ms2(total) +
+      ",\"steps\":[" +
+      pg_steps_json(r.steps) +
+      "],\"png\":\"" +
+      bytes_to_hex(@lib.encode_png(r.image)) +
+      "\"}"
+    }
   }
 }

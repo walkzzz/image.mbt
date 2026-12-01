@@ -1,0 +1,88 @@
+---
+import {
+  "walkzzz/image.core/types" @types,
+  "walkzzz/image.codec/lib" @lib,
+  "walkzzz/image.pro/recipe" @recipe,
+}
+---
+
+///|
+/// 480×300 样图：左上 96×72 纯色块（看 8×8 块边界）、其余双向渐变。
+/// 与 playground 的 `pg_demo_image` 同构，这样下面的读数与 Pages 卡片能一一对上。
+fn parity_image() -> @types.Image {
+  let w : Int32 = 480
+  let h : Int32 = 300
+  let data : Array[Byte] = []
+  for y in 0..<h {
+    for x in 0..<w {
+      if x < 96 && y < 72 {
+        data.push((214).to_byte())
+        data.push((44).to_byte())
+        data.push((92).to_byte())
+      } else {
+        let bx = x * 255 / w
+        let by = y * 255 / h
+        data.push(((bx + by / 3) % 256).to_byte())
+        data.push(((by * 2 + x % 17) % 256).to_byte())
+        data.push(((x + y) % 64 + 40).to_byte())
+      }
+    }
+  }
+  @types.Image::{ width: w, height: h, channels: 3, data: Bytes::from_array(data) }
+}
+
+///|
+/// 一条 Recipe 的读数：`recipe w×h ch B total_ms 步骤链`。
+/// 断言全部成立才打 `PASS`，任一不成立打 `FAIL` 并以非 0 退出（CI 和文档里都直接看这一行）。
+fn main {
+  let src = @lib.encode_png(parity_image())
+  let cases = [
+    ("thumb", 128, 85, 8),
+    ("avatar", 160, 85, 8),
+    ("doc-scan", 0, 85, 8),
+    ("ecom-white", 0, 85, 24),
+    ("sanitize", 0, 85, 16),
+  ]
+  let mut bad = 0
+  for (name, longest, quality, block) in cases {
+    let base = { ..@recipe.RecipeOpts::new(), longest, quality, block }
+    let opts = if name == "sanitize" { { ..base, policy: "strict" } } else { base }
+    let res = Some(@recipe.run_recipe(name, src, opts)) catch { _ => None }
+    match res {
+      None => {
+        println("\{name}: EMPTY")
+        bad = bad + 1
+      }
+      Some(r) => {
+        let mut total = 0.0
+        let mut chain = ""
+        let mut all_timed = true
+        for i in 0..<r.steps.length() {
+          let s = r.steps[i]
+          total = total + s.ms
+          if s.ms < 0.0 {
+            all_timed = false
+          }
+          if i > 0 {
+            chain = chain + ">"
+          }
+          chain = chain + s.name
+        }
+        // 每步都带耗时（未计时的 -1 会露出来），且总耗时为正
+        if !all_timed || total <= 0.0 {
+          bad = bad + 1
+        }
+        println(
+          "\{name}: \{r.image.width}×\{r.image.height} \{r.image.channels}ch \{r.bytes.length()}B " +
+          "\{total}ms [\{chain}]",
+        )
+      }
+    }
+  }
+  if bad > 0 {
+    println("FAIL \{bad}/\{cases.length()}（有步骤缺 ms）")
+    abort("recipe parity failed")
+  } else {
+    println("PASS \{cases.length}/\{cases.length()}（steps[].ms 全有值，与 CLI 回执同源）")
+  }
+}

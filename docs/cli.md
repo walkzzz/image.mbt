@@ -31,6 +31,11 @@ moon build --release cmd/imgtool
 `recipe` 与 `sanitize` 的分工：`sanitize` 是这条业务的固定入口，**实现已委托给库层 `image.pro/recipe` 的 `sanitize` Recipe**——
 CLI 只解析参数、做像素/体积守卫、落盘，打码/模糊/重编码不再在 CLI 里各写一份；
 `recipe` 是同一实现的通用入口（`sanitize` / `thumb` / `avatar` / `code-intake` / `thumb-batch` 八条），native / wasm / MCP 拿到的 `steps[]` 与 CLI 完全同源。
+
+每条 `steps[]` 都带 `ms`：这一段的墙钟毫秒，由库层 `StepRec.ms` 直接给出（`monotonic_clock`，wasm 后端同样可用），
+不是调用方事后补测的。`--dry-run` 的计划档没有真跑，所以 `plan.steps[]` 不带 `ms`；
+页面（`docs/index.html` 的 Recipe 五张卡）读的就是同一字段，跑一次 `moonx scripts/pages/recipe_parity.mbtx`
+可以在 wasm 后端复核"每步都有 ms、合计为正"。
 `code-intake` 是唯一**不改像素**的 Recipe：`out` 可省（`imgtool recipe code-intake in.png` 只出回执），
 产物在 `codes[]`（`kind` / `data` / `confidence` / `x,y,w,h`），`bytes` 原样回传输入字节、`quality` 恒为 0。
 `thumb` 给了 `--max-bytes` 而质量降到 1 仍超时，会自动按 4/5 缩长边重试（最多 5 轮），

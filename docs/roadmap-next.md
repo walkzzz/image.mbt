@@ -105,7 +105,7 @@
 |---|---|---|
 | S25 ✅ | CLI `imgtool recipe <name> [--key=value]`，`--dry-run` 只出步骤计划、`--preview` 真跑不写 | 八条 Recipe 全可 `--dry-run`（0.1.60）；计划阶段给不出 `budget/*`，退出码只可能是 0 / 1 |
 | S26 ✅ | MCP 工具 6 → 13（八条 Recipe 全覆盖，schema 稳定，每条带 `dry_run` 计划档） | 13 个工具在 stdio 下可枚举、可调用（smoke 43 条全绿）；`--mem-budget` 透传 |
-| S27 | Pages 每 Recipe 一张卡（参数滑杆 + 步骤耗时条） | 5 张卡可跑；步骤耗时与 CLI 回执同源 |
+| S27 ✅ | Pages 每 Recipe 一张卡（参数滑杆 + 步骤耗时条） | 5 张卡可跑；步骤耗时与 CLI 回执同源 |
 | S28 | Recipe 索引页 `docs/recipes.md`（由注册表生成，禁止手写） | `check_recipes.mjs` 双向比对，手写漂移即红灯 |
 
 > **MCP 工具 6 → 13 已落地（0.1.61，2026-12-01）**：`mcp/server.mjs` 用 `recipeTool()` 统一生成 7 条 Recipe 工具
@@ -120,6 +120,13 @@
 > ——字节轴只能执行期反解，计划只标 `solve:"runtime"`，因此 `--dry-run` 的退出码恒为 0 或 1，与 `budget/*`（2）互不重叠。
 > 白盒 12 条（thumb/avatar/code-intake/doc-scan/ecom-white/redact-id/sanitize/thumb-batch 的尺寸与步骤链、非法 policy 与未知 recipe 必 raise），
 > CLI 3 条端到端（plan / 带 max-bytes 只标轴 / preview 不写盘）。
+> **Pages 五张 Recipe 卡已落地（0.1.62，2026-12-01）**：`StepRec` 加 `ms`（墙钟毫秒，`@bench.monotonic_clock` 打点，
+> wasm/js 后端同样有值），30 处 `steps.push` 统一用包里一个计时游标 `seg_ms()`，`run_recipe` 入口重置。CLI 回执的 `steps[]` 直接透出 `ms`。
+> `playground` 新增 `img_recipe_run(name, longest, quality, block)`：内部造 480×300 样图跑真 Recipe，回 JSON（`steps[].ms` + 输出 PNG hex），
+> 页面 5 张卡（`thumb` / `avatar` / `doc-scan` / `ecom-white` / `sanitize`，每条一个滑杆）按 `ms` 比例铺彩条——页面自己不计时。
+> `moonx scripts/pages/recipe_parity.mbtx` 在 wasm 后端复核"每步都有 ms、合计为正"，与 CLI 同一份实现；`check_pages` 从 70 涨到 81 项。
+> 顺带修正：sanitize 卡在页面里显式走 `strict` 档（默认 standard 无 regions 时只做重编码，看不出效果）。
+
 ## 4. 阶段 B：质量与可复算（S29–S34，约 30 人日）
 
 目标：把"有实现"变成"有承诺"。

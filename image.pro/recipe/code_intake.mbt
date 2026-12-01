@@ -68,6 +68,7 @@ fn recipe_code_intake(
     width: img.width,
     height: img.height,
     bytes: -1,
+    ms: seg_ms(),
   })
   {
     recipe: "code-intake",

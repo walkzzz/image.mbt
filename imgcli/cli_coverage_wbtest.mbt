@@ -1328,3 +1328,31 @@ test "recipe: 回执带 redacted/blurred 验收口径" {
     _ => assert_true(false)
   }
 }
+
+///|
+/// 回执里每一步都要带 `ms`，且是数字不是 -1（-1 只属于 --dry-run 的计划档）。
+#cfg(target="native")
+test "recipe: 回执 steps[] 每步带 ms 数字" {
+  let path = "_build/cli_recipe_ms.png"
+  cli_write_png(path)
+  let out = cmd_recipe(
+    parse_flags(["thumb", path, "_build/cli_recipe_ms_out.png"]),
+  )
+  assert_true(cli_ok(out))
+  match out.get("steps") {
+    Some(@json.Json::Array(items)) => {
+      assert_eq(items.length(), 2)
+      for item in items {
+        match item {
+          @json.Json::Object(fields) =>
+            match fields.get("ms") {
+              Some(@json.Json::Number(d, ..)) => assert_true(d >= 0.0)
+              _ => assert_true(false)
+            }
+          _ => assert_true(false)
+        }
+      }
+    }
+    _ => assert_true(false)
+  }
+}

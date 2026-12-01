@@ -15,6 +15,15 @@ fn to_type_regions(rs : Array[Region]) -> Array[@types.Region] {
 }
 
 ///|
+
+///|
+/// 毫秒截到 1 微秒（三位小数）：`monotonic_clock` 的 Double 带 16 位尾巴，回执里不需要。
+fn ms3(v : Double) -> Double {
+  let n = (v * 1000.0 + 0.5).to_int()
+  n.to_double() / 1000.0
+}
+
+///|
 fn recipe_steps_json(steps : Array[@recipe.StepRec]) -> @json.Json {
   let items : Array[@json.Json] = []
   for s in steps {
@@ -24,6 +33,7 @@ fn recipe_steps_json(steps : Array[@recipe.StepRec]) -> @json.Json {
       "width": jnum(s.width),
       "height": jnum(s.height),
       "bytes": jnum(s.bytes),
+      "ms": @json.Json::number(ms3(s.ms)),
     }
     items.push(@json.Json::object(item))
   }

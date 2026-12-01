@@ -148,6 +148,7 @@ for (const name of [
   "img_partial_plan",
   "img_budget",
   "img_partial_plan_at",
+  "img_recipe_run",
 ]) {
   check(`export: ${name}`, typeof mod[name] === "function");
 }
@@ -328,5 +329,97 @@ check(
   Boolean(b300) && b300.fit === true && b300.scan === planRows.length && planRows.length > 1,
   b300 ? `budget 300KB → K${b300.scan}/${planRows.length} ${b300.png}B` : "null",
 );
+// Recipe 五张卡：回执结构、尺寸语义、步骤链稳定性（ms 由库里 StepRec 给，页面不自计时）
+const parseRecipe = (name, longest, quality, block) => {
+  try {
+    return JSON.parse(mod.img_recipe_run(name, longest, quality, block));
+  } catch {
+    return null;
+  }
+};
+const RECIPES = [
+  ["thumb", 128, 85, 8],
+  ["avatar", 160, 85, 8],
+  ["doc-scan", 0, 85, 8],
+  ["ecom-white", 0, 85, 24],
+  ["sanitize", 0, 85, 16],
+];
+const cardCount = (html.match(/class="recipe-card"/g) ?? []).length;
+check(
+  "页面 5 张 Recipe 卡 + 步骤条钩子",
+  cardCount === 5 &&
+    RECIPES.every(([n]) => html.includes(`data-recipe="${n}"`)) &&
+    html.includes("step-bar") &&
+    html.includes("rc-meta"),
+  `${cardCount} cards`,
+);
+check(
+  "app.js 绑定 recipe 动作与回执",
+  appJs.includes("img_recipe_run") && appJs.includes("renderStepBar") && appJs.includes("dataset.recipe"),
+);
+
+const outs = new Map(RECIPES.map(([n, l, q, b]) => [n, parseRecipe(n, l, q, b)]));
+const allRecipes = [...outs.values()];
+check(
+  "五条 Recipe 全部可跑（PNG 签名 + 多步）",
+  allRecipes.every(
+    (o) =>
+      o &&
+      o.ok === true &&
+      typeof o.png === "string" &&
+      o.png.startsWith("89504e47") &&
+      Array.isArray(o.steps) &&
+      o.steps.length > 1 &&
+      o.steps.every((step) => typeof step.ms === "number" && step.ms >= 0),
+  ),
+  [...outs.entries()].map(([n, o]) => (o ? `${n}:${o.steps.length}步` : `${n}:null`)).join(" "),
+);
+check(
+  "total_ms = Σ steps[].ms（页面读数与 CLI 同源）",
+  allRecipes.every(
+    (o) => o && Math.abs(o.steps.reduce((acc, step) => acc + step.ms, 0) - o.total_ms) <= o.steps.length * 0.01 + 0.01,
+  ),
+  allRecipes.filter(Boolean).map((o) => `${o.recipe}:${o.total_ms}`).join(" "),
+);
+const thumbOut = outs.get("thumb");
+check(
+  "thumb 最长边生效",
+  Boolean(thumbOut) && thumbOut.w === 128 && thumbOut.h === 80,
+  thumbOut ? `${thumbOut.w}x${thumbOut.h}` : "null",
+);
+const avatarOut = outs.get("avatar");
+check(
+  "avatar 输出正方形且边长 = 滑杆",
+  Boolean(avatarOut) && avatarOut.w === avatarOut.h && avatarOut.w === 160,
+  avatarOut ? `${avatarOut.w}x${avatarOut.h}` : "null",
+);
+const docOut = outs.get("doc-scan");
+check(
+  "doc-scan 落 1 通道",
+  Boolean(docOut) && docOut.ch === 1,
+  docOut ? `${docOut.ch}ch ${docOut.format}` : "null",
+);
+const ecomOut = outs.get("ecom-white");
+check(
+  "ecom-white 输出白底方图",
+  Boolean(ecomOut) && ecomOut.w === ecomOut.h && ecomOut.w >= 480,
+  ecomOut ? `${ecomOut.w}x${ecomOut.h}` : "null",
+);
+const sanOut = outs.get("sanitize");
+check(
+  "sanitize 走 strict 档（打码 + 模糊）",
+  Boolean(sanOut) && sanOut.steps.some((step) => step.step === "policy" && step.note.includes("blur=true")),
+  sanOut ? sanOut.steps.map((step) => step.step).join(">") : "null",
+);
+const chain = ["doc-scan", "doc-scan"].map((n) => parseRecipe(n, 0, 85, 8));
+check(
+  "步骤链稳定（同名同序，ms 可抖动）",
+  Boolean(chain[0]) &&
+    Boolean(chain[1]) &&
+    JSON.stringify(chain[0].steps.map((step) => step.step)) ===
+      JSON.stringify(chain[1].steps.map((step) => step.step)),
+  chain[0] ? chain[0].steps.map((step) => step.step).join(">") : "null",
+);
+
 console.log(`\n=== pages check: ${failures === 0 ? "PASS" : `FAIL (${failures})`} · ${checks} checks ===`);
 if (failures > 0) process.exit(1);

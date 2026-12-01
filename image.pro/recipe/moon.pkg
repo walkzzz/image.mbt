@@ -1,4 +1,5 @@
 import {
+  "moonbitlang/core/bench",
   "walkzzz/image.core/types",
   "walkzzz/image.codec/lib",
   "walkzzz/image.codec/barcode",

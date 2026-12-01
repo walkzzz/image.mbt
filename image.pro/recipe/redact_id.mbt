@@ -185,6 +185,7 @@ fn recipe_redact_id(
     width: img.width,
     height: img.height,
     bytes: -1,
+    ms: seg_ms(),
   })
   let mut auto = 0
   for hit in hits {
@@ -210,6 +211,7 @@ fn recipe_redact_id(
       width: img.width,
       height: img.height,
       bytes: -1,
+      ms: seg_ms(),
     })
   }
   let mut manual = 0
@@ -224,6 +226,7 @@ fn recipe_redact_id(
       width: img.width,
       height: img.height,
       bytes: -1,
+      ms: seg_ms(),
     })
   }
   if auto == 0 && manual == 0 {
@@ -233,6 +236,7 @@ fn recipe_redact_id(
       width: img.width,
       height: img.height,
       bytes: -1,
+      ms: seg_ms(),
     })
   }
   let (tw, th) = fit_longest(img, opts.longest)
@@ -252,6 +256,7 @@ fn recipe_redact_id(
       width: cur.width,
       height: cur.height,
       bytes: -1,
+      ms: seg_ms(),
     })
   }
   let fmt0 = pick_format(cur, opts.format)
@@ -262,6 +267,7 @@ fn recipe_redact_id(
     width: cur.width,
     height: cur.height,
     bytes: bytes.length().to_int(),
+    ms: seg_ms(),
   })
   {
     recipe: "redact-id",

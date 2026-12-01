@@ -20,6 +20,8 @@ pub fn img_qr_max_bytes() -> Int32
 
 pub fn img_qr_png_hex(String, Int32, Int32) -> String
 
+pub fn img_recipe_run(String, Int32, Int32, Int32) -> String
+
 pub fn img_version() -> String
 
 // Errors

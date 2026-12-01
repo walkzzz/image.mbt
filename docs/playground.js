@@ -3,6 +3,34 @@ function $f32_reinterpret_i32(a) {
   $reinterpret_view.setInt32(0, a, true);
   return $reinterpret_view.getFloat32(0, true);
 }
+function _M0TPB5ArrayGiE(param0, param1) {
+  this.buf = param0;
+  this.len = param1;
+}
+function _M0TPB5ArrayGRPB5ArrayGiEE(param0, param1) {
+  this.buf = param0;
+  this.len = param1;
+}
+function _M0TP37walkzzz13image_2ecodec7barcode13BarcodeConfig(param0, param1, param2, param3, param4, param5, param6, param7) {
+  this.enable_ean13 = param0;
+  this.enable_upca = param1;
+  this.enable_code128 = param2;
+  this.enable_qrcode = param3;
+  this.min_bar_width = param4;
+  this.max_bar_width = param5;
+  this.scan_lines = param6;
+  this.quiet_zone_required = param7;
+}
+function _M0TPC13ref3RefGORPC15bench9TimestampE(param0) {
+  this.val = param0;
+}
+function _M0DTPC16option6OptionGRPC15bench9TimestampE4None() {}
+_M0DTPC16option6OptionGRPC15bench9TimestampE4None.prototype.$tag = 0;
+var _M0DTPC16option6OptionGRPC15bench9TimestampE4None__ = new _M0DTPC16option6OptionGRPC15bench9TimestampE4None();
+function _M0DTPC16option6OptionGRPC15bench9TimestampE4Some(param0) {
+  this._0 = param0;
+}
+_M0DTPC16option6OptionGRPC15bench9TimestampE4Some.prototype.$tag = 1;
 function _M0TPB5ArrayGcE(param0, param1) {
   this.buf = param0;
   this.len = param1;
@@ -15,6 +43,17 @@ function _M0DTPB6ResultGbRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(param0) {
   this._0 = param0;
 }
 _M0DTPB6ResultGbRP37walkzzz12image_2ecore5types9LoadErrorE2Ok.prototype.$tag = 1;
+function _M0TPC16string10StringView(param0, param1, param2) {
+  this.str = param0;
+  this.start = param1;
+  this.end = param2;
+}
+function _M0TPC14math9Exp2fData(param0, param1, param2, param3) {
+  this.tab = param0;
+  this.shift = param1;
+  this.invln2_scaled = param2;
+  this.poly_scaled = param3;
+}
 function $oob() {
   throw new Error("Index out of bounds");
 }
@@ -25,19 +64,23 @@ function $panic(message) {
 function _M0TPB13StringBuilder(param0) {
   this.val = param0;
 }
-function _M0TPC16string10StringView(param0, param1, param2) {
-  this.str = param0;
-  this.start = param1;
-  this.end = param2;
-}
 var _M0FPB19int__to__string__js = (x, radix) => {
   return x.toString(radix);
 };
-function _M0TPB5ArrayGyE(param0, param1) {
-  this.buf = param0;
-  this.len = param1;
+function $make_array_len_and_init(a, b) {
+  const arr = new Array(a);
+  arr.fill(b);
+  return arr;
 }
-function _M0TPB5ArrayGiE(param0, param1) {
+var _M0FPB13js__index__of = (s, start, end, p) => {
+  if (end - start < p.length) return -1;
+  if (end === s.length) return s.indexOf(p, start);
+  const i = s.substring(start, end).indexOf(p);
+  return i < 0 ? i : start + i;
+};
+var _M0FPB13js__substring = (s, start, end) => start === 0 && end === s.length ? s : s.substring(start, end);
+var _M0FPB22js__code__unit__string = (c) => String.fromCharCode(c);
+function _M0TPB5ArrayGyE(param0, param1) {
   this.buf = param0;
   this.len = param1;
 }
@@ -92,6 +135,30 @@ function _M0DTPC16result6ResultGsRPC28encoding4utf89MalformedE2Ok(param0) {
   this._0 = param0;
 }
 _M0DTPC16result6ResultGsRPC28encoding4utf89MalformedE2Ok.prototype.$tag = 1;
+function _M0DTPC15error5Error52walkzzz_2fimage_2ecore_2ftypes_2eImageError_2eDecode(param0, param1) {
+  this._0 = param0;
+  this._1 = param1;
+}
+_M0DTPC15error5Error52walkzzz_2fimage_2ecore_2ftypes_2eImageError_2eDecode.prototype.$tag = 9;
+function _M0DTPC15error5Error52walkzzz_2fimage_2ecore_2ftypes_2eImageError_2eEncode(param0, param1) {
+  this._0 = param0;
+  this._1 = param1;
+}
+_M0DTPC15error5Error52walkzzz_2fimage_2ecore_2ftypes_2eImageError_2eEncode.prototype.$tag = 8;
+function _M0DTPC15error5Error53walkzzz_2fimage_2ecore_2ftypes_2eImageError_2eProcess(param0, param1) {
+  this._0 = param0;
+  this._1 = param1;
+}
+_M0DTPC15error5Error53walkzzz_2fimage_2ecore_2ftypes_2eImageError_2eProcess.prototype.$tag = 7;
+function _M0DTPC15error5Error52walkzzz_2fimage_2ecore_2ftypes_2eImageError_2eBudget(param0, param1) {
+  this._0 = param0;
+  this._1 = param1;
+}
+_M0DTPC15error5Error52walkzzz_2fimage_2ecore_2ftypes_2eImageError_2eBudget.prototype.$tag = 6;
+function _M0DTPC15error5Error55walkzzz_2fimage_2ecore_2ftypes_2eImageError_2eCancelled(param0) {
+  this._0 = param0;
+}
+_M0DTPC15error5Error55walkzzz_2fimage_2ecore_2ftypes_2eImageError_2eCancelled.prototype.$tag = 5;
 function _M0DTPC15error5Error51walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eFileIO(param0) {
   this._0 = param0;
 }
@@ -119,6 +186,20 @@ function $i32_reinterpret_f32(a) {
   $reinterpret_view.setFloat32(0, a, true);
   return $reinterpret_view.getInt32(0, true);
 }
+function $f64_reinterpret_i64(a) {
+  $reinterpret_view.setFloat64(0, a, false);
+  return BigInt.asUintN(64, $reinterpret_view.getBigUint64(0, false));
+}
+function $i64_reinterpret_f64(a) {
+  $reinterpret_view.setBigUint64(0, BigInt.asUintN(64, a), false);
+  return $reinterpret_view.getFloat64(0, false);
+}
+function _M0TP37walkzzz12image_2ecore5types6Region(param0, param1, param2, param3) {
+  this.x = param0;
+  this.y = param1;
+  this.w = param2;
+  this.h = param3;
+}
 function _M0DTPC16result6ResultGuRP37walkzzz12image_2ecore5types9LoadErrorE3Err(param0) {
   this._0 = param0;
 }
@@ -127,6 +208,143 @@ function _M0DTPC16result6ResultGuRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(p
   this._0 = param0;
 }
 _M0DTPC16result6ResultGuRP37walkzzz12image_2ecore5types9LoadErrorE2Ok.prototype.$tag = 1;
+function _M0TP37walkzzz13image_2ecodec4util11HuffmanTree(param0, param1) {
+  this.counts = param0;
+  this.symbols = param1;
+}
+function _M0TP37walkzzz13image_2ecodec4util9BitReader(param0, param1, param2, param3) {
+  this.data = param0;
+  this.pos = param1;
+  this.bit_buf = param2;
+  this.bit_count = param3;
+}
+function _M0DTPC16result6ResultGiRP37walkzzz12image_2ecore5types9LoadErrorE3Err(param0) {
+  this._0 = param0;
+}
+_M0DTPC16result6ResultGiRP37walkzzz12image_2ecore5types9LoadErrorE3Err.prototype.$tag = 0;
+function _M0DTPC16result6ResultGiRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(param0) {
+  this._0 = param0;
+}
+_M0DTPC16result6ResultGiRP37walkzzz12image_2ecore5types9LoadErrorE2Ok.prototype.$tag = 1;
+function _M0DTPC16result6ResultGURP37walkzzz13image_2ecodec4util11HuffmanTreeRP37walkzzz13image_2ecodec4util11HuffmanTreeERP37walkzzz12image_2ecore5types9LoadErrorE3Err(param0) {
+  this._0 = param0;
+}
+_M0DTPC16result6ResultGURP37walkzzz13image_2ecodec4util11HuffmanTreeRP37walkzzz13image_2ecodec4util11HuffmanTreeERP37walkzzz12image_2ecore5types9LoadErrorE3Err.prototype.$tag = 0;
+function _M0DTPC16result6ResultGURP37walkzzz13image_2ecodec4util11HuffmanTreeRP37walkzzz13image_2ecodec4util11HuffmanTreeERP37walkzzz12image_2ecore5types9LoadErrorE2Ok(param0) {
+  this._0 = param0;
+}
+_M0DTPC16result6ResultGURP37walkzzz13image_2ecodec4util11HuffmanTreeRP37walkzzz13image_2ecodec4util11HuffmanTreeERP37walkzzz12image_2ecore5types9LoadErrorE2Ok.prototype.$tag = 1;
+function _M0DTPC16result6ResultGzRP37walkzzz12image_2ecore5types9LoadErrorE3Err(param0) {
+  this._0 = param0;
+}
+_M0DTPC16result6ResultGzRP37walkzzz12image_2ecore5types9LoadErrorE3Err.prototype.$tag = 0;
+function _M0DTPC16result6ResultGzRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(param0) {
+  this._0 = param0;
+}
+_M0DTPC16result6ResultGzRP37walkzzz12image_2ecore5types9LoadErrorE2Ok.prototype.$tag = 1;
+function _M0TPB9ArrayViewGyE(param0, param1, param2) {
+  this.buf = param0;
+  this.start = param1;
+  this.end = param2;
+}
+function _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(param0) {
+  this._0 = param0;
+}
+_M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err.prototype.$tag = 0;
+function _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(param0) {
+  this._0 = param0;
+}
+_M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE2Ok.prototype.$tag = 1;
+function _M0TP37walkzzz12image_2ecore5types5Image(param0, param1, param2, param3) {
+  this.width = param0;
+  this.height = param1;
+  this.channels = param2;
+  this.data = param3;
+}
+function _M0DTPC16result6ResultGUiiERP37walkzzz12image_2ecore5types9LoadErrorE3Err(param0) {
+  this._0 = param0;
+}
+_M0DTPC16result6ResultGUiiERP37walkzzz12image_2ecore5types9LoadErrorE3Err.prototype.$tag = 0;
+function _M0DTPC16result6ResultGUiiERP37walkzzz12image_2ecore5types9LoadErrorE2Ok(param0) {
+  this._0 = param0;
+}
+_M0DTPC16result6ResultGUiiERP37walkzzz12image_2ecore5types9LoadErrorE2Ok.prototype.$tag = 1;
+function _M0TP37walkzzz13image_2ecodec5codec11HuffmanCode(param0, param1, param2) {
+  this.value = param0;
+  this.left = param1;
+  this.right = param2;
+}
+function _M0TP37walkzzz13image_2ecodec5codec11HuffmanTree(param0) {
+  this.codes = param0;
+}
+function _M0TPB5ArrayGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(param0, param1) {
+  this.buf = param0;
+  this.len = param1;
+}
+function _M0DTPC16result6ResultGRP37walkzzz13image_2ecodec5codec11HuffmanTreeRP37walkzzz12image_2ecore5types9LoadErrorE3Err(param0) {
+  this._0 = param0;
+}
+_M0DTPC16result6ResultGRP37walkzzz13image_2ecodec5codec11HuffmanTreeRP37walkzzz12image_2ecore5types9LoadErrorE3Err.prototype.$tag = 0;
+function _M0DTPC16result6ResultGRP37walkzzz13image_2ecodec5codec11HuffmanTreeRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(param0) {
+  this._0 = param0;
+}
+_M0DTPC16result6ResultGRP37walkzzz13image_2ecodec5codec11HuffmanTreeRP37walkzzz12image_2ecore5types9LoadErrorE2Ok.prototype.$tag = 1;
+function _M0DTPC16result6ResultGRP37walkzzz13image_2ecodec5codec9Vp8lGroupRP37walkzzz12image_2ecore5types9LoadErrorE3Err(param0) {
+  this._0 = param0;
+}
+_M0DTPC16result6ResultGRP37walkzzz13image_2ecodec5codec9Vp8lGroupRP37walkzzz12image_2ecore5types9LoadErrorE3Err.prototype.$tag = 0;
+function _M0DTPC16result6ResultGRP37walkzzz13image_2ecodec5codec9Vp8lGroupRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(param0) {
+  this._0 = param0;
+}
+_M0DTPC16result6ResultGRP37walkzzz13image_2ecodec5codec9Vp8lGroupRP37walkzzz12image_2ecore5types9LoadErrorE2Ok.prototype.$tag = 1;
+function _M0TP37walkzzz13image_2ecodec5codec9Vp8lGroup(param0, param1, param2, param3, param4) {
+  this.green = param0;
+  this.red = param1;
+  this.blue = param2;
+  this.alpha = param3;
+  this.dist = param4;
+}
+function _M0TPB5ArrayGRP37walkzzz13image_2ecodec5codec9Vp8lGroupE(param0, param1) {
+  this.buf = param0;
+  this.len = param1;
+}
+function _M0DTPC16result6ResultGRPB5ArrayGiERP37walkzzz12image_2ecore5types9LoadErrorE3Err(param0) {
+  this._0 = param0;
+}
+_M0DTPC16result6ResultGRPB5ArrayGiERP37walkzzz12image_2ecore5types9LoadErrorE3Err.prototype.$tag = 0;
+function _M0DTPC16result6ResultGRPB5ArrayGiERP37walkzzz12image_2ecore5types9LoadErrorE2Ok(param0) {
+  this._0 = param0;
+}
+_M0DTPC16result6ResultGRPB5ArrayGiERP37walkzzz12image_2ecore5types9LoadErrorE2Ok.prototype.$tag = 1;
+function _M0TP37walkzzz13image_2ecodec5codec9BitReader(param0, param1, param2, param3) {
+  this.data = param0;
+  this.pos = param1;
+  this.bit_buf = param2;
+  this.bit_count = param3;
+}
+function _M0DTPC16result6ResultGURPB5ArrayGiEiiERP37walkzzz12image_2ecore5types9LoadErrorE3Err(param0) {
+  this._0 = param0;
+}
+_M0DTPC16result6ResultGURPB5ArrayGiEiiERP37walkzzz12image_2ecore5types9LoadErrorE3Err.prototype.$tag = 0;
+function _M0DTPC16result6ResultGURPB5ArrayGiEiiERP37walkzzz12image_2ecore5types9LoadErrorE2Ok(param0) {
+  this._0 = param0;
+}
+_M0DTPC16result6ResultGURPB5ArrayGiEiiERP37walkzzz12image_2ecore5types9LoadErrorE2Ok.prototype.$tag = 1;
+function _M0TP37walkzzz13image_2ecodec5codec15Vp8lTokenStream(param0, param1, param2) {
+  this.kinds = param0;
+  this.v1 = param1;
+  this.v2 = param2;
+}
+function _M0TP37walkzzz13image_2ecodec5codec8Vp8lBits(param0, param1, param2) {
+  this.bytes = param0;
+  this.cur = param1;
+  this.nbits = param2;
+}
+function _M0TP37walkzzz13image_2ecodec5codec11Vp8lPalette(param0, param1, param2) {
+  this.colors = param0;
+  this.packed = param1;
+  this.packed_width = param2;
+}
 function _M0TPB5ArrayGsE(param0, param1) {
   this.buf = param0;
   this.len = param1;
@@ -275,11 +493,6 @@ function _M0DTPC16result6ResultGRP37walkzzz13image_2ecodec5codec15HdrInfoExtende
   this._0 = param0;
 }
 _M0DTPC16result6ResultGRP37walkzzz13image_2ecodec5codec15HdrInfoExtendedRP37walkzzz12image_2ecore5types9LoadErrorE2Ok.prototype.$tag = 1;
-function _M0TPB9ArrayViewGyE(param0, param1, param2) {
-  this.buf = param0;
-  this.start = param1;
-  this.end = param2;
-}
 function _M0TP37walkzzz13image_2ecodec5codec15HdrInfoExtended(param0, param1, param2, param3, param4) {
   this.width = param0;
   this.height = param1;
@@ -418,14 +631,6 @@ function _M0TP37walkzzz13image_2ecodec5codec15PngInfoExtended(param0, param1, pa
   this.filter_method = param9;
   this.interlace_method = param10;
 }
-function _M0DTPC16result6ResultGiRP37walkzzz12image_2ecore5types9LoadErrorE3Err(param0) {
-  this._0 = param0;
-}
-_M0DTPC16result6ResultGiRP37walkzzz12image_2ecore5types9LoadErrorE3Err.prototype.$tag = 0;
-function _M0DTPC16result6ResultGiRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(param0) {
-  this._0 = param0;
-}
-_M0DTPC16result6ResultGiRP37walkzzz12image_2ecore5types9LoadErrorE2Ok.prototype.$tag = 1;
 function _M0DTPC16result6ResultGRP37walkzzz13image_2ecodec5codec15PnmInfoExtendedRP37walkzzz12image_2ecore5types9LoadErrorE3Err(param0) {
   this._0 = param0;
 }
@@ -629,20 +834,22 @@ function _M0DTP37walkzzz13image_2ecodec5codec17ImageInfoExtended4Apng(param0) {
   this._0 = param0;
 }
 _M0DTP37walkzzz13image_2ecodec5codec17ImageInfoExtended4Apng.prototype.$tag = 17;
+function _M0DTPC16result6ResultGRPB5ArrayGyERP37walkzzz12image_2ecore5types9LoadErrorE3Err(param0) {
+  this._0 = param0;
+}
+_M0DTPC16result6ResultGRPB5ArrayGyERP37walkzzz12image_2ecore5types9LoadErrorE3Err.prototype.$tag = 0;
+function _M0DTPC16result6ResultGRPB5ArrayGyERP37walkzzz12image_2ecore5types9LoadErrorE2Ok(param0) {
+  this._0 = param0;
+}
+_M0DTPC16result6ResultGRPB5ArrayGyERP37walkzzz12image_2ecore5types9LoadErrorE2Ok.prototype.$tag = 1;
 function _M0TP37walkzzz13image_2ecodec5codec9BitWriter(param0, param1, param2) {
   this.out = param0;
   this.buf = param1;
   this.cnt = param2;
 }
-function _M0TPB5ArrayGRPB5ArrayGiEE(param0, param1) {
+function _M0TPB5ArrayGUiiiEE(param0, param1) {
   this.buf = param0;
   this.len = param1;
-}
-function _M0TP37walkzzz12image_2ecore5types5Image(param0, param1, param2, param3) {
-  this.width = param0;
-  this.height = param1;
-  this.channels = param2;
-  this.data = param3;
 }
 function _M0TP37walkzzz13image_2ecodec5codec16JpegHuffmanTable(param0, param1, param2, param3) {
   this.maxcode = param0;
@@ -715,6 +922,18 @@ function _M0TP37walkzzz13image_2ecodec5codec11JpegProgCtx(param0, param1, param2
   this.max_h = param6;
   this.max_v = param7;
 }
+function _M0TP37walkzzz13image_2ecodec5codec13JpegBitReader(param0, param1, param2, param3, param4, param5) {
+  this.data = param0;
+  this.len = param1;
+  this.pos = param2;
+  this.bit_buf = param3;
+  this.bit_cnt = param4;
+  this.suspended = param5;
+}
+function _M0TPB5ArrayGRPC13ref3RefGiEE(param0, param1) {
+  this.buf = param0;
+  this.len = param1;
+}
 function _M0TP37walkzzz13image_2ecodec5codec18JpegHuffmanEncoder(param0, param1) {
   this.codes = param0;
   this.lengths = param1;
@@ -757,34 +976,153 @@ function _M0TP37walkzzz13image_2ecodec5codec15JpegProgAdvance(param0, param1, pa
   this.stuck = param4;
   this.finished = param5;
 }
-function _M0TP37walkzzz13image_2ecodec5codec13JpegBitReader(param0, param1, param2, param3, param4, param5) {
-  this.data = param0;
-  this.len = param1;
-  this.pos = param2;
-  this.bit_buf = param3;
-  this.bit_cnt = param4;
-  this.suspended = param5;
-}
 function _M0TPB5ArrayGUiiEE(param0, param1) {
   this.buf = param0;
   this.len = param1;
 }
-function _M0TPB5ArrayGRPC13ref3RefGiEE(param0, param1) {
-  this.buf = param0;
-  this.len = param1;
-}
-function _M0DTPC16result6ResultGzRP37walkzzz12image_2ecore5types9LoadErrorE3Err(param0) {
-  this._0 = param0;
-}
-_M0DTPC16result6ResultGzRP37walkzzz12image_2ecore5types9LoadErrorE3Err.prototype.$tag = 0;
-function _M0DTPC16result6ResultGzRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(param0) {
-  this._0 = param0;
-}
-_M0DTPC16result6ResultGzRP37walkzzz12image_2ecore5types9LoadErrorE2Ok.prototype.$tag = 1;
 function _M0TP37walkzzz13image_2ecodec5codec13JpegBitWriter(param0, param1, param2) {
   this.out = param0;
   this.bit_buf = param1;
   this.bit_cnt = param2;
+}
+function _M0DTPC16result6ResultGUiRPB5ArrayGRP37walkzzz13image_2ecodec5codec12IconDirEntryEERP37walkzzz12image_2ecore5types9LoadErrorE3Err(param0) {
+  this._0 = param0;
+}
+_M0DTPC16result6ResultGUiRPB5ArrayGRP37walkzzz13image_2ecodec5codec12IconDirEntryEERP37walkzzz12image_2ecore5types9LoadErrorE3Err.prototype.$tag = 0;
+function _M0DTPC16result6ResultGUiRPB5ArrayGRP37walkzzz13image_2ecodec5codec12IconDirEntryEERP37walkzzz12image_2ecore5types9LoadErrorE2Ok(param0) {
+  this._0 = param0;
+}
+_M0DTPC16result6ResultGUiRPB5ArrayGRP37walkzzz13image_2ecodec5codec12IconDirEntryEERP37walkzzz12image_2ecore5types9LoadErrorE2Ok.prototype.$tag = 1;
+function _M0TPB5ArrayGRP37walkzzz13image_2ecodec5codec12IconDirEntryE(param0, param1) {
+  this.buf = param0;
+  this.len = param1;
+}
+function _M0TP37walkzzz13image_2ecodec5codec12IconDirEntry(param0, param1, param2, param3) {
+  this.width = param0;
+  this.height = param1;
+  this.byte_size = param2;
+  this.offset = param3;
+}
+function _M0DTPC16option6OptionGOiE4None() {}
+_M0DTPC16option6OptionGOiE4None.prototype.$tag = 0;
+var _M0DTPC16option6OptionGOiE4None__ = new _M0DTPC16option6OptionGOiE4None();
+function _M0DTPC16option6OptionGOiE4Some(param0) {
+  this._0 = param0;
+}
+_M0DTPC16option6OptionGOiE4Some.prototype.$tag = 1;
+function _M0TPB5ArrayGURPB5ArrayGyEiiEE(param0, param1) {
+  this.buf = param0;
+  this.len = param1;
+}
+function _M0TPB5ArrayGRP37walkzzz12image_2ecore5types5ImageE(param0, param1) {
+  this.buf = param0;
+  this.len = param1;
+}
+function _M0DTPC16result6ResultGRPB5ArrayGRP37walkzzz13image_2ecodec5codec9IcnsChunkERP37walkzzz12image_2ecore5types9LoadErrorE3Err(param0) {
+  this._0 = param0;
+}
+_M0DTPC16result6ResultGRPB5ArrayGRP37walkzzz13image_2ecodec5codec9IcnsChunkERP37walkzzz12image_2ecore5types9LoadErrorE3Err.prototype.$tag = 0;
+function _M0DTPC16result6ResultGRPB5ArrayGRP37walkzzz13image_2ecodec5codec9IcnsChunkERP37walkzzz12image_2ecore5types9LoadErrorE2Ok(param0) {
+  this._0 = param0;
+}
+_M0DTPC16result6ResultGRPB5ArrayGRP37walkzzz13image_2ecodec5codec9IcnsChunkERP37walkzzz12image_2ecore5types9LoadErrorE2Ok.prototype.$tag = 1;
+function _M0TPB5ArrayGRP37walkzzz13image_2ecodec5codec9IcnsChunkE(param0, param1) {
+  this.buf = param0;
+  this.len = param1;
+}
+function _M0TP37walkzzz13image_2ecodec5codec9IcnsChunk(param0, param1, param2, param3) {
+  this.data_offset = param0;
+  this.data_size = param1;
+  this.icon_size = param2;
+  this.is_png = param3;
+}
+function _M0DTPC16result6ResultGRP37walkzzz13image_2ecodec5codec8HeifInfoRP37walkzzz12image_2ecore5types9LoadErrorE3Err(param0) {
+  this._0 = param0;
+}
+_M0DTPC16result6ResultGRP37walkzzz13image_2ecodec5codec8HeifInfoRP37walkzzz12image_2ecore5types9LoadErrorE3Err.prototype.$tag = 0;
+function _M0DTPC16result6ResultGRP37walkzzz13image_2ecodec5codec8HeifInfoRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(param0) {
+  this._0 = param0;
+}
+_M0DTPC16result6ResultGRP37walkzzz13image_2ecodec5codec8HeifInfoRP37walkzzz12image_2ecore5types9LoadErrorE2Ok.prototype.$tag = 1;
+function _M0TP37walkzzz13image_2ecodec5codec8HeifInfo(param0, param1, param2, param3, param4) {
+  this.width = param0;
+  this.height = param1;
+  this.bit_depth = param2;
+  this.num_channels = param3;
+  this.has_alpha = param4;
+}
+function _M0DTPC16result6ResultGURPB5ArrayGUiiiEEiERP37walkzzz12image_2ecore5types9LoadErrorE3Err(param0) {
+  this._0 = param0;
+}
+_M0DTPC16result6ResultGURPB5ArrayGUiiiEEiERP37walkzzz12image_2ecore5types9LoadErrorE3Err.prototype.$tag = 0;
+function _M0DTPC16result6ResultGURPB5ArrayGUiiiEEiERP37walkzzz12image_2ecore5types9LoadErrorE2Ok(param0) {
+  this._0 = param0;
+}
+_M0DTPC16result6ResultGURPB5ArrayGUiiiEEiERP37walkzzz12image_2ecore5types9LoadErrorE2Ok.prototype.$tag = 1;
+function _M0DTPC16result6ResultGURPB5ArrayGyEiERP37walkzzz12image_2ecore5types9LoadErrorE3Err(param0) {
+  this._0 = param0;
+}
+_M0DTPC16result6ResultGURPB5ArrayGyEiERP37walkzzz12image_2ecore5types9LoadErrorE3Err.prototype.$tag = 0;
+function _M0DTPC16result6ResultGURPB5ArrayGyEiERP37walkzzz12image_2ecore5types9LoadErrorE2Ok(param0) {
+  this._0 = param0;
+}
+_M0DTPC16result6ResultGURPB5ArrayGyEiERP37walkzzz12image_2ecore5types9LoadErrorE2Ok.prototype.$tag = 1;
+function _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types12GifAnimationRP37walkzzz12image_2ecore5types9LoadErrorE3Err(param0) {
+  this._0 = param0;
+}
+_M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types12GifAnimationRP37walkzzz12image_2ecore5types9LoadErrorE3Err.prototype.$tag = 0;
+function _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types12GifAnimationRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(param0) {
+  this._0 = param0;
+}
+_M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types12GifAnimationRP37walkzzz12image_2ecore5types9LoadErrorE2Ok.prototype.$tag = 1;
+function _M0TP37walkzzz12image_2ecore5types12GifAnimation(param0, param1) {
+  this.frames = param0;
+  this.delays = param1;
+}
+function _M0DTPC16result6ResultGRPB5ArrayGRP37walkzzz13image_2ecodec5codec8PngChunkERP37walkzzz12image_2ecore5types9LoadErrorE3Err(param0) {
+  this._0 = param0;
+}
+_M0DTPC16result6ResultGRPB5ArrayGRP37walkzzz13image_2ecodec5codec8PngChunkERP37walkzzz12image_2ecore5types9LoadErrorE3Err.prototype.$tag = 0;
+function _M0DTPC16result6ResultGRPB5ArrayGRP37walkzzz13image_2ecodec5codec8PngChunkERP37walkzzz12image_2ecore5types9LoadErrorE2Ok(param0) {
+  this._0 = param0;
+}
+_M0DTPC16result6ResultGRPB5ArrayGRP37walkzzz13image_2ecodec5codec8PngChunkERP37walkzzz12image_2ecore5types9LoadErrorE2Ok.prototype.$tag = 1;
+function _M0TPB5ArrayGRP37walkzzz13image_2ecodec5codec8PngChunkE(param0, param1) {
+  this.buf = param0;
+  this.len = param1;
+}
+function _M0TP37walkzzz13image_2ecodec5codec8PngChunk(param0, param1, param2) {
+  this.chunk_type = param0;
+  this.data_offset = param1;
+  this.data_size = param2;
+}
+function _M0DTPC16result6ResultGRP37walkzzz13image_2ecodec5codec8AvifInfoRP37walkzzz12image_2ecore5types9LoadErrorE3Err(param0) {
+  this._0 = param0;
+}
+_M0DTPC16result6ResultGRP37walkzzz13image_2ecodec5codec8AvifInfoRP37walkzzz12image_2ecore5types9LoadErrorE3Err.prototype.$tag = 0;
+function _M0DTPC16result6ResultGRP37walkzzz13image_2ecodec5codec8AvifInfoRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(param0) {
+  this._0 = param0;
+}
+_M0DTPC16result6ResultGRP37walkzzz13image_2ecodec5codec8AvifInfoRP37walkzzz12image_2ecore5types9LoadErrorE2Ok.prototype.$tag = 1;
+function _M0TP37walkzzz13image_2ecodec5codec8AvifInfo(param0, param1, param2, param3, param4) {
+  this.width = param0;
+  this.height = param1;
+  this.bit_depth = param2;
+  this.num_channels = param3;
+  this.has_alpha = param4;
+}
+var $bytes_literal$1 = new Uint8Array([73,69,78,68]);
+function _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types12PngAnimationRP37walkzzz12image_2ecore5types9LoadErrorE3Err(param0) {
+  this._0 = param0;
+}
+_M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types12PngAnimationRP37walkzzz12image_2ecore5types9LoadErrorE3Err.prototype.$tag = 0;
+function _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types12PngAnimationRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(param0) {
+  this._0 = param0;
+}
+_M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types12PngAnimationRP37walkzzz12image_2ecore5types9LoadErrorE2Ok.prototype.$tag = 1;
+function _M0TP37walkzzz12image_2ecore5types12PngAnimation(param0, param1) {
+  this.frames = param0;
+  this.delays = param1;
 }
 function _M0DTPC16result6ResultGRP37walkzzz13image_2ecodec3lib16UnifiedImageInfoRP37walkzzz12image_2ecore5types9LoadErrorE3Err(param0) {
   this._0 = param0;
@@ -811,63 +1149,274 @@ function _M0DTPC16result6ResultGsRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(p
   this._0 = param0;
 }
 _M0DTPC16result6ResultGsRP37walkzzz12image_2ecore5types9LoadErrorE2Ok.prototype.$tag = 1;
-function _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(param0) {
+var _M0FPC15bench23monotonic__clock__start = () => performance.now();
+var _M0FPC15bench21monotonic__clock__end = (ts) => (performance.now() - ts) * 1000.0;
+function _M0DTPC16result6ResultGRPB5ArrayGRP37walkzzz13image_2ecodec7barcode15QrFinderPatternERP37walkzzz12image_2ecore5types9LoadErrorE3Err(param0) {
   this._0 = param0;
 }
-_M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err.prototype.$tag = 0;
-function _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(param0) {
+_M0DTPC16result6ResultGRPB5ArrayGRP37walkzzz13image_2ecodec7barcode15QrFinderPatternERP37walkzzz12image_2ecore5types9LoadErrorE3Err.prototype.$tag = 0;
+function _M0DTPC16result6ResultGRPB5ArrayGRP37walkzzz13image_2ecodec7barcode15QrFinderPatternERP37walkzzz12image_2ecore5types9LoadErrorE2Ok(param0) {
   this._0 = param0;
 }
-_M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE2Ok.prototype.$tag = 1;
+_M0DTPC16result6ResultGRPB5ArrayGRP37walkzzz13image_2ecodec7barcode15QrFinderPatternERP37walkzzz12image_2ecore5types9LoadErrorE2Ok.prototype.$tag = 1;
+function _M0TPB5ArrayGRP37walkzzz13image_2ecodec7barcode15QrFinderPatternE(param0, param1) {
+  this.buf = param0;
+  this.len = param1;
+}
+function _M0TP37walkzzz13image_2ecodec7barcode15QrFinderPattern(param0, param1, param2, param3) {
+  this.x = param0;
+  this.y = param1;
+  this.size = param2;
+  this.quality = param3;
+}
+function _M0TP37walkzzz13image_2ecodec7barcode13BarcodeResult(param0, param1, param2, param3, param4, param5, param6) {
+  this.barcode_type = param0;
+  this.data = param1;
+  this.confidence = param2;
+  this.x = param3;
+  this.y = param4;
+  this.width = param5;
+  this.height = param6;
+}
+function _M0DTPC16result6ResultGORP37walkzzz13image_2ecodec7barcode13BarcodeResultRP37walkzzz12image_2ecore5types9LoadErrorE3Err(param0) {
+  this._0 = param0;
+}
+_M0DTPC16result6ResultGORP37walkzzz13image_2ecodec7barcode13BarcodeResultRP37walkzzz12image_2ecore5types9LoadErrorE3Err.prototype.$tag = 0;
+function _M0DTPC16result6ResultGORP37walkzzz13image_2ecodec7barcode13BarcodeResultRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(param0) {
+  this._0 = param0;
+}
+_M0DTPC16result6ResultGORP37walkzzz13image_2ecodec7barcode13BarcodeResultRP37walkzzz12image_2ecore5types9LoadErrorE2Ok.prototype.$tag = 1;
+function _M0DTPC16result6ResultGRPB5ArrayGRP37walkzzz13image_2ecodec7barcode13BarcodeResultERP37walkzzz12image_2ecore5types9LoadErrorE3Err(param0) {
+  this._0 = param0;
+}
+_M0DTPC16result6ResultGRPB5ArrayGRP37walkzzz13image_2ecodec7barcode13BarcodeResultERP37walkzzz12image_2ecore5types9LoadErrorE3Err.prototype.$tag = 0;
+function _M0DTPC16result6ResultGRPB5ArrayGRP37walkzzz13image_2ecodec7barcode13BarcodeResultERP37walkzzz12image_2ecore5types9LoadErrorE2Ok(param0) {
+  this._0 = param0;
+}
+_M0DTPC16result6ResultGRPB5ArrayGRP37walkzzz13image_2ecodec7barcode13BarcodeResultERP37walkzzz12image_2ecore5types9LoadErrorE2Ok.prototype.$tag = 1;
+function _M0TPB5ArrayGRP37walkzzz13image_2ecodec7barcode13BarcodeResultE(param0, param1) {
+  this.buf = param0;
+  this.len = param1;
+}
+function _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types10ImageErrorE3Err(param0) {
+  this._0 = param0;
+}
+_M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types10ImageErrorE3Err.prototype.$tag = 0;
+function _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types10ImageErrorE2Ok(param0) {
+  this._0 = param0;
+}
+_M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types10ImageErrorE2Ok.prototype.$tag = 1;
+function _M0DTPC16result6ResultGURP37walkzzz15image_2eprocess7segment28ConnectedComponentLabelImageRPB5ArrayGRP37walkzzz15image_2eprocess7segment18ConnectedComponentEERP37walkzzz12image_2ecore5types9LoadErrorE3Err(param0) {
+  this._0 = param0;
+}
+_M0DTPC16result6ResultGURP37walkzzz15image_2eprocess7segment28ConnectedComponentLabelImageRPB5ArrayGRP37walkzzz15image_2eprocess7segment18ConnectedComponentEERP37walkzzz12image_2ecore5types9LoadErrorE3Err.prototype.$tag = 0;
+function _M0DTPC16result6ResultGURP37walkzzz15image_2eprocess7segment28ConnectedComponentLabelImageRPB5ArrayGRP37walkzzz15image_2eprocess7segment18ConnectedComponentEERP37walkzzz12image_2ecore5types9LoadErrorE2Ok(param0) {
+  this._0 = param0;
+}
+_M0DTPC16result6ResultGURP37walkzzz15image_2eprocess7segment28ConnectedComponentLabelImageRPB5ArrayGRP37walkzzz15image_2eprocess7segment18ConnectedComponentEERP37walkzzz12image_2ecore5types9LoadErrorE2Ok.prototype.$tag = 1;
+function _M0TPB5ArrayGRP37walkzzz15image_2eprocess7segment18ConnectedComponentE(param0, param1) {
+  this.buf = param0;
+  this.len = param1;
+}
+function _M0TP37walkzzz15image_2eprocess7segment18ConnectedComponent(param0, param1, param2, param3, param4, param5, param6, param7) {
+  this.label = param0;
+  this.area = param1;
+  this.bbox_x = param2;
+  this.bbox_y = param3;
+  this.bbox_w = param4;
+  this.bbox_h = param5;
+  this.centroid_x = param6;
+  this.centroid_y = param7;
+}
+function _M0TP37walkzzz15image_2eprocess7segment28ConnectedComponentLabelImage(param0, param1, param2) {
+  this.width = param0;
+  this.height = param1;
+  this.labels = param2;
+}
+function _M0DTPC16result6ResultGzRP37walkzzz12image_2ecore5types10ImageErrorE3Err(param0) {
+  this._0 = param0;
+}
+_M0DTPC16result6ResultGzRP37walkzzz12image_2ecore5types10ImageErrorE3Err.prototype.$tag = 0;
+function _M0DTPC16result6ResultGzRP37walkzzz12image_2ecore5types10ImageErrorE2Ok(param0) {
+  this._0 = param0;
+}
+_M0DTPC16result6ResultGzRP37walkzzz12image_2ecore5types10ImageErrorE2Ok.prototype.$tag = 1;
+function _M0DTPC16result6ResultGUziERP37walkzzz12image_2ecore5types10ImageErrorE3Err(param0) {
+  this._0 = param0;
+}
+_M0DTPC16result6ResultGUziERP37walkzzz12image_2ecore5types10ImageErrorE3Err.prototype.$tag = 0;
+function _M0DTPC16result6ResultGUziERP37walkzzz12image_2ecore5types10ImageErrorE2Ok(param0) {
+  this._0 = param0;
+}
+_M0DTPC16result6ResultGUziERP37walkzzz12image_2ecore5types10ImageErrorE2Ok.prototype.$tag = 1;
+function _M0TP37walkzzz11image_2epro6recipe7StepRec(param0, param1, param2, param3, param4, param5) {
+  this.name = param0;
+  this.note = param1;
+  this.width = param2;
+  this.height = param3;
+  this.bytes = param4;
+  this.ms = param5;
+}
+function _M0TPB5ArrayGRP37walkzzz11image_2epro6recipe7StepRecE(param0, param1) {
+  this.buf = param0;
+  this.len = param1;
+}
+function _M0DTPC16result6ResultGRP37walkzzz11image_2epro6recipe12RecipeResultRP37walkzzz12image_2ecore5types10ImageErrorE3Err(param0) {
+  this._0 = param0;
+}
+_M0DTPC16result6ResultGRP37walkzzz11image_2epro6recipe12RecipeResultRP37walkzzz12image_2ecore5types10ImageErrorE3Err.prototype.$tag = 0;
+function _M0DTPC16result6ResultGRP37walkzzz11image_2epro6recipe12RecipeResultRP37walkzzz12image_2ecore5types10ImageErrorE2Ok(param0) {
+  this._0 = param0;
+}
+_M0DTPC16result6ResultGRP37walkzzz11image_2epro6recipe12RecipeResultRP37walkzzz12image_2ecore5types10ImageErrorE2Ok.prototype.$tag = 1;
+function _M0TP37walkzzz11image_2epro6recipe12RecipeResult(param0, param1, param2, param3, param4, param5, param6, param7, param8) {
+  this.recipe = param0;
+  this.image = param1;
+  this.bytes = param2;
+  this.format = param3;
+  this.steps = param4;
+  this.quality = param5;
+  this.redacted = param6;
+  this.blurred = param7;
+  this.codes = param8;
+}
+function _M0TPB5ArrayGRP37walkzzz11image_2epro6recipe7CodeHitE(param0, param1) {
+  this.buf = param0;
+  this.len = param1;
+}
+function _M0DTPC16result6ResultGRPB5ArrayGRP37walkzzz11image_2epro6recipe7CodeHitERP37walkzzz12image_2ecore5types10ImageErrorE3Err(param0) {
+  this._0 = param0;
+}
+_M0DTPC16result6ResultGRPB5ArrayGRP37walkzzz11image_2epro6recipe7CodeHitERP37walkzzz12image_2ecore5types10ImageErrorE3Err.prototype.$tag = 0;
+function _M0DTPC16result6ResultGRPB5ArrayGRP37walkzzz11image_2epro6recipe7CodeHitERP37walkzzz12image_2ecore5types10ImageErrorE2Ok(param0) {
+  this._0 = param0;
+}
+_M0DTPC16result6ResultGRPB5ArrayGRP37walkzzz11image_2epro6recipe7CodeHitERP37walkzzz12image_2ecore5types10ImageErrorE2Ok.prototype.$tag = 1;
+function _M0TP37walkzzz11image_2epro6recipe7CodeHit(param0, param1, param2, param3, param4, param5, param6) {
+  this.kind = param0;
+  this.data = param1;
+  this.confidence = param2;
+  this.x = param3;
+  this.y = param4;
+  this.width = param5;
+  this.height = param6;
+}
+function _M0TP37walkzzz11image_2epro6recipe10RecipeOpts(param0, param1, param2, param3, param4, param5, param6, param7) {
+  this.format = param0;
+  this.longest = param1;
+  this.max_bytes = param2;
+  this.quality = param3;
+  this.block = param4;
+  this.blur_radius = param5;
+  this.policy = param6;
+  this.regions = param7;
+}
+function _M0TPB5ArrayGRP37walkzzz12image_2ecore5types6RegionE(param0, param1) {
+  this.buf = param0;
+  this.len = param1;
+}
+function _M0DTPC16result6ResultGURP37walkzzz12image_2ecore5types5ImageiERP37walkzzz12image_2ecore5types9LoadErrorE3Err(param0) {
+  this._0 = param0;
+}
+_M0DTPC16result6ResultGURP37walkzzz12image_2ecore5types5ImageiERP37walkzzz12image_2ecore5types9LoadErrorE3Err.prototype.$tag = 0;
+function _M0DTPC16result6ResultGURP37walkzzz12image_2ecore5types5ImageiERP37walkzzz12image_2ecore5types9LoadErrorE2Ok(param0) {
+  this._0 = param0;
+}
+_M0DTPC16result6ResultGURP37walkzzz12image_2ecore5types5ImageiERP37walkzzz12image_2ecore5types9LoadErrorE2Ok.prototype.$tag = 1;
 var _M0FP092moonbitlang_2fcore_2fbuiltin_2fStringBuilder_24as_24_40moonbitlang_2fcore_2fbuiltin_2eLogger = { method_0: _M0IPB13StringBuilderPB6Logger13write__string, method_1: _M0IP016_24default__implPB6Logger16write__substringGRPB13StringBuilderE, method_2: _M0IPB13StringBuilderPB6Logger11write__view, method_3: _M0IPB13StringBuilderPB6Logger11write__char, method_4: _M0IP016_24default__implPB6Logger28write__string__interpolationGRPB13StringBuilderE, method_5: _M0IP016_24default__implPB6Logger5writeGRPB13StringBuilderE };
 var _M0FPC15float10min__value = $f32_reinterpret_i32(-8388609);
 var _M0FPC15float10max__value = $f32_reinterpret_i32(2139095039);
 var _M0FPC15float14not__a__number = $f32_reinterpret_i32(2143289344);
-var _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS1047 = { _0: 128, _1: true };
-var _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS1048 = { _0: 256, _1: true };
-var _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS1049 = { _0: 512, _1: true };
-var _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS1050 = { _0: 1024, _1: true };
-var _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS1051 = { _0: 16, _1: true };
-var _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS1052 = { _0: 32, _1: true };
-var _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS1053 = { _0: 64, _1: true };
-var _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS1054 = { _0: 256, _1: true };
-var _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS1055 = { _0: 16, _1: false };
-var _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS1056 = { _0: 32, _1: false };
-var _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS1057 = { _0: 16, _1: false };
-var _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS1058 = { _0: 32, _1: false };
-var _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS1059 = { _0: 64, _1: false };
-var _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS1060 = { _0: 128, _1: false };
-var _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS1061 = { _0: 256, _1: false };
-var _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS1062 = { _0: 512, _1: false };
-var _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS1063 = { _0: 0, _1: false };
-var _M0FP37walkzzz12image_2ecore7testgen12qr__l__blockN5tupleS2793 = { _0: 19, _1: 7 };
-var _M0FP37walkzzz12image_2ecore7testgen12qr__l__blockN5tupleS2794 = { _0: 34, _1: 10 };
-var _M0FP37walkzzz12image_2ecore7testgen12qr__l__blockN5tupleS2795 = { _0: 55, _1: 15 };
-var _M0FP37walkzzz12image_2ecore7testgen12qr__l__blockN5tupleS2796 = { _0: 80, _1: 20 };
-var _M0FP37walkzzz12image_2ecore7testgen12qr__l__blockN5tupleS2797 = { _0: 108, _1: 26 };
-var _M0FP37walkzzz12image_2ecore7testgen12qr__l__blockN5tupleS2798 = { _0: 19, _1: 7 };
+var _M0FPC15float8infinity = $f32_reinterpret_i32(2139095040);
+var _M0FPC15float13neg__infinity = $f32_reinterpret_i32(-8388608);
+var _M0FPC14math14exp2f__data__n = 32 + 0;
+var _M0FP37walkzzz13image_2ecodec4util21distance__base__extraN5tupleS1595 = { _0: 0, _1: 0 };
+var _M0FP37walkzzz13image_2ecodec4util19length__base__extraN5tupleS1601 = { _0: 0, _1: 0 };
+var _M0FP37walkzzz13image_2ecodec5codec25vp8l__code__length__order = new _M0TPB5ArrayGiE([17, 18, 0, 1, 2, 3, 4, 5, 16, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], 19);
+var _M0FP37walkzzz13image_2ecodec5codec18vp8l__distance__dx = new _M0TPB5ArrayGiE([0, 1, 1, -1, 0, 2, 1, -1, 2, -2, 2, -2, 0, 3, 1, -1, 3, -3, 2, -2, 3, -3, 0, 4, 1, -1, 4, -4, 3, -3, 2, -2, 4, -4, 0, 3, -3, 4, -4, 5, 1, -1, 5, -5, 2, -2, 5, -5, 4, -4, 3, -3, 5, -5, 0, 6, 1, -1, 6, -6, 2, -2, 6, -6, 4, -4, 5, -5, 3, -3, 6, -6, 0, 7, 1, -1, 5, -5, 7, -7, 4, -4, 6, -6, 2, -2, 7, -7, 3, -3, 7, -7, 5, -5, 6, -6, 8, 4, -4, 7, -7, 8, 8, 6, -6, 8, 5, -5, 7, -7, 8, 6, -6, 7, -7, 8, 7, -7, 8, 8], 120);
+var _M0FP37walkzzz13image_2ecodec5codec18vp8l__distance__dy = new _M0TPB5ArrayGiE([1, 0, 1, 1, 2, 0, 2, 2, 1, 1, 2, 2, 3, 0, 3, 3, 1, 1, 3, 3, 2, 2, 4, 0, 4, 4, 1, 1, 3, 3, 4, 4, 2, 2, 5, 4, 4, 3, 3, 0, 5, 5, 1, 1, 5, 5, 2, 2, 4, 4, 5, 5, 3, 3, 6, 0, 6, 6, 1, 1, 6, 6, 2, 2, 5, 5, 4, 4, 6, 6, 3, 3, 7, 0, 7, 7, 5, 5, 1, 1, 6, 6, 4, 4, 7, 7, 2, 2, 7, 7, 3, 3, 6, 6, 5, 5, 0, 7, 7, 4, 4, 1, 2, 6, 6, 3, 7, 7, 5, 5, 4, 7, 7, 6, 6, 5, 7, 7, 6, 7], 120);
+var _M0FP37walkzzz13image_2ecodec5codec22vp8l__encode__distanceN5tupleS2399 = { _0: 39, _1: 0, _2: 0 };
+var _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS2972 = { _0: 128, _1: true };
+var _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS2973 = { _0: 256, _1: true };
+var _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS2974 = { _0: 512, _1: true };
+var _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS2975 = { _0: 1024, _1: true };
+var _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS2976 = { _0: 16, _1: true };
+var _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS2977 = { _0: 32, _1: true };
+var _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS2978 = { _0: 64, _1: true };
+var _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS2979 = { _0: 256, _1: true };
+var _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS2980 = { _0: 16, _1: false };
+var _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS2981 = { _0: 32, _1: false };
+var _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS2982 = { _0: 16, _1: false };
+var _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS2983 = { _0: 32, _1: false };
+var _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS2984 = { _0: 64, _1: false };
+var _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS2985 = { _0: 128, _1: false };
+var _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS2986 = { _0: 256, _1: false };
+var _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS2987 = { _0: 512, _1: false };
+var _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS2988 = { _0: 0, _1: false };
+var _M0FP37walkzzz13image_2ecodec5codec13png__channelsN6constrS3675 = 1;
+var _M0FP37walkzzz13image_2ecodec5codec13png__channelsN6constrS3676 = 3;
+var _M0FP37walkzzz13image_2ecodec5codec13png__channelsN6constrS3677 = 1;
+var _M0FP37walkzzz13image_2ecodec5codec13png__channelsN6constrS3678 = 2;
+var _M0FP37walkzzz13image_2ecodec5codec13png__channelsN6constrS3679 = 4;
+var _M0FP37walkzzz12image_2ecore7testgen12qr__l__blockN5tupleS6459 = { _0: 19, _1: 7 };
+var _M0FP37walkzzz12image_2ecore7testgen12qr__l__blockN5tupleS6460 = { _0: 34, _1: 10 };
+var _M0FP37walkzzz12image_2ecore7testgen12qr__l__blockN5tupleS6461 = { _0: 55, _1: 15 };
+var _M0FP37walkzzz12image_2ecore7testgen12qr__l__blockN5tupleS6462 = { _0: 80, _1: 20 };
+var _M0FP37walkzzz12image_2ecore7testgen12qr__l__blockN5tupleS6463 = { _0: 108, _1: 26 };
+var _M0FP37walkzzz12image_2ecore7testgen12qr__l__blockN5tupleS6464 = { _0: 19, _1: 7 };
+var _M0FP37walkzzz13image_2ecodec7barcode15ean13__g__codes = new _M0TPB5ArrayGRPB5ArrayGiEE([new _M0TPB5ArrayGiE([0, 1, 0, 0, 1, 1, 1], 7), new _M0TPB5ArrayGiE([0, 1, 1, 0, 0, 1, 1], 7), new _M0TPB5ArrayGiE([0, 0, 1, 1, 0, 1, 1], 7), new _M0TPB5ArrayGiE([0, 1, 0, 0, 0, 0, 1], 7), new _M0TPB5ArrayGiE([0, 0, 1, 1, 1, 0, 1], 7), new _M0TPB5ArrayGiE([0, 1, 1, 1, 0, 0, 1], 7), new _M0TPB5ArrayGiE([0, 0, 0, 0, 1, 0, 1], 7), new _M0TPB5ArrayGiE([0, 0, 1, 0, 0, 0, 1], 7), new _M0TPB5ArrayGiE([0, 0, 0, 1, 0, 0, 1], 7), new _M0TPB5ArrayGiE([0, 0, 1, 0, 1, 1, 1], 7)], 10);
+var _M0FP37walkzzz13image_2ecodec7barcode15ean13__l__codes = new _M0TPB5ArrayGRPB5ArrayGiEE([new _M0TPB5ArrayGiE([0, 0, 0, 1, 1, 0, 1], 7), new _M0TPB5ArrayGiE([0, 0, 1, 1, 0, 0, 1], 7), new _M0TPB5ArrayGiE([0, 0, 1, 0, 0, 1, 1], 7), new _M0TPB5ArrayGiE([0, 1, 1, 1, 1, 0, 1], 7), new _M0TPB5ArrayGiE([0, 1, 0, 0, 0, 1, 1], 7), new _M0TPB5ArrayGiE([0, 1, 1, 0, 0, 0, 1], 7), new _M0TPB5ArrayGiE([0, 1, 0, 1, 1, 1, 1], 7), new _M0TPB5ArrayGiE([0, 1, 1, 1, 0, 1, 1], 7), new _M0TPB5ArrayGiE([0, 1, 1, 0, 1, 1, 1], 7), new _M0TPB5ArrayGiE([0, 0, 0, 1, 0, 1, 1], 7)], 10);
+var _M0FP37walkzzz13image_2ecodec7barcode15ean13__r__codes = new _M0TPB5ArrayGRPB5ArrayGiEE([new _M0TPB5ArrayGiE([1, 1, 1, 0, 0, 1, 0], 7), new _M0TPB5ArrayGiE([1, 1, 0, 0, 1, 1, 0], 7), new _M0TPB5ArrayGiE([1, 1, 0, 1, 1, 0, 0], 7), new _M0TPB5ArrayGiE([1, 0, 0, 0, 0, 1, 0], 7), new _M0TPB5ArrayGiE([1, 0, 1, 1, 1, 0, 0], 7), new _M0TPB5ArrayGiE([1, 0, 0, 1, 1, 1, 0], 7), new _M0TPB5ArrayGiE([1, 0, 1, 0, 0, 0, 0], 7), new _M0TPB5ArrayGiE([1, 0, 0, 0, 1, 0, 0], 7), new _M0TPB5ArrayGiE([1, 0, 0, 1, 0, 0, 0], 7), new _M0TPB5ArrayGiE([1, 1, 1, 0, 1, 0, 0], 7)], 10);
+var _M0FP37walkzzz13image_2ecodec7barcode23ean13__parity__patterns = new _M0TPB5ArrayGRPB5ArrayGiEE([new _M0TPB5ArrayGiE([0, 0, 0, 0, 0, 0], 6), new _M0TPB5ArrayGiE([0, 0, 1, 0, 1, 1], 6), new _M0TPB5ArrayGiE([0, 0, 1, 1, 0, 1], 6), new _M0TPB5ArrayGiE([0, 0, 1, 1, 1, 0], 6), new _M0TPB5ArrayGiE([0, 1, 0, 0, 1, 1], 6), new _M0TPB5ArrayGiE([0, 1, 1, 0, 0, 1], 6), new _M0TPB5ArrayGiE([0, 1, 1, 1, 0, 0], 6), new _M0TPB5ArrayGiE([0, 1, 0, 1, 0, 1], 6), new _M0TPB5ArrayGiE([0, 1, 0, 1, 1, 0], 6), new _M0TPB5ArrayGiE([0, 1, 1, 0, 1, 0], 6)], 10);
+var _M0FP37walkzzz13image_2ecodec7barcode29scan__qr__pattern__horizontalN5tupleS6649 = { _0: false, _1: 0, _2: 0 };
+var _M0FP37walkzzz13image_2ecodec7barcode29scan__qr__pattern__horizontalN5tupleS6650 = { _0: false, _1: 0, _2: 0 };
+var _M0FP37walkzzz13image_2ecodec7barcode24barcode__default__configN6recordS6726 = new _M0TP37walkzzz13image_2ecodec7barcode13BarcodeConfig(true, true, false, true, 1, 20, 10, true);
+var _M0FP37walkzzz15image_2eprocess9transform15thumbnail__dimsN5tupleS7150 = { _0: 0, _1: 0 };
+var _M0FP37walkzzz11image_2epro6recipe7rc__seg = new _M0TPC13ref3RefGORPC15bench9TimestampE(_M0DTPC16option6OptionGRPC15bench9TimestampE4None__);
+var _M0FP37walkzzz11image_2epro6recipe13ew__bg__colorN5tupleS7798 = { _0: 255, _1: 255, _2: 255 };
 var _M0FP37walkzzz11image_2embt10playground10hex__chars = new _M0TPB5ArrayGcE([48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 97, 98, 99, 100, 101, 102], 16);
-var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS2808 = { _0: 0, _1: 0 };
-var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS2809 = { _0: 8, _1: 0 };
-var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS2810 = { _0: 8, _1: 1 };
-var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS2811 = { _0: 8, _1: 2 };
-var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS2812 = { _0: 8, _1: 3 };
-var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS2813 = { _0: 8, _1: 4 };
-var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS2814 = { _0: 8, _1: 5 };
-var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS2815 = { _0: 8, _1: 7 };
-var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS2816 = { _0: 8, _1: 8 };
-var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS2817 = { _0: 7, _1: 8 };
-var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS2818 = { _0: 5, _1: 8 };
-var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS2819 = { _0: 4, _1: 8 };
-var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS2820 = { _0: 3, _1: 8 };
-var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS2821 = { _0: 2, _1: 8 };
-var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS2822 = { _0: 1, _1: 8 };
-var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS2823 = { _0: 0, _1: 8 };
+var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6474 = { _0: 0, _1: 0 };
+var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6475 = { _0: 8, _1: 0 };
+var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6476 = { _0: 8, _1: 1 };
+var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6477 = { _0: 8, _1: 2 };
+var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6478 = { _0: 8, _1: 3 };
+var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6479 = { _0: 8, _1: 4 };
+var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6480 = { _0: 8, _1: 5 };
+var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6481 = { _0: 8, _1: 7 };
+var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6482 = { _0: 8, _1: 8 };
+var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6483 = { _0: 7, _1: 8 };
+var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6484 = { _0: 5, _1: 8 };
+var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6485 = { _0: 4, _1: 8 };
+var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6486 = { _0: 3, _1: 8 };
+var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6487 = { _0: 2, _1: 8 };
+var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6488 = { _0: 1, _1: 8 };
+var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6489 = { _0: 0, _1: 8 };
 var _M0FP37walkzzz12image_2ecore5types11clamp__byte = _M0FP37walkzzz12image_2ecore10safe__math11clamp__byte;
 var _M0FP37walkzzz12image_2ecore5types12clamp__coord = _M0FP37walkzzz12image_2ecore10safe__math12clamp__coord;
-var _M0FPC14math12trig__reduceN13two__over__piS727 = [0, 683565275, -1819212470, 2131351028, 2102212464, 920167782, 1326507024, 0];
-var _M0FP37walkzzz13image_2ecodec5codec35jpeg__progressive__partial__advanceN6constrS2336 = new _M0DTPB6ResultGbRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(true);
-function _M0MPC15array10FixedArray12unsafe__blitGRPB17UnsafeMaybeUninitGcEE(dst, dst_offset, src, src_offset, len) {
+var _M0FPC14math12trig__reduceN13two__over__piS1421 = [0, 683565275, -1819212470, 2131351028, 2102212464, 920167782, 1326507024, 0];
+var _M0FP37walkzzz13image_2ecodec5codec35jpeg__progressive__partial__advanceN6constrS4952 = new _M0DTPB6ResultGbRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(true);
+var _M0MPC16string10StringView4findN6constrS856 = 0;
+var _M0FP37walkzzz12image_2ecore5types24image__error__from__loadN6recordS1505 = new _M0TPC16string10StringView("截断", 0, 2);
+var _M0FP37walkzzz12image_2ecore5types24image__error__from__loadN6recordS1506 = new _M0TPC16string10StringView("过短", 0, 2);
+var _M0FP37walkzzz12image_2ecore5types24image__error__from__loadN6recordS1507 = new _M0TPC16string10StringView("truncated", 0, 9);
+var _M0FP37walkzzz12image_2ecore5types24image__error__from__loadN6recordS1508 = new _M0TPC16string10StringView("超过", 0, 2);
+var _M0FP37walkzzz12image_2ecore5types24image__error__from__loadN6recordS1509 = new _M0TPC16string10StringView("溢出", 0, 2);
+var _M0FP37walkzzz12image_2ecore5types24image__error__from__loadN6recordS1510 = new _M0TPC16string10StringView("exceed", 0, 6);
+var _M0FP37walkzzz12image_2ecore5types24image__error__from__loadN6recordS1511 = new _M0TPC16string10StringView("尺寸无效", 0, 4);
+var _M0FP37walkzzz12image_2ecore5types24image__error__from__loadN6recordS1512 = new _M0TPC16string10StringView("标记", 0, 2);
+var _M0FP37walkzzz12image_2ecore5types24image__error__from__loadN6recordS1513 = new _M0TPC16string10StringView("marker", 0, 6);
+var _M0FP37walkzzz12image_2ecore5types24image__error__from__loadN6recordS1514 = new _M0TPC16string10StringView("header", 0, 6);
+var _M0FP37walkzzz12image_2ecore5types24image__error__from__loadN6recordS1515 = new _M0TPC16string10StringView("不支持", 0, 3);
+var _M0FP37walkzzz12image_2ecore5types24image__error__from__loadN6recordS1516 = new _M0TPC16string10StringView("unsupported", 0, 11);
+var _M0FP37walkzzz13image_2ecodec5codec13lzw__compressN5tupleS5843 = { _0: -1, _1: -1 };
+var _M0FP37walkzzz13image_2ecodec5codec13lzw__compressN5tupleS5844 = { _0: -1, _1: -1 };
+var _M0FP37walkzzz13image_2ecodec5codec28decode__gif__animation__pureN5tupleS6036 = { _0: 0, _1: 0, _2: 0 };
+var _M0FP37walkzzz13image_2ecodec5codec23vp8l__read__cache__infoN5tupleS1790 = { _0: 0, _1: 0 };
+var _M0FP37walkzzz13image_2ecodec7barcode20decode__ean13__digitN5tupleS6741 = { _0: -1, _1: 0 };
+var _M0FPC14math7expf__n = 32n;
+var _M0FPC14math11exp2f__data = new _M0TPC14math9Exp2fData([4607182418800017408n, 4607140297302181236n, 4607100335213349135n, 4607062579818421073n, 4607027079437701499n, 4606993883449571754n, 4606963042313658936n, 4606934607594512097n, 4606908631985796885n, 4606885169335019979n, 4606864274668794914n, 4606846004218661165n, 4606830415447468583n, 4606817567076339586n, 4606807519112221737n, 4606800332876043653n, 4606796071031487437n, 4606794797614391156n, 4606796578062795143n, 4606801479247646227n, 4606809569504174299n, 4606820918663955941n, 4606835598087680144n, 4606853680698631517n, 4606875241016906669n, 4606900355194379847n, 4606929101050434204n, 4606961558108475497n, 4606997807633245319n, 4607037932668951391n, 4607082018078232794n, 4607130150581978432n], 6755399441055744, 1.4426950408889634 * _M0FPC14math14exp2f__data__n, [0.055503615593415351 / _M0FPC14math14exp2f__data__n / _M0FPC14math14exp2f__data__n / _M0FPC14math14exp2f__data__n, 0.2402284522445722 / _M0FPC14math14exp2f__data__n / _M0FPC14math14exp2f__data__n, 0.69314718069162029 / _M0FPC14math14exp2f__data__n]);
+var _M0FP37walkzzz12image_2ecore5types10clamp__int = _M0FP37walkzzz12image_2ecore10safe__math10clamp__int;
+function _M0MPC15array10FixedArray12unsafe__blitGRPB17UnsafeMaybeUninitGRP37walkzzz13image_2ecodec7barcode13BarcodeResultEE(dst, dst_offset, src, src_offset, len) {
   if (dst === src && dst_offset < src_offset) {
     let _tmp = 0;
     while (true) {
@@ -909,7 +1458,7 @@ function _M0MPC15array10FixedArray12unsafe__blitGRPB17UnsafeMaybeUninitGcEE(dst,
     }
   }
 }
-function _M0MPC15array10FixedArray12unsafe__blitGRPB17UnsafeMaybeUninitGRPB5ArrayGiEEE(dst, dst_offset, src, src_offset, len) {
+function _M0MPC15array10FixedArray12unsafe__blitGRPB17UnsafeMaybeUninitGcEE(dst, dst_offset, src, src_offset, len) {
   if (dst === src && dst_offset < src_offset) {
     let _tmp = 0;
     while (true) {
@@ -1077,11 +1626,11 @@ function _M0MPC15array10FixedArray12unsafe__blitGRPB17UnsafeMaybeUninitGyEE(dst,
     }
   }
 }
+function _M0MPB18UninitializedArray12unsafe__blitGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(dst, dst_offset, src, src_offset, len) {
+  _M0MPC15array10FixedArray12unsafe__blitGRPB17UnsafeMaybeUninitGRP37walkzzz13image_2ecodec7barcode13BarcodeResultEE(dst, dst_offset, src, src_offset, len);
+}
 function _M0MPB18UninitializedArray12unsafe__blitGyE(dst, dst_offset, src, src_offset, len) {
   _M0MPC15array10FixedArray12unsafe__blitGRPB17UnsafeMaybeUninitGyEE(dst, dst_offset, src, src_offset, len);
-}
-function _M0MPB18UninitializedArray12unsafe__blitGRP37walkzzz13image_2ecodec5codec16JpegHuffmanTableE(dst, dst_offset, src, src_offset, len) {
-  _M0MPC15array10FixedArray12unsafe__blitGRPB17UnsafeMaybeUninitGRPB5ArrayGiEEE(dst, dst_offset, src, src_offset, len);
 }
 function _M0MPB18UninitializedArray12unsafe__blitGcE(dst, dst_offset, src, src_offset, len) {
   _M0MPC15array10FixedArray12unsafe__blitGRPB17UnsafeMaybeUninitGcEE(dst, dst_offset, src, src_offset, len);
@@ -1092,14 +1641,14 @@ function _M0MPB18UninitializedArray12unsafe__blitGiE(dst, dst_offset, src, src_o
 function _M0MPB18UninitializedArray12unsafe__blitGbE(dst, dst_offset, src, src_offset, len) {
   _M0MPC15array10FixedArray12unsafe__blitGRPB17UnsafeMaybeUninitGbEE(dst, dst_offset, src, src_offset, len);
 }
+function _M0MPB18UninitializedArray23unsafe__make__and__blitGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(src, allocate_len, src_offset, dst_offset, blit_len) {
+  const dst = new Array(allocate_len);
+  _M0MPB18UninitializedArray12unsafe__blitGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(dst, dst_offset, src, src_offset, blit_len);
+  return dst;
+}
 function _M0MPB18UninitializedArray23unsafe__make__and__blitGyE(src, allocate_len, src_offset, dst_offset, blit_len) {
   const dst = new Uint8Array(allocate_len);
   _M0MPB18UninitializedArray12unsafe__blitGyE(dst, dst_offset, src, src_offset, blit_len);
-  return dst;
-}
-function _M0MPB18UninitializedArray23unsafe__make__and__blitGRP37walkzzz13image_2ecodec5codec16JpegHuffmanTableE(src, allocate_len, src_offset, dst_offset, blit_len) {
-  const dst = new Array(allocate_len);
-  _M0MPB18UninitializedArray12unsafe__blitGRP37walkzzz13image_2ecodec5codec16JpegHuffmanTableE(dst, dst_offset, src, src_offset, blit_len);
   return dst;
 }
 function _M0MPB18UninitializedArray23unsafe__make__and__blitGcE(src, allocate_len, src_offset, dst_offset, blit_len) {
@@ -1119,6 +1668,54 @@ function _M0MPB18UninitializedArray23unsafe__make__and__blitGbE(src, allocate_le
 }
 function _M0MPB13StringBuilder13write__objectGiE(self, obj) {
   _M0IP016_24default__implPB4Show6outputGiE(obj, { self: self, method_table: _M0FP092moonbitlang_2fcore_2fbuiltin_2fStringBuilder_24as_24_40moonbitlang_2fcore_2fbuiltin_2eLogger });
+}
+function _M0MPB13StringBuilder13write__objectGsE(self, obj) {
+  _M0IP016_24default__implPB4Show6outputGsE(obj, { self: self, method_table: _M0FP092moonbitlang_2fcore_2fbuiltin_2fStringBuilder_24as_24_40moonbitlang_2fcore_2fbuiltin_2eLogger });
+}
+function _M0MPB13StringBuilder13write__objectGbE(self, obj) {
+  _M0IP016_24default__implPB4Show6outputGbE(obj, { self: self, method_table: _M0FP092moonbitlang_2fcore_2fbuiltin_2fStringBuilder_24as_24_40moonbitlang_2fcore_2fbuiltin_2eLogger });
+}
+function _M0MPB18UninitializedArray23make__and__blit_2einnerGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(src, allocate_len, len, src_offset, dst_offset) {
+  let _tmp;
+  if (allocate_len >= 0) {
+    let _tmp$2;
+    if (len >= 0) {
+      let _tmp$3;
+      const _p = src.length;
+      if (src_offset >= 0 && src_offset <= (_p - len | 0)) {
+        _tmp$3 = dst_offset >= 0 && dst_offset <= (allocate_len - len | 0);
+      } else {
+        _tmp$3 = false;
+      }
+      _tmp$2 = _tmp$3;
+    } else {
+      _tmp$2 = false;
+    }
+    _tmp = _tmp$2;
+  } else {
+    _tmp = false;
+  }
+  if (_tmp) {
+    return _M0MPB18UninitializedArray23unsafe__make__and__blitGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(src, allocate_len, src_offset, dst_offset, len);
+  } else {
+    const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+    const _p = "bounds check failed: allocate_len = ";
+    _string_builder.val = `${_string_builder.val}${_p}`;
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder, allocate_len);
+    const _p$2 = ", src_offset = ";
+    _string_builder.val = `${_string_builder.val}${_p$2}`;
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder, src_offset);
+    const _p$3 = ", dst_offset = ";
+    _string_builder.val = `${_string_builder.val}${_p$3}`;
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder, dst_offset);
+    const _p$4 = ", len = ";
+    _string_builder.val = `${_string_builder.val}${_p$4}`;
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder, len);
+    const _p$5 = ", src.length = ";
+    _string_builder.val = `${_string_builder.val}${_p$5}`;
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder, src.length);
+    return $panic(_string_builder.val);
+  }
 }
 function _M0MPB18UninitializedArray23make__and__blit_2einnerGyE(src, allocate_len, len, src_offset, dst_offset) {
   let _tmp;
@@ -1142,48 +1739,6 @@ function _M0MPB18UninitializedArray23make__and__blit_2einnerGyE(src, allocate_le
   }
   if (_tmp) {
     return _M0MPB18UninitializedArray23unsafe__make__and__blitGyE(src, allocate_len, src_offset, dst_offset, len);
-  } else {
-    const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
-    const _p = "bounds check failed: allocate_len = ";
-    _string_builder.val = `${_string_builder.val}${_p}`;
-    _M0MPB13StringBuilder13write__objectGiE(_string_builder, allocate_len);
-    const _p$2 = ", src_offset = ";
-    _string_builder.val = `${_string_builder.val}${_p$2}`;
-    _M0MPB13StringBuilder13write__objectGiE(_string_builder, src_offset);
-    const _p$3 = ", dst_offset = ";
-    _string_builder.val = `${_string_builder.val}${_p$3}`;
-    _M0MPB13StringBuilder13write__objectGiE(_string_builder, dst_offset);
-    const _p$4 = ", len = ";
-    _string_builder.val = `${_string_builder.val}${_p$4}`;
-    _M0MPB13StringBuilder13write__objectGiE(_string_builder, len);
-    const _p$5 = ", src.length = ";
-    _string_builder.val = `${_string_builder.val}${_p$5}`;
-    _M0MPB13StringBuilder13write__objectGiE(_string_builder, src.length);
-    return $panic(_string_builder.val);
-  }
-}
-function _M0MPB18UninitializedArray23make__and__blit_2einnerGRP37walkzzz13image_2ecodec5codec16JpegHuffmanTableE(src, allocate_len, len, src_offset, dst_offset) {
-  let _tmp;
-  if (allocate_len >= 0) {
-    let _tmp$2;
-    if (len >= 0) {
-      let _tmp$3;
-      const _p = src.length;
-      if (src_offset >= 0 && src_offset <= (_p - len | 0)) {
-        _tmp$3 = dst_offset >= 0 && dst_offset <= (allocate_len - len | 0);
-      } else {
-        _tmp$3 = false;
-      }
-      _tmp$2 = _tmp$3;
-    } else {
-      _tmp$2 = false;
-    }
-    _tmp = _tmp$2;
-  } else {
-    _tmp = false;
-  }
-  if (_tmp) {
-    return _M0MPB18UninitializedArray23unsafe__make__and__blitGRP37walkzzz13image_2ecodec5codec16JpegHuffmanTableE(src, allocate_len, src_offset, dst_offset, len);
   } else {
     const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
     const _p = "bounds check failed: allocate_len = ";
@@ -1405,6 +1960,12 @@ function _M0IP016_24default__implPB6Logger16write__substringGRPB13StringBuilderE
 function _M0IP016_24default__implPB4Show6outputGiE(self, logger) {
   logger.method_table.method_0(logger.self, _M0IPC13int3IntPB4Show10to__string(self));
 }
+function _M0IP016_24default__implPB4Show6outputGsE(self, logger) {
+  logger.method_table.method_0(logger.self, self);
+}
+function _M0IP016_24default__implPB4Show6outputGbE(self, logger) {
+  logger.method_table.method_0(logger.self, self ? "true" : "false");
+}
 function _M0MPC13int3Int18to__string_2einner(self, radix) {
   return _M0FPB19int__to__string__js(self, radix);
 }
@@ -1413,6 +1974,194 @@ function _M0MPC16string10StringView9to__owned(self) {
 }
 function _M0IPB13StringBuilderPB6Logger11write__view(self, str) {
   self.val = `${self.val}${_M0MPC16string10StringView9to__owned(str)}`;
+}
+function _M0FPB19kmp__failure__table(pattern) {
+  const m = pattern.end - pattern.start | 0;
+  const table = $make_array_len_and_init(m, 0);
+  let k = 0;
+  let _tmp = 1;
+  while (true) {
+    const i = _tmp;
+    if (i < m) {
+      const c = pattern.str.charCodeAt(pattern.start + i | 0);
+      while (true) {
+        if (k > 0 && c !== pattern.str.charCodeAt(pattern.start + k | 0)) {
+          const _tmp$2 = k - 1 | 0;
+          k = _tmp$2 >>> 0 < table.length ? table[_tmp$2] : $oob();
+          continue;
+        } else {
+          break;
+        }
+      }
+      if (c === pattern.str.charCodeAt(pattern.start + k | 0)) {
+        k = k + 1 | 0;
+      }
+      if (i >>> 0 < table.length) {
+        table[i] = k;
+      } else {
+        $oob();
+      }
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return table;
+}
+function _M0FPB24find__pattern__kmp__from(target, pattern, start) {
+  const n = target.end - target.start | 0;
+  const m = pattern.end - pattern.start | 0;
+  const table = _M0FPB19kmp__failure__table(pattern);
+  let k = 0;
+  let _tmp = start;
+  while (true) {
+    const i = _tmp;
+    if (i < n) {
+      const c = target.str.charCodeAt(target.start + i | 0);
+      while (true) {
+        if (k > 0 && c !== pattern.str.charCodeAt(pattern.start + k | 0)) {
+          const _tmp$2 = k - 1 | 0;
+          k = _tmp$2 >>> 0 < table.length ? table[_tmp$2] : $oob();
+          continue;
+        } else {
+          break;
+        }
+      }
+      if (c === pattern.str.charCodeAt(pattern.start + k | 0)) {
+        k = k + 1 | 0;
+      }
+      if (k === m) {
+        return (i - m | 0) + 1 | 0;
+      }
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return undefined;
+}
+function _M0FPB36find__two__anchor__candidate__scalar(data, start, candidate_end, first, last_offset, last) {
+  let _tmp = start;
+  while (true) {
+    const pos = _tmp;
+    if (pos < candidate_end) {
+      if (data.charCodeAt(pos) === first && data.charCodeAt(pos + last_offset | 0) === last) {
+        return pos;
+      }
+      _tmp = pos + 1 | 0;
+      continue;
+    } else {
+      return -1;
+    }
+  }
+}
+function _M0FPB42find__two__anchor__candidate__from__string(data, start, candidate_end, first, last_offset, last) {
+  return _M0FPB36find__two__anchor__candidate__scalar(data, start, candidate_end, first, last_offset, last);
+}
+function _M0FPB21string__ranges__equal(left, left_start, right, right_start, length) {
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < length) {
+      if (left.charCodeAt(left_start + i | 0) !== right.charCodeAt(right_start + i | 0)) {
+        return false;
+      }
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return true;
+}
+function _M0FPB22find__by__two__anchors(target, pattern) {
+  const target_len = target.end - target.start | 0;
+  const pattern_len = pattern.end - pattern.start | 0;
+  const target_start = target.start;
+  const pattern_start = pattern.start;
+  const last_offset = pattern_len - 1 | 0;
+  const candidate_end = ((target_start + target_len | 0) - pattern_len | 0) + 1 | 0;
+  const first = pattern.str.charCodeAt(pattern.start);
+  const last = pattern.str.charCodeAt(pattern.start + last_offset | 0);
+  const middle_len = last_offset - 1 | 0;
+  let _tmp = target_start;
+  let _tmp$2 = 0;
+  while (true) {
+    const pos = _tmp;
+    const failures = _tmp$2;
+    if (pos < candidate_end) {
+      const found = _M0FPB42find__two__anchor__candidate__from__string(target.str, pos, candidate_end, first, last_offset, last);
+      if (found < 0) {
+        return undefined;
+      }
+      if (_M0FPB21string__ranges__equal(target.str, found + 1 | 0, pattern.str, pattern_start + 1 | 0, middle_len)) {
+        return found - target_start | 0;
+      }
+      const failures$2 = failures + 1 | 0;
+      const scanned = found - target_start | 0;
+      if (failures$2 > 64 || failures$2 > (4 + (scanned / 8 | 0) | 0)) {
+        return _M0FPB24find__pattern__kmp__from(target, pattern, scanned + 1 | 0);
+      }
+      _tmp = found + 1 | 0;
+      _tmp$2 = failures$2;
+      continue;
+    } else {
+      return undefined;
+    }
+  }
+}
+function _M0FPB13find__pattern(target, pattern) {
+  if ((pattern.end - pattern.start | 0) <= 250) {
+    const target_start = target.start;
+    const pattern_start = pattern.start;
+    const found = _M0FPB13js__index__of(target.str, target_start, target_start + (target.end - target.start | 0) | 0, _M0FPB13js__substring(pattern.str, pattern_start, pattern_start + (pattern.end - pattern.start | 0) | 0));
+    return found < 0 ? undefined : found - target_start | 0;
+  } else {
+    return _M0FPB22find__by__two__anchors(target, pattern);
+  }
+}
+function _M0FPB24find__code__unit__scalar(data, start, end, code) {
+  let _tmp = start;
+  while (true) {
+    const pos = _tmp;
+    if (pos < end) {
+      if (data.charCodeAt(pos) === code) {
+        return pos;
+      }
+      _tmp = pos + 1 | 0;
+      continue;
+    } else {
+      return -1;
+    }
+  }
+}
+function _M0FPB30find__code__unit__from__string(data, start, end, code) {
+  return (end - start | 0) <= 8 ? _M0FPB24find__code__unit__scalar(data, start, end, code) : _M0FPB13js__index__of(data, start, end, _M0FPB22js__code__unit__string(code));
+}
+function _M0FPB28find__code__unit__from__view(target, start, end, code) {
+  const target_start = target.start;
+  const found = _M0FPB30find__code__unit__from__string(target.str, target_start + start | 0, target_start + end | 0, code);
+  return found < 0 ? -1 : found - target_start | 0;
+}
+function _M0MPC16string10StringView16find__code__unit(self, code) {
+  const found = _M0FPB28find__code__unit__from__view(self, 0, self.end - self.start | 0, code);
+  return found < 0 ? undefined : found;
+}
+function _M0MPC16string10StringView4find(self, str) {
+  const pattern_len = str.end - str.start | 0;
+  switch (pattern_len) {
+    case 0: {
+      return _M0MPC16string10StringView4findN6constrS856;
+    }
+    case 1: {
+      return _M0MPC16string10StringView16find__code__unit(self, str.str.charCodeAt(str.start));
+    }
+    default: {
+      return pattern_len > (self.end - self.start | 0) ? undefined : _M0FPB13find__pattern(self, str);
+    }
+  }
 }
 function _M0MPC15array5Array13Array_2einnerGcE(capacity) {
   return capacity >= 0 ? (capacity === 0 ? new _M0TPB5ArrayGcE([], 0) : new _M0TPB5ArrayGcE(new Array(capacity), 0)) : $panic("capacity must be non-negative");
@@ -1437,10 +2186,10 @@ function _M0FPB23array__growth__capacity(current, len, required) {
     }
   }
 }
-function _M0MPC15array5Array8capacityGyE(self) {
+function _M0MPC15array5Array8capacityGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(self) {
   return self.buf.length;
 }
-function _M0MPC15array5Array8capacityGRP37walkzzz13image_2ecodec5codec16JpegHuffmanTableE(self) {
+function _M0MPC15array5Array8capacityGyE(self) {
   return self.buf.length;
 }
 function _M0MPC15array5Array8capacityGcE(self) {
@@ -1452,20 +2201,20 @@ function _M0MPC15array5Array8capacityGiE(self) {
 function _M0MPC15array5Array8capacityGbE(self) {
   return self.buf.length;
 }
+function _M0MPC15array5Array14resize__bufferGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(self, new_capacity) {
+  const old_buf = self.buf;
+  self.buf = [];
+  const len = self.len;
+  const copy_len = len < new_capacity ? len : new_capacity;
+  const new_buf = _M0MPB18UninitializedArray23make__and__blit_2einnerGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(old_buf, new_capacity, copy_len, 0, 0);
+  self.buf = new_buf;
+}
 function _M0MPC15array5Array14resize__bufferGyE(self, new_capacity) {
   const old_buf = self.buf;
   self.buf = new Uint8Array([]);
   const len = self.len;
   const copy_len = len < new_capacity ? len : new_capacity;
   const new_buf = _M0MPB18UninitializedArray23make__and__blit_2einnerGyE(old_buf, new_capacity, copy_len, 0, 0);
-  self.buf = new_buf;
-}
-function _M0MPC15array5Array14resize__bufferGRP37walkzzz13image_2ecodec5codec16JpegHuffmanTableE(self, new_capacity) {
-  const old_buf = self.buf;
-  self.buf = [];
-  const len = self.len;
-  const copy_len = len < new_capacity ? len : new_capacity;
-  const new_buf = _M0MPB18UninitializedArray23make__and__blit_2einnerGRP37walkzzz13image_2ecodec5codec16JpegHuffmanTableE(old_buf, new_capacity, copy_len, 0, 0);
   self.buf = new_buf;
 }
 function _M0MPC15array5Array14resize__bufferGcE(self, new_capacity) {
@@ -1492,15 +2241,15 @@ function _M0MPC15array5Array14resize__bufferGbE(self, new_capacity) {
   const new_buf = _M0MPB18UninitializedArray23make__and__blit_2einnerGbE(old_buf, new_capacity, copy_len, 0, 0);
   self.buf = new_buf;
 }
+function _M0MPC15array5Array7reallocGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(self, required) {
+  const old_cap = _M0MPC15array5Array8capacityGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(self);
+  const new_cap = _M0FPB23array__growth__capacity(old_cap, self.len, required);
+  _M0MPC15array5Array14resize__bufferGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(self, new_cap);
+}
 function _M0MPC15array5Array7reallocGyE(self, required) {
   const old_cap = _M0MPC15array5Array8capacityGyE(self);
   const new_cap = _M0FPB23array__growth__capacity(old_cap, self.len, required);
   _M0MPC15array5Array14resize__bufferGyE(self, new_cap);
-}
-function _M0MPC15array5Array7reallocGRP37walkzzz13image_2ecodec5codec16JpegHuffmanTableE(self, required) {
-  const old_cap = _M0MPC15array5Array8capacityGRP37walkzzz13image_2ecodec5codec16JpegHuffmanTableE(self);
-  const new_cap = _M0FPB23array__growth__capacity(old_cap, self.len, required);
-  _M0MPC15array5Array14resize__bufferGRP37walkzzz13image_2ecodec5codec16JpegHuffmanTableE(self, new_cap);
 }
 function _M0MPC15array5Array7reallocGcE(self, required) {
   const old_cap = _M0MPC15array5Array8capacityGcE(self);
@@ -1517,17 +2266,17 @@ function _M0MPC15array5Array7reallocGbE(self, required) {
   const new_cap = _M0FPB23array__growth__capacity(old_cap, self.len, required);
   _M0MPC15array5Array14resize__bufferGbE(self, new_cap);
 }
-function _M0MPC15array5Array4pushGyE(self, value) {
+function _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(self, value) {
   if (self.len === self.buf.length) {
-    _M0MPC15array5Array7reallocGyE(self, self.len + 1 | 0);
+    _M0MPC15array5Array7reallocGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(self, self.len + 1 | 0);
   }
   const length = self.len;
   self.buf[length] = value;
   self.len = length + 1 | 0;
 }
-function _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec16JpegHuffmanTableE(self, value) {
+function _M0MPC15array5Array4pushGyE(self, value) {
   if (self.len === self.buf.length) {
-    _M0MPC15array5Array7reallocGRP37walkzzz13image_2ecodec5codec16JpegHuffmanTableE(self, self.len + 1 | 0);
+    _M0MPC15array5Array7reallocGyE(self, self.len + 1 | 0);
   }
   const length = self.len;
   self.buf[length] = value;
@@ -1556,6 +2305,46 @@ function _M0MPC15array5Array4pushGbE(self, value) {
   const length = self.len;
   self.buf[length] = value;
   self.len = length + 1 | 0;
+}
+function _M0FPB36string__contains__code__unit__scalar(str, start, end, code) {
+  let _tmp = start;
+  while (true) {
+    const i = _tmp;
+    if (i < end) {
+      if (str.charCodeAt(i) === code) {
+        return true;
+      }
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return false;
+}
+function _M0FPB28string__contains__code__unit(str, start, end, code) {
+  return _M0FPB36string__contains__code__unit__scalar(str, start, end, code);
+}
+function _M0MPC16string10StringView20contains__code__unit(self, code) {
+  return _M0FPB28string__contains__code__unit(self.str, self.start, self.end, code);
+}
+function _M0MPC16string10StringView8contains(self, str) {
+  const _bind = str.end - str.start | 0;
+  switch (_bind) {
+    case 0: {
+      return true;
+    }
+    case 1: {
+      return _M0MPC16string10StringView20contains__code__unit(self, str.str.charCodeAt(str.start));
+    }
+    default: {
+      const _bind$2 = _M0MPC16string10StringView4find(self, str);
+      return !(_bind$2 === undefined);
+    }
+  }
+}
+function _M0MPC16string6String8contains(self, str) {
+  return _M0MPC16string10StringView8contains(new _M0TPC16string10StringView(self, 0, self.length), str);
 }
 function _M0IPC14char4CharPB4Show10to__string(self) {
   return String.fromCodePoint(self);
@@ -1618,6 +2407,9 @@ function _M0MPC15array5Array20unsafe__make__uninitGbE(len) {
 function _M0MPC15array5Array20unsafe__make__uninitGfE(len) {
   return new _M0TPB5ArrayGfE(new Array(len), len);
 }
+function _M0MPC15array5Array20unsafe__make__uninitGRPB5ArrayGiEE(len) {
+  return new _M0TPB5ArrayGRPB5ArrayGiEE(new Array(len), len);
+}
 function _M0MPC13int3Int8to__char(self) {
   _L: {
     if (self >= 0 && self <= 55295) {
@@ -1634,6 +2426,15 @@ function _M0MPC13int3Int8to__char(self) {
 }
 function _M0MPC13int3Int5clamp(self, min, max) {
   return min <= max ? (self < min ? min : self > max ? max : self) : $panic();
+}
+function _M0MPC16double6Double7to__int(self) {
+  return self !== self ? 0 : self >= 2147483647 ? 2147483647 : self <= -2147483648 ? -2147483648 : self | 0;
+}
+function _M0MPC16double6Double3min(self, other) {
+  return self !== self ? other : other !== other ? self : self < other ? self : other;
+}
+function _M0MPC16double6Double3max(self, other) {
+  return self !== self ? other : other !== other ? self : self > other ? self : other;
 }
 function _M0MPC15bytes5Bytes11from__array(arr) {
   const len = arr.end - arr.start | 0;
@@ -1703,6 +2504,21 @@ function _M0MPC15array5Array4makeGfE(len, elem) {
   }
   return arr;
 }
+function _M0MPC15array5Array4makeGRPB5ArrayGiEE(len, elem) {
+  const arr = _M0MPC15array5Array20unsafe__make__uninitGRPB5ArrayGiEE(len);
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < len) {
+      arr.buf[i] = elem;
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return arr;
+}
 function _M0MPC15array5Array3popGiE(self) {
   const len = self.len;
   if (len === 0) {
@@ -1712,6 +2528,28 @@ function _M0MPC15array5Array3popGiE(self) {
     const v = self.buf[index];
     self.len = index;
     return v;
+  }
+}
+function _M0IPC15array5ArrayPB2Eq5equalGiE(self, other) {
+  const self_len = self.len;
+  const other_len = other.len;
+  if (self_len === other_len) {
+    let _tmp = 0;
+    while (true) {
+      const i = _tmp;
+      if (i < self_len) {
+        if (self.buf[i] === other.buf[i]) {
+        } else {
+          return false;
+        }
+        _tmp = i + 1 | 0;
+        continue;
+      } else {
+        return true;
+      }
+    }
+  } else {
+    return false;
   }
 }
 function _M0MPC15array5Array5clearGiE(self) {
@@ -2246,13 +3084,13 @@ function _M0FPC14math12trig__reduce(x, switch_over) {
   const ix = ($i32_reinterpret_f32(x) & 8388607) << 8 | -2147483648;
   const ind = exp >> 5;
   exp = exp & 31;
-  let hi = ind >>> 0 < _M0FPC14math12trig__reduceN13two__over__piS727.length ? _M0FPC14math12trig__reduceN13two__over__piS727[ind] : $oob();
+  let hi = ind >>> 0 < _M0FPC14math12trig__reduceN13two__over__piS1421.length ? _M0FPC14math12trig__reduceN13two__over__piS1421[ind] : $oob();
   const _p = ind + 1 | 0;
-  let mi = _p >>> 0 < _M0FPC14math12trig__reduceN13two__over__piS727.length ? _M0FPC14math12trig__reduceN13two__over__piS727[_p] : $oob();
+  let mi = _p >>> 0 < _M0FPC14math12trig__reduceN13two__over__piS1421.length ? _M0FPC14math12trig__reduceN13two__over__piS1421[_p] : $oob();
   const _p$2 = ind + 2 | 0;
-  let lo = _p$2 >>> 0 < _M0FPC14math12trig__reduceN13two__over__piS727.length ? _M0FPC14math12trig__reduceN13two__over__piS727[_p$2] : $oob();
+  let lo = _p$2 >>> 0 < _M0FPC14math12trig__reduceN13two__over__piS1421.length ? _M0FPC14math12trig__reduceN13two__over__piS1421[_p$2] : $oob();
   const _p$3 = ind + 3 | 0;
-  const tp = _p$3 >>> 0 < _M0FPC14math12trig__reduceN13two__over__piS727.length ? _M0FPC14math12trig__reduceN13two__over__piS727[_p$3] : $oob();
+  const tp = _p$3 >>> 0 < _M0FPC14math12trig__reduceN13two__over__piS1421.length ? _M0FPC14math12trig__reduceN13two__over__piS1421[_p$3] : $oob();
   if (exp > 0) {
     hi = hi << exp | (mi >>> (32 - exp | 0) | 0);
     mi = mi << exp | (lo >>> (32 - exp | 0) | 0);
@@ -2343,11 +3181,64 @@ function _M0FPC14math4cosf(x) {
   const _q = _bind._1;
   return _M0FPC14math14sin__cos__core(_x, _q + 1 | 0);
 }
+function _M0FPC14math16____math__oflowf(sign) {
+  return Math.fround((sign !== 0 ? -Math.fround(1.5845633e+029) : Math.fround(1.5845633e+029)) * Math.fround(1.5845633e+029));
+}
+function _M0FPC14math16____math__uflowf(sign) {
+  return Math.fround((sign !== 0 ? -Math.fround(2.524355e-029) : Math.fround(2.524355e-029)) * Math.fround(2.524355e-029));
+}
+function _M0FPC14math4expf(x) {
+  const xd = x;
+  const abstop = $i32_reinterpret_f32(x) >>> 20 & 2047;
+  if (abstop >>> 0 >= ($i32_reinterpret_f32(Math.fround(88)) >>> 20 | 0) >>> 0) {
+    if ($i32_reinterpret_f32(x) === $i32_reinterpret_f32(_M0FPC15float13neg__infinity)) {
+      return Math.fround(0);
+    }
+    if (abstop >>> 0 >= ($i32_reinterpret_f32(_M0FPC15float8infinity) >>> 20 | 0) >>> 0) {
+      return Math.fround(x + x);
+    }
+    if (x > Math.fround(88.72283)) {
+      return _M0FPC14math16____math__oflowf(0);
+    }
+    if (x < Math.fround(-103.97208)) {
+      return _M0FPC14math16____math__uflowf(0);
+    }
+  }
+  const z = _M0FPC14math11exp2f__data.invln2_scaled * xd;
+  const kd = z + _M0FPC14math11exp2f__data.shift;
+  const ki = $f64_reinterpret_i64(kd);
+  const kd$2 = kd - _M0FPC14math11exp2f__data.shift;
+  const r = z - kd$2;
+  const _tmp = _M0FPC14math11exp2f__data.tab;
+  if (_M0FPC14math7expf__n === 0n) {
+    $panic();
+  }
+  const _tmp$2 = Number(BigInt.asIntN(32, BigInt.asUintN(64, BigInt.asUintN(64, ki) % BigInt.asUintN(64, _M0FPC14math7expf__n)))) | 0;
+  const t = _tmp$2 >>> 0 < _tmp.length ? _tmp[_tmp$2] : $oob();
+  const t$2 = BigInt.asUintN(64, t + BigInt.asUintN(64, ki << BigInt(47 & 63)));
+  const s = $i64_reinterpret_f64(t$2);
+  const _tmp$3 = _M0FPC14math11exp2f__data.poly_scaled;
+  const _tmp$4 = (0 >>> 0 < _tmp$3.length ? _tmp$3[0] : $oob()) * r;
+  const _tmp$5 = _M0FPC14math11exp2f__data.poly_scaled;
+  const z$2 = _tmp$4 + (1 >>> 0 < _tmp$5.length ? _tmp$5[1] : $oob());
+  const r2 = r * r;
+  const _tmp$6 = _M0FPC14math11exp2f__data.poly_scaled;
+  const y = (2 >>> 0 < _tmp$6.length ? _tmp$6[2] : $oob()) * r + 1;
+  const y$2 = z$2 * r2 + y;
+  const y$3 = y$2 * s;
+  return Math.fround(y$3);
+}
+function _M0FP37walkzzz12image_2ecore10safe__math10clamp__int(v, lo, hi) {
+  return v < lo ? lo : v > hi ? hi : v;
+}
 function _M0FP37walkzzz12image_2ecore10safe__math12clamp__coord(v, max_val) {
   return v < 0 ? 0 : v >= max_val ? max_val - 1 | 0 : v;
 }
 function _M0FP37walkzzz12image_2ecore10safe__math11clamp__byte(v) {
   return (v < 0 ? 0 : v > 255 ? 255 : v) & 255;
+}
+function _M0MP37walkzzz12image_2ecore5types6Region3new(x, y, w, h) {
+  return new _M0TP37walkzzz12image_2ecore5types6Region(x, y, w, h);
 }
 function _M0FP37walkzzz12image_2ecore5types11check__dims(width, height, channels) {
   if (width <= 0 || (height <= 0 || channels <= 0)) {
@@ -2413,6 +3304,30 @@ function _M0FP37walkzzz12image_2ecore5types11check__dims(width, height, channels
     return new _M0DTPC16result6ResultGuRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed(_string_builder.val));
   } else {
     return new _M0DTPC16result6ResultGuRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(undefined);
+  }
+}
+function _M0FP37walkzzz12image_2ecore5types24image__error__from__load(e) {
+  switch (e.$tag) {
+    case 4: {
+      const _FileIO = e;
+      const _m = _FileIO._0;
+      return new _M0DTPC15error5Error52walkzzz_2fimage_2ecore_2ftypes_2eImageError_2eDecode(3, _m);
+    }
+    case 3: {
+      const _UnsupportedFormat = e;
+      const _m$2 = _UnsupportedFormat._0;
+      return new _M0DTPC15error5Error52walkzzz_2fimage_2ecore_2ftypes_2eImageError_2eDecode(0, _m$2);
+    }
+    case 1: {
+      const _EncodeFailed = e;
+      const _m$3 = _EncodeFailed._0;
+      return new _M0DTPC15error5Error52walkzzz_2fimage_2ecore_2ftypes_2eImageError_2eEncode(6, _m$3);
+    }
+    default: {
+      const _DecodeFailed = e;
+      const _m$4 = _DecodeFailed._0;
+      return _M0MPC16string6String8contains(_m$4, _M0FP37walkzzz12image_2ecore5types24image__error__from__loadN6recordS1505) || (_M0MPC16string6String8contains(_m$4, _M0FP37walkzzz12image_2ecore5types24image__error__from__loadN6recordS1506) || _M0MPC16string6String8contains(_m$4, _M0FP37walkzzz12image_2ecore5types24image__error__from__loadN6recordS1507)) ? new _M0DTPC15error5Error52walkzzz_2fimage_2ecore_2ftypes_2eImageError_2eDecode(4, _m$4) : _M0MPC16string6String8contains(_m$4, _M0FP37walkzzz12image_2ecore5types24image__error__from__loadN6recordS1508) || (_M0MPC16string6String8contains(_m$4, _M0FP37walkzzz12image_2ecore5types24image__error__from__loadN6recordS1509) || _M0MPC16string6String8contains(_m$4, _M0FP37walkzzz12image_2ecore5types24image__error__from__loadN6recordS1510)) ? new _M0DTPC15error5Error52walkzzz_2fimage_2ecore_2ftypes_2eImageError_2eDecode(2, _m$4) : _M0MPC16string6String8contains(_m$4, _M0FP37walkzzz12image_2ecore5types24image__error__from__loadN6recordS1511) || (_M0MPC16string6String8contains(_m$4, _M0FP37walkzzz12image_2ecore5types24image__error__from__loadN6recordS1512) || (_M0MPC16string6String8contains(_m$4, _M0FP37walkzzz12image_2ecore5types24image__error__from__loadN6recordS1513) || _M0MPC16string6String8contains(_m$4, _M0FP37walkzzz12image_2ecore5types24image__error__from__loadN6recordS1514))) ? new _M0DTPC15error5Error52walkzzz_2fimage_2ecore_2ftypes_2eImageError_2eDecode(1, _m$4) : _M0MPC16string6String8contains(_m$4, _M0FP37walkzzz12image_2ecore5types24image__error__from__loadN6recordS1515) || _M0MPC16string6String8contains(_m$4, _M0FP37walkzzz12image_2ecore5types24image__error__from__loadN6recordS1516) ? new _M0DTPC15error5Error52walkzzz_2fimage_2ecore_2ftypes_2eImageError_2eDecode(0, _m$4) : new _M0DTPC15error5Error52walkzzz_2fimage_2ecore_2ftypes_2eImageError_2eDecode(5, _m$4);
+    }
   }
 }
 function _M0FP37walkzzz13image_2ecodec4util12crc32__table() {
@@ -2486,6 +3401,4679 @@ function _M0FP37walkzzz13image_2ecodec4util7adler32(data) {
   }
   return b << 16 | a;
 }
+function _M0FP37walkzzz13image_2ecodec4util20build__huffman__tree(code_lengths, max_bits) {
+  const counts = _M0MPC15array5Array4makeGiE(max_bits + 1 | 0, 0);
+  const _bind = code_lengths.len;
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < _bind) {
+      if (i < 0 || i >= code_lengths.len) {
+        $panic();
+      }
+      const _index_2 = code_lengths.buf[i];
+      if (_index_2 < 0 || _index_2 >= counts.len) {
+        $panic();
+      }
+      const _bind$2 = counts.buf[_index_2] + 1 | 0;
+      if (_index_2 < 0 || _index_2 >= counts.len) {
+        $panic();
+      }
+      counts.buf[_index_2] = _bind$2;
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (0 >= counts.len) {
+    $panic();
+  }
+  counts.buf[0] = 0;
+  const offsets = _M0MPC15array5Array4makeGiE(max_bits + 1 | 0, 0);
+  let total = 0;
+  let _tmp$2 = 1;
+  let _tmp$3 = 1 <= max_bits;
+  while (true) {
+    const i = _tmp$2;
+    const _more = _tmp$3;
+    if (_more) {
+      const _bind$2 = total;
+      if (i < 0 || i >= offsets.len) {
+        $panic();
+      }
+      offsets.buf[i] = _bind$2;
+      const _tmp$4 = total;
+      if (i < 0 || i >= counts.len) {
+        $panic();
+      }
+      total = _tmp$4 + counts.buf[i] | 0;
+      _tmp$2 = i + 1 | 0;
+      _tmp$3 = i < max_bits;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const symbols = _M0MPC15array5Array4makeGiE(total, 0);
+  const _bind$2 = code_lengths.len;
+  let _tmp$4 = 0;
+  while (true) {
+    const i = _tmp$4;
+    if (i < _bind$2) {
+      if (i < 0 || i >= code_lengths.len) {
+        $panic();
+      }
+      const cl = code_lengths.buf[i];
+      if (cl > 0) {
+        if (cl < 0 || cl >= offsets.len) {
+          $panic();
+        }
+        const _bind$3 = offsets.buf[cl];
+        if (_bind$3 < 0 || _bind$3 >= symbols.len) {
+          $panic();
+        }
+        symbols.buf[_bind$3] = i;
+        if (cl < 0 || cl >= offsets.len) {
+          $panic();
+        }
+        const _bind$4 = offsets.buf[cl] + 1 | 0;
+        if (cl < 0 || cl >= offsets.len) {
+          $panic();
+        }
+        offsets.buf[cl] = _bind$4;
+      }
+      _tmp$4 = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0TP37walkzzz13image_2ecodec4util11HuffmanTree(counts, symbols);
+}
+function _M0FP37walkzzz13image_2ecodec4util16bit__reader__new(data) {
+  return new _M0TP37walkzzz13image_2ecodec4util9BitReader(data, 0, 0, 0);
+}
+function _M0FP37walkzzz13image_2ecodec4util23bit__reader__read__bits(reader, n) {
+  while (true) {
+    if (reader.bit_count < n) {
+      if (reader.pos >= reader.data.length) {
+        return new _M0DTPC16result6ResultGiRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("DEFLATE 数据意外结束"));
+      }
+      const _tmp = reader.bit_buf;
+      const _tmp$2 = reader.data;
+      const _tmp$3 = reader.pos;
+      reader.bit_buf = _tmp | (_tmp$3 >>> 0 < _tmp$2.length ? _tmp$2[_tmp$3] : $oob()) << reader.bit_count;
+      reader.pos = reader.pos + 1 | 0;
+      reader.bit_count = reader.bit_count + 8 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const val = reader.bit_buf & ((1 << n) - 1 | 0);
+  reader.bit_buf = reader.bit_buf >> n;
+  reader.bit_count = reader.bit_count - n | 0;
+  return new _M0DTPC16result6ResultGiRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(val);
+}
+function _M0FP37walkzzz13image_2ecodec4util26bit__reader__read__huffman(reader, tree) {
+  let code = 0;
+  let first = 0;
+  let index = 0;
+  let _tmp = 1;
+  let _tmp$2 = true;
+  while (true) {
+    const cl = _tmp;
+    const _more = _tmp$2;
+    if (_more) {
+      const _bind = _M0FP37walkzzz13image_2ecodec4util23bit__reader__read__bits(reader, 1);
+      let bit;
+      if (_bind.$tag === 1) {
+        const _ok = _bind;
+        bit = _ok._0;
+      } else {
+        return _bind;
+      }
+      code = code | bit;
+      const _bind$2 = tree.counts;
+      if (cl < 0 || cl >= _bind$2.len) {
+        $panic();
+      }
+      const count = _bind$2.buf[cl];
+      if ((code - first | 0) < count) {
+        const _bind$3 = tree.symbols;
+        const _bind$4 = index + (code - first | 0) | 0;
+        if (_bind$4 < 0 || _bind$4 >= _bind$3.len) {
+          $panic();
+        }
+        return new _M0DTPC16result6ResultGiRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(_bind$3.buf[_bind$4]);
+      }
+      index = index + count | 0;
+      first = first + count << 1;
+      code = code << 1;
+      _tmp = cl + 1 | 0;
+      _tmp$2 = cl < 15;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0DTPC16result6ResultGiRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("DEFLATE Huffman 解码失败"));
+}
+function _M0FP37walkzzz13image_2ecodec4util19build__fixed__trees() {
+  const lit_lengths = _M0MPC15array5Array4makeGiE(288, 0);
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < 144) {
+      if (i < 0 || i >= lit_lengths.len) {
+        $panic();
+      }
+      lit_lengths.buf[i] = 8;
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  let _tmp$2 = 144;
+  while (true) {
+    const i = _tmp$2;
+    if (i < 256) {
+      if (i < 0 || i >= lit_lengths.len) {
+        $panic();
+      }
+      lit_lengths.buf[i] = 9;
+      _tmp$2 = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  let _tmp$3 = 256;
+  while (true) {
+    const i = _tmp$3;
+    if (i < 280) {
+      if (i < 0 || i >= lit_lengths.len) {
+        $panic();
+      }
+      lit_lengths.buf[i] = 7;
+      _tmp$3 = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  let _tmp$4 = 280;
+  while (true) {
+    const i = _tmp$4;
+    if (i < 288) {
+      if (i < 0 || i >= lit_lengths.len) {
+        $panic();
+      }
+      lit_lengths.buf[i] = 8;
+      _tmp$4 = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const dist_lengths = _M0MPC15array5Array4makeGiE(30, 5);
+  return { _0: _M0FP37walkzzz13image_2ecodec4util20build__huffman__tree(lit_lengths, 15), _1: _M0FP37walkzzz13image_2ecodec4util20build__huffman__tree(dist_lengths, 15) };
+}
+function _M0FP37walkzzz13image_2ecodec4util21distance__base__extra(code) {
+  let base_buf = [1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577];
+  let base_len = 30;
+  let extra_buf = [0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13];
+  let extra_len = 30;
+  if (code < 0 || code >= base_len) {
+    return _M0FP37walkzzz13image_2ecodec4util21distance__base__extraN5tupleS1595;
+  } else {
+    if (code < 0 || code >= base_len) {
+      $panic();
+    }
+    const _tmp = base_buf[code];
+    if (code < 0 || code >= extra_len) {
+      $panic();
+    }
+    return { _0: _tmp, _1: extra_buf[code] };
+  }
+}
+function _M0FP37walkzzz13image_2ecodec4util19length__base__extra(code) {
+  let base_buf = [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258];
+  let base_len = 29;
+  let extra_buf = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0];
+  let extra_len = 29;
+  if (code < 0 || code >= base_len) {
+    return _M0FP37walkzzz13image_2ecodec4util19length__base__extraN5tupleS1601;
+  } else {
+    if (code < 0 || code >= base_len) {
+      $panic();
+    }
+    const _tmp = base_buf[code];
+    if (code < 0 || code >= extra_len) {
+      $panic();
+    }
+    return { _0: _tmp, _1: extra_buf[code] };
+  }
+}
+function _M0FP37walkzzz13image_2ecodec4util20inflate__block__data(reader, output, lit_tree, dist_tree) {
+  let done = false;
+  while (true) {
+    if (!done) {
+      const _bind = _M0FP37walkzzz13image_2ecodec4util26bit__reader__read__huffman(reader, lit_tree);
+      let sym;
+      if (_bind.$tag === 1) {
+        const _ok = _bind;
+        sym = _ok._0;
+      } else {
+        return _bind;
+      }
+      if (sym < 256) {
+        _M0MPC15array5Array4pushGyE(output, sym & 255);
+      } else {
+        if (sym === 256) {
+          done = true;
+        } else {
+          const len_code = sym - 257 | 0;
+          const _bind$2 = _M0FP37walkzzz13image_2ecodec4util19length__base__extra(len_code);
+          const _len_base = _bind$2._0;
+          const _len_bits = _bind$2._1;
+          const _bind$3 = _M0FP37walkzzz13image_2ecodec4util23bit__reader__read__bits(reader, _len_bits);
+          let extra;
+          if (_bind$3.$tag === 1) {
+            const _ok = _bind$3;
+            extra = _ok._0;
+          } else {
+            return _bind$3;
+          }
+          const length = _len_base + extra | 0;
+          const _bind$4 = _M0FP37walkzzz13image_2ecodec4util26bit__reader__read__huffman(reader, dist_tree);
+          let dist_sym;
+          if (_bind$4.$tag === 1) {
+            const _ok = _bind$4;
+            dist_sym = _ok._0;
+          } else {
+            return _bind$4;
+          }
+          const _bind$5 = _M0FP37walkzzz13image_2ecodec4util21distance__base__extra(dist_sym);
+          const _dist_base = _bind$5._0;
+          const _dist_bits = _bind$5._1;
+          const _bind$6 = _M0FP37walkzzz13image_2ecodec4util23bit__reader__read__bits(reader, _dist_bits);
+          let dist_extra;
+          if (_bind$6.$tag === 1) {
+            const _ok = _bind$6;
+            dist_extra = _ok._0;
+          } else {
+            return _bind$6;
+          }
+          const distance = _dist_base + dist_extra | 0;
+          const out_len = output.len;
+          let _tmp = 0;
+          while (true) {
+            const i = _tmp;
+            if (i < length) {
+              const _bind$7 = (out_len - distance | 0) + i | 0;
+              if (_bind$7 < 0 || _bind$7 >= output.len) {
+                $panic();
+              }
+              _M0MPC15array5Array4pushGyE(output, output.buf[_bind$7]);
+              _tmp = i + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+        }
+      }
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0DTPC16result6ResultGuRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(undefined);
+}
+function _M0FP37walkzzz13image_2ecodec4util20read__dynamic__trees(reader) {
+  const _bind = _M0FP37walkzzz13image_2ecodec4util23bit__reader__read__bits(reader, 5);
+  let hlit;
+  if (_bind.$tag === 1) {
+    const _ok = _bind;
+    hlit = _ok._0;
+  } else {
+    return _bind;
+  }
+  const _bind$2 = _M0FP37walkzzz13image_2ecodec4util23bit__reader__read__bits(reader, 5);
+  let hdist;
+  if (_bind$2.$tag === 1) {
+    const _ok = _bind$2;
+    hdist = _ok._0;
+  } else {
+    return _bind$2;
+  }
+  const _bind$3 = _M0FP37walkzzz13image_2ecodec4util23bit__reader__read__bits(reader, 4);
+  let hclen;
+  if (_bind$3.$tag === 1) {
+    const _ok = _bind$3;
+    hclen = _ok._0;
+  } else {
+    return _bind$3;
+  }
+  const num_lit = hlit + 257 | 0;
+  const num_dist = hdist + 1 | 0;
+  const num_clen = hclen + 4 | 0;
+  let cl_order_buf = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15];
+  let cl_order_len = 19;
+  const cl_lengths = _M0MPC15array5Array4makeGiE(19, 0);
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < num_clen) {
+      const _bind$4 = _M0FP37walkzzz13image_2ecodec4util23bit__reader__read__bits(reader, 3);
+      let cl;
+      if (_bind$4.$tag === 1) {
+        const _ok = _bind$4;
+        cl = _ok._0;
+      } else {
+        return _bind$4;
+      }
+      if (i < 0 || i >= cl_order_len) {
+        $panic();
+      }
+      const _bind$5 = cl_order_buf[i];
+      if (_bind$5 < 0 || _bind$5 >= cl_lengths.len) {
+        $panic();
+      }
+      cl_lengths.buf[_bind$5] = cl;
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const cl_tree = _M0FP37walkzzz13image_2ecodec4util20build__huffman__tree(cl_lengths, 7);
+  const all_lengths = _M0MPC15array5Array4makeGiE(num_lit + num_dist | 0, 0);
+  let idx = 0;
+  while (true) {
+    if (idx < (num_lit + num_dist | 0)) {
+      const _bind$4 = _M0FP37walkzzz13image_2ecodec4util26bit__reader__read__huffman(reader, cl_tree);
+      let sym;
+      if (_bind$4.$tag === 1) {
+        const _ok = _bind$4;
+        sym = _ok._0;
+      } else {
+        return _bind$4;
+      }
+      if (sym < 16) {
+        const _bind$5 = idx;
+        if (_bind$5 < 0 || _bind$5 >= all_lengths.len) {
+          $panic();
+        }
+        all_lengths.buf[_bind$5] = sym;
+        idx = idx + 1 | 0;
+      } else {
+        if (sym === 16) {
+          const _bind$5 = _M0FP37walkzzz13image_2ecodec4util23bit__reader__read__bits(reader, 2);
+          let repeat;
+          if (_bind$5.$tag === 1) {
+            const _ok = _bind$5;
+            repeat = _ok._0;
+          } else {
+            return _bind$5;
+          }
+          const count = repeat + 3 | 0;
+          let prev;
+          if (idx > 0) {
+            const _bind$6 = idx - 1 | 0;
+            if (_bind$6 < 0 || _bind$6 >= all_lengths.len) {
+              $panic();
+            }
+            prev = all_lengths.buf[_bind$6];
+          } else {
+            prev = 0;
+          }
+          let _tmp$2 = 0;
+          while (true) {
+            const _ = _tmp$2;
+            if (_ < count) {
+              if (idx < all_lengths.len) {
+                const _bind$6 = idx;
+                if (_bind$6 < 0 || _bind$6 >= all_lengths.len) {
+                  $panic();
+                }
+                all_lengths.buf[_bind$6] = prev;
+              }
+              idx = idx + 1 | 0;
+              _tmp$2 = _ + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+        } else {
+          if (sym === 17) {
+            const _bind$5 = _M0FP37walkzzz13image_2ecodec4util23bit__reader__read__bits(reader, 3);
+            let repeat;
+            if (_bind$5.$tag === 1) {
+              const _ok = _bind$5;
+              repeat = _ok._0;
+            } else {
+              return _bind$5;
+            }
+            const count = repeat + 3 | 0;
+            let _tmp$2 = 0;
+            while (true) {
+              const _ = _tmp$2;
+              if (_ < count) {
+                if (idx < all_lengths.len) {
+                  const _bind$6 = idx;
+                  if (_bind$6 < 0 || _bind$6 >= all_lengths.len) {
+                    $panic();
+                  }
+                  all_lengths.buf[_bind$6] = 0;
+                }
+                idx = idx + 1 | 0;
+                _tmp$2 = _ + 1 | 0;
+                continue;
+              } else {
+                break;
+              }
+            }
+          } else {
+            const _bind$5 = _M0FP37walkzzz13image_2ecodec4util23bit__reader__read__bits(reader, 7);
+            let repeat;
+            if (_bind$5.$tag === 1) {
+              const _ok = _bind$5;
+              repeat = _ok._0;
+            } else {
+              return _bind$5;
+            }
+            const count = repeat + 11 | 0;
+            let _tmp$2 = 0;
+            while (true) {
+              const _ = _tmp$2;
+              if (_ < count) {
+                if (idx < all_lengths.len) {
+                  const _bind$6 = idx;
+                  if (_bind$6 < 0 || _bind$6 >= all_lengths.len) {
+                    $panic();
+                  }
+                  all_lengths.buf[_bind$6] = 0;
+                }
+                idx = idx + 1 | 0;
+                _tmp$2 = _ + 1 | 0;
+                continue;
+              } else {
+                break;
+              }
+            }
+          }
+        }
+      }
+      continue;
+    } else {
+      break;
+    }
+  }
+  const lit_lengths = _M0MPC15array5Array4makeGiE(num_lit, 0);
+  let _tmp$2 = 0;
+  while (true) {
+    const i = _tmp$2;
+    if (i < num_lit) {
+      if (i < 0 || i >= all_lengths.len) {
+        $panic();
+      }
+      const _bind$4 = all_lengths.buf[i];
+      if (i < 0 || i >= lit_lengths.len) {
+        $panic();
+      }
+      lit_lengths.buf[i] = _bind$4;
+      _tmp$2 = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const dist_lengths = _M0MPC15array5Array4makeGiE(num_dist, 0);
+  let _tmp$3 = 0;
+  while (true) {
+    const i = _tmp$3;
+    if (i < num_dist) {
+      const _bind$4 = num_lit + i | 0;
+      if (_bind$4 < 0 || _bind$4 >= all_lengths.len) {
+        $panic();
+      }
+      const _bind$5 = all_lengths.buf[_bind$4];
+      if (i < 0 || i >= dist_lengths.len) {
+        $panic();
+      }
+      dist_lengths.buf[i] = _bind$5;
+      _tmp$3 = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0DTPC16result6ResultGURP37walkzzz13image_2ecodec4util11HuffmanTreeRP37walkzzz13image_2ecodec4util11HuffmanTreeERP37walkzzz12image_2ecore5types9LoadErrorE2Ok({ _0: _M0FP37walkzzz13image_2ecodec4util20build__huffman__tree(lit_lengths, 15), _1: _M0FP37walkzzz13image_2ecodec4util20build__huffman__tree(dist_lengths, 15) });
+}
+function _M0FP37walkzzz13image_2ecodec4util13zlib__inflate(data) {
+  if (data.length < 2) {
+    return new _M0DTPC16result6ResultGzRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("zlib 数据过短"));
+  }
+  const reader = _M0FP37walkzzz13image_2ecodec4util16bit__reader__new(data);
+  reader.pos = 2;
+  const output = new _M0TPB5ArrayGyE(new Uint8Array([]), 0);
+  let done = false;
+  while (true) {
+    if (!done) {
+      const _bind = _M0FP37walkzzz13image_2ecodec4util23bit__reader__read__bits(reader, 1);
+      let bfinal;
+      if (_bind.$tag === 1) {
+        const _ok = _bind;
+        bfinal = _ok._0;
+      } else {
+        return _bind;
+      }
+      const _bind$2 = _M0FP37walkzzz13image_2ecodec4util23bit__reader__read__bits(reader, 2);
+      let btype;
+      if (_bind$2.$tag === 1) {
+        const _ok = _bind$2;
+        btype = _ok._0;
+      } else {
+        return _bind$2;
+      }
+      switch (btype) {
+        case 0: {
+          reader.bit_buf = 0;
+          reader.bit_count = 0;
+          if ((reader.pos + 4 | 0) > reader.data.length) {
+            return new _M0DTPC16result6ResultGzRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("DEFLATE stored block 数据过短"));
+          }
+          const _tmp = reader.data;
+          const _tmp$2 = reader.pos;
+          const _tmp$3 = _tmp$2 >>> 0 < _tmp.length ? _tmp[_tmp$2] : $oob();
+          const _tmp$4 = reader.data;
+          const _tmp$5 = reader.pos + 1 | 0;
+          const block_len = _tmp$3 | (_tmp$5 >>> 0 < _tmp$4.length ? _tmp$4[_tmp$5] : $oob()) << 8;
+          reader.pos = reader.pos + 4 | 0;
+          if ((reader.pos + block_len | 0) > reader.data.length) {
+            return new _M0DTPC16result6ResultGzRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("DEFLATE stored block 数据越界"));
+          }
+          let _tmp$6 = 0;
+          while (true) {
+            const i = _tmp$6;
+            if (i < block_len) {
+              const _tmp$7 = reader.data;
+              const _tmp$8 = reader.pos + i | 0;
+              _M0MPC15array5Array4pushGyE(output, _tmp$8 >>> 0 < _tmp$7.length ? _tmp$7[_tmp$8] : $oob());
+              _tmp$6 = i + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+          reader.pos = reader.pos + block_len | 0;
+          break;
+        }
+        case 1: {
+          const _bind$3 = _M0FP37walkzzz13image_2ecodec4util19build__fixed__trees();
+          const _lit_tree = _bind$3._0;
+          const _dist_tree = _bind$3._1;
+          const _bind$4 = _M0FP37walkzzz13image_2ecodec4util20inflate__block__data(reader, output, _lit_tree, _dist_tree);
+          if (_bind$4.$tag === 1) {
+            const _ok = _bind$4;
+            _ok._0;
+          } else {
+            return _bind$4;
+          }
+          break;
+        }
+        case 2: {
+          const _bind$5 = _M0FP37walkzzz13image_2ecodec4util20read__dynamic__trees(reader);
+          let _bind$6;
+          if (_bind$5.$tag === 1) {
+            const _ok = _bind$5;
+            _bind$6 = _ok._0;
+          } else {
+            return _bind$5;
+          }
+          const _lit_tree$2 = _bind$6._0;
+          const _dist_tree$2 = _bind$6._1;
+          const _bind$7 = _M0FP37walkzzz13image_2ecodec4util20inflate__block__data(reader, output, _lit_tree$2, _dist_tree$2);
+          if (_bind$7.$tag === 1) {
+            const _ok = _bind$7;
+            _ok._0;
+          } else {
+            return _bind$7;
+          }
+          break;
+        }
+        default: {
+          return new _M0DTPC16result6ResultGzRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("DEFLATE 无效 block type"));
+        }
+      }
+      if (bfinal !== 0) {
+        done = true;
+      }
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0DTPC16result6ResultGzRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(_M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(output.buf, 0, output.len)));
+}
+function _M0FP37walkzzz13image_2ecodec4util20resize__pure_2einner(img, out_w, out_h, filter, edge) {
+  if (out_w <= 0 || out_h <= 0) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("resize 输出尺寸必须为正数"));
+  }
+  const ch = img.channels;
+  const w = img.width;
+  const h = img.height;
+  const scale_x = Math.fround(Math.fround(w) / Math.fround(out_w));
+  const scale_y = Math.fround(Math.fround(h) / Math.fround(out_h));
+  let use_nearest;
+  if (filter === 6) {
+    use_nearest = true;
+  } else {
+    use_nearest = false;
+  }
+  const w_minus_1 = w - 1 | 0;
+  const h_minus_1 = h - 1 | 0;
+  const out = _M0MPC15array5Array4makeGyE(Math.imul(Math.imul(out_w, out_h) | 0, ch) | 0, 0);
+  if (use_nearest) {
+    const sx_xi = _M0MPC15array5Array4makeGiE(out_w, 0);
+    let _tmp = 0;
+    while (true) {
+      const dx = _tmp;
+      if (dx < out_w) {
+        const sx = Math.fround(Math.fround(Math.fround(Math.fround(dx) + Math.fround(0.5)) * scale_x) - Math.fround(0.5));
+        const _bind = _M0MPC13int3Int5clamp(_M0MPC15float5Float7to__int(Math.fround(sx + Math.fround(0.5))), 0, w_minus_1);
+        if (dx < 0 || dx >= sx_xi.len) {
+          $panic();
+        }
+        sx_xi.buf[dx] = _bind;
+        _tmp = dx + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    const sy_yi = _M0MPC15array5Array4makeGiE(out_h, 0);
+    let _tmp$2 = 0;
+    while (true) {
+      const dy = _tmp$2;
+      if (dy < out_h) {
+        const sy = Math.fround(Math.fround(Math.fround(Math.fround(dy) + Math.fround(0.5)) * scale_y) - Math.fround(0.5));
+        const _bind = _M0MPC13int3Int5clamp(_M0MPC15float5Float7to__int(Math.fround(sy + Math.fround(0.5))), 0, h_minus_1);
+        if (dy < 0 || dy >= sy_yi.len) {
+          $panic();
+        }
+        sy_yi.buf[dy] = _bind;
+        _tmp$2 = dy + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    let _tmp$3 = 0;
+    while (true) {
+      const dy = _tmp$3;
+      if (dy < out_h) {
+        if (dy < 0 || dy >= sy_yi.len) {
+          $panic();
+        }
+        const yi = sy_yi.buf[dy];
+        let _tmp$4 = 0;
+        while (true) {
+          const dx = _tmp$4;
+          if (dx < out_w) {
+            if (dx < 0 || dx >= sx_xi.len) {
+              $panic();
+            }
+            const xi = sx_xi.buf[dx];
+            const src_idx = Math.imul((Math.imul(yi, w) | 0) + xi | 0, ch) | 0;
+            const dst_idx = Math.imul((Math.imul(dy, out_w) | 0) + dx | 0, ch) | 0;
+            let _tmp$5 = 0;
+            while (true) {
+              const ci = _tmp$5;
+              if (ci < ch) {
+                const _bind = dst_idx + ci | 0;
+                const _tmp$6 = img.data;
+                const _tmp$7 = src_idx + ci | 0;
+                const _bind$2 = _tmp$7 >>> 0 < _tmp$6.length ? _tmp$6[_tmp$7] : $oob();
+                if (_bind < 0 || _bind >= out.len) {
+                  $panic();
+                }
+                out.buf[_bind] = _bind$2;
+                _tmp$5 = ci + 1 | 0;
+                continue;
+              } else {
+                break;
+              }
+            }
+            _tmp$4 = dx + 1 | 0;
+            continue;
+          } else {
+            break;
+          }
+        }
+        _tmp$3 = dy + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+  } else {
+    const sx_x0c = _M0MPC15array5Array4makeGiE(out_w, 0);
+    const sx_x1 = _M0MPC15array5Array4makeGiE(out_w, 0);
+    const sx_fx = _M0MPC15array5Array4makeGfE(out_w, Math.fround(0));
+    let _tmp = 0;
+    while (true) {
+      const dx = _tmp;
+      if (dx < out_w) {
+        const sx = Math.fround(Math.fround(Math.fround(Math.fround(dx) + Math.fround(0.5)) * scale_x) - Math.fround(0.5));
+        const x0 = _M0MPC15float5Float7to__int(sx);
+        const _bind = _M0MPC13int3Int5clamp(x0, 0, w_minus_1);
+        if (dx < 0 || dx >= sx_x0c.len) {
+          $panic();
+        }
+        sx_x0c.buf[dx] = _bind;
+        const _bind$2 = _M0MPC13int3Int5clamp(x0 + 1 | 0, 0, w_minus_1);
+        if (dx < 0 || dx >= sx_x1.len) {
+          $panic();
+        }
+        sx_x1.buf[dx] = _bind$2;
+        const _bind$3 = Math.fround(sx - Math.fround(x0));
+        if (dx < 0 || dx >= sx_fx.len) {
+          $panic();
+        }
+        sx_fx.buf[dx] = _bind$3;
+        _tmp = dx + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    const sy_y0c = _M0MPC15array5Array4makeGiE(out_h, 0);
+    const sy_y1 = _M0MPC15array5Array4makeGiE(out_h, 0);
+    const sy_fy = _M0MPC15array5Array4makeGfE(out_h, Math.fround(0));
+    let _tmp$2 = 0;
+    while (true) {
+      const dy = _tmp$2;
+      if (dy < out_h) {
+        const sy = Math.fround(Math.fround(Math.fround(Math.fround(dy) + Math.fround(0.5)) * scale_y) - Math.fround(0.5));
+        const y0 = _M0MPC15float5Float7to__int(sy);
+        const _bind = _M0MPC13int3Int5clamp(y0, 0, h_minus_1);
+        if (dy < 0 || dy >= sy_y0c.len) {
+          $panic();
+        }
+        sy_y0c.buf[dy] = _bind;
+        const _bind$2 = _M0MPC13int3Int5clamp(y0 + 1 | 0, 0, h_minus_1);
+        if (dy < 0 || dy >= sy_y1.len) {
+          $panic();
+        }
+        sy_y1.buf[dy] = _bind$2;
+        const _bind$3 = Math.fround(sy - Math.fround(y0));
+        if (dy < 0 || dy >= sy_fy.len) {
+          $panic();
+        }
+        sy_fy.buf[dy] = _bind$3;
+        _tmp$2 = dy + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    let _tmp$3 = 0;
+    while (true) {
+      const dy = _tmp$3;
+      if (dy < out_h) {
+        if (dy < 0 || dy >= sy_y0c.len) {
+          $panic();
+        }
+        const y0c = sy_y0c.buf[dy];
+        if (dy < 0 || dy >= sy_y1.len) {
+          $panic();
+        }
+        const y1 = sy_y1.buf[dy];
+        if (dy < 0 || dy >= sy_fy.len) {
+          $panic();
+        }
+        const fy = sy_fy.buf[dy];
+        const one_minus_fy = Math.fround(Math.fround(1) - fy);
+        let _tmp$4 = 0;
+        while (true) {
+          const dx = _tmp$4;
+          if (dx < out_w) {
+            if (dx < 0 || dx >= sx_x0c.len) {
+              $panic();
+            }
+            const x0c = sx_x0c.buf[dx];
+            if (dx < 0 || dx >= sx_x1.len) {
+              $panic();
+            }
+            const x1 = sx_x1.buf[dx];
+            if (dx < 0 || dx >= sx_fx.len) {
+              $panic();
+            }
+            const fx = sx_fx.buf[dx];
+            const one_minus_fx = Math.fround(Math.fround(1) - fx);
+            const dst_idx = Math.imul((Math.imul(dy, out_w) | 0) + dx | 0, ch) | 0;
+            let _tmp$5 = 0;
+            while (true) {
+              const ci = _tmp$5;
+              if (ci < ch) {
+                const _tmp$6 = img.data;
+                const _tmp$7 = (Math.imul((Math.imul(y0c, w) | 0) + x0c | 0, ch) | 0) + ci | 0;
+                const p00 = _tmp$7 >>> 0 < _tmp$6.length ? _tmp$6[_tmp$7] : $oob();
+                const _tmp$8 = img.data;
+                const _tmp$9 = (Math.imul((Math.imul(y0c, w) | 0) + x1 | 0, ch) | 0) + ci | 0;
+                const p10 = _tmp$9 >>> 0 < _tmp$8.length ? _tmp$8[_tmp$9] : $oob();
+                const _tmp$10 = img.data;
+                const _tmp$11 = (Math.imul((Math.imul(y1, w) | 0) + x0c | 0, ch) | 0) + ci | 0;
+                const p01 = _tmp$11 >>> 0 < _tmp$10.length ? _tmp$10[_tmp$11] : $oob();
+                const _tmp$12 = img.data;
+                const _tmp$13 = (Math.imul((Math.imul(y1, w) | 0) + x1 | 0, ch) | 0) + ci | 0;
+                const p11 = _tmp$13 >>> 0 < _tmp$12.length ? _tmp$12[_tmp$13] : $oob();
+                const top = Math.fround(Math.fround(Math.fround(p00) * one_minus_fx) + Math.fround(Math.fround(p10) * fx));
+                const bot = Math.fround(Math.fround(Math.fround(p01) * one_minus_fx) + Math.fround(Math.fround(p11) * fx));
+                const val = _M0MPC15float5Float7to__int(Math.fround(Math.fround(Math.fround(top * one_minus_fy) + Math.fround(bot * fy)) + Math.fround(0.5)));
+                const _bind = dst_idx + ci | 0;
+                const _bind$2 = _M0MPC13int3Int5clamp(val, 0, 255) & 255;
+                if (_bind < 0 || _bind >= out.len) {
+                  $panic();
+                }
+                out.buf[_bind] = _bind$2;
+                _tmp$5 = ci + 1 | 0;
+                continue;
+              } else {
+                break;
+              }
+            }
+            _tmp$4 = dx + 1 | 0;
+            continue;
+          } else {
+            break;
+          }
+        }
+        _tmp$3 = dy + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+  }
+  return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(new _M0TP37walkzzz12image_2ecore5types5Image(out_w, out_h, ch, _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(out.buf, 0, out.len))));
+}
+function _M0FP37walkzzz13image_2ecodec4util12resize__pure(img, out_w, out_h, filter$46$opt, edge$46$opt) {
+  let filter;
+  if (filter$46$opt === undefined) {
+    filter = 0;
+  } else {
+    const _Some = filter$46$opt;
+    filter = _Some;
+  }
+  let edge;
+  if (edge$46$opt === undefined) {
+    edge = 0;
+  } else {
+    const _Some = edge$46$opt;
+    edge = _Some;
+  }
+  return _M0FP37walkzzz13image_2ecodec4util20resize__pure_2einner(img, out_w, out_h, filter, edge);
+}
+function _M0MP37walkzzz13image_2ecodec5codec9BitReader10read__bits(self, n) {
+  let result = 0;
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < n) {
+      if (self.bit_count === 0) {
+        if (self.pos >= self.data.length) {
+          self.bit_buf = 0;
+          self.bit_count = 8;
+        } else {
+          const _tmp$2 = self.data;
+          const _tmp$3 = self.pos;
+          self.bit_buf = _tmp$3 >>> 0 < _tmp$2.length ? _tmp$2[_tmp$3] : $oob();
+          self.pos = self.pos + 1 | 0;
+          self.bit_count = 8;
+        }
+      }
+      const bit = self.bit_buf & 1;
+      self.bit_buf = self.bit_buf >> 1;
+      self.bit_count = self.bit_count - 1 | 0;
+      result = result | bit << i;
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return result;
+}
+function _M0MP37walkzzz13image_2ecodec5codec9BitReader9read__bit(self) {
+  return _M0MP37walkzzz13image_2ecodec5codec9BitReader10read__bits(self, 1);
+}
+function _M0FP37walkzzz13image_2ecodec5codec23vp8l__read__cache__info(br) {
+  let _tmp;
+  if (_M0MP37walkzzz13image_2ecodec5codec9BitReader9read__bit(br) === 1) {
+    const bits = _M0MP37walkzzz13image_2ecodec5codec9BitReader10read__bits(br, 4);
+    if (bits < 1 || bits > 11) {
+      return new _M0DTPC16result6ResultGUiiERP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed(`VP8L：色彩缓存位宽非法（${_M0MPC13int3Int18to__string_2einner(bits, 10)}）`));
+    }
+    _tmp = { _0: bits, _1: 1 << bits };
+  } else {
+    _tmp = _M0FP37walkzzz13image_2ecodec5codec23vp8l__read__cache__infoN5tupleS1790;
+  }
+  return new _M0DTPC16result6ResultGUiiERP37walkzzz12image_2ecore5types9LoadErrorE2Ok(_tmp);
+}
+function _M0MP37walkzzz13image_2ecodec5codec11HuffmanTree9add__code(self, code, code_len, symbol) {
+  let node = 0;
+  if (self.codes.len === 0) {
+    _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(self.codes, new _M0TP37walkzzz13image_2ecodec5codec11HuffmanCode(-1, -1, -1));
+  }
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < code_len) {
+      const bit = code >> ((code_len - 1 | 0) - i | 0) & 1;
+      let child;
+      if (bit === 0) {
+        const _bind = self.codes;
+        const _bind$2 = node;
+        if (_bind$2 < 0 || _bind$2 >= _bind.len) {
+          $panic();
+        }
+        child = _bind.buf[_bind$2].left;
+      } else {
+        const _bind = self.codes;
+        const _bind$2 = node;
+        if (_bind$2 < 0 || _bind$2 >= _bind.len) {
+          $panic();
+        }
+        child = _bind.buf[_bind$2].right;
+      }
+      if (child === -1) {
+        const new_idx = self.codes.len;
+        _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(self.codes, new _M0TP37walkzzz13image_2ecodec5codec11HuffmanCode(-1, -1, -1));
+        if (bit === 0) {
+          const _bind = self.codes;
+          const _bind$2 = node;
+          if (_bind$2 < 0 || _bind$2 >= _bind.len) {
+            $panic();
+          }
+          _bind.buf[_bind$2].left = new_idx;
+        } else {
+          const _bind = self.codes;
+          const _bind$2 = node;
+          if (_bind$2 < 0 || _bind$2 >= _bind.len) {
+            $panic();
+          }
+          _bind.buf[_bind$2].right = new_idx;
+        }
+        node = new_idx;
+      } else {
+        node = child;
+      }
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const _bind = self.codes;
+  const _bind$2 = node;
+  if (_bind$2 < 0 || _bind$2 >= _bind.len) {
+    $panic();
+  }
+  _bind.buf[_bind$2].value = symbol;
+}
+function _M0MP37walkzzz13image_2ecodec5codec11HuffmanTree3new() {
+  return new _M0TP37walkzzz13image_2ecodec5codec11HuffmanTree(new _M0TPB5ArrayGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE([], 0));
+}
+function _M0FP37walkzzz13image_2ecodec5codec36vp8l__build__canonical__tree_2einner(lens, alphabet_size, zero_leaf) {
+  const tree = _M0MP37walkzzz13image_2ecodec5codec11HuffmanTree3new();
+  let max_len = 0;
+  let nonzero = 0;
+  let only_symbol = 0;
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < alphabet_size) {
+      if (i < 0 || i >= lens.len) {
+        $panic();
+      }
+      if (lens.buf[i] > max_len) {
+        if (i < 0 || i >= lens.len) {
+          $panic();
+        }
+        max_len = lens.buf[i];
+      }
+      if (i < 0 || i >= lens.len) {
+        $panic();
+      }
+      if (lens.buf[i] > 0) {
+        nonzero = nonzero + 1 | 0;
+        only_symbol = i;
+      }
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (max_len === 0 || nonzero === 1 && zero_leaf) {
+    _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(tree.codes, new _M0TP37walkzzz13image_2ecodec5codec11HuffmanCode(only_symbol, -1, -1));
+    return tree;
+  }
+  const bl_count = _M0MPC15array5Array4makeGiE(max_len + 1 | 0, 0);
+  let _tmp$2 = 0;
+  while (true) {
+    const i = _tmp$2;
+    if (i < alphabet_size) {
+      if (i < 0 || i >= lens.len) {
+        $panic();
+      }
+      const cl = lens.buf[i];
+      if (cl > 0) {
+        if (cl < 0 || cl >= bl_count.len) {
+          $panic();
+        }
+        const _bind = bl_count.buf[cl] + 1 | 0;
+        if (cl < 0 || cl >= bl_count.len) {
+          $panic();
+        }
+        bl_count.buf[cl] = _bind;
+      }
+      _tmp$2 = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const next_code = _M0MPC15array5Array4makeGiE(max_len + 1 | 0, 0);
+  let code = 0;
+  const _bind = max_len;
+  let _tmp$3 = 1;
+  let _tmp$4 = 1 <= _bind;
+  while (true) {
+    const bits = _tmp$3;
+    const _more = _tmp$4;
+    if (_more) {
+      const _tmp$5 = code;
+      const _bind$2 = bits - 1 | 0;
+      if (_bind$2 < 0 || _bind$2 >= bl_count.len) {
+        $panic();
+      }
+      code = _tmp$5 + bl_count.buf[_bind$2] << 1;
+      const _bind$3 = code;
+      if (bits < 0 || bits >= next_code.len) {
+        $panic();
+      }
+      next_code.buf[bits] = _bind$3;
+      _tmp$3 = bits + 1 | 0;
+      _tmp$4 = bits < _bind;
+      continue;
+    } else {
+      break;
+    }
+  }
+  let _tmp$5 = 0;
+  while (true) {
+    const n = _tmp$5;
+    if (n < alphabet_size) {
+      if (n < 0 || n >= lens.len) {
+        $panic();
+      }
+      const cl = lens.buf[n];
+      if (cl > 0) {
+        if (cl < 0 || cl >= next_code.len) {
+          $panic();
+        }
+        _M0MP37walkzzz13image_2ecodec5codec11HuffmanTree9add__code(tree, next_code.buf[cl], cl, n);
+        if (cl < 0 || cl >= next_code.len) {
+          $panic();
+        }
+        const _bind$2 = next_code.buf[cl] + 1 | 0;
+        if (cl < 0 || cl >= next_code.len) {
+          $panic();
+        }
+        next_code.buf[cl] = _bind$2;
+      }
+      _tmp$5 = n + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return tree;
+}
+function _M0MP37walkzzz13image_2ecodec5codec11HuffmanTree6decode(self, br) {
+  let node = 0;
+  if (self.codes.len === 0) {
+    return 0;
+  }
+  const _bind = self.codes;
+  if (0 >= _bind.len) {
+    $panic();
+  }
+  if (_bind.buf[0].value !== -1) {
+    const _bind$2 = self.codes;
+    if (0 >= _bind$2.len) {
+      $panic();
+    }
+    return _bind$2.buf[0].value;
+  }
+  while (true) {
+    const bit = _M0MP37walkzzz13image_2ecodec5codec9BitReader9read__bit(br);
+    let child;
+    if (bit === 0) {
+      const _bind$2 = self.codes;
+      const _bind$3 = node;
+      if (_bind$3 < 0 || _bind$3 >= _bind$2.len) {
+        $panic();
+      }
+      child = _bind$2.buf[_bind$3].left;
+    } else {
+      const _bind$2 = self.codes;
+      const _bind$3 = node;
+      if (_bind$3 < 0 || _bind$3 >= _bind$2.len) {
+        $panic();
+      }
+      child = _bind$2.buf[_bind$3].right;
+    }
+    if (child === -1) {
+      const _bind$2 = self.codes;
+      const _bind$3 = node;
+      if (_bind$3 < 0 || _bind$3 >= _bind$2.len) {
+        $panic();
+      }
+      return _bind$2.buf[_bind$3].value;
+    }
+    node = child;
+    const _bind$2 = self.codes;
+    const _bind$3 = node;
+    if (_bind$3 < 0 || _bind$3 >= _bind$2.len) {
+      $panic();
+    }
+    if (_bind$2.buf[_bind$3].value !== -1) {
+      const _bind$4 = self.codes;
+      const _bind$5 = node;
+      if (_bind$5 < 0 || _bind$5 >= _bind$4.len) {
+        $panic();
+      }
+      return _bind$4.buf[_bind$5].value;
+    }
+    continue;
+  }
+}
+function _M0FP37walkzzz13image_2ecodec5codec24vp8l__read__prefix__code(br, alphabet_size) {
+  const tree = _M0MP37walkzzz13image_2ecodec5codec11HuffmanTree3new();
+  const is_simple = _M0MP37walkzzz13image_2ecodec5codec9BitReader9read__bit(br);
+  if (is_simple === 1) {
+    const num_symbols = _M0MP37walkzzz13image_2ecodec5codec9BitReader9read__bit(br) + 1 | 0;
+    const is_first_8bits = _M0MP37walkzzz13image_2ecodec5codec9BitReader9read__bit(br);
+    const sym0 = is_first_8bits === 1 ? _M0MP37walkzzz13image_2ecodec5codec9BitReader10read__bits(br, 8) : _M0MP37walkzzz13image_2ecodec5codec9BitReader10read__bits(br, 1);
+    if (num_symbols === 2) {
+      const sym1 = _M0MP37walkzzz13image_2ecodec5codec9BitReader10read__bits(br, 8);
+      const lo = sym0 < sym1 ? sym0 : sym1;
+      const hi = sym0 < sym1 ? sym1 : sym0;
+      _M0MP37walkzzz13image_2ecodec5codec11HuffmanTree9add__code(tree, 0, 1, lo);
+      _M0MP37walkzzz13image_2ecodec5codec11HuffmanTree9add__code(tree, 1, 1, hi);
+    } else {
+      _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(tree.codes, new _M0TP37walkzzz13image_2ecodec5codec11HuffmanCode(sym0, -1, -1));
+    }
+    return new _M0DTPC16result6ResultGRP37walkzzz13image_2ecodec5codec11HuffmanTreeRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(tree);
+  }
+  const num_code_lengths = _M0MP37walkzzz13image_2ecodec5codec9BitReader10read__bits(br, 4) + 4 | 0;
+  const cl_lens = _M0MPC15array5Array4makeGiE(19, 0);
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < num_code_lengths) {
+      if (i < 0 || i >= _M0FP37walkzzz13image_2ecodec5codec25vp8l__code__length__order.len) {
+        $panic();
+      }
+      const _bind = _M0FP37walkzzz13image_2ecodec5codec25vp8l__code__length__order.buf[i];
+      const _bind$2 = _M0MP37walkzzz13image_2ecodec5codec9BitReader10read__bits(br, 3);
+      if (_bind < 0 || _bind >= cl_lens.len) {
+        $panic();
+      }
+      cl_lens.buf[_bind] = _bind$2;
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const cl_tree = _M0FP37walkzzz13image_2ecodec5codec36vp8l__build__canonical__tree_2einner(cl_lens, 19, true);
+  let max_symbol;
+  if (_M0MP37walkzzz13image_2ecodec5codec9BitReader9read__bit(br) === 1) {
+    const length_nbits = 2 + (Math.imul(2, _M0MP37walkzzz13image_2ecodec5codec9BitReader10read__bits(br, 3)) | 0) | 0;
+    max_symbol = 2 + _M0MP37walkzzz13image_2ecodec5codec9BitReader10read__bits(br, length_nbits) | 0;
+  } else {
+    max_symbol = alphabet_size;
+  }
+  const lens = _M0MPC15array5Array4makeGiE(alphabet_size, 0);
+  let idx = 0;
+  let codes_left = max_symbol;
+  let prev_len = 8;
+  while (true) {
+    if (idx < alphabet_size && codes_left > 0) {
+      codes_left = codes_left - 1 | 0;
+      const sym = _M0MP37walkzzz13image_2ecodec5codec11HuffmanTree6decode(cl_tree, br);
+      if (sym < 16) {
+        const _bind = idx;
+        if (_bind < 0 || _bind >= lens.len) {
+          $panic();
+        }
+        lens.buf[_bind] = sym;
+        idx = idx + 1 | 0;
+        if (sym !== 0) {
+          prev_len = sym;
+        }
+      } else {
+        if (sym === 16) {
+          const repeat = 3 + _M0MP37walkzzz13image_2ecodec5codec9BitReader10read__bits(br, 2) | 0;
+          let _tmp$2 = 0;
+          while (true) {
+            const _ = _tmp$2;
+            if (_ < repeat) {
+              if (idx < alphabet_size) {
+                const _bind = idx;
+                const _bind$2 = prev_len;
+                if (_bind < 0 || _bind >= lens.len) {
+                  $panic();
+                }
+                lens.buf[_bind] = _bind$2;
+                idx = idx + 1 | 0;
+              }
+              _tmp$2 = _ + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+        } else {
+          if (sym === 17) {
+            const repeat = 3 + _M0MP37walkzzz13image_2ecodec5codec9BitReader10read__bits(br, 3) | 0;
+            let _tmp$2 = 0;
+            while (true) {
+              const _ = _tmp$2;
+              if (_ < repeat) {
+                if (idx < alphabet_size) {
+                  const _bind = idx;
+                  if (_bind < 0 || _bind >= lens.len) {
+                    $panic();
+                  }
+                  lens.buf[_bind] = 0;
+                  idx = idx + 1 | 0;
+                }
+                _tmp$2 = _ + 1 | 0;
+                continue;
+              } else {
+                break;
+              }
+            }
+          } else {
+            if (sym === 18) {
+              const repeat = 11 + _M0MP37walkzzz13image_2ecodec5codec9BitReader10read__bits(br, 7) | 0;
+              let _tmp$2 = 0;
+              while (true) {
+                const _ = _tmp$2;
+                if (_ < repeat) {
+                  if (idx < alphabet_size) {
+                    const _bind = idx;
+                    if (_bind < 0 || _bind >= lens.len) {
+                      $panic();
+                    }
+                    lens.buf[_bind] = 0;
+                    idx = idx + 1 | 0;
+                  }
+                  _tmp$2 = _ + 1 | 0;
+                  continue;
+                } else {
+                  break;
+                }
+              }
+            } else {
+              return new _M0DTPC16result6ResultGRP37walkzzz13image_2ecodec5codec11HuffmanTreeRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(_M0FP37walkzzz13image_2ecodec5codec36vp8l__build__canonical__tree_2einner(_M0MPC15array5Array4makeGiE(alphabet_size, 0), alphabet_size, true));
+            }
+          }
+        }
+      }
+      continue;
+    } else {
+      break;
+    }
+  }
+  let kraft_units = 0;
+  let max_len = 0;
+  let _tmp$2 = 0;
+  while (true) {
+    const i = _tmp$2;
+    if (i < alphabet_size) {
+      if (i < 0 || i >= lens.len) {
+        $panic();
+      }
+      if (lens.buf[i] > max_len) {
+        if (i < 0 || i >= lens.len) {
+          $panic();
+        }
+        max_len = lens.buf[i];
+      }
+      _tmp$2 = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  let _tmp$3 = 0;
+  while (true) {
+    const i = _tmp$3;
+    if (i < alphabet_size) {
+      if (i < 0 || i >= lens.len) {
+        $panic();
+      }
+      if (lens.buf[i] > 0) {
+        const _tmp$4 = kraft_units;
+        const _tmp$5 = max_len;
+        if (i < 0 || i >= lens.len) {
+          $panic();
+        }
+        kraft_units = _tmp$4 + (1 << (_tmp$5 - lens.buf[i] | 0)) | 0;
+      }
+      _tmp$3 = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  let nonzero = 0;
+  let _tmp$4 = 0;
+  while (true) {
+    const i = _tmp$4;
+    if (i < alphabet_size) {
+      if (i < 0 || i >= lens.len) {
+        $panic();
+      }
+      if (lens.buf[i] > 0) {
+        nonzero = nonzero + 1 | 0;
+      }
+      _tmp$4 = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (nonzero > 1 && kraft_units !== 1 << max_len) {
+    const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+    const _p = "VP8L：前缀码树不完整（alphabet=";
+    _string_builder.val = `${_string_builder.val}${_p}`;
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder, alphabet_size);
+    const _p$2 = " 码字数=";
+    _string_builder.val = `${_string_builder.val}${_p$2}`;
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder, nonzero);
+    const _p$3 = " Kraft=";
+    _string_builder.val = `${_string_builder.val}${_p$3}`;
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder, kraft_units);
+    const _p$4 = "/";
+    _string_builder.val = `${_string_builder.val}${_p$4}`;
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder, 1 << max_len);
+    const _p$5 = "）";
+    _string_builder.val = `${_string_builder.val}${_p$5}`;
+    return new _M0DTPC16result6ResultGRP37walkzzz13image_2ecodec5codec11HuffmanTreeRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed(_string_builder.val));
+  }
+  return new _M0DTPC16result6ResultGRP37walkzzz13image_2ecodec5codec11HuffmanTreeRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(_M0FP37walkzzz13image_2ecodec5codec36vp8l__build__canonical__tree_2einner(lens, alphabet_size, true));
+}
+function _M0FP37walkzzz13image_2ecodec5codec17vp8l__read__group(br, cache_size) {
+  const _bind = _M0FP37walkzzz13image_2ecodec5codec24vp8l__read__prefix__code(br, 280 + cache_size | 0);
+  let green;
+  if (_bind.$tag === 1) {
+    const _ok = _bind;
+    green = _ok._0;
+  } else {
+    return _bind;
+  }
+  const _bind$2 = _M0FP37walkzzz13image_2ecodec5codec24vp8l__read__prefix__code(br, 256);
+  let red;
+  if (_bind$2.$tag === 1) {
+    const _ok = _bind$2;
+    red = _ok._0;
+  } else {
+    return _bind$2;
+  }
+  const _bind$3 = _M0FP37walkzzz13image_2ecodec5codec24vp8l__read__prefix__code(br, 256);
+  let blue;
+  if (_bind$3.$tag === 1) {
+    const _ok = _bind$3;
+    blue = _ok._0;
+  } else {
+    return _bind$3;
+  }
+  const _bind$4 = _M0FP37walkzzz13image_2ecodec5codec24vp8l__read__prefix__code(br, 256);
+  let alpha;
+  if (_bind$4.$tag === 1) {
+    const _ok = _bind$4;
+    alpha = _ok._0;
+  } else {
+    return _bind$4;
+  }
+  const _bind$5 = _M0FP37walkzzz13image_2ecodec5codec24vp8l__read__prefix__code(br, 40);
+  let dist;
+  if (_bind$5.$tag === 1) {
+    const _ok = _bind$5;
+    dist = _ok._0;
+  } else {
+    return _bind$5;
+  }
+  return new _M0DTPC16result6ResultGRP37walkzzz13image_2ecodec5codec9Vp8lGroupRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(new _M0TP37walkzzz13image_2ecodec5codec9Vp8lGroup(green, red, blue, alpha, dist));
+}
+function _M0FP37walkzzz13image_2ecodec5codec17vp8l__cache__hash(argb, bits) {
+  const prod = Math.imul(argb, 506832829) | 0;
+  return prod >> (32 - bits | 0) & ((1 << bits) - 1 | 0);
+}
+function _M0FP37walkzzz13image_2ecodec5codec19vp8l__map__distance(code, width) {
+  if (code > 120) {
+    return code - 120 | 0;
+  }
+  const idx = code - 1 | 0;
+  if (idx < 0 || idx >= 120) {
+    return 1;
+  }
+  if (idx < 0 || idx >= _M0FP37walkzzz13image_2ecodec5codec18vp8l__distance__dx.len) {
+    $panic();
+  }
+  const _tmp = _M0FP37walkzzz13image_2ecodec5codec18vp8l__distance__dx.buf[idx];
+  if (idx < 0 || idx >= _M0FP37walkzzz13image_2ecodec5codec18vp8l__distance__dy.len) {
+    $panic();
+  }
+  const d = _tmp + (Math.imul(_M0FP37walkzzz13image_2ecodec5codec18vp8l__distance__dy.buf[idx], width) | 0) | 0;
+  return d < 1 ? 1 : d;
+}
+function _M0FP37walkzzz13image_2ecodec5codec19vp8l__prefix__value(br, prefix) {
+  if (prefix < 4) {
+    return prefix + 1 | 0;
+  }
+  const extra_bits = prefix - 2 >> 1;
+  const offset = 2 + (prefix & 1) << extra_bits;
+  return (offset + _M0MP37walkzzz13image_2ecodec5codec9BitReader10read__bits(br, extra_bits) | 0) + 1 | 0;
+}
+function _M0FP37walkzzz13image_2ecodec5codec20vp8l__decode__stream(br, width, height, allow_meta) {
+  const _bind = _M0FP37walkzzz13image_2ecodec5codec23vp8l__read__cache__info(br);
+  let _bind$2;
+  if (_bind.$tag === 1) {
+    const _ok = _bind;
+    _bind$2 = _ok._0;
+  } else {
+    return _bind;
+  }
+  const _cache_bits = _bind$2._0;
+  const _cache_size = _bind$2._1;
+  const groups = new _M0TPB5ArrayGRP37walkzzz13image_2ecodec5codec9Vp8lGroupE([], 0);
+  const meta = new _M0TPB5ArrayGiE([], 0);
+  let prefix_bits = 0;
+  let prefix_w = 0;
+  if (allow_meta && _M0MP37walkzzz13image_2ecodec5codec9BitReader9read__bit(br) === 1) {
+    prefix_bits = _M0MP37walkzzz13image_2ecodec5codec9BitReader10read__bits(br, 3) + 2 | 0;
+    const _p = 1 << prefix_bits;
+    prefix_w = ((width + _p | 0) - 1 | 0) / _p | 0;
+    const _p$2 = 1 << prefix_bits;
+    const prefix_h = ((height + _p$2 | 0) - 1 | 0) / _p$2 | 0;
+    const _bind$3 = _M0FP37walkzzz13image_2ecodec5codec20vp8l__decode__stream(br, prefix_w, prefix_h, false);
+    let entropy;
+    if (_bind$3.$tag === 1) {
+      const _ok = _bind$3;
+      entropy = _ok._0;
+    } else {
+      return _bind$3;
+    }
+    let max_meta = 0;
+    const _bind$4 = entropy.len;
+    let _tmp = 0;
+    while (true) {
+      const k = _tmp;
+      if (k < _bind$4) {
+        if (k < 0 || k >= entropy.len) {
+          $panic();
+        }
+        const code = entropy.buf[k] >> 8 & 65535;
+        if (code > max_meta) {
+          max_meta = code;
+        }
+        _tmp = k + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    const _bind$5 = entropy.len;
+    let _tmp$2 = 0;
+    while (true) {
+      const k = _tmp$2;
+      if (k < _bind$5) {
+        if (k < 0 || k >= entropy.len) {
+          $panic();
+        }
+        _M0MPC15array5Array4pushGiE(meta, entropy.buf[k]);
+        _tmp$2 = k + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    const _bind$6 = max_meta + 1 | 0;
+    let _tmp$3 = 0;
+    while (true) {
+      const _ = _tmp$3;
+      if (_ < _bind$6) {
+        const _bind$7 = _M0FP37walkzzz13image_2ecodec5codec17vp8l__read__group(br, _cache_size);
+        let _tmp$4;
+        if (_bind$7.$tag === 1) {
+          const _ok = _bind$7;
+          _tmp$4 = _ok._0;
+        } else {
+          return _bind$7;
+        }
+        _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(groups, _tmp$4);
+        _tmp$3 = _ + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+  } else {
+    const _bind$3 = _M0FP37walkzzz13image_2ecodec5codec17vp8l__read__group(br, _cache_size);
+    let _tmp;
+    if (_bind$3.$tag === 1) {
+      const _ok = _bind$3;
+      _tmp = _ok._0;
+    } else {
+      return _bind$3;
+    }
+    _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(groups, _tmp);
+  }
+  const n = Math.imul(width, height) | 0;
+  const pixels = _M0MPC15array5Array4makeGiE(n, 0);
+  const cache = _M0MPC15array5Array4makeGiE(_cache_size, 0);
+  let i = 0;
+  while (true) {
+    if (i < n) {
+      const x = i % width | 0;
+      const y = i / width | 0;
+      const gi = prefix_bits > 0 ? (Math.imul(y >> prefix_bits, prefix_w) | 0) + (x >> prefix_bits) | 0 : 0;
+      let g;
+      if (groups.len === 0) {
+        return new _M0DTPC16result6ResultGRPB5ArrayGiERP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("VP8L：前缀码组缺失"));
+      } else {
+        if (meta.len > 0) {
+          if (gi < 0 || gi >= meta.len) {
+            $panic();
+          }
+          const mc = meta.buf[gi] >> 8 & 65535;
+          if (mc >= groups.len) {
+            return new _M0DTPC16result6ResultGRPB5ArrayGiERP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("VP8L：meta 前缀码越界"));
+          }
+          if (mc < 0 || mc >= groups.len) {
+            $panic();
+          }
+          g = groups.buf[mc];
+        } else {
+          if (0 >= groups.len) {
+            $panic();
+          }
+          g = groups.buf[0];
+        }
+      }
+      const sym = _M0MP37walkzzz13image_2ecodec5codec11HuffmanTree6decode(g.green, br);
+      if (sym < 256) {
+        const r = _M0MP37walkzzz13image_2ecodec5codec11HuffmanTree6decode(g.red, br);
+        const b = _M0MP37walkzzz13image_2ecodec5codec11HuffmanTree6decode(g.blue, br);
+        const a = _M0MP37walkzzz13image_2ecodec5codec11HuffmanTree6decode(g.alpha, br);
+        const argb = a << 24 | r << 16 | sym << 8 | b;
+        const _bind$3 = i;
+        if (_bind$3 < 0 || _bind$3 >= pixels.len) {
+          $panic();
+        }
+        pixels.buf[_bind$3] = argb;
+        if (_cache_size > 0) {
+          const _bind$4 = _M0FP37walkzzz13image_2ecodec5codec17vp8l__cache__hash(argb, _cache_bits);
+          if (_bind$4 < 0 || _bind$4 >= cache.len) {
+            $panic();
+          }
+          cache.buf[_bind$4] = argb;
+        }
+        i = i + 1 | 0;
+      } else {
+        if (sym < 280) {
+          const length = _M0FP37walkzzz13image_2ecodec5codec19vp8l__prefix__value(br, sym - 256 | 0);
+          const dcode = _M0FP37walkzzz13image_2ecodec5codec19vp8l__prefix__value(br, _M0MP37walkzzz13image_2ecodec5codec11HuffmanTree6decode(g.dist, br));
+          const d = _M0FP37walkzzz13image_2ecodec5codec19vp8l__map__distance(dcode, width);
+          if (d <= 0 || (i - d | 0) < 0) {
+            const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+            const _p = "VP8L：反向引用距离越界 (i=";
+            _string_builder.val = `${_string_builder.val}${_p}`;
+            _M0MPB13StringBuilder13write__objectGiE(_string_builder, i);
+            const _p$2 = " d=";
+            _string_builder.val = `${_string_builder.val}${_p$2}`;
+            _M0MPB13StringBuilder13write__objectGiE(_string_builder, d);
+            const _p$3 = " dcode=";
+            _string_builder.val = `${_string_builder.val}${_p$3}`;
+            _M0MPB13StringBuilder13write__objectGiE(_string_builder, dcode);
+            const _p$4 = " sym=";
+            _string_builder.val = `${_string_builder.val}${_p$4}`;
+            _M0MPB13StringBuilder13write__objectGiE(_string_builder, sym);
+            const _p$5 = " len=";
+            _string_builder.val = `${_string_builder.val}${_p$5}`;
+            _M0MPB13StringBuilder13write__objectGiE(_string_builder, length);
+            const _p$6 = " w=";
+            _string_builder.val = `${_string_builder.val}${_p$6}`;
+            _M0MPB13StringBuilder13write__objectGiE(_string_builder, width);
+            const _p$7 = " h=";
+            _string_builder.val = `${_string_builder.val}${_p$7}`;
+            _M0MPB13StringBuilder13write__objectGiE(_string_builder, height);
+            const _p$8 = " cache=";
+            _string_builder.val = `${_string_builder.val}${_p$8}`;
+            _M0MPB13StringBuilder13write__objectGiE(_string_builder, _cache_bits);
+            const _p$9 = " groups=";
+            _string_builder.val = `${_string_builder.val}${_p$9}`;
+            _M0MPB13StringBuilder13write__objectGiE(_string_builder, groups.len);
+            const _p$10 = ")";
+            _string_builder.val = `${_string_builder.val}${_p$10}`;
+            return new _M0DTPC16result6ResultGRPB5ArrayGiERP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed(_string_builder.val));
+          }
+          let k = 0;
+          while (true) {
+            if (k < length && i < n) {
+              const _bind$3 = i - d | 0;
+              if (_bind$3 < 0 || _bind$3 >= pixels.len) {
+                $panic();
+              }
+              const argb = pixels.buf[_bind$3];
+              const _bind$4 = i;
+              if (_bind$4 < 0 || _bind$4 >= pixels.len) {
+                $panic();
+              }
+              pixels.buf[_bind$4] = argb;
+              if (_cache_size > 0) {
+                const _bind$5 = _M0FP37walkzzz13image_2ecodec5codec17vp8l__cache__hash(argb, _cache_bits);
+                if (_bind$5 < 0 || _bind$5 >= cache.len) {
+                  $panic();
+                }
+                cache.buf[_bind$5] = argb;
+              }
+              i = i + 1 | 0;
+              k = k + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+        } else {
+          if (_cache_size === 0) {
+            return new _M0DTPC16result6ResultGRPB5ArrayGiERP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("VP8L：出现色彩缓存索引但未启用缓存"));
+          }
+          const idx = sym - 280 | 0;
+          if (idx < 0 || idx >= _cache_size) {
+            return new _M0DTPC16result6ResultGRPB5ArrayGiERP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("VP8L：色彩缓存索引越界"));
+          }
+          const _bind$3 = i;
+          if (idx < 0 || idx >= cache.len) {
+            $panic();
+          }
+          const _bind$4 = cache.buf[idx];
+          if (_bind$3 < 0 || _bind$3 >= pixels.len) {
+            $panic();
+          }
+          pixels.buf[_bind$3] = _bind$4;
+          i = i + 1 | 0;
+        }
+      }
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0DTPC16result6ResultGRPB5ArrayGiERP37walkzzz12image_2ecore5types9LoadErrorE2Ok(pixels);
+}
+function _M0FP37walkzzz13image_2ecodec5codec10vp8l__avg2(a, b) {
+  return (a >> 24 & 255) + (b >> 24 & 255) >> 1 << 24 | (a >> 16 & 255) + (b >> 16 & 255) >> 1 << 16 | (a >> 8 & 255) + (b >> 8 & 255) >> 1 << 8 | (a >> 0 & 255) + (b >> 0 & 255) >> 1;
+}
+function _M0FP37walkzzz13image_2ecodec5codec22vp8l__clamp__add__full(a, b, c) {
+  const _p = ((a >> 24 & 255) + (b >> 24 & 255) | 0) - (c >> 24 & 255) | 0;
+  const _tmp = (_p < 0 ? 0 : _p > 255 ? 255 : _p) << 24;
+  const _p$2 = ((a >> 16 & 255) + (b >> 16 & 255) | 0) - (c >> 16 & 255) | 0;
+  const _tmp$2 = _tmp | (_p$2 < 0 ? 0 : _p$2 > 255 ? 255 : _p$2) << 16;
+  const _p$3 = ((a >> 8 & 255) + (b >> 8 & 255) | 0) - (c >> 8 & 255) | 0;
+  const _tmp$3 = _tmp$2 | (_p$3 < 0 ? 0 : _p$3 > 255 ? 255 : _p$3) << 8;
+  const _p$4 = ((a >> 0 & 255) + (b >> 0 & 255) | 0) - (c >> 0 & 255) | 0;
+  return _tmp$3 | (_p$4 < 0 ? 0 : _p$4 > 255 ? 255 : _p$4);
+}
+function _M0FP37walkzzz13image_2ecodec5codec22vp8l__clamp__add__half(a, b) {
+  const _p = (a >> 24 & 255) + (((a >> 24 & 255) - (b >> 24 & 255) | 0) / 2 | 0) | 0;
+  const _tmp = (_p < 0 ? 0 : _p > 255 ? 255 : _p) << 24;
+  const _p$2 = (a >> 16 & 255) + (((a >> 16 & 255) - (b >> 16 & 255) | 0) / 2 | 0) | 0;
+  const _tmp$2 = _tmp | (_p$2 < 0 ? 0 : _p$2 > 255 ? 255 : _p$2) << 16;
+  const _p$3 = (a >> 8 & 255) + (((a >> 8 & 255) - (b >> 8 & 255) | 0) / 2 | 0) | 0;
+  const _tmp$3 = _tmp$2 | (_p$3 < 0 ? 0 : _p$3 > 255 ? 255 : _p$3) << 8;
+  const _p$4 = (a >> 0 & 255) + (((a >> 0 & 255) - (b >> 0 & 255) | 0) / 2 | 0) | 0;
+  return _tmp$3 | (_p$4 < 0 ? 0 : _p$4 > 255 ? 255 : _p$4);
+}
+function _M0FP37walkzzz13image_2ecodec5codec12vp8l__select(l, t, tl) {
+  const la = l >> 24 & 255;
+  const lr = l >> 16 & 255;
+  const lg = l >> 8 & 255;
+  const lb = l >> 0 & 255;
+  const ta = t >> 24 & 255;
+  const tr = t >> 16 & 255;
+  const tg = t >> 8 & 255;
+  const tb = t >> 0 & 255;
+  const tla = tl >> 24 & 255;
+  const tlr = tl >> 16 & 255;
+  const tlg = tl >> 8 & 255;
+  const tlb = tl >> 0 & 255;
+  const pa = (la + ta | 0) - tla | 0;
+  const pr = (lr + tr | 0) - tlr | 0;
+  const pg = (lg + tg | 0) - tlg | 0;
+  const pb = (lb + tb | 0) - tlb | 0;
+  const _p = pa - la | 0;
+  const _tmp = _p < 0 ? -_p | 0 : _p;
+  const _p$2 = pr - lr | 0;
+  const _tmp$2 = _tmp + (_p$2 < 0 ? -_p$2 | 0 : _p$2) | 0;
+  const _p$3 = pg - lg | 0;
+  const _tmp$3 = _tmp$2 + (_p$3 < 0 ? -_p$3 | 0 : _p$3) | 0;
+  const _p$4 = pb - lb | 0;
+  const dist_l = _tmp$3 + (_p$4 < 0 ? -_p$4 | 0 : _p$4) | 0;
+  const _p$5 = pa - ta | 0;
+  const _tmp$4 = _p$5 < 0 ? -_p$5 | 0 : _p$5;
+  const _p$6 = pr - tr | 0;
+  const _tmp$5 = _tmp$4 + (_p$6 < 0 ? -_p$6 | 0 : _p$6) | 0;
+  const _p$7 = pg - tg | 0;
+  const _tmp$6 = _tmp$5 + (_p$7 < 0 ? -_p$7 | 0 : _p$7) | 0;
+  const _p$8 = pb - tb | 0;
+  const dist_t = _tmp$6 + (_p$8 < 0 ? -_p$8 | 0 : _p$8) | 0;
+  return dist_l < dist_t ? l : t;
+}
+function _M0FP37walkzzz13image_2ecodec5codec24vp8l__inverse__predictor(pixels, width, height, modes, block_bits, mode_width) {
+  let _tmp = 0;
+  while (true) {
+    const y = _tmp;
+    if (y < height) {
+      let _tmp$2 = 0;
+      while (true) {
+        const x = _tmp$2;
+        if (x < width) {
+          const i = (Math.imul(y, width) | 0) + x | 0;
+          if (i < 0 || i >= pixels.len) {
+            $panic();
+          }
+          const residual = pixels.buf[i];
+          let left;
+          if (x > 0) {
+            const _bind = i - 1 | 0;
+            if (_bind < 0 || _bind >= pixels.len) {
+              $panic();
+            }
+            left = pixels.buf[_bind];
+          } else {
+            left = 0;
+          }
+          let top;
+          if (y > 0) {
+            const _bind = i - width | 0;
+            if (_bind < 0 || _bind >= pixels.len) {
+              $panic();
+            }
+            top = pixels.buf[_bind];
+          } else {
+            top = 0;
+          }
+          let topleft;
+          if (x > 0 && y > 0) {
+            const _bind = (i - width | 0) - 1 | 0;
+            if (_bind < 0 || _bind >= pixels.len) {
+              $panic();
+            }
+            topleft = pixels.buf[_bind];
+          } else {
+            topleft = 0;
+          }
+          let topright;
+          if (y > 0) {
+            if ((x + 1 | 0) < width) {
+              const _bind = (i - width | 0) + 1 | 0;
+              if (_bind < 0 || _bind >= pixels.len) {
+                $panic();
+              }
+              topright = pixels.buf[_bind];
+            } else {
+              const _bind = i - x | 0;
+              if (_bind < 0 || _bind >= pixels.len) {
+                $panic();
+              }
+              topright = pixels.buf[_bind];
+            }
+          } else {
+            topright = 0;
+          }
+          let pred = -16777216;
+          if (y === 0 && x > 0) {
+            pred = left;
+          } else {
+            if (x === 0 && y > 0) {
+              pred = top;
+            } else {
+              if (y > 0 && x > 0) {
+                const mi = (Math.imul(y >> block_bits, mode_width) | 0) + (x >> block_bits) | 0;
+                let mode;
+                if (mi < modes.len) {
+                  if (mi < 0 || mi >= modes.len) {
+                    $panic();
+                  }
+                  mode = modes.buf[mi] >> 8 & 255;
+                } else {
+                  mode = 0;
+                }
+                let _tmp$3;
+                switch (mode) {
+                  case 0: {
+                    _tmp$3 = -16777216;
+                    break;
+                  }
+                  case 1: {
+                    _tmp$3 = left;
+                    break;
+                  }
+                  case 2: {
+                    _tmp$3 = top;
+                    break;
+                  }
+                  case 3: {
+                    _tmp$3 = topright;
+                    break;
+                  }
+                  case 4: {
+                    _tmp$3 = topleft;
+                    break;
+                  }
+                  case 5: {
+                    _tmp$3 = _M0FP37walkzzz13image_2ecodec5codec10vp8l__avg2(_M0FP37walkzzz13image_2ecodec5codec10vp8l__avg2(left, topright), top);
+                    break;
+                  }
+                  case 6: {
+                    _tmp$3 = _M0FP37walkzzz13image_2ecodec5codec10vp8l__avg2(left, topleft);
+                    break;
+                  }
+                  case 7: {
+                    _tmp$3 = _M0FP37walkzzz13image_2ecodec5codec10vp8l__avg2(left, top);
+                    break;
+                  }
+                  case 8: {
+                    _tmp$3 = _M0FP37walkzzz13image_2ecodec5codec10vp8l__avg2(topleft, top);
+                    break;
+                  }
+                  case 9: {
+                    _tmp$3 = _M0FP37walkzzz13image_2ecodec5codec10vp8l__avg2(top, topright);
+                    break;
+                  }
+                  case 10: {
+                    _tmp$3 = _M0FP37walkzzz13image_2ecodec5codec10vp8l__avg2(_M0FP37walkzzz13image_2ecodec5codec10vp8l__avg2(left, topleft), _M0FP37walkzzz13image_2ecodec5codec10vp8l__avg2(top, topright));
+                    break;
+                  }
+                  case 11: {
+                    _tmp$3 = _M0FP37walkzzz13image_2ecodec5codec12vp8l__select(left, top, topleft);
+                    break;
+                  }
+                  case 12: {
+                    _tmp$3 = _M0FP37walkzzz13image_2ecodec5codec22vp8l__clamp__add__full(left, top, topleft);
+                    break;
+                  }
+                  default: {
+                    _tmp$3 = _M0FP37walkzzz13image_2ecodec5codec22vp8l__clamp__add__half(_M0FP37walkzzz13image_2ecodec5codec10vp8l__avg2(left, top), topleft);
+                  }
+                }
+                pred = _tmp$3;
+              }
+            }
+          }
+          const _tmp$3 = residual >> 24 & 255;
+          const _p = pred;
+          const a = _tmp$3 + (_p >> 24 & 255) & 255;
+          const _tmp$4 = residual >> 16 & 255;
+          const _p$2 = pred;
+          const r = _tmp$4 + (_p$2 >> 16 & 255) & 255;
+          const _tmp$5 = residual >> 8 & 255;
+          const _p$3 = pred;
+          const g = _tmp$5 + (_p$3 >> 8 & 255) & 255;
+          const _tmp$6 = residual >> 0 & 255;
+          const _p$4 = pred;
+          const b = _tmp$6 + (_p$4 >> 0 & 255) & 255;
+          const _bind = a << 24 | r << 16 | g << 8 | b;
+          if (i < 0 || i >= pixels.len) {
+            $panic();
+          }
+          pixels.buf[i] = _bind;
+          _tmp$2 = x + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      _tmp = y + 1 | 0;
+      continue;
+    } else {
+      return;
+    }
+  }
+}
+function _M0FP37walkzzz13image_2ecodec5codec18vp8l__color__delta(t, c) {
+  const tt = t >= 128 ? t - 256 | 0 : t;
+  const cc = c >= 128 ? c - 256 | 0 : c;
+  return Math.imul(tt, cc) >> 5;
+}
+function _M0FP37walkzzz13image_2ecodec5codec31vp8l__inverse__color__transform(pixels, width, height, cte, block_bits, mode_width) {
+  let _tmp = 0;
+  while (true) {
+    const y = _tmp;
+    if (y < height) {
+      let _tmp$2 = 0;
+      while (true) {
+        const x = _tmp$2;
+        if (x < width) {
+          _L: {
+            const i = (Math.imul(y, width) | 0) + x | 0;
+            const mi = (Math.imul(y >> block_bits, mode_width) | 0) + (x >> block_bits) | 0;
+            if (mi >= cte.len) {
+              break _L;
+            }
+            if (mi < 0 || mi >= cte.len) {
+              $panic();
+            }
+            const e = cte.buf[mi];
+            const green_to_red = e >> 0 & 255;
+            const green_to_blue = e >> 8 & 255;
+            const red_to_blue = e >> 16 & 255;
+            if (i < 0 || i >= pixels.len) {
+              $panic();
+            }
+            const argb = pixels.buf[i];
+            const g = argb >> 8 & 255;
+            const r = (argb >> 16 & 255) + _M0FP37walkzzz13image_2ecodec5codec18vp8l__color__delta(green_to_red, g) & 255;
+            const b = ((argb >> 0 & 255) + _M0FP37walkzzz13image_2ecodec5codec18vp8l__color__delta(green_to_blue, g) | 0) + _M0FP37walkzzz13image_2ecodec5codec18vp8l__color__delta(red_to_blue, r) & 255;
+            const _bind = (argb >> 24 & 255) << 24 | r << 16 | (argb >> 8 & 255) << 8 | b;
+            if (i < 0 || i >= pixels.len) {
+              $panic();
+            }
+            pixels.buf[i] = _bind;
+            break _L;
+          }
+          _tmp$2 = x + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      _tmp = y + 1 | 0;
+      continue;
+    } else {
+      return;
+    }
+  }
+}
+function _M0FP37walkzzz13image_2ecodec5codec30vp8l__inverse__color__indexing(pixels, width, height, palette, width_bits, orig_width) {
+  if (width_bits === 0) {
+    const out = _M0MPC15array5Array4makeGiE(pixels.len, 0);
+    const _bind = pixels.len;
+    let _tmp = 0;
+    while (true) {
+      const i = _tmp;
+      if (i < _bind) {
+        if (i < 0 || i >= pixels.len) {
+          $panic();
+        }
+        const _p = pixels.buf[i];
+        const idx = _p >> 8 & 255;
+        let _bind$2;
+        if (idx < palette.len) {
+          if (idx < 0 || idx >= palette.len) {
+            $panic();
+          }
+          _bind$2 = palette.buf[idx];
+        } else {
+          _bind$2 = 0;
+        }
+        if (i < 0 || i >= out.len) {
+          $panic();
+        }
+        out.buf[i] = _bind$2;
+        _tmp = i + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    return { _0: out, _1: width };
+  }
+  const bundle = 1 << width_bits;
+  const bits_per = 8 >> width_bits;
+  const mask = (1 << bits_per) - 1 | 0;
+  const out = _M0MPC15array5Array4makeGiE(Math.imul(orig_width, height) | 0, 0);
+  let _tmp = 0;
+  while (true) {
+    const y = _tmp;
+    if (y < height) {
+      let _tmp$2 = 0;
+      while (true) {
+        const x = _tmp$2;
+        if (x < orig_width) {
+          const sx = x / bundle | 0;
+          const j = x % bundle | 0;
+          const _bind = (Math.imul(y, width) | 0) + sx | 0;
+          if (_bind < 0 || _bind >= pixels.len) {
+            $panic();
+          }
+          const _p = pixels.buf[_bind];
+          const packed = _p >> 8 & 255;
+          const idx = packed >> (Math.imul(j, bits_per) | 0) & mask;
+          const _bind$2 = (Math.imul(y, orig_width) | 0) + x | 0;
+          let _bind$3;
+          if (idx < palette.len) {
+            if (idx < 0 || idx >= palette.len) {
+              $panic();
+            }
+            _bind$3 = palette.buf[idx];
+          } else {
+            _bind$3 = 0;
+          }
+          if (_bind$2 < 0 || _bind$2 >= out.len) {
+            $panic();
+          }
+          out.buf[_bind$2] = _bind$3;
+          _tmp$2 = x + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      _tmp = y + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return { _0: out, _1: orig_width };
+}
+function _M0FP37walkzzz13image_2ecodec5codec17vp8l__find__chunk(data, target) {
+  const len = data.length;
+  let pos = 12;
+  while (true) {
+    if ((pos + 8 | 0) <= len) {
+      const _tmp = pos;
+      const _tmp$2 = _tmp >>> 0 < data.length ? data[_tmp] : $oob();
+      const _tmp$3 = pos + 1 | 0;
+      const _tmp$4 = _tmp$2 | (_tmp$3 >>> 0 < data.length ? data[_tmp$3] : $oob()) << 8;
+      const _tmp$5 = pos + 2 | 0;
+      const _tmp$6 = _tmp$4 | (_tmp$5 >>> 0 < data.length ? data[_tmp$5] : $oob()) << 16;
+      const _tmp$7 = pos + 3 | 0;
+      const id = _tmp$6 | (_tmp$7 >>> 0 < data.length ? data[_tmp$7] : $oob()) << 24;
+      if (id === target) {
+        return pos + 8 | 0;
+      }
+      const _tmp$8 = pos + 4 | 0;
+      const _tmp$9 = _tmp$8 >>> 0 < data.length ? data[_tmp$8] : $oob();
+      const _tmp$10 = pos + 5 | 0;
+      const _tmp$11 = _tmp$9 | (_tmp$10 >>> 0 < data.length ? data[_tmp$10] : $oob()) << 8;
+      const _tmp$12 = pos + 6 | 0;
+      const _tmp$13 = _tmp$11 | (_tmp$12 >>> 0 < data.length ? data[_tmp$12] : $oob()) << 16;
+      const _tmp$14 = pos + 7 | 0;
+      const size = _tmp$13 | (_tmp$14 >>> 0 < data.length ? data[_tmp$14] : $oob()) << 24;
+      pos = ((pos + 8 | 0) + size | 0) + (size & 1) | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return -1;
+}
+function _M0MP37walkzzz13image_2ecodec5codec9BitReader3new(data, start) {
+  return new _M0TP37walkzzz13image_2ecodec5codec9BitReader(data, start, 0, 0);
+}
+function _M0FP37walkzzz13image_2ecodec5codec23decode__webp__vp8l__rfc(data) {
+  const len = data.length;
+  if (len < 16) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("VP8L：数据过短"));
+  }
+  if ((0 >>> 0 < data.length ? data[0] : $oob()) !== 82 || (8 >>> 0 < data.length ? data[8] : $oob()) !== 87) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("VP8L：RIFF/WEBP 容器无效"));
+  }
+  const start = _M0FP37walkzzz13image_2ecodec5codec17vp8l__find__chunk(data, 1278758998);
+  if (start < 0) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("VP8L：未找到 VP8L chunk"));
+  }
+  if ((start >>> 0 < data.length ? data[start] : $oob()) !== 47) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("VP8L：签名不是 0x2F"));
+  }
+  const br = _M0MP37walkzzz13image_2ecodec5codec9BitReader3new(data, start + 1 | 0);
+  const width = _M0MP37walkzzz13image_2ecodec5codec9BitReader10read__bits(br, 14) + 1 | 0;
+  const height = _M0MP37walkzzz13image_2ecodec5codec9BitReader10read__bits(br, 14) + 1 | 0;
+  _M0MP37walkzzz13image_2ecodec5codec9BitReader9read__bit(br);
+  const version = _M0MP37walkzzz13image_2ecodec5codec9BitReader10read__bits(br, 3);
+  if (width <= 0 || (height <= 0 || (width > 16384 || height > 16384))) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("VP8L：尺寸无效"));
+  }
+  if (version !== 0) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("VP8L：version 必须为 0"));
+  }
+  const kinds = new _M0TPB5ArrayGiE([], 0);
+  const block_bits = new _M0TPB5ArrayGiE([], 0);
+  const mode_widths = new _M0TPB5ArrayGiE([], 0);
+  const aux = new _M0TPB5ArrayGRPB5ArrayGiEE([], 0);
+  const width_bits = new _M0TPB5ArrayGiE([], 0);
+  const pre_widths = new _M0TPB5ArrayGiE([], 0);
+  let cur_w = width;
+  while (true) {
+    if (_M0MP37walkzzz13image_2ecodec5codec9BitReader9read__bit(br) === 1) {
+      const t = _M0MP37walkzzz13image_2ecodec5codec9BitReader10read__bits(br, 2);
+      const pre_w = cur_w;
+      if (t === 0 || t === 1) {
+        const sb = _M0MP37walkzzz13image_2ecodec5codec9BitReader10read__bits(br, 3) + 2 | 0;
+        const _p = cur_w;
+        const _p$2 = 1 << sb;
+        const mw = ((_p + _p$2 | 0) - 1 | 0) / _p$2 | 0;
+        const _p$3 = 1 << sb;
+        const mh = ((height + _p$3 | 0) - 1 | 0) / _p$3 | 0;
+        const _bind = _M0FP37walkzzz13image_2ecodec5codec20vp8l__decode__stream(br, mw, mh, false);
+        let img;
+        if (_bind.$tag === 1) {
+          const _ok = _bind;
+          img = _ok._0;
+        } else {
+          return _bind;
+        }
+        _M0MPC15array5Array4pushGiE(kinds, t);
+        _M0MPC15array5Array4pushGiE(block_bits, sb);
+        _M0MPC15array5Array4pushGiE(mode_widths, mw);
+        _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(aux, img);
+        _M0MPC15array5Array4pushGiE(width_bits, 0);
+        _M0MPC15array5Array4pushGiE(pre_widths, pre_w);
+      } else {
+        if (t === 2) {
+          _M0MPC15array5Array4pushGiE(kinds, 2);
+          _M0MPC15array5Array4pushGiE(block_bits, 0);
+          _M0MPC15array5Array4pushGiE(mode_widths, 0);
+          _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(aux, new _M0TPB5ArrayGiE([], 0));
+          _M0MPC15array5Array4pushGiE(width_bits, 0);
+          _M0MPC15array5Array4pushGiE(pre_widths, pre_w);
+        } else {
+          const nc = _M0MP37walkzzz13image_2ecodec5codec9BitReader10read__bits(br, 8) + 1 | 0;
+          const _bind = _M0FP37walkzzz13image_2ecodec5codec20vp8l__decode__stream(br, nc, 1, false);
+          let table;
+          if (_bind.$tag === 1) {
+            const _ok = _bind;
+            table = _ok._0;
+          } else {
+            return _bind;
+          }
+          let _tmp = 1;
+          while (true) {
+            const k = _tmp;
+            if (k < nc) {
+              const _bind$2 = k - 1 | 0;
+              if (_bind$2 < 0 || _bind$2 >= table.len) {
+                $panic();
+              }
+              const prev = table.buf[_bind$2];
+              if (k < 0 || k >= table.len) {
+                $panic();
+              }
+              const cur0 = table.buf[k];
+              const a = ((cur0 >> 24 & 255) + (prev >> 24 & 255) & 255) << 24;
+              const r = ((cur0 >> 16 & 255) + (prev >> 16 & 255) & 255) << 16;
+              const g = ((cur0 >> 8 & 255) + (prev >> 8 & 255) & 255) << 8;
+              const b = (cur0 >> 0 & 255) + (prev >> 0 & 255) & 255;
+              const _bind$3 = a | r | g | b;
+              if (k < 0 || k >= table.len) {
+                $panic();
+              }
+              table.buf[k] = _bind$3;
+              _tmp = k + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+          const wb = nc <= 2 ? 3 : nc <= 4 ? 2 : nc <= 16 ? 1 : 0;
+          _M0MPC15array5Array4pushGiE(kinds, 3);
+          _M0MPC15array5Array4pushGiE(block_bits, 0);
+          _M0MPC15array5Array4pushGiE(mode_widths, 0);
+          _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(aux, table);
+          _M0MPC15array5Array4pushGiE(width_bits, wb);
+          _M0MPC15array5Array4pushGiE(pre_widths, pre_w);
+          const _p = cur_w;
+          const _p$2 = 1 << wb;
+          cur_w = ((_p + _p$2 | 0) - 1 | 0) / _p$2 | 0;
+        }
+      }
+      continue;
+    } else {
+      break;
+    }
+  }
+  const _bind = _M0FP37walkzzz13image_2ecodec5codec20vp8l__decode__stream(br, cur_w, height, true);
+  let pixels;
+  if (_bind.$tag === 1) {
+    const _ok = _bind;
+    pixels = _ok._0;
+  } else {
+    return _bind;
+  }
+  let w = cur_w;
+  let k = kinds.len - 1 | 0;
+  while (true) {
+    if (k >= 0) {
+      const _bind$2 = k;
+      if (_bind$2 < 0 || _bind$2 >= kinds.len) {
+        $panic();
+      }
+      const kind = kinds.buf[_bind$2];
+      if (kind === 0) {
+        const _tmp = pixels;
+        const _tmp$2 = w;
+        const _bind$3 = k;
+        if (_bind$3 < 0 || _bind$3 >= aux.len) {
+          $panic();
+        }
+        const _tmp$3 = aux.buf[_bind$3];
+        const _bind$4 = k;
+        if (_bind$4 < 0 || _bind$4 >= block_bits.len) {
+          $panic();
+        }
+        const _tmp$4 = block_bits.buf[_bind$4];
+        const _bind$5 = k;
+        if (_bind$5 < 0 || _bind$5 >= mode_widths.len) {
+          $panic();
+        }
+        _M0FP37walkzzz13image_2ecodec5codec24vp8l__inverse__predictor(_tmp, _tmp$2, height, _tmp$3, _tmp$4, mode_widths.buf[_bind$5]);
+      } else {
+        if (kind === 1) {
+          const _tmp = pixels;
+          const _tmp$2 = w;
+          const _bind$3 = k;
+          if (_bind$3 < 0 || _bind$3 >= aux.len) {
+            $panic();
+          }
+          const _tmp$3 = aux.buf[_bind$3];
+          const _bind$4 = k;
+          if (_bind$4 < 0 || _bind$4 >= block_bits.len) {
+            $panic();
+          }
+          const _tmp$4 = block_bits.buf[_bind$4];
+          const _bind$5 = k;
+          if (_bind$5 < 0 || _bind$5 >= mode_widths.len) {
+            $panic();
+          }
+          _M0FP37walkzzz13image_2ecodec5codec31vp8l__inverse__color__transform(_tmp, _tmp$2, height, _tmp$3, _tmp$4, mode_widths.buf[_bind$5]);
+        } else {
+          if (kind === 2) {
+            const _bind$3 = Math.imul(w, height) | 0;
+            let _tmp = 0;
+            while (true) {
+              const i = _tmp;
+              if (i < _bind$3) {
+                const _bind$4 = pixels;
+                if (i < 0 || i >= _bind$4.len) {
+                  $panic();
+                }
+                const argb = _bind$4.buf[i];
+                const g = argb >> 8 & 255;
+                const r = (argb >> 16 & 255) + g & 255;
+                const b = (argb >> 0 & 255) + g & 255;
+                const _bind$5 = pixels;
+                const _bind$6 = (argb >> 24 & 255) << 24 | r << 16 | g << 8 | b;
+                if (i < 0 || i >= _bind$5.len) {
+                  $panic();
+                }
+                _bind$5.buf[i] = _bind$6;
+                _tmp = i + 1 | 0;
+                continue;
+              } else {
+                break;
+              }
+            }
+          } else {
+            const _tmp = pixels;
+            const _tmp$2 = w;
+            const _bind$3 = k;
+            if (_bind$3 < 0 || _bind$3 >= aux.len) {
+              $panic();
+            }
+            const _tmp$3 = aux.buf[_bind$3];
+            const _bind$4 = k;
+            if (_bind$4 < 0 || _bind$4 >= width_bits.len) {
+              $panic();
+            }
+            const _tmp$4 = width_bits.buf[_bind$4];
+            const _bind$5 = k;
+            if (_bind$5 < 0 || _bind$5 >= pre_widths.len) {
+              $panic();
+            }
+            const _bind$6 = _M0FP37walkzzz13image_2ecodec5codec30vp8l__inverse__color__indexing(_tmp, _tmp$2, height, _tmp$3, _tmp$4, pre_widths.buf[_bind$5]);
+            const _out = _bind$6._0;
+            const _nw = _bind$6._1;
+            pixels = _out;
+            w = _nw;
+          }
+        }
+      }
+      k = k - 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (w !== width) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("VP8L：逆变换后宽度未复原"));
+  }
+  const _bind$2 = _M0FP37walkzzz12image_2ecore5types11check__dims(width, height, 4);
+  if (_bind$2.$tag === 1) {
+    const _ok = _bind$2;
+    _ok._0;
+  } else {
+    return _bind$2;
+  }
+  const digit = Math.imul(width, height) | 0;
+  const out = _M0MPC15array5Array4makeGyE(Math.imul(digit, 4) | 0, 0);
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < digit) {
+      const _bind$3 = pixels;
+      if (i < 0 || i >= _bind$3.len) {
+        $panic();
+      }
+      const argb = _bind$3.buf[i];
+      const _bind$4 = Math.imul(i, 4) | 0;
+      const _bind$5 = argb >> 16 & 255;
+      if (_bind$4 < 0 || _bind$4 >= out.len) {
+        $panic();
+      }
+      out.buf[_bind$4] = _bind$5;
+      const _bind$6 = (Math.imul(i, 4) | 0) + 1 | 0;
+      const _bind$7 = argb >> 8 & 255;
+      if (_bind$6 < 0 || _bind$6 >= out.len) {
+        $panic();
+      }
+      out.buf[_bind$6] = _bind$7;
+      const _bind$8 = (Math.imul(i, 4) | 0) + 2 | 0;
+      const _bind$9 = argb >> 0 & 255;
+      if (_bind$8 < 0 || _bind$8 >= out.len) {
+        $panic();
+      }
+      out.buf[_bind$8] = _bind$9;
+      const _bind$10 = (Math.imul(i, 4) | 0) + 3 | 0;
+      const _bind$11 = argb >> 24 & 255;
+      if (_bind$10 < 0 || _bind$10 >= out.len) {
+        $panic();
+      }
+      out.buf[_bind$10] = _bind$11;
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(new _M0TP37walkzzz12image_2ecore5types5Image(width, height, 4, _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(out.buf, 0, out.len))));
+}
+function _M0FP37walkzzz13image_2ecodec5codec18decode__webp__pure(data) {
+  return _M0FP37walkzzz13image_2ecodec5codec23decode__webp__vp8l__rfc(data);
+}
+function _M0FP37walkzzz13image_2ecodec5codec15vp8l__rev__bits(v, n) {
+  let r = 0;
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < n) {
+      r = r | (v >> i & 1) << ((n - 1 | 0) - i | 0);
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return r;
+}
+function _M0FP37walkzzz13image_2ecodec5codec22vp8l__canonical__codes(lens, alphabet) {
+  const codes = _M0MPC15array5Array4makeGiE(alphabet, 0);
+  let max_len = 0;
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < alphabet) {
+      if (i < 0 || i >= lens.len) {
+        $panic();
+      }
+      if (lens.buf[i] > max_len) {
+        if (i < 0 || i >= lens.len) {
+          $panic();
+        }
+        max_len = lens.buf[i];
+      }
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (max_len === 0) {
+    return codes;
+  }
+  const bl_count = _M0MPC15array5Array4makeGiE(max_len + 1 | 0, 0);
+  let _tmp$2 = 0;
+  while (true) {
+    const i = _tmp$2;
+    if (i < alphabet) {
+      if (i < 0 || i >= lens.len) {
+        $panic();
+      }
+      if (lens.buf[i] > 0) {
+        if (i < 0 || i >= lens.len) {
+          $panic();
+        }
+        const _index_2 = lens.buf[i];
+        if (_index_2 < 0 || _index_2 >= bl_count.len) {
+          $panic();
+        }
+        const _bind = bl_count.buf[_index_2] + 1 | 0;
+        if (_index_2 < 0 || _index_2 >= bl_count.len) {
+          $panic();
+        }
+        bl_count.buf[_index_2] = _bind;
+      }
+      _tmp$2 = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const next_code = _M0MPC15array5Array4makeGiE(max_len + 1 | 0, 0);
+  let code = 0;
+  const _bind = max_len;
+  let _tmp$3 = 1;
+  let _tmp$4 = 1 <= _bind;
+  while (true) {
+    const bits = _tmp$3;
+    const _more = _tmp$4;
+    if (_more) {
+      const _tmp$5 = code;
+      const _bind$2 = bits - 1 | 0;
+      if (_bind$2 < 0 || _bind$2 >= bl_count.len) {
+        $panic();
+      }
+      code = _tmp$5 + bl_count.buf[_bind$2] << 1;
+      const _bind$3 = code;
+      if (bits < 0 || bits >= next_code.len) {
+        $panic();
+      }
+      next_code.buf[bits] = _bind$3;
+      _tmp$3 = bits + 1 | 0;
+      _tmp$4 = bits < _bind;
+      continue;
+    } else {
+      break;
+    }
+  }
+  let _tmp$5 = 0;
+  while (true) {
+    const s = _tmp$5;
+    if (s < alphabet) {
+      if (s < 0 || s >= lens.len) {
+        $panic();
+      }
+      const l = lens.buf[s];
+      if (l > 0) {
+        if (l < 0 || l >= next_code.len) {
+          $panic();
+        }
+        const _bind$2 = next_code.buf[l];
+        if (s < 0 || s >= codes.len) {
+          $panic();
+        }
+        codes.buf[s] = _bind$2;
+        if (l < 0 || l >= next_code.len) {
+          $panic();
+        }
+        const _bind$3 = next_code.buf[l] + 1 | 0;
+        if (l < 0 || l >= next_code.len) {
+          $panic();
+        }
+        next_code.buf[l] = _bind$3;
+      }
+      _tmp$5 = s + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return codes;
+}
+function _M0FP37walkzzz13image_2ecodec5codec20vp8l__build__lengths(counts, alphabet, max_bits) {
+  const lens = _M0MPC15array5Array4makeGiE(alphabet, 0);
+  const used = new _M0TPB5ArrayGiE([], 0);
+  let _tmp = 0;
+  while (true) {
+    const s = _tmp;
+    if (s < alphabet) {
+      if (s < 0 || s >= counts.len) {
+        $panic();
+      }
+      if (counts.buf[s] > 0) {
+        _M0MPC15array5Array4pushGiE(used, s);
+      }
+      _tmp = s + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const nu = used.len;
+  if (nu === 0) {
+    return lens;
+  }
+  if (nu === 1) {
+    if (0 >= used.len) {
+      $panic();
+    }
+    const _bind = used.buf[0];
+    if (_bind < 0 || _bind >= lens.len) {
+      $panic();
+    }
+    lens.buf[_bind] = 1;
+    return lens;
+  }
+  const weights = _M0MPC15array5Array4makeGiE((Math.imul(2, nu) | 0) - 1 | 0, 0);
+  const parents = _M0MPC15array5Array4makeGiE((Math.imul(2, nu) | 0) - 1 | 0, -1);
+  const symbols = _M0MPC15array5Array4makeGiE((Math.imul(2, nu) | 0) - 1 | 0, -1);
+  let _tmp$2 = 0;
+  while (true) {
+    const k = _tmp$2;
+    if (k < nu) {
+      if (k < 0 || k >= used.len) {
+        $panic();
+      }
+      const _bind = used.buf[k];
+      if (_bind < 0 || _bind >= counts.len) {
+        $panic();
+      }
+      const _bind$2 = counts.buf[_bind];
+      if (k < 0 || k >= weights.len) {
+        $panic();
+      }
+      weights.buf[k] = _bind$2;
+      if (k < 0 || k >= used.len) {
+        $panic();
+      }
+      const _bind$3 = used.buf[k];
+      if (k < 0 || k >= symbols.len) {
+        $panic();
+      }
+      symbols.buf[k] = _bind$3;
+      _tmp$2 = k + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  let active = new _M0TPB5ArrayGiE([], 0);
+  let _tmp$3 = 0;
+  while (true) {
+    const k = _tmp$3;
+    if (k < nu) {
+      _M0MPC15array5Array4pushGiE(active, k);
+      _tmp$3 = k + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  let next = nu;
+  while (true) {
+    if (active.len > 1) {
+      let a = 0;
+      let b = 1;
+      const _bind = active;
+      const _bind$2 = b;
+      if (_bind$2 < 0 || _bind$2 >= _bind.len) {
+        $panic();
+      }
+      const _bind$3 = _bind.buf[_bind$2];
+      if (_bind$3 < 0 || _bind$3 >= weights.len) {
+        $panic();
+      }
+      const _tmp$4 = weights.buf[_bind$3];
+      const _bind$4 = active;
+      const _bind$5 = a;
+      if (_bind$5 < 0 || _bind$5 >= _bind$4.len) {
+        $panic();
+      }
+      const _bind$6 = _bind$4.buf[_bind$5];
+      if (_bind$6 < 0 || _bind$6 >= weights.len) {
+        $panic();
+      }
+      if (_tmp$4 < weights.buf[_bind$6]) {
+        const t = a;
+        a = b;
+        b = t;
+      }
+      const _bind$7 = active.len;
+      let _tmp$5 = 2;
+      while (true) {
+        const k = _tmp$5;
+        if (k < _bind$7) {
+          const _bind$8 = active;
+          if (k < 0 || k >= _bind$8.len) {
+            $panic();
+          }
+          const idx = _bind$8.buf[k];
+          if (idx < 0 || idx >= weights.len) {
+            $panic();
+          }
+          const _tmp$6 = weights.buf[idx];
+          const _bind$9 = active;
+          const _bind$10 = a;
+          if (_bind$10 < 0 || _bind$10 >= _bind$9.len) {
+            $panic();
+          }
+          const _bind$11 = _bind$9.buf[_bind$10];
+          if (_bind$11 < 0 || _bind$11 >= weights.len) {
+            $panic();
+          }
+          if (_tmp$6 < weights.buf[_bind$11]) {
+            b = a;
+            a = k;
+          } else {
+            if (idx < 0 || idx >= weights.len) {
+              $panic();
+            }
+            const _tmp$7 = weights.buf[idx];
+            const _bind$12 = active;
+            const _bind$13 = b;
+            if (_bind$13 < 0 || _bind$13 >= _bind$12.len) {
+              $panic();
+            }
+            const _bind$14 = _bind$12.buf[_bind$13];
+            if (_bind$14 < 0 || _bind$14 >= weights.len) {
+              $panic();
+            }
+            if (_tmp$7 < weights.buf[_bind$14]) {
+              b = k;
+            }
+          }
+          _tmp$5 = k + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      const _bind$8 = active;
+      const _bind$9 = a;
+      if (_bind$9 < 0 || _bind$9 >= _bind$8.len) {
+        $panic();
+      }
+      const na = _bind$8.buf[_bind$9];
+      const _bind$10 = active;
+      const _bind$11 = b;
+      if (_bind$11 < 0 || _bind$11 >= _bind$10.len) {
+        $panic();
+      }
+      const nb = _bind$10.buf[_bind$11];
+      const node = next;
+      next = next + 1 | 0;
+      if (na < 0 || na >= weights.len) {
+        $panic();
+      }
+      const _tmp$6 = weights.buf[na];
+      if (nb < 0 || nb >= weights.len) {
+        $panic();
+      }
+      const _bind$12 = _tmp$6 + weights.buf[nb] | 0;
+      if (node < 0 || node >= weights.len) {
+        $panic();
+      }
+      weights.buf[node] = _bind$12;
+      if (na < 0 || na >= parents.len) {
+        $panic();
+      }
+      parents.buf[na] = node;
+      if (nb < 0 || nb >= parents.len) {
+        $panic();
+      }
+      parents.buf[nb] = node;
+      const hi = a > b ? a : b;
+      const lo = a > b ? b : a;
+      const rebuilt = new _M0TPB5ArrayGiE([], 0);
+      const _bind$13 = active.len;
+      let _tmp$7 = 0;
+      while (true) {
+        const k = _tmp$7;
+        if (k < _bind$13) {
+          if (k !== lo && k !== hi) {
+            const _bind$14 = active;
+            if (k < 0 || k >= _bind$14.len) {
+              $panic();
+            }
+            _M0MPC15array5Array4pushGiE(rebuilt, _bind$14.buf[k]);
+          }
+          _tmp$7 = k + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      _M0MPC15array5Array4pushGiE(rebuilt, node);
+      active = rebuilt;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const depths = _M0MPC15array5Array4makeGiE(nu, 0);
+  let _tmp$4 = 0;
+  while (true) {
+    const s = _tmp$4;
+    if (s < nu) {
+      let d = 0;
+      if (s < 0 || s >= parents.len) {
+        $panic();
+      }
+      let p = parents.buf[s];
+      while (true) {
+        if (p >= 0) {
+          d = d + 1 | 0;
+          const _bind = p;
+          if (_bind < 0 || _bind >= parents.len) {
+            $panic();
+          }
+          p = parents.buf[_bind];
+          continue;
+        } else {
+          break;
+        }
+      }
+      const _bind = d > max_bits ? max_bits : d;
+      if (s < 0 || s >= depths.len) {
+        $panic();
+      }
+      depths.buf[s] = _bind;
+      _tmp$4 = s + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  let _tmp$5 = 0;
+  while (true) {
+    const s = _tmp$5;
+    if (s < nu) {
+      if (s < 0 || s >= used.len) {
+        $panic();
+      }
+      const _bind = used.buf[s];
+      if (s < 0 || s >= depths.len) {
+        $panic();
+      }
+      const _bind$2 = depths.buf[s];
+      if (_bind < 0 || _bind >= lens.len) {
+        $panic();
+      }
+      lens.buf[_bind] = _bind$2;
+      _tmp$5 = s + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const unit = 1 << max_bits;
+  let kraft = 0;
+  let _tmp$6 = 0;
+  while (true) {
+    const s = _tmp$6;
+    if (s < nu) {
+      const _tmp$7 = kraft;
+      if (s < 0 || s >= depths.len) {
+        $panic();
+      }
+      kraft = _tmp$7 + (1 << (max_bits - depths.buf[s] | 0)) | 0;
+      _tmp$6 = s + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  while (true) {
+    if (kraft > unit) {
+      let pick = -1;
+      let _tmp$7 = 0;
+      while (true) {
+        const s = _tmp$7;
+        if (s < nu) {
+          if (s < 0 || s >= depths.len) {
+            $panic();
+          }
+          if (depths.buf[s] < max_bits) {
+            let _tmp$8;
+            if (pick < 0) {
+              _tmp$8 = true;
+            } else {
+              let _tmp$9;
+              if (s < 0 || s >= depths.len) {
+                $panic();
+              }
+              const _tmp$10 = depths.buf[s];
+              const _bind = pick;
+              if (_bind < 0 || _bind >= depths.len) {
+                $panic();
+              }
+              if (_tmp$10 > depths.buf[_bind]) {
+                _tmp$9 = true;
+              } else {
+                let _tmp$11;
+                if (s < 0 || s >= depths.len) {
+                  $panic();
+                }
+                const _tmp$12 = depths.buf[s];
+                const _bind$2 = pick;
+                if (_bind$2 < 0 || _bind$2 >= depths.len) {
+                  $panic();
+                }
+                if (_tmp$12 === depths.buf[_bind$2]) {
+                  if (s < 0 || s >= used.len) {
+                    $panic();
+                  }
+                  const _bind$3 = used.buf[s];
+                  if (_bind$3 < 0 || _bind$3 >= counts.len) {
+                    $panic();
+                  }
+                  const _tmp$13 = counts.buf[_bind$3];
+                  const _bind$4 = pick;
+                  if (_bind$4 < 0 || _bind$4 >= used.len) {
+                    $panic();
+                  }
+                  const _bind$5 = used.buf[_bind$4];
+                  if (_bind$5 < 0 || _bind$5 >= counts.len) {
+                    $panic();
+                  }
+                  _tmp$11 = _tmp$13 < counts.buf[_bind$5];
+                } else {
+                  _tmp$11 = false;
+                }
+                _tmp$9 = _tmp$11;
+              }
+              _tmp$8 = _tmp$9;
+            }
+            if (_tmp$8) {
+              pick = s;
+            }
+          }
+          _tmp$7 = s + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      if (pick < 0) {
+        break;
+      }
+      const _tmp$8 = kraft;
+      const _bind = pick;
+      if (_bind < 0 || _bind >= depths.len) {
+        $panic();
+      }
+      kraft = _tmp$8 - (1 << ((max_bits - depths.buf[_bind] | 0) - 1 | 0)) | 0;
+      const _index_6 = pick;
+      if (_index_6 < 0 || _index_6 >= depths.len) {
+        $panic();
+      }
+      const _bind$2 = depths.buf[_index_6] + 1 | 0;
+      if (_index_6 < 0 || _index_6 >= depths.len) {
+        $panic();
+      }
+      depths.buf[_index_6] = _bind$2;
+      continue;
+    } else {
+      break;
+    }
+  }
+  while (true) {
+    if (kraft < unit) {
+      let pick = -1;
+      let _tmp$7 = 0;
+      while (true) {
+        const s = _tmp$7;
+        if (s < nu) {
+          if (s < 0 || s >= depths.len) {
+            $panic();
+          }
+          if (depths.buf[s] > 1) {
+            let _tmp$8;
+            if (pick < 0) {
+              _tmp$8 = true;
+            } else {
+              let _tmp$9;
+              if (s < 0 || s >= depths.len) {
+                $panic();
+              }
+              const _tmp$10 = depths.buf[s];
+              const _bind = pick;
+              if (_bind < 0 || _bind >= depths.len) {
+                $panic();
+              }
+              if (_tmp$10 < depths.buf[_bind]) {
+                _tmp$9 = true;
+              } else {
+                let _tmp$11;
+                if (s < 0 || s >= depths.len) {
+                  $panic();
+                }
+                const _tmp$12 = depths.buf[s];
+                const _bind$2 = pick;
+                if (_bind$2 < 0 || _bind$2 >= depths.len) {
+                  $panic();
+                }
+                if (_tmp$12 === depths.buf[_bind$2]) {
+                  if (s < 0 || s >= used.len) {
+                    $panic();
+                  }
+                  const _bind$3 = used.buf[s];
+                  if (_bind$3 < 0 || _bind$3 >= counts.len) {
+                    $panic();
+                  }
+                  const _tmp$13 = counts.buf[_bind$3];
+                  const _bind$4 = pick;
+                  if (_bind$4 < 0 || _bind$4 >= used.len) {
+                    $panic();
+                  }
+                  const _bind$5 = used.buf[_bind$4];
+                  if (_bind$5 < 0 || _bind$5 >= counts.len) {
+                    $panic();
+                  }
+                  _tmp$11 = _tmp$13 < counts.buf[_bind$5];
+                } else {
+                  _tmp$11 = false;
+                }
+                _tmp$9 = _tmp$11;
+              }
+              _tmp$8 = _tmp$9;
+            }
+            if (_tmp$8) {
+              pick = s;
+            }
+          }
+          _tmp$7 = s + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      if (pick < 0) {
+        break;
+      }
+      const _index_8 = pick;
+      if (_index_8 < 0 || _index_8 >= depths.len) {
+        $panic();
+      }
+      const _bind = depths.buf[_index_8] - 1 | 0;
+      if (_index_8 < 0 || _index_8 >= depths.len) {
+        $panic();
+      }
+      depths.buf[_index_8] = _bind;
+      const _tmp$8 = kraft;
+      const _bind$2 = pick;
+      if (_bind$2 < 0 || _bind$2 >= depths.len) {
+        $panic();
+      }
+      kraft = _tmp$8 + (1 << (max_bits - depths.buf[_bind$2] | 0)) | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  let _tmp$7 = 0;
+  while (true) {
+    const s = _tmp$7;
+    if (s < nu) {
+      if (s < 0 || s >= used.len) {
+        $panic();
+      }
+      const _bind = used.buf[s];
+      if (s < 0 || s >= depths.len) {
+        $panic();
+      }
+      const _bind$2 = depths.buf[s];
+      if (_bind < 0 || _bind >= lens.len) {
+        $panic();
+      }
+      lens.buf[_bind] = _bind$2;
+      _tmp$7 = s + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return lens;
+}
+function _M0MP37walkzzz13image_2ecodec5codec8Vp8lBits5write(self, value, n) {
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < n) {
+      const bit = value >> i & 1;
+      self.cur = self.cur | bit << self.nbits;
+      self.nbits = self.nbits + 1 | 0;
+      if (self.nbits === 8) {
+        _M0MPC15array5Array4pushGyE(self.bytes, self.cur & 255);
+        self.cur = 0;
+        self.nbits = 0;
+      }
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      return;
+    }
+  }
+}
+function _M0FP37walkzzz13image_2ecodec5codec17vp8l__write__code(w, code, len) {
+  _M0MP37walkzzz13image_2ecodec5codec8Vp8lBits5write(w, _M0FP37walkzzz13image_2ecodec5codec15vp8l__rev__bits(code, len), len);
+}
+function _M0FP37walkzzz13image_2ecodec5codec27vp8l__count__length__tokens(lens, alphabet, out) {
+  let i = 0;
+  let prev = -1;
+  while (true) {
+    if (i < alphabet) {
+      const _bind = i;
+      if (_bind < 0 || _bind >= lens.len) {
+        $panic();
+      }
+      const v = lens.buf[_bind];
+      if (v === 0) {
+        let z = 0;
+        while (true) {
+          let _tmp;
+          if ((i + z | 0) < alphabet) {
+            const _bind$2 = i + z | 0;
+            if (_bind$2 < 0 || _bind$2 >= lens.len) {
+              $panic();
+            }
+            _tmp = lens.buf[_bind$2] === 0;
+          } else {
+            _tmp = false;
+          }
+          if (_tmp) {
+            z = z + 1 | 0;
+            continue;
+          } else {
+            break;
+          }
+        }
+        let left = z;
+        while (true) {
+          if (left >= 11) {
+            const take = left > 138 ? 138 : left;
+            if (18 >= out.len) {
+              $panic();
+            }
+            const _bind$2 = out.buf[18] + 1 | 0;
+            if (18 >= out.len) {
+              $panic();
+            }
+            out.buf[18] = _bind$2;
+            left = left - take | 0;
+            continue;
+          } else {
+            break;
+          }
+        }
+        while (true) {
+          if (left >= 3) {
+            const take = left > 10 ? 10 : left;
+            if (17 >= out.len) {
+              $panic();
+            }
+            const _bind$2 = out.buf[17] + 1 | 0;
+            if (17 >= out.len) {
+              $panic();
+            }
+            out.buf[17] = _bind$2;
+            left = left - take | 0;
+            continue;
+          } else {
+            break;
+          }
+        }
+        while (true) {
+          if (left > 0) {
+            if (0 >= out.len) {
+              $panic();
+            }
+            const _bind$2 = out.buf[0] + 1 | 0;
+            if (0 >= out.len) {
+              $panic();
+            }
+            out.buf[0] = _bind$2;
+            left = left - 1 | 0;
+            continue;
+          } else {
+            break;
+          }
+        }
+        i = i + z | 0;
+        prev = 0;
+      } else {
+        let run = 1;
+        while (true) {
+          let _tmp;
+          if ((i + run | 0) < alphabet) {
+            const _bind$2 = i + run | 0;
+            if (_bind$2 < 0 || _bind$2 >= lens.len) {
+              $panic();
+            }
+            _tmp = lens.buf[_bind$2] === v;
+          } else {
+            _tmp = false;
+          }
+          if (_tmp) {
+            run = run + 1 | 0;
+            continue;
+          } else {
+            break;
+          }
+        }
+        if (v < 0 || v >= out.len) {
+          $panic();
+        }
+        const _bind$2 = out.buf[v] + 1 | 0;
+        if (v < 0 || v >= out.len) {
+          $panic();
+        }
+        out.buf[v] = _bind$2;
+        let left = run - 1 | 0;
+        i = i + 1 | 0;
+        while (true) {
+          if (left > 0) {
+            if (left >= 3) {
+              const take = left > 6 ? 6 : left;
+              if (16 >= out.len) {
+                $panic();
+              }
+              const _bind$3 = out.buf[16] + 1 | 0;
+              if (16 >= out.len) {
+                $panic();
+              }
+              out.buf[16] = _bind$3;
+              left = left - take | 0;
+              i = i + take | 0;
+            } else {
+              if (v < 0 || v >= out.len) {
+                $panic();
+              }
+              const _bind$3 = out.buf[v] + 1 | 0;
+              if (v < 0 || v >= out.len) {
+                $panic();
+              }
+              out.buf[v] = _bind$3;
+              left = left - 1 | 0;
+              i = i + 1 | 0;
+            }
+            continue;
+          } else {
+            break;
+          }
+        }
+        prev = v;
+      }
+      continue;
+    } else {
+      break;
+    }
+  }
+}
+function _M0FP37walkzzz13image_2ecodec5codec27vp8l__write__simple__single(w, symbol) {
+  _M0MP37walkzzz13image_2ecodec5codec8Vp8lBits5write(w, 1, 1);
+  _M0MP37walkzzz13image_2ecodec5codec8Vp8lBits5write(w, 0, 1);
+  if (symbol > 1) {
+    _M0MP37walkzzz13image_2ecodec5codec8Vp8lBits5write(w, 1, 1);
+    _M0MP37walkzzz13image_2ecodec5codec8Vp8lBits5write(w, symbol, 8);
+    return;
+  } else {
+    _M0MP37walkzzz13image_2ecodec5codec8Vp8lBits5write(w, 0, 1);
+    _M0MP37walkzzz13image_2ecodec5codec8Vp8lBits5write(w, symbol, 1);
+    return;
+  }
+}
+function _M0FP37walkzzz13image_2ecodec5codec26vp8l__write__prefix__table(w, lens, alphabet) {
+  const used = new _M0TPB5ArrayGiE([], 0);
+  let _tmp = 0;
+  while (true) {
+    const s = _tmp;
+    if (s < alphabet) {
+      if (s < 0 || s >= lens.len) {
+        $panic();
+      }
+      if (lens.buf[s] > 0) {
+        _M0MPC15array5Array4pushGiE(used, s);
+      }
+      _tmp = s + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (used.len === 0) {
+    _M0FP37walkzzz13image_2ecodec5codec27vp8l__write__simple__single(w, 0);
+    return undefined;
+  }
+  let _tmp$2;
+  if (used.len === 1) {
+    if (0 >= used.len) {
+      $panic();
+    }
+    _tmp$2 = used.buf[0] < 256;
+  } else {
+    _tmp$2 = false;
+  }
+  if (_tmp$2) {
+    if (0 >= used.len) {
+      $panic();
+    }
+    _M0FP37walkzzz13image_2ecodec5codec27vp8l__write__simple__single(w, used.buf[0]);
+    return undefined;
+  }
+  let all_one_bit = true;
+  const _bind = used.len;
+  const _bind$2 = used.buf;
+  let _tmp$3 = 0;
+  while (true) {
+    const _ = _tmp$3;
+    if (_ < _bind) {
+      const s = _bind$2[_];
+      if (s < 0 || s >= lens.len) {
+        $panic();
+      }
+      if (lens.buf[s] !== 1) {
+        all_one_bit = false;
+      }
+      _tmp$3 = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  let _tmp$4;
+  if (all_one_bit) {
+    let _tmp$5;
+    if (used.len === 2) {
+      let _tmp$6;
+      if (0 >= used.len) {
+        $panic();
+      }
+      if (used.buf[0] < 256) {
+        if (1 >= used.len) {
+          $panic();
+        }
+        _tmp$6 = used.buf[1] < 256;
+      } else {
+        _tmp$6 = false;
+      }
+      _tmp$5 = _tmp$6;
+    } else {
+      _tmp$5 = false;
+    }
+    _tmp$4 = _tmp$5;
+  } else {
+    _tmp$4 = false;
+  }
+  if (_tmp$4) {
+    _M0MP37walkzzz13image_2ecodec5codec8Vp8lBits5write(w, 1, 1);
+    _M0MP37walkzzz13image_2ecodec5codec8Vp8lBits5write(w, 1, 1);
+    if (0 >= used.len) {
+      $panic();
+    }
+    if (used.buf[0] > 1) {
+      _M0MP37walkzzz13image_2ecodec5codec8Vp8lBits5write(w, 1, 1);
+      if (0 >= used.len) {
+        $panic();
+      }
+      _M0MP37walkzzz13image_2ecodec5codec8Vp8lBits5write(w, used.buf[0], 8);
+    } else {
+      _M0MP37walkzzz13image_2ecodec5codec8Vp8lBits5write(w, 0, 1);
+      if (0 >= used.len) {
+        $panic();
+      }
+      _M0MP37walkzzz13image_2ecodec5codec8Vp8lBits5write(w, used.buf[0], 1);
+    }
+    if (1 >= used.len) {
+      $panic();
+    }
+    _M0MP37walkzzz13image_2ecodec5codec8Vp8lBits5write(w, used.buf[1], 8);
+    return undefined;
+  }
+  const tokens = _M0MPC15array5Array4makeGiE(19, 0);
+  _M0FP37walkzzz13image_2ecodec5codec27vp8l__count__length__tokens(lens, alphabet, tokens);
+  const cl_lens = _M0FP37walkzzz13image_2ecodec5codec20vp8l__build__lengths(tokens, 19, 7);
+  let num_code_lengths = 4;
+  let _tmp$5 = 0;
+  while (true) {
+    const i = _tmp$5;
+    if (i < 19) {
+      let _tmp$6;
+      if (i < 0 || i >= _M0FP37walkzzz13image_2ecodec5codec25vp8l__code__length__order.len) {
+        $panic();
+      }
+      const _bind$3 = _M0FP37walkzzz13image_2ecodec5codec25vp8l__code__length__order.buf[i];
+      if (_bind$3 < 0 || _bind$3 >= cl_lens.len) {
+        $panic();
+      }
+      if (cl_lens.buf[_bind$3] > 0) {
+        _tmp$6 = (i + 1 | 0) > num_code_lengths;
+      } else {
+        _tmp$6 = false;
+      }
+      if (_tmp$6) {
+        num_code_lengths = i + 1 | 0;
+      }
+      _tmp$5 = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  _M0MP37walkzzz13image_2ecodec5codec8Vp8lBits5write(w, 0, 1);
+  _M0MP37walkzzz13image_2ecodec5codec8Vp8lBits5write(w, num_code_lengths - 4 | 0, 4);
+  const _bind$3 = num_code_lengths;
+  let _tmp$6 = 0;
+  while (true) {
+    const i = _tmp$6;
+    if (i < _bind$3) {
+      if (i < 0 || i >= _M0FP37walkzzz13image_2ecodec5codec25vp8l__code__length__order.len) {
+        $panic();
+      }
+      const _bind$4 = _M0FP37walkzzz13image_2ecodec5codec25vp8l__code__length__order.buf[i];
+      if (_bind$4 < 0 || _bind$4 >= cl_lens.len) {
+        $panic();
+      }
+      _M0MP37walkzzz13image_2ecodec5codec8Vp8lBits5write(w, cl_lens.buf[_bind$4], 3);
+      _tmp$6 = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  _M0MP37walkzzz13image_2ecodec5codec8Vp8lBits5write(w, 0, 1);
+  const cl_codes = _M0FP37walkzzz13image_2ecodec5codec22vp8l__canonical__codes(cl_lens, 19);
+  let i = 0;
+  while (true) {
+    if (i < alphabet) {
+      const _bind$4 = i;
+      if (_bind$4 < 0 || _bind$4 >= lens.len) {
+        $panic();
+      }
+      const v = lens.buf[_bind$4];
+      if (v === 0) {
+        let z = 0;
+        while (true) {
+          let _tmp$7;
+          if ((i + z | 0) < alphabet) {
+            const _bind$5 = i + z | 0;
+            if (_bind$5 < 0 || _bind$5 >= lens.len) {
+              $panic();
+            }
+            _tmp$7 = lens.buf[_bind$5] === 0;
+          } else {
+            _tmp$7 = false;
+          }
+          if (_tmp$7) {
+            z = z + 1 | 0;
+            continue;
+          } else {
+            break;
+          }
+        }
+        let left = z;
+        while (true) {
+          if (left >= 11) {
+            const take = left > 138 ? 138 : left;
+            if (18 >= cl_codes.len) {
+              $panic();
+            }
+            const _tmp$7 = cl_codes.buf[18];
+            if (18 >= cl_lens.len) {
+              $panic();
+            }
+            _M0FP37walkzzz13image_2ecodec5codec17vp8l__write__code(w, _tmp$7, cl_lens.buf[18]);
+            _M0MP37walkzzz13image_2ecodec5codec8Vp8lBits5write(w, take - 11 | 0, 7);
+            left = left - take | 0;
+            continue;
+          } else {
+            break;
+          }
+        }
+        while (true) {
+          if (left >= 3) {
+            const take = left > 10 ? 10 : left;
+            if (17 >= cl_codes.len) {
+              $panic();
+            }
+            const _tmp$7 = cl_codes.buf[17];
+            if (17 >= cl_lens.len) {
+              $panic();
+            }
+            _M0FP37walkzzz13image_2ecodec5codec17vp8l__write__code(w, _tmp$7, cl_lens.buf[17]);
+            _M0MP37walkzzz13image_2ecodec5codec8Vp8lBits5write(w, take - 3 | 0, 3);
+            left = left - take | 0;
+            continue;
+          } else {
+            break;
+          }
+        }
+        while (true) {
+          if (left > 0) {
+            if (0 >= cl_codes.len) {
+              $panic();
+            }
+            const _tmp$7 = cl_codes.buf[0];
+            if (0 >= cl_lens.len) {
+              $panic();
+            }
+            _M0FP37walkzzz13image_2ecodec5codec17vp8l__write__code(w, _tmp$7, cl_lens.buf[0]);
+            left = left - 1 | 0;
+            continue;
+          } else {
+            break;
+          }
+        }
+        i = i + z | 0;
+      } else {
+        let run = 1;
+        while (true) {
+          let _tmp$7;
+          if ((i + run | 0) < alphabet) {
+            const _bind$5 = i + run | 0;
+            if (_bind$5 < 0 || _bind$5 >= lens.len) {
+              $panic();
+            }
+            _tmp$7 = lens.buf[_bind$5] === v;
+          } else {
+            _tmp$7 = false;
+          }
+          if (_tmp$7) {
+            run = run + 1 | 0;
+            continue;
+          } else {
+            break;
+          }
+        }
+        if (v < 0 || v >= cl_codes.len) {
+          $panic();
+        }
+        const _tmp$7 = cl_codes.buf[v];
+        if (v < 0 || v >= cl_lens.len) {
+          $panic();
+        }
+        _M0FP37walkzzz13image_2ecodec5codec17vp8l__write__code(w, _tmp$7, cl_lens.buf[v]);
+        let left = run - 1 | 0;
+        i = i + 1 | 0;
+        while (true) {
+          if (left > 0) {
+            if (left >= 3) {
+              const take = left > 6 ? 6 : left;
+              if (16 >= cl_codes.len) {
+                $panic();
+              }
+              const _tmp$8 = cl_codes.buf[16];
+              if (16 >= cl_lens.len) {
+                $panic();
+              }
+              _M0FP37walkzzz13image_2ecodec5codec17vp8l__write__code(w, _tmp$8, cl_lens.buf[16]);
+              _M0MP37walkzzz13image_2ecodec5codec8Vp8lBits5write(w, take - 3 | 0, 2);
+              left = left - take | 0;
+              i = i + take | 0;
+            } else {
+              if (v < 0 || v >= cl_codes.len) {
+                $panic();
+              }
+              const _tmp$8 = cl_codes.buf[v];
+              if (v < 0 || v >= cl_lens.len) {
+                $panic();
+              }
+              _M0FP37walkzzz13image_2ecodec5codec17vp8l__write__code(w, _tmp$8, cl_lens.buf[v]);
+              left = left - 1 | 0;
+              i = i + 1 | 0;
+            }
+            continue;
+          } else {
+            break;
+          }
+        }
+      }
+      continue;
+    } else {
+      return;
+    }
+  }
+}
+function _M0FP37walkzzz13image_2ecodec5codec20vp8l__encode__length(len) {
+  if (len <= 4) {
+    return { _0: len - 1 | 0, _1: 0, _2: 0 };
+  } else {
+    let prefix = 0;
+    let found = false;
+    let p = 4;
+    while (true) {
+      if (!found && p < 24) {
+        const eb = p - 2 >> 1;
+        const off = 2 + (p & 1) << eb;
+        if (len >= (off + 1 | 0) && len <= (off + (1 << eb) | 0)) {
+          prefix = p;
+          found = true;
+        }
+        p = p + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    const eb = prefix - 2 >> 1;
+    const off = 2 + (prefix & 1) << eb;
+    return { _0: prefix, _1: (len - off | 0) - 1 | 0, _2: eb };
+  }
+}
+function _M0FP37walkzzz13image_2ecodec5codec22vp8l__encode__distance(d) {
+  if (d <= 4) {
+    return { _0: d - 1 | 0, _1: 0, _2: 0 };
+  } else {
+    let p = 4;
+    while (true) {
+      if (p < 40) {
+        const eb = p - 2 >> 1;
+        const off = 2 + (p & 1) << eb;
+        if (d >= (off + 1 | 0) && d <= (off + (1 << eb) | 0)) {
+          return { _0: p, _1: (d - off | 0) - 1 | 0, _2: eb };
+        }
+        p = p + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    return _M0FP37walkzzz13image_2ecodec5codec22vp8l__encode__distanceN5tupleS2399;
+  }
+}
+function _M0FP37walkzzz13image_2ecodec5codec20vp8l__distance__code(d, width) {
+  let _tmp = 0;
+  while (true) {
+    const k = _tmp;
+    if (k < 120) {
+      if (k < 0 || k >= _M0FP37walkzzz13image_2ecodec5codec18vp8l__distance__dx.len) {
+        $panic();
+      }
+      const xi = _M0FP37walkzzz13image_2ecodec5codec18vp8l__distance__dx.buf[k];
+      if (k < 0 || k >= _M0FP37walkzzz13image_2ecodec5codec18vp8l__distance__dy.len) {
+        $panic();
+      }
+      const yi = _M0FP37walkzzz13image_2ecodec5codec18vp8l__distance__dy.buf[k];
+      const cand = xi + (Math.imul(yi, width) | 0) | 0;
+      if (cand === d && cand >= 1) {
+        return k + 1 | 0;
+      }
+      _tmp = k + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return d + 120 | 0;
+}
+function _M0FP37walkzzz13image_2ecodec5codec16vp8l__is__single(lens, alphabet) {
+  let count = 0;
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < alphabet) {
+      if (i < 0 || i >= lens.len) {
+        $panic();
+      }
+      if (lens.buf[i] > 0) {
+        count = count + 1 | 0;
+      }
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return count <= 1;
+}
+function _M0FP37walkzzz13image_2ecodec5codec16vp8l__pack__argb(img) {
+  const w = img.width;
+  const h = img.height;
+  const ch = img.channels;
+  if (w <= 0 || h <= 0) {
+    return new _M0DTPC16result6ResultGURPB5ArrayGiEiiERP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("WebP 编码：图像尺寸无效"));
+  }
+  if (w > 16384 || h > 16384) {
+    return new _M0DTPC16result6ResultGURPB5ArrayGiEiiERP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("WebP 编码：尺寸超出 VP8L 上限 16384"));
+  }
+  if (ch !== 3 && ch !== 4) {
+    return new _M0DTPC16result6ResultGURPB5ArrayGiEiiERP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("WebP 编码：仅支持 3/4 通道"));
+  }
+  const n = Math.imul(w, h) | 0;
+  const out = _M0MPC15array5Array4makeGiE(n, 0);
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < n) {
+      const base = Math.imul(i, ch) | 0;
+      const _tmp$2 = img.data;
+      const r = base >>> 0 < _tmp$2.length ? _tmp$2[base] : $oob();
+      const _tmp$3 = img.data;
+      const _tmp$4 = base + 1 | 0;
+      const g = _tmp$4 >>> 0 < _tmp$3.length ? _tmp$3[_tmp$4] : $oob();
+      const _tmp$5 = img.data;
+      const _tmp$6 = base + 2 | 0;
+      const b = _tmp$6 >>> 0 < _tmp$5.length ? _tmp$5[_tmp$6] : $oob();
+      let a;
+      if (ch === 4) {
+        const _tmp$7 = img.data;
+        const _tmp$8 = base + 3 | 0;
+        a = _tmp$8 >>> 0 < _tmp$7.length ? _tmp$7[_tmp$8] : $oob();
+      } else {
+        a = 255;
+      }
+      const _bind = a << 24 | r << 16 | g << 8 | b;
+      if (i < 0 || i >= out.len) {
+        $panic();
+      }
+      out.buf[i] = _bind;
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0DTPC16result6ResultGURPB5ArrayGiEiiERP37walkzzz12image_2ecore5types9LoadErrorE2Ok({ _0: out, _1: w, _2: h });
+}
+function _M0FP37walkzzz13image_2ecodec5codec14write__u32__le(buf, val) {
+  _M0MPC15array5Array4pushGyE(buf, val & 255);
+  _M0MPC15array5Array4pushGyE(buf, val >> 8 & 255);
+  _M0MPC15array5Array4pushGyE(buf, val >> 16 & 255);
+  _M0MPC15array5Array4pushGyE(buf, val >> 24 & 255);
+}
+function _M0FP37walkzzz13image_2ecodec5codec16vp8l__wrap__riff(payload) {
+  const out = new _M0TPB5ArrayGyE(new Uint8Array([]), 0);
+  _M0MPC15array5Array4pushGyE(out, 82);
+  _M0MPC15array5Array4pushGyE(out, 73);
+  _M0MPC15array5Array4pushGyE(out, 70);
+  _M0MPC15array5Array4pushGyE(out, 70);
+  const pad = payload.length % 2 | 0;
+  _M0FP37walkzzz13image_2ecodec5codec14write__u32__le(out, (12 + payload.length | 0) + pad | 0);
+  _M0MPC15array5Array4pushGyE(out, 87);
+  _M0MPC15array5Array4pushGyE(out, 69);
+  _M0MPC15array5Array4pushGyE(out, 66);
+  _M0MPC15array5Array4pushGyE(out, 80);
+  _M0MPC15array5Array4pushGyE(out, 86);
+  _M0MPC15array5Array4pushGyE(out, 80);
+  _M0MPC15array5Array4pushGyE(out, 56);
+  _M0MPC15array5Array4pushGyE(out, 76);
+  _M0FP37walkzzz13image_2ecodec5codec14write__u32__le(out, payload.length);
+  const _bind = payload.length;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind) {
+      const b = payload[_];
+      _M0MPC15array5Array4pushGyE(out, b);
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (pad !== 0) {
+    _M0MPC15array5Array4pushGyE(out, 0);
+  }
+  return _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(out.buf, 0, out.len));
+}
+function _M0FP37walkzzz13image_2ecodec5codec14vp8l__tokenize(pixels) {
+  const n = pixels.len;
+  const kinds = new _M0TPB5ArrayGiE([], 0);
+  const v1 = new _M0TPB5ArrayGiE([], 0);
+  const v2 = new _M0TPB5ArrayGiE([], 0);
+  const head = _M0MPC15array5Array4makeGiE(4096, -1);
+  const chain = _M0MPC15array5Array4makeGiE(n, -1);
+  let i = 0;
+  while (true) {
+    if (i < n) {
+      let best_len = 0;
+      let best_dist = 0;
+      if ((i + 3 | 0) < n) {
+        const _bind = i;
+        if (_bind < 0 || _bind >= pixels.len) {
+          $panic();
+        }
+        const _p = pixels.buf[_bind];
+        const hv = (Math.imul(_p, 506832829) & -1) >> 20 & 4095;
+        if (hv < 0 || hv >= head.len) {
+          $panic();
+        }
+        let j = head.buf[hv];
+        let steps = 0;
+        while (true) {
+          if (j >= 0 && steps < 16) {
+            const _bind$2 = j;
+            if (_bind$2 < 0 || _bind$2 >= pixels.len) {
+              $panic();
+            }
+            const _tmp = pixels.buf[_bind$2];
+            const _bind$3 = i;
+            if (_bind$3 < 0 || _bind$3 >= pixels.len) {
+              $panic();
+            }
+            if (_tmp === pixels.buf[_bind$3]) {
+              let l = 1;
+              while (true) {
+                let _tmp$2;
+                if (l < 4096) {
+                  let _tmp$3;
+                  if ((i + l | 0) < n) {
+                    let _tmp$4;
+                    if ((j + l | 0) < n) {
+                      const _bind$4 = j + l | 0;
+                      if (_bind$4 < 0 || _bind$4 >= pixels.len) {
+                        $panic();
+                      }
+                      const _tmp$5 = pixels.buf[_bind$4];
+                      const _bind$5 = i + l | 0;
+                      if (_bind$5 < 0 || _bind$5 >= pixels.len) {
+                        $panic();
+                      }
+                      _tmp$4 = _tmp$5 === pixels.buf[_bind$5];
+                    } else {
+                      _tmp$4 = false;
+                    }
+                    _tmp$3 = _tmp$4;
+                  } else {
+                    _tmp$3 = false;
+                  }
+                  _tmp$2 = _tmp$3;
+                } else {
+                  _tmp$2 = false;
+                }
+                if (_tmp$2) {
+                  l = l + 1 | 0;
+                  continue;
+                } else {
+                  break;
+                }
+              }
+              if (l >= 3 && (l > best_len && (i - j | 0) <= 1048000)) {
+                best_len = l;
+                best_dist = i - j | 0;
+              }
+            }
+            const _bind$4 = j;
+            if (_bind$4 < 0 || _bind$4 >= chain.len) {
+              $panic();
+            }
+            j = chain.buf[_bind$4];
+            steps = steps + 1 | 0;
+            continue;
+          } else {
+            break;
+          }
+        }
+      }
+      if (best_len >= 3) {
+        _M0MPC15array5Array4pushGiE(kinds, 1);
+        _M0MPC15array5Array4pushGiE(v1, best_len);
+        _M0MPC15array5Array4pushGiE(v2, best_dist);
+        const _bind = best_len;
+        let _tmp = 0;
+        while (true) {
+          const k = _tmp;
+          if (k < _bind) {
+            if (((i + k | 0) + 3 | 0) < n) {
+              const _bind$2 = i + k | 0;
+              if (_bind$2 < 0 || _bind$2 >= pixels.len) {
+                $panic();
+              }
+              const _p = pixels.buf[_bind$2];
+              const hv = (Math.imul(_p, 506832829) & -1) >> 20 & 4095;
+              const _bind$3 = i + k | 0;
+              if (hv < 0 || hv >= head.len) {
+                $panic();
+              }
+              const _bind$4 = head.buf[hv];
+              if (_bind$3 < 0 || _bind$3 >= chain.len) {
+                $panic();
+              }
+              chain.buf[_bind$3] = _bind$4;
+              const _bind$5 = i + k | 0;
+              if (hv < 0 || hv >= head.len) {
+                $panic();
+              }
+              head.buf[hv] = _bind$5;
+            }
+            _tmp = k + 1 | 0;
+            continue;
+          } else {
+            break;
+          }
+        }
+        i = i + best_len | 0;
+      } else {
+        _M0MPC15array5Array4pushGiE(kinds, 0);
+        const _bind = i;
+        if (_bind < 0 || _bind >= pixels.len) {
+          $panic();
+        }
+        _M0MPC15array5Array4pushGiE(v1, pixels.buf[_bind]);
+        _M0MPC15array5Array4pushGiE(v2, 0);
+        if ((i + 3 | 0) < n) {
+          const _bind$2 = i;
+          if (_bind$2 < 0 || _bind$2 >= pixels.len) {
+            $panic();
+          }
+          const _p = pixels.buf[_bind$2];
+          const hv = (Math.imul(_p, 506832829) & -1) >> 20 & 4095;
+          const _bind$3 = i;
+          if (hv < 0 || hv >= head.len) {
+            $panic();
+          }
+          const _bind$4 = head.buf[hv];
+          if (_bind$3 < 0 || _bind$3 >= chain.len) {
+            $panic();
+          }
+          chain.buf[_bind$3] = _bind$4;
+          const _bind$5 = i;
+          if (hv < 0 || hv >= head.len) {
+            $panic();
+          }
+          head.buf[hv] = _bind$5;
+        }
+        i = i + 1 | 0;
+      }
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0TP37walkzzz13image_2ecodec5codec15Vp8lTokenStream(kinds, v1, v2);
+}
+function _M0FP37walkzzz13image_2ecodec5codec26vp8l__write__image__stream(bw, pixels, width, level0) {
+  const tok = _M0FP37walkzzz13image_2ecodec5codec14vp8l__tokenize(pixels);
+  _M0MP37walkzzz13image_2ecodec5codec8Vp8lBits5write(bw, 0, 1);
+  if (level0) {
+    _M0MP37walkzzz13image_2ecodec5codec8Vp8lBits5write(bw, 0, 1);
+  }
+  const cg = _M0MPC15array5Array4makeGiE(280, 0);
+  const cr = _M0MPC15array5Array4makeGiE(256, 0);
+  const cb = _M0MPC15array5Array4makeGiE(256, 0);
+  const ca = _M0MPC15array5Array4makeGiE(256, 0);
+  const cd = _M0MPC15array5Array4makeGiE(40, 0);
+  const _bind = tok.kinds.len;
+  let _tmp = 0;
+  while (true) {
+    const t = _tmp;
+    if (t < _bind) {
+      const _bind$2 = tok.kinds;
+      if (t < 0 || t >= _bind$2.len) {
+        $panic();
+      }
+      if (_bind$2.buf[t] === 0) {
+        const _bind$3 = tok.v1;
+        if (t < 0 || t >= _bind$3.len) {
+          $panic();
+        }
+        const argb = _bind$3.buf[t];
+        const _index_22 = argb >> 8 & 255;
+        if (_index_22 < 0 || _index_22 >= cg.len) {
+          $panic();
+        }
+        const _bind$4 = cg.buf[_index_22] + 1 | 0;
+        if (_index_22 < 0 || _index_22 >= cg.len) {
+          $panic();
+        }
+        cg.buf[_index_22] = _bind$4;
+        const _index_24 = argb >> 16 & 255;
+        if (_index_24 < 0 || _index_24 >= cr.len) {
+          $panic();
+        }
+        const _bind$5 = cr.buf[_index_24] + 1 | 0;
+        if (_index_24 < 0 || _index_24 >= cr.len) {
+          $panic();
+        }
+        cr.buf[_index_24] = _bind$5;
+        const _index_26 = argb >> 0 & 255;
+        if (_index_26 < 0 || _index_26 >= cb.len) {
+          $panic();
+        }
+        const _bind$6 = cb.buf[_index_26] + 1 | 0;
+        if (_index_26 < 0 || _index_26 >= cb.len) {
+          $panic();
+        }
+        cb.buf[_index_26] = _bind$6;
+        const _index_28 = argb >> 24 & 255;
+        if (_index_28 < 0 || _index_28 >= ca.len) {
+          $panic();
+        }
+        const _bind$7 = ca.buf[_index_28] + 1 | 0;
+        if (_index_28 < 0 || _index_28 >= ca.len) {
+          $panic();
+        }
+        ca.buf[_index_28] = _bind$7;
+      } else {
+        const _bind$3 = tok.v1;
+        if (t < 0 || t >= _bind$3.len) {
+          $panic();
+        }
+        const _bind$4 = _M0FP37walkzzz13image_2ecodec5codec20vp8l__encode__length(_bind$3.buf[t]);
+        const _prefix = _bind$4._0;
+        const _index_30 = 256 + _prefix | 0;
+        if (_index_30 < 0 || _index_30 >= cg.len) {
+          $panic();
+        }
+        const _bind$5 = cg.buf[_index_30] + 1 | 0;
+        if (_index_30 < 0 || _index_30 >= cg.len) {
+          $panic();
+        }
+        cg.buf[_index_30] = _bind$5;
+        const _bind$6 = tok.v2;
+        if (t < 0 || t >= _bind$6.len) {
+          $panic();
+        }
+        const dcode = _M0FP37walkzzz13image_2ecodec5codec20vp8l__distance__code(_bind$6.buf[t], width);
+        const _bind$7 = _M0FP37walkzzz13image_2ecodec5codec22vp8l__encode__distance(dcode);
+        const _dsym = _bind$7._0;
+        if (_dsym < 0 || _dsym >= cd.len) {
+          $panic();
+        }
+        const _bind$8 = cd.buf[_dsym] + 1 | 0;
+        if (_dsym < 0 || _dsym >= cd.len) {
+          $panic();
+        }
+        cd.buf[_dsym] = _bind$8;
+      }
+      _tmp = t + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const glens = _M0FP37walkzzz13image_2ecodec5codec20vp8l__build__lengths(cg, 280, 15);
+  const rlens = _M0FP37walkzzz13image_2ecodec5codec20vp8l__build__lengths(cr, 256, 15);
+  const blens = _M0FP37walkzzz13image_2ecodec5codec20vp8l__build__lengths(cb, 256, 15);
+  const alens = _M0FP37walkzzz13image_2ecodec5codec20vp8l__build__lengths(ca, 256, 15);
+  const dlens = _M0FP37walkzzz13image_2ecodec5codec20vp8l__build__lengths(cd, 40, 15);
+  const gcodes = _M0FP37walkzzz13image_2ecodec5codec22vp8l__canonical__codes(glens, 280);
+  const rcodes = _M0FP37walkzzz13image_2ecodec5codec22vp8l__canonical__codes(rlens, 256);
+  const bcodes = _M0FP37walkzzz13image_2ecodec5codec22vp8l__canonical__codes(blens, 256);
+  const acodes = _M0FP37walkzzz13image_2ecodec5codec22vp8l__canonical__codes(alens, 256);
+  const dcodes = _M0FP37walkzzz13image_2ecodec5codec22vp8l__canonical__codes(dlens, 40);
+  const g_single = _M0FP37walkzzz13image_2ecodec5codec16vp8l__is__single(glens, 280);
+  const r_single = _M0FP37walkzzz13image_2ecodec5codec16vp8l__is__single(rlens, 256);
+  const b_single = _M0FP37walkzzz13image_2ecodec5codec16vp8l__is__single(blens, 256);
+  const a_single = _M0FP37walkzzz13image_2ecodec5codec16vp8l__is__single(alens, 256);
+  const d_single = _M0FP37walkzzz13image_2ecodec5codec16vp8l__is__single(dlens, 40);
+  _M0FP37walkzzz13image_2ecodec5codec26vp8l__write__prefix__table(bw, glens, 280);
+  _M0FP37walkzzz13image_2ecodec5codec26vp8l__write__prefix__table(bw, rlens, 256);
+  _M0FP37walkzzz13image_2ecodec5codec26vp8l__write__prefix__table(bw, blens, 256);
+  _M0FP37walkzzz13image_2ecodec5codec26vp8l__write__prefix__table(bw, alens, 256);
+  _M0FP37walkzzz13image_2ecodec5codec26vp8l__write__prefix__table(bw, dlens, 40);
+  const _bind$2 = tok.kinds.len;
+  let _tmp$2 = 0;
+  while (true) {
+    const t = _tmp$2;
+    if (t < _bind$2) {
+      const _bind$3 = tok.kinds;
+      if (t < 0 || t >= _bind$3.len) {
+        $panic();
+      }
+      if (_bind$3.buf[t] === 0) {
+        const _bind$4 = tok.v1;
+        if (t < 0 || t >= _bind$4.len) {
+          $panic();
+        }
+        const argb = _bind$4.buf[t];
+        if (!g_single) {
+          const g = argb >> 8 & 255;
+          if (g < 0 || g >= gcodes.len) {
+            $panic();
+          }
+          const _tmp$3 = gcodes.buf[g];
+          if (g < 0 || g >= glens.len) {
+            $panic();
+          }
+          _M0FP37walkzzz13image_2ecodec5codec17vp8l__write__code(bw, _tmp$3, glens.buf[g]);
+        }
+        if (!r_single) {
+          const r = argb >> 16 & 255;
+          if (r < 0 || r >= rcodes.len) {
+            $panic();
+          }
+          const _tmp$3 = rcodes.buf[r];
+          if (r < 0 || r >= rlens.len) {
+            $panic();
+          }
+          _M0FP37walkzzz13image_2ecodec5codec17vp8l__write__code(bw, _tmp$3, rlens.buf[r]);
+        }
+        if (!b_single) {
+          const b = argb >> 0 & 255;
+          if (b < 0 || b >= bcodes.len) {
+            $panic();
+          }
+          const _tmp$3 = bcodes.buf[b];
+          if (b < 0 || b >= blens.len) {
+            $panic();
+          }
+          _M0FP37walkzzz13image_2ecodec5codec17vp8l__write__code(bw, _tmp$3, blens.buf[b]);
+        }
+        if (!a_single) {
+          const a = argb >> 24 & 255;
+          if (a < 0 || a >= acodes.len) {
+            $panic();
+          }
+          const _tmp$3 = acodes.buf[a];
+          if (a < 0 || a >= alens.len) {
+            $panic();
+          }
+          _M0FP37walkzzz13image_2ecodec5codec17vp8l__write__code(bw, _tmp$3, alens.buf[a]);
+        }
+      } else {
+        const _bind$4 = tok.v1;
+        if (t < 0 || t >= _bind$4.len) {
+          $panic();
+        }
+        const _bind$5 = _M0FP37walkzzz13image_2ecodec5codec20vp8l__encode__length(_bind$4.buf[t]);
+        const _prefix = _bind$5._0;
+        const _extra = _bind$5._1;
+        const _ebits = _bind$5._2;
+        if (!g_single) {
+          const _bind$6 = 256 + _prefix | 0;
+          if (_bind$6 < 0 || _bind$6 >= gcodes.len) {
+            $panic();
+          }
+          const _tmp$3 = gcodes.buf[_bind$6];
+          const _bind$7 = 256 + _prefix | 0;
+          if (_bind$7 < 0 || _bind$7 >= glens.len) {
+            $panic();
+          }
+          _M0FP37walkzzz13image_2ecodec5codec17vp8l__write__code(bw, _tmp$3, glens.buf[_bind$7]);
+        }
+        _M0MP37walkzzz13image_2ecodec5codec8Vp8lBits5write(bw, _extra, _ebits);
+        const _bind$6 = tok.v2;
+        if (t < 0 || t >= _bind$6.len) {
+          $panic();
+        }
+        const dcode = _M0FP37walkzzz13image_2ecodec5codec20vp8l__distance__code(_bind$6.buf[t], width);
+        const _bind$7 = _M0FP37walkzzz13image_2ecodec5codec22vp8l__encode__distance(dcode);
+        const _dsym = _bind$7._0;
+        const _dextra = _bind$7._1;
+        const _debits = _bind$7._2;
+        if (!d_single) {
+          if (_dsym < 0 || _dsym >= dcodes.len) {
+            $panic();
+          }
+          const _tmp$3 = dcodes.buf[_dsym];
+          if (_dsym < 0 || _dsym >= dlens.len) {
+            $panic();
+          }
+          _M0FP37walkzzz13image_2ecodec5codec17vp8l__write__code(bw, _tmp$3, dlens.buf[_dsym]);
+        }
+        _M0MP37walkzzz13image_2ecodec5codec8Vp8lBits5write(bw, _dextra, _debits);
+      }
+      _tmp$2 = t + 1 | 0;
+      continue;
+    } else {
+      return;
+    }
+  }
+}
+function _M0MP37walkzzz13image_2ecodec5codec8Vp8lBits6finish(self) {
+  if (self.nbits > 0) {
+    _M0MPC15array5Array4pushGyE(self.bytes, self.cur & 255);
+    self.cur = 0;
+    self.nbits = 0;
+  }
+  const _bind = self.bytes;
+  return _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(_bind.buf, 0, _bind.len));
+}
+function _M0MP37walkzzz13image_2ecodec5codec8Vp8lBits3new() {
+  return new _M0TP37walkzzz13image_2ecodec5codec8Vp8lBits(new _M0TPB5ArrayGyE(new Uint8Array([]), 0), 0, 0);
+}
+function _M0FP37walkzzz13image_2ecodec5codec19vp8l__write__header(bw, w, h, alpha_solid) {
+  _M0MP37walkzzz13image_2ecodec5codec8Vp8lBits5write(bw, 47, 8);
+  _M0MP37walkzzz13image_2ecodec5codec8Vp8lBits5write(bw, w - 1 | 0, 14);
+  _M0MP37walkzzz13image_2ecodec5codec8Vp8lBits5write(bw, h - 1 | 0, 14);
+  _M0MP37walkzzz13image_2ecodec5codec8Vp8lBits5write(bw, alpha_solid ? 0 : 1, 1);
+  _M0MP37walkzzz13image_2ecodec5codec8Vp8lBits5write(bw, 0, 3);
+}
+function _M0FP37walkzzz13image_2ecodec5codec18vp8l__alpha__solid(pixels) {
+  const _bind = pixels.len;
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < _bind) {
+      if (i < 0 || i >= pixels.len) {
+        $panic();
+      }
+      const _p = pixels.buf[i];
+      if ((_p >> 24 & 255) !== 255) {
+        return false;
+      }
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return true;
+}
+function _M0FP37walkzzz13image_2ecodec5codec28vp8l__apply__subtract__green(pixels) {
+  const out = _M0MPC15array5Array4makeGiE(pixels.len, 0);
+  const _bind = pixels.len;
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < _bind) {
+      if (i < 0 || i >= pixels.len) {
+        $panic();
+      }
+      const argb = pixels.buf[i];
+      const g = argb >> 8 & 255;
+      const r = (argb >> 16 & 255) - g & 255;
+      const b = (argb >> 0 & 255) - g & 255;
+      const _bind$2 = (argb >> 24 & 255) << 24 | r << 16 | g << 8 | b;
+      if (i < 0 || i >= out.len) {
+        $panic();
+      }
+      out.buf[i] = _bind$2;
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return out;
+}
+function _M0FP37walkzzz13image_2ecodec5codec20vp8l__predict__value(mode, l, t, tl, tr) {
+  return mode === 0 ? -16777216 : mode === 1 ? l : mode === 2 ? t : mode === 3 ? tr : mode === 4 ? tl : mode === 5 ? _M0FP37walkzzz13image_2ecodec5codec10vp8l__avg2(_M0FP37walkzzz13image_2ecodec5codec10vp8l__avg2(l, tr), t) : mode === 6 ? _M0FP37walkzzz13image_2ecodec5codec10vp8l__avg2(l, tl) : mode === 7 ? _M0FP37walkzzz13image_2ecodec5codec10vp8l__avg2(l, t) : mode === 8 ? _M0FP37walkzzz13image_2ecodec5codec10vp8l__avg2(tl, t) : mode === 9 ? _M0FP37walkzzz13image_2ecodec5codec10vp8l__avg2(t, tr) : mode === 10 ? _M0FP37walkzzz13image_2ecodec5codec10vp8l__avg2(_M0FP37walkzzz13image_2ecodec5codec10vp8l__avg2(l, tl), _M0FP37walkzzz13image_2ecodec5codec10vp8l__avg2(t, tr)) : mode === 11 ? _M0FP37walkzzz13image_2ecodec5codec12vp8l__select(l, t, tl) : mode === 12 ? _M0FP37walkzzz13image_2ecodec5codec22vp8l__clamp__add__full(l, t, tl) : _M0FP37walkzzz13image_2ecodec5codec22vp8l__clamp__add__half(_M0FP37walkzzz13image_2ecodec5codec10vp8l__avg2(l, t), tl);
+}
+function _M0FP37walkzzz13image_2ecodec5codec20vp8l__predict__pixel(pixels, w, x, y, mode) {
+  const i = (Math.imul(y, w) | 0) + x | 0;
+  if (y === 0) {
+    if (x === 0) {
+      return -16777216;
+    } else {
+      const _bind = i - 1 | 0;
+      if (_bind < 0 || _bind >= pixels.len) {
+        $panic();
+      }
+      return pixels.buf[_bind];
+    }
+  } else {
+    if (x === 0) {
+      const _bind = i - w | 0;
+      if (_bind < 0 || _bind >= pixels.len) {
+        $panic();
+      }
+      return pixels.buf[_bind];
+    } else {
+      const _bind = i - 1 | 0;
+      if (_bind < 0 || _bind >= pixels.len) {
+        $panic();
+      }
+      const l = pixels.buf[_bind];
+      const _bind$2 = i - w | 0;
+      if (_bind$2 < 0 || _bind$2 >= pixels.len) {
+        $panic();
+      }
+      const t = pixels.buf[_bind$2];
+      const _bind$3 = (i - w | 0) - 1 | 0;
+      if (_bind$3 < 0 || _bind$3 >= pixels.len) {
+        $panic();
+      }
+      const tl = pixels.buf[_bind$3];
+      let tr;
+      if ((x + 1 | 0) < w) {
+        const _bind$4 = (i - w | 0) + 1 | 0;
+        if (_bind$4 < 0 || _bind$4 >= pixels.len) {
+          $panic();
+        }
+        tr = pixels.buf[_bind$4];
+      } else {
+        const _bind$4 = Math.imul(y, w) | 0;
+        if (_bind$4 < 0 || _bind$4 >= pixels.len) {
+          $panic();
+        }
+        tr = pixels.buf[_bind$4];
+      }
+      return _M0FP37walkzzz13image_2ecodec5codec20vp8l__predict__value(mode, l, t, tl, tr);
+    }
+  }
+}
+function _M0FP37walkzzz13image_2ecodec5codec20vp8l__residual__cost(orig, pred) {
+  let c = 0;
+  const d0 = (orig >> 24 & 255) - (pred >> 24 & 255) & 255;
+  c = c + (d0 < 128 ? d0 : 256 - d0 | 0) | 0;
+  const d1 = (orig >> 16 & 255) - (pred >> 16 & 255) & 255;
+  c = c + (d1 < 128 ? d1 : 256 - d1 | 0) | 0;
+  const d2 = (orig >> 8 & 255) - (pred >> 8 & 255) & 255;
+  c = c + (d2 < 128 ? d2 : 256 - d2 | 0) | 0;
+  const d3 = (orig >> 0 & 255) - (pred >> 0 & 255) & 255;
+  c = c + (d3 < 128 ? d3 : 256 - d3 | 0) | 0;
+  return c;
+}
+function _M0FP37walkzzz13image_2ecodec5codec24vp8l__forward__predictor(pixels, w, h, block_bits) {
+  const bs = 1 << block_bits;
+  const bx = ((w + bs | 0) - 1 | 0) / bs | 0;
+  const by = ((h + bs | 0) - 1 | 0) / bs | 0;
+  const modes = _M0MPC15array5Array4makeGiE(Math.imul(bx, by) | 0, 0);
+  let _tmp = 0;
+  while (true) {
+    const bloc_y = _tmp;
+    if (bloc_y < by) {
+      let _tmp$2 = 0;
+      while (true) {
+        const bloc_x = _tmp$2;
+        if (bloc_x < bx) {
+          const x0 = Math.imul(bloc_x, bs) | 0;
+          const y0 = Math.imul(bloc_y, bs) | 0;
+          const x1 = (x0 + bs | 0) > w ? w : x0 + bs | 0;
+          const y1 = (y0 + bs | 0) > h ? h : y0 + bs | 0;
+          let best_mode = 1;
+          let best_cost = -1;
+          let _tmp$3 = 0;
+          while (true) {
+            const mode = _tmp$3;
+            if (mode < 14) {
+              let cost = 0;
+              let _tmp$4 = y0;
+              while (true) {
+                const yy = _tmp$4;
+                if (yy < y1) {
+                  let _tmp$5 = x0;
+                  while (true) {
+                    const xx = _tmp$5;
+                    if (xx < x1) {
+                      const i = (Math.imul(yy, w) | 0) + xx | 0;
+                      const pred = _M0FP37walkzzz13image_2ecodec5codec20vp8l__predict__pixel(pixels, w, xx, yy, mode);
+                      const _tmp$6 = cost;
+                      if (i < 0 || i >= pixels.len) {
+                        $panic();
+                      }
+                      cost = _tmp$6 + _M0FP37walkzzz13image_2ecodec5codec20vp8l__residual__cost(pixels.buf[i], pred) | 0;
+                      _tmp$5 = xx + 1 | 0;
+                      continue;
+                    } else {
+                      break;
+                    }
+                  }
+                  _tmp$4 = yy + 1 | 0;
+                  continue;
+                } else {
+                  break;
+                }
+              }
+              if (best_cost < 0 || cost < best_cost) {
+                best_cost = cost;
+                best_mode = mode;
+              }
+              _tmp$3 = mode + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+          const _bind = (Math.imul(bloc_y, bx) | 0) + bloc_x | 0;
+          const _bind$2 = best_mode;
+          if (_bind < 0 || _bind >= modes.len) {
+            $panic();
+          }
+          modes.buf[_bind] = _bind$2;
+          _tmp$2 = bloc_x + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      _tmp = bloc_y + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const resid = _M0MPC15array5Array4makeGiE(Math.imul(w, h) | 0, 0);
+  let _tmp$2 = 0;
+  while (true) {
+    const y = _tmp$2;
+    if (y < h) {
+      let _tmp$3 = 0;
+      while (true) {
+        const x = _tmp$3;
+        if (x < w) {
+          const i = (Math.imul(y, w) | 0) + x | 0;
+          let mode;
+          if (y < (Math.imul(by, bs) | 0) && x < (Math.imul(bx, bs) | 0)) {
+            const _bind = (Math.imul(y / bs | 0, bx) | 0) + (x / bs | 0) | 0;
+            if (_bind < 0 || _bind >= modes.len) {
+              $panic();
+            }
+            mode = modes.buf[_bind];
+          } else {
+            mode = 1;
+          }
+          const pred = _M0FP37walkzzz13image_2ecodec5codec20vp8l__predict__pixel(pixels, w, x, y, mode);
+          if (i < 0 || i >= pixels.len) {
+            $panic();
+          }
+          const _p = pixels.buf[i];
+          const a = (_p >> 24 & 255) - (pred >> 24 & 255) & 255;
+          if (i < 0 || i >= pixels.len) {
+            $panic();
+          }
+          const _p$2 = pixels.buf[i];
+          const r = (_p$2 >> 16 & 255) - (pred >> 16 & 255) & 255;
+          if (i < 0 || i >= pixels.len) {
+            $panic();
+          }
+          const _p$3 = pixels.buf[i];
+          const g = (_p$3 >> 8 & 255) - (pred >> 8 & 255) & 255;
+          if (i < 0 || i >= pixels.len) {
+            $panic();
+          }
+          const _p$4 = pixels.buf[i];
+          const b = (_p$4 >> 0 & 255) - (pred >> 0 & 255) & 255;
+          const _bind = a << 24 | r << 16 | g << 8 | b;
+          if (i < 0 || i >= resid.len) {
+            $panic();
+          }
+          resid.buf[i] = _bind;
+          _tmp$3 = x + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      _tmp$2 = y + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return { _0: resid, _1: modes, _2: bx };
+}
+function _M0FP37walkzzz13image_2ecodec5codec18vp8l__try__palette(pixels, w) {
+  const table = _M0MPC15array5Array4makeGiE(1024, -1);
+  const colors = new _M0TPB5ArrayGiE([], 0);
+  const indices = _M0MPC15array5Array4makeGiE(pixels.len, 0);
+  const _bind = pixels.len;
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < _bind) {
+      if (i < 0 || i >= pixels.len) {
+        $panic();
+      }
+      const argb = pixels.buf[i];
+      let slot = Math.imul(argb, -1640531535) & 1023;
+      let found = -1;
+      while (true) {
+        const _bind$2 = slot;
+        if (_bind$2 < 0 || _bind$2 >= table.len) {
+          $panic();
+        }
+        if (table.buf[_bind$2] >= 0) {
+          const _bind$3 = slot;
+          if (_bind$3 < 0 || _bind$3 >= table.len) {
+            $panic();
+          }
+          const _bind$4 = table.buf[_bind$3];
+          if (_bind$4 < 0 || _bind$4 >= colors.len) {
+            $panic();
+          }
+          if (colors.buf[_bind$4] === argb) {
+            const _bind$5 = slot;
+            if (_bind$5 < 0 || _bind$5 >= table.len) {
+              $panic();
+            }
+            found = table.buf[_bind$5];
+            break;
+          }
+          slot = slot + 1 & 1023;
+          continue;
+        } else {
+          break;
+        }
+      }
+      if (found < 0) {
+        if (colors.len === 256) {
+          return undefined;
+        }
+        _M0MPC15array5Array4pushGiE(colors, argb);
+        found = colors.len - 1 | 0;
+        const _bind$2 = slot;
+        const _bind$3 = found;
+        if (_bind$2 < 0 || _bind$2 >= table.len) {
+          $panic();
+        }
+        table.buf[_bind$2] = _bind$3;
+      }
+      const _bind$2 = found;
+      if (i < 0 || i >= indices.len) {
+        $panic();
+      }
+      indices.buf[i] = _bind$2;
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const n = colors.len;
+  let width_bits = n <= 2 ? 3 : n <= 4 ? 2 : n <= 16 ? 1 : 0;
+  if (width_bits > 0 && (w % (1 << width_bits) | 0) !== 0) {
+    width_bits = 0;
+  }
+  const bundle = 1 << width_bits;
+  const bits_per = 8 >> width_bits;
+  const packed_width = ((w + bundle | 0) - 1 | 0) / bundle | 0;
+  const packed = _M0MPC15array5Array4makeGiE(Math.imul(packed_width, pixels.len / w | 0) | 0, 0);
+  const _bind$2 = pixels.len / w | 0;
+  let _tmp$2 = 0;
+  while (true) {
+    const y = _tmp$2;
+    if (y < _bind$2) {
+      let _tmp$3 = 0;
+      while (true) {
+        const sx = _tmp$3;
+        if (sx < packed_width) {
+          let v = 0;
+          let _tmp$4 = 0;
+          while (true) {
+            const j = _tmp$4;
+            if (j < bundle) {
+              const x = (Math.imul(sx, bundle) | 0) + j | 0;
+              if (x < w) {
+                const _bind$3 = (Math.imul(y, w) | 0) + x | 0;
+                if (_bind$3 < 0 || _bind$3 >= indices.len) {
+                  $panic();
+                }
+                const idx = indices.buf[_bind$3];
+                v = v | idx << (Math.imul(j, bits_per) | 0);
+              }
+              _tmp$4 = j + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+          const _bind$3 = (Math.imul(y, packed_width) | 0) + sx | 0;
+          const _bind$4 = -16777216 | v << 8;
+          if (_bind$3 < 0 || _bind$3 >= packed.len) {
+            $panic();
+          }
+          packed.buf[_bind$3] = _bind$4;
+          _tmp$3 = sx + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      _tmp$2 = y + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0TP37walkzzz13image_2ecodec5codec11Vp8lPalette(colors, packed, packed_width);
+}
+function _M0FP37walkzzz13image_2ecodec5codec20vp8l__palette__delta(colors) {
+  const out = _M0MPC15array5Array4makeGiE(colors.len, 0);
+  if (0 >= out.len) {
+    $panic();
+  }
+  out.buf[0] = 0;
+  let prev = 0;
+  const _bind = colors.len;
+  let _tmp = 0;
+  while (true) {
+    const k = _tmp;
+    if (k < _bind) {
+      if (k < 0 || k >= colors.len) {
+        $panic();
+      }
+      const c = colors.buf[k];
+      const _tmp$2 = c >> 24 & 255;
+      const _p = prev;
+      const a = _tmp$2 - (_p >> 24 & 255) & 255;
+      const _tmp$3 = c >> 16 & 255;
+      const _p$2 = prev;
+      const r = _tmp$3 - (_p$2 >> 16 & 255) & 255;
+      const _tmp$4 = c >> 8 & 255;
+      const _p$3 = prev;
+      const g = _tmp$4 - (_p$3 >> 8 & 255) & 255;
+      const _tmp$5 = c >> 0 & 255;
+      const _p$4 = prev;
+      const b = _tmp$5 - (_p$4 >> 0 & 255) & 255;
+      const _bind$2 = a << 24 | r << 16 | g << 8 | b;
+      if (k < 0 || k >= out.len) {
+        $panic();
+      }
+      out.buf[k] = _bind$2;
+      prev = c;
+      _tmp = k + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return out;
+}
+function _M0FP37walkzzz13image_2ecodec5codec30vp8l__encode__palette__variant(w, h, pal, alpha_solid) {
+  const bw = _M0MP37walkzzz13image_2ecodec5codec8Vp8lBits3new();
+  _M0FP37walkzzz13image_2ecodec5codec19vp8l__write__header(bw, w, h, alpha_solid);
+  _M0MP37walkzzz13image_2ecodec5codec8Vp8lBits5write(bw, 1, 1);
+  _M0MP37walkzzz13image_2ecodec5codec8Vp8lBits5write(bw, 3, 2);
+  _M0MP37walkzzz13image_2ecodec5codec8Vp8lBits5write(bw, pal.colors.len - 1 | 0, 8);
+  _M0FP37walkzzz13image_2ecodec5codec26vp8l__write__image__stream(bw, _M0FP37walkzzz13image_2ecodec5codec20vp8l__palette__delta(pal.colors), pal.colors.len, false);
+  _M0MP37walkzzz13image_2ecodec5codec8Vp8lBits5write(bw, 0, 1);
+  _M0FP37walkzzz13image_2ecodec5codec26vp8l__write__image__stream(bw, pal.packed, pal.packed_width, true);
+  return _M0MP37walkzzz13image_2ecodec5codec8Vp8lBits6finish(bw);
+}
+function _M0FP37walkzzz13image_2ecodec5codec22encode__webp__lossless(img) {
+  const _bind = _M0FP37walkzzz13image_2ecodec5codec16vp8l__pack__argb(img);
+  let _bind$2;
+  if (_bind.$tag === 1) {
+    const _ok = _bind;
+    _bind$2 = _ok._0;
+  } else {
+    return _bind;
+  }
+  const _pixels = _bind$2._0;
+  const _w = _bind$2._1;
+  const _h = _bind$2._2;
+  const alpha_solid = _M0FP37walkzzz13image_2ecodec5codec18vp8l__alpha__solid(_pixels);
+  const _bind$3 = new Uint8Array([]);
+  let best = _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(_bind$3, 0, 0));
+  const _bind$4 = _M0FP37walkzzz13image_2ecodec5codec18vp8l__try__palette(_pixels, _w);
+  if (_bind$4 === undefined) {
+  } else {
+    const _Some = _bind$4;
+    const _pal = _Some;
+    const n = _pal.colors.len;
+    if ((Math.imul(n, 4) | 0) <= _pixels.len) {
+      best = _M0FP37walkzzz13image_2ecodec5codec30vp8l__encode__palette__variant(_w, _h, _pal, alpha_solid);
+    }
+  }
+  const bw = _M0MP37walkzzz13image_2ecodec5codec8Vp8lBits3new();
+  _M0FP37walkzzz13image_2ecodec5codec19vp8l__write__header(bw, _w, _h, alpha_solid);
+  _M0MP37walkzzz13image_2ecodec5codec8Vp8lBits5write(bw, 0, 1);
+  _M0FP37walkzzz13image_2ecodec5codec26vp8l__write__image__stream(bw, _pixels, _w, true);
+  const plain = _M0MP37walkzzz13image_2ecodec5codec8Vp8lBits6finish(bw);
+  if (best.length === 0 || plain.length < best.length) {
+    best = plain;
+  }
+  const sg_pixels = _M0FP37walkzzz13image_2ecodec5codec28vp8l__apply__subtract__green(_pixels);
+  const bw$2 = _M0MP37walkzzz13image_2ecodec5codec8Vp8lBits3new();
+  _M0FP37walkzzz13image_2ecodec5codec19vp8l__write__header(bw$2, _w, _h, alpha_solid);
+  _M0MP37walkzzz13image_2ecodec5codec8Vp8lBits5write(bw$2, 1, 1);
+  _M0MP37walkzzz13image_2ecodec5codec8Vp8lBits5write(bw$2, 2, 2);
+  _M0MP37walkzzz13image_2ecodec5codec8Vp8lBits5write(bw$2, 0, 1);
+  _M0FP37walkzzz13image_2ecodec5codec26vp8l__write__image__stream(bw$2, sg_pixels, _w, true);
+  const sg = _M0MP37walkzzz13image_2ecodec5codec8Vp8lBits6finish(bw$2);
+  if (sg.length < best.length) {
+    best = sg;
+  }
+  const _bind$5 = _M0FP37walkzzz13image_2ecodec5codec24vp8l__forward__predictor(_pixels, _w, _h, 4);
+  const _resid = _bind$5._0;
+  const _modes = _bind$5._1;
+  const _mode_w = _bind$5._2;
+  const mode_pixels = _M0MPC15array5Array4makeGiE(_modes.len, 0);
+  const _bind$6 = _modes.len;
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < _bind$6) {
+      if (i < 0 || i >= _modes.len) {
+        $panic();
+      }
+      const _bind$7 = -16777216 | _modes.buf[i] << 8;
+      if (i < 0 || i >= mode_pixels.len) {
+        $panic();
+      }
+      mode_pixels.buf[i] = _bind$7;
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const pred_resid = _M0FP37walkzzz13image_2ecodec5codec28vp8l__apply__subtract__green(_resid);
+  const bw$3 = _M0MP37walkzzz13image_2ecodec5codec8Vp8lBits3new();
+  _M0FP37walkzzz13image_2ecodec5codec19vp8l__write__header(bw$3, _w, _h, alpha_solid);
+  _M0MP37walkzzz13image_2ecodec5codec8Vp8lBits5write(bw$3, 1, 1);
+  _M0MP37walkzzz13image_2ecodec5codec8Vp8lBits5write(bw$3, 0, 2);
+  _M0MP37walkzzz13image_2ecodec5codec8Vp8lBits5write(bw$3, 2, 3);
+  _M0FP37walkzzz13image_2ecodec5codec26vp8l__write__image__stream(bw$3, mode_pixels, _mode_w, false);
+  _M0MP37walkzzz13image_2ecodec5codec8Vp8lBits5write(bw$3, 1, 1);
+  _M0MP37walkzzz13image_2ecodec5codec8Vp8lBits5write(bw$3, 2, 2);
+  _M0MP37walkzzz13image_2ecodec5codec8Vp8lBits5write(bw$3, 0, 1);
+  _M0FP37walkzzz13image_2ecodec5codec26vp8l__write__image__stream(bw$3, pred_resid, _w, true);
+  const pred = _M0MP37walkzzz13image_2ecodec5codec8Vp8lBits6finish(bw$3);
+  if (pred.length < best.length) {
+    best = pred;
+  }
+  return new _M0DTPC16result6ResultGzRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(_M0FP37walkzzz13image_2ecodec5codec16vp8l__wrap__riff(best));
+}
 function _M0FP37walkzzz13image_2ecodec5codec16is__webp__format(data) {
   const len = data.length;
   if (len < 12) {
@@ -2516,11 +8104,11 @@ function _M0FP37walkzzz13image_2ecodec5codec9read__4cc(data, offset) {
       const c = _bind$2[_];
       const _bind$3 = _M0MPC13int3Int8to__char(c);
       if (_bind$3 === -1) {
-        _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec16JpegHuffmanTableE(buf, "?");
+        _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(buf, "?");
       } else {
         const _Some = _bind$3;
         const _ch = _Some;
-        _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec16JpegHuffmanTableE(buf, _M0IPC14char4CharPB4Show10to__string(_ch));
+        _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(buf, _M0IPC14char4CharPB4Show10to__string(_ch));
       }
       _tmp$4 = _ + 1 | 0;
       continue;
@@ -3545,55 +9133,55 @@ function _M0FP37walkzzz13image_2ecodec5codec20heif__info__extended(data) {
 function _M0FP37walkzzz13image_2ecodec5codec16icns__icon__info(type_code) {
   switch (type_code) {
     case "ic07": {
-      return _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS1047;
+      return _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS2972;
     }
     case "ic08": {
-      return _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS1048;
+      return _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS2973;
     }
     case "ic09": {
-      return _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS1049;
+      return _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS2974;
     }
     case "ic10": {
-      return _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS1050;
+      return _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS2975;
     }
     case "ic11": {
-      return _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS1051;
+      return _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS2976;
     }
     case "ic12": {
-      return _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS1052;
+      return _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS2977;
     }
     case "ic13": {
-      return _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS1053;
+      return _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS2978;
     }
     case "ic14": {
-      return _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS1054;
+      return _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS2979;
     }
     case "ic04": {
-      return _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS1055;
+      return _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS2980;
     }
     case "ic05": {
-      return _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS1056;
+      return _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS2981;
     }
     case "icp4": {
-      return _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS1057;
+      return _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS2982;
     }
     case "icp5": {
-      return _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS1058;
+      return _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS2983;
     }
     case "icp6": {
-      return _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS1059;
+      return _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS2984;
     }
     case "icp7": {
-      return _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS1060;
+      return _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS2985;
     }
     case "icp8": {
-      return _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS1061;
+      return _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS2986;
     }
     case "icp9": {
-      return _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS1062;
+      return _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS2987;
     }
     default: {
-      return _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS1063;
+      return _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS2988;
     }
   }
 }
@@ -3650,7 +9238,7 @@ function _M0FP37walkzzz13image_2ecodec5codec20icns__info__extended(data) {
       const _icon_size = _bind._0;
       const _is_png = _bind._1;
       if (_icon_size > 0) {
-        _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec16JpegHuffmanTableE(icon_types, type_code);
+        _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(icon_types, type_code);
         _M0MPC15array5Array4pushGiE(icon_sizes, _icon_size);
         _M0MPC15array5Array4pushGbE(is_png_list, _is_png);
         if (_icon_size > max_size) {
@@ -4790,7 +10378,7 @@ function _M0FP37walkzzz13image_2ecodec5codec16tiff__parse__ifd(ctx, ifd_offset) 
       const type_id = _M0FP37walkzzz13image_2ecodec5codec15tiff__read__u16(ctx, base + 2 | 0);
       const cnt = _M0FP37walkzzz13image_2ecodec5codec15tiff__read__u32(ctx, base + 4 | 0);
       const val_or_off = _M0FP37walkzzz13image_2ecodec5codec15tiff__read__u32(ctx, base + 8 | 0);
-      _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec16JpegHuffmanTableE(entries, new _M0TP37walkzzz13image_2ecodec5codec12TiffIfdEntry(tag, type_id, cnt, val_or_off));
+      _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(entries, new _M0TP37walkzzz13image_2ecodec5codec12TiffIfdEntry(tag, type_id, cnt, val_or_off));
       _tmp = i + 1 | 0;
       continue;
     } else {
@@ -5135,6 +10723,1998 @@ function _M0FP37walkzzz13image_2ecodec5codec26get__image__info__extended(data) {
     return new _M0DTPC16result6ResultGRP37walkzzz13image_2ecodec5codec17ImageInfoExtendedRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(new _M0DTP37walkzzz13image_2ecodec5codec17ImageInfoExtended3Tga(_tmp));
   }
   return new _M0DTPC16result6ResultGRP37walkzzz13image_2ecodec5codec17ImageInfoExtendedRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error62walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eUnsupportedFormat("Unknown image format"));
+}
+function _M0FP37walkzzz13image_2ecodec5codec17tiff__lzw__decodeN10read__bitsS3308(data, pos, count, len) {
+  let code = 0;
+  let p = pos;
+  let i = 0;
+  while (true) {
+    if (i < count && p < (Math.imul(len, 8) | 0)) {
+      const byte_idx = p / 8 | 0;
+      const bit_offset = p % 8 | 0;
+      if (byte_idx < len) {
+        const bit = (byte_idx >>> 0 < data.length ? data[byte_idx] : $oob()) >> bit_offset & 1;
+        code = code | bit << i;
+      }
+      p = p + 1 | 0;
+      i = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return { _0: code, _1: p };
+}
+function _M0FP37walkzzz13image_2ecodec5codec17tiff__lzw__decode(data) {
+  const len = data.length;
+  if (len < 2) {
+    return new _M0DTPC16result6ResultGRPB5ArrayGyERP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("TIFF LZW 数据过短"));
+  }
+  const init_code_len = 0 >>> 0 < data.length ? data[0] : $oob();
+  if (init_code_len < 2 || init_code_len > 11) {
+    return new _M0DTPC16result6ResultGRPB5ArrayGyERP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("TIFF LZW 初始码长无效"));
+  }
+  const clear_code = 1 << init_code_len;
+  const eoi_code = clear_code + 1 | 0;
+  const dict = _M0MPC15array5Array4makeGiE(512, 0);
+  let _tmp = 0;
+  let _tmp$2 = true;
+  while (true) {
+    const i = _tmp;
+    const _more = _tmp$2;
+    if (_more) {
+      if (i < 0 || i >= dict.len) {
+        $panic();
+      }
+      dict.buf[i] = i;
+      _tmp = i + 1 | 0;
+      _tmp$2 = i < 255;
+      continue;
+    } else {
+      break;
+    }
+  }
+  let next_code = clear_code + 2 | 0;
+  let bit_pos = 8;
+  const data_len = data.length;
+  const _bind = _M0FP37walkzzz13image_2ecodec5codec17tiff__lzw__decodeN10read__bitsS3308(data, 8, init_code_len + 1 | 0, data_len);
+  const _code = _bind._0;
+  const _new_bit_pos = _bind._1;
+  bit_pos = _new_bit_pos;
+  if (_code !== clear_code) {
+    return new _M0DTPC16result6ResultGRPB5ArrayGyERP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("TIFF LZW 首码应为 CLEAR"));
+  }
+  const output = new _M0TPB5ArrayGyE(new Uint8Array([]), 0);
+  let prev_code = 0;
+  let code_len = init_code_len;
+  let done = false;
+  while (true) {
+    if (!done) {
+      const _bind$2 = _M0FP37walkzzz13image_2ecodec5codec17tiff__lzw__decodeN10read__bitsS3308(data, bit_pos, code_len + 1 | 0, data_len);
+      const _c = _bind$2._0;
+      const _new_pos = _bind$2._1;
+      bit_pos = _new_pos;
+      if (_c === eoi_code) {
+        done = true;
+      } else {
+        if (_c === clear_code) {
+          let _tmp$3 = 0;
+          let _tmp$4 = true;
+          while (true) {
+            const j = _tmp$3;
+            const _more = _tmp$4;
+            if (_more) {
+              if (j < 0 || j >= dict.len) {
+                $panic();
+              }
+              dict.buf[j] = j;
+              _tmp$3 = j + 1 | 0;
+              _tmp$4 = j < 255;
+              continue;
+            } else {
+              break;
+            }
+          }
+          next_code = clear_code + 2 | 0;
+          code_len = init_code_len;
+        } else {
+          if (_c < next_code) {
+            if (_c <= 255) {
+              _M0MPC15array5Array4pushGyE(output, _c & 255);
+            } else {
+              const path = new _M0TPB5ArrayGiE([_c], 1);
+              if (_c < 0 || _c >= dict.len) {
+                $panic();
+              }
+              let current = dict.buf[_c];
+              while (true) {
+                if (current >= clear_code && (current < next_code && path.len < 512)) {
+                  _M0MPC15array5Array4pushGiE(path, current);
+                  const _bind$3 = current;
+                  if (_bind$3 < 0 || _bind$3 >= dict.len) {
+                    $panic();
+                  }
+                  current = dict.buf[_bind$3];
+                  continue;
+                } else {
+                  break;
+                }
+              }
+              let i = path.len;
+              while (true) {
+                if (i > 0) {
+                  i = i - 1 | 0;
+                  const _bind$3 = i;
+                  if (_bind$3 < 0 || _bind$3 >= path.len) {
+                    $panic();
+                  }
+                  _M0MPC15array5Array4pushGyE(output, path.buf[_bind$3] & 255);
+                  continue;
+                } else {
+                  break;
+                }
+              }
+              if (current <= 255) {
+                _M0MPC15array5Array4pushGyE(output, current & 255);
+              }
+            }
+            if (next_code < 4096) {
+              const _bind$3 = next_code;
+              const _bind$4 = prev_code;
+              if (_bind$3 < 0 || _bind$3 >= dict.len) {
+                $panic();
+              }
+              dict.buf[_bind$3] = _bind$4;
+              next_code = next_code + 1 | 0;
+            }
+            prev_code = _c;
+          } else {
+            return new _M0DTPC16result6ResultGRPB5ArrayGyERP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("TIFF LZW 码越界"));
+          }
+        }
+      }
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0DTPC16result6ResultGRPB5ArrayGyERP37walkzzz12image_2ecore5types9LoadErrorE2Ok(output);
+}
+function _M0FP37walkzzz13image_2ecodec5codec22tiff__packbits__decode(data) {
+  const len = data.length;
+  let pos = 0;
+  const output = new _M0TPB5ArrayGyE(new Uint8Array([]), 0);
+  while (true) {
+    if (pos < len) {
+      const _tmp = pos;
+      const count = _tmp >>> 0 < data.length ? data[_tmp] : $oob();
+      pos = pos + 1 | 0;
+      const signed_count = count > 127 ? count - 256 | 0 : count;
+      if (signed_count === -128) {
+        if ((pos + 1 | 0) >= len) {
+          return new _M0DTPC16result6ResultGRPB5ArrayGyERP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("TIFF PackBits 扩展模式数据不足"));
+        }
+        const _tmp$2 = pos;
+        const _tmp$3 = (_tmp$2 >>> 0 < data.length ? data[_tmp$2] : $oob()) << 8;
+        const _tmp$4 = pos + 1 | 0;
+        const extended_count = (_tmp$3 | (_tmp$4 >>> 0 < data.length ? data[_tmp$4] : $oob())) - 32768 | 0;
+        pos = pos + 2 | 0;
+        if (extended_count >= 0) {
+          const n = extended_count + 1 | 0;
+          let i = 0;
+          while (true) {
+            if (i < n && pos < len) {
+              const _tmp$5 = pos;
+              _M0MPC15array5Array4pushGyE(output, _tmp$5 >>> 0 < data.length ? data[_tmp$5] : $oob());
+              pos = pos + 1 | 0;
+              i = i + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+        } else {
+          if (pos >= len) {
+            return new _M0DTPC16result6ResultGRPB5ArrayGyERP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("TIFF PackBits 扩展模式数据不足"));
+          }
+          const _tmp$5 = pos;
+          const repeat_byte = _tmp$5 >>> 0 < data.length ? data[_tmp$5] : $oob();
+          pos = pos + 1 | 0;
+          const n = (-extended_count | 0) + 1 | 0;
+          let i = 0;
+          while (true) {
+            if (i < n) {
+              _M0MPC15array5Array4pushGyE(output, repeat_byte);
+              i = i + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+        }
+      } else {
+        if (signed_count >= 0) {
+          const n = signed_count + 1 | 0;
+          let i = 0;
+          while (true) {
+            if (i < n && pos < len) {
+              const _tmp$2 = pos;
+              _M0MPC15array5Array4pushGyE(output, _tmp$2 >>> 0 < data.length ? data[_tmp$2] : $oob());
+              pos = pos + 1 | 0;
+              i = i + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+        } else {
+          const repeat_count = (-signed_count | 0) + 1 | 0;
+          if (pos >= len) {
+            return new _M0DTPC16result6ResultGRPB5ArrayGyERP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("TIFF PackBits 数据不足"));
+          }
+          const _tmp$2 = pos;
+          const repeat_byte = _tmp$2 >>> 0 < data.length ? data[_tmp$2] : $oob();
+          pos = pos + 1 | 0;
+          let i = 0;
+          while (true) {
+            if (i < repeat_count) {
+              _M0MPC15array5Array4pushGyE(output, repeat_byte);
+              i = i + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+        }
+      }
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0DTPC16result6ResultGRPB5ArrayGyERP37walkzzz12image_2ecore5types9LoadErrorE2Ok(output);
+}
+function _M0FP37walkzzz13image_2ecodec5codec21tiff__deflate__decodeN10read__bitsS3377(data, pos, count, len) {
+  let code = 0;
+  let p = pos;
+  let i = 0;
+  while (true) {
+    if (i < count && p < (Math.imul(len, 8) | 0)) {
+      const byte_idx = p / 8 | 0;
+      const bit_offset = p % 8 | 0;
+      if (byte_idx < len) {
+        const bit = (byte_idx >>> 0 < data.length ? data[byte_idx] : $oob()) >> bit_offset & 1;
+        code = code | bit << i;
+      }
+      p = p + 1 | 0;
+      i = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return { _0: code, _1: p };
+}
+function _M0FP37walkzzz13image_2ecodec5codec21tiff__deflate__decode(data) {
+  const len = data.length;
+  if (len < 2) {
+    return new _M0DTPC16result6ResultGRPB5ArrayGyERP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("TIFF Deflate 数据过短"));
+  }
+  let bit_pos = 0;
+  const output = new _M0TPB5ArrayGyE(new Uint8Array([]), 0);
+  const _bind = _M0FP37walkzzz13image_2ecodec5codec21tiff__deflate__decodeN10read__bitsS3377(data, bit_pos, 1, len);
+  const _new_pos = _bind._1;
+  bit_pos = _new_pos;
+  const _bind$2 = _M0FP37walkzzz13image_2ecodec5codec21tiff__deflate__decodeN10read__bitsS3377(data, _new_pos, 2, len);
+  const _block_type_bits = _bind$2._0;
+  const _final_pos = _bind$2._1;
+  bit_pos = _final_pos;
+  const block_type = _block_type_bits & 3;
+  bit_pos = Math.imul((bit_pos + 7 | 0) / 8 | 0, 8) | 0;
+  if (block_type !== 0) {
+    return new _M0DTPC16result6ResultGRPB5ArrayGyERP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("TIFF Deflate 仅支持未压缩块"));
+  }
+  const byte_pos = bit_pos / 8 | 0;
+  const _tmp = byte_pos >>> 0 < data.length ? data[byte_pos] : $oob();
+  const _tmp$2 = byte_pos + 1 | 0;
+  const len1 = _tmp | (_tmp$2 >>> 0 < data.length ? data[_tmp$2] : $oob()) << 8;
+  const _tmp$3 = byte_pos + 2 | 0;
+  const _tmp$4 = _tmp$3 >>> 0 < data.length ? data[_tmp$3] : $oob();
+  const _tmp$5 = byte_pos + 3 | 0;
+  const len2 = _tmp$4 | (_tmp$5 >>> 0 < data.length ? data[_tmp$5] : $oob()) << 8;
+  if (len2 !== (len1 ^ 65535)) {
+    return new _M0DTPC16result6ResultGRPB5ArrayGyERP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("TIFF Deflate 长度校验失败"));
+  }
+  let i = byte_pos + 4 | 0;
+  const end = i + len1 | 0;
+  while (true) {
+    if (i < end && i < len) {
+      const _tmp$6 = i;
+      _M0MPC15array5Array4pushGyE(output, _tmp$6 >>> 0 < data.length ? data[_tmp$6] : $oob());
+      i = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0DTPC16result6ResultGRPB5ArrayGyERP37walkzzz12image_2ecore5types9LoadErrorE2Ok(output);
+}
+function _M0FP37walkzzz13image_2ecodec5codec18decode__tiff__pure(data) {
+  const len = data.length;
+  if (len < 8) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("TIFF 数据过短"));
+  }
+  const _bind = 0 >>> 0 < data.length ? data[0] : $oob();
+  let little_endian;
+  switch (_bind) {
+    case 73: {
+      little_endian = true;
+      break;
+    }
+    case 77: {
+      little_endian = false;
+      break;
+    }
+    default: {
+      return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("TIFF 字节序标记无效"));
+    }
+  }
+  const ctx = new _M0TP37walkzzz13image_2ecodec5codec11TiffContext(data, little_endian);
+  const magic = _M0FP37walkzzz13image_2ecodec5codec15tiff__read__u16(ctx, 2);
+  if (magic !== 42) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("TIFF magic 无效"));
+  }
+  const ifd_offset = _M0FP37walkzzz13image_2ecodec5codec15tiff__read__u32(ctx, 4);
+  if (ifd_offset < 0 || ifd_offset >= len) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("TIFF IFD 偏移无效"));
+  }
+  const _bind$2 = _M0FP37walkzzz13image_2ecodec5codec16tiff__parse__ifd(ctx, ifd_offset);
+  let entries;
+  if (_bind$2.$tag === 1) {
+    const _ok = _bind$2;
+    entries = _ok._0;
+  } else {
+    return _bind$2;
+  }
+  const _bind$3 = _M0FP37walkzzz13image_2ecodec5codec16tiff__get__value(entries, ctx, 256);
+  let width;
+  if (_bind$3 === undefined) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("TIFF 缺少 ImageWidth"));
+  } else {
+    const _Some = _bind$3;
+    width = _Some;
+  }
+  const _bind$4 = _M0FP37walkzzz13image_2ecodec5codec16tiff__get__value(entries, ctx, 257);
+  let height;
+  if (_bind$4 === undefined) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("TIFF 缺少 ImageLength"));
+  } else {
+    const _Some = _bind$4;
+    height = _Some;
+  }
+  const _bind$5 = _M0FP37walkzzz13image_2ecodec5codec17tiff__get__values(entries, ctx, 258);
+  let bits_per_sample;
+  if (_bind$5 === undefined) {
+    bits_per_sample = new _M0TPB5ArrayGiE([8], 1);
+  } else {
+    const _Some = _bind$5;
+    bits_per_sample = _Some;
+  }
+  const _bind$6 = _M0FP37walkzzz13image_2ecodec5codec16tiff__get__value(entries, ctx, 259);
+  let compression;
+  if (_bind$6 === undefined) {
+    compression = 1;
+  } else {
+    const _Some = _bind$6;
+    compression = _Some;
+  }
+  const _bind$7 = _M0FP37walkzzz13image_2ecodec5codec16tiff__get__value(entries, ctx, 262);
+  let photometric;
+  if (_bind$7 === undefined) {
+    photometric = 1;
+  } else {
+    const _Some = _bind$7;
+    photometric = _Some;
+  }
+  const _bind$8 = _M0FP37walkzzz13image_2ecodec5codec16tiff__get__value(entries, ctx, 277);
+  let samples_per_pixel;
+  if (_bind$8 === undefined) {
+    samples_per_pixel = 1;
+  } else {
+    const _Some = _bind$8;
+    samples_per_pixel = _Some;
+  }
+  const _bind$9 = _M0FP37walkzzz13image_2ecodec5codec17tiff__get__values(entries, ctx, 273);
+  let strip_offsets;
+  if (_bind$9 === undefined) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("TIFF 缺少 StripOffsets"));
+  } else {
+    const _Some = _bind$9;
+    strip_offsets = _Some;
+  }
+  const _bind$10 = _M0FP37walkzzz13image_2ecodec5codec16tiff__get__value(entries, ctx, 278);
+  let rows_per_strip;
+  if (_bind$10 === undefined) {
+    rows_per_strip = height;
+  } else {
+    const _Some = _bind$10;
+    rows_per_strip = _Some;
+  }
+  const _bind$11 = _M0FP37walkzzz13image_2ecodec5codec17tiff__get__values(entries, ctx, 279);
+  let strip_byte_counts;
+  if (_bind$11 === undefined) {
+    strip_byte_counts = new _M0TPB5ArrayGiE([], 0);
+  } else {
+    const _Some = _bind$11;
+    strip_byte_counts = _Some;
+  }
+  if (compression !== 1 && (compression !== 5 && (compression !== 32773 && compression !== 8))) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("TIFF 仅支持无压缩 (Compression=1)、LZW (5)、PackBits (32773) 和 Deflate (8)"));
+  }
+  const _bind$12 = bits_per_sample.len;
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < _bind$12) {
+      if (i < 0 || i >= bits_per_sample.len) {
+        $panic();
+      }
+      if (bits_per_sample.buf[i] !== 8) {
+        return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("TIFF 仅支持 8-bit 样本"));
+      }
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (width <= 0 || height <= 0) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("TIFF 尺寸无效"));
+  }
+  if (samples_per_pixel !== 1 && (samples_per_pixel !== 3 && samples_per_pixel !== 4)) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("TIFF 仅支持 1/3/4 samples per pixel"));
+  }
+  const _bind$13 = _M0FP37walkzzz12image_2ecore5types11check__dims(width, height, samples_per_pixel);
+  if (_bind$13.$tag === 1) {
+    const _ok = _bind$13;
+    _ok._0;
+  } else {
+    return _bind$13;
+  }
+  const pixel_count = Math.imul(width, height) | 0;
+  const pixels = _M0MPC15array5Array4makeGyE(Math.imul(pixel_count, samples_per_pixel) | 0, 0);
+  let decompressed;
+  if (compression === 5) {
+    const all_data = new _M0TPB5ArrayGyE(new Uint8Array([]), 0);
+    let strip_idx = 0;
+    while (true) {
+      if (strip_idx < strip_offsets.len) {
+        const _bind$14 = strip_idx;
+        if (_bind$14 < 0 || _bind$14 >= strip_offsets.len) {
+          $panic();
+        }
+        const strip_offset = strip_offsets.buf[_bind$14];
+        let byte_count;
+        if (strip_idx < strip_byte_counts.len) {
+          const _bind$15 = strip_idx;
+          if (_bind$15 < 0 || _bind$15 >= strip_byte_counts.len) {
+            $panic();
+          }
+          byte_count = strip_byte_counts.buf[_bind$15];
+        } else {
+          byte_count = (Math.imul(Math.imul(width, height) | 0, samples_per_pixel) | 0) - all_data.len | 0;
+        }
+        const tmp = new _M0TPB5ArrayGyE(new Uint8Array([]), 0);
+        let i = strip_offset;
+        const end = i + byte_count | 0;
+        while (true) {
+          if (i < end) {
+            if (i < len) {
+              const _tmp$2 = i;
+              _M0MPC15array5Array4pushGyE(tmp, _tmp$2 >>> 0 < data.length ? data[_tmp$2] : $oob());
+            }
+            i = i + 1 | 0;
+            continue;
+          } else {
+            break;
+          }
+        }
+        const strip_data = _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(tmp.buf, 0, tmp.len));
+        const _bind$15 = _M0FP37walkzzz13image_2ecodec5codec17tiff__lzw__decode(strip_data);
+        let decoded;
+        if (_bind$15.$tag === 1) {
+          const _ok = _bind$15;
+          decoded = _ok._0;
+        } else {
+          return _bind$15;
+        }
+        const _bind$16 = decoded.len;
+        const _bind$17 = decoded.buf;
+        let _tmp$2 = 0;
+        while (true) {
+          const _ = _tmp$2;
+          if (_ < _bind$16) {
+            const d = _bind$17[_];
+            _M0MPC15array5Array4pushGyE(all_data, d);
+            _tmp$2 = _ + 1 | 0;
+            continue;
+          } else {
+            break;
+          }
+        }
+        strip_idx = strip_idx + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    decompressed = _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(all_data.buf, 0, all_data.len));
+  } else {
+    if (compression === 32773) {
+      const all_data = new _M0TPB5ArrayGyE(new Uint8Array([]), 0);
+      let strip_idx = 0;
+      while (true) {
+        if (strip_idx < strip_offsets.len) {
+          const _bind$14 = strip_idx;
+          if (_bind$14 < 0 || _bind$14 >= strip_offsets.len) {
+            $panic();
+          }
+          const strip_offset = strip_offsets.buf[_bind$14];
+          let byte_count;
+          if (strip_idx < strip_byte_counts.len) {
+            const _bind$15 = strip_idx;
+            if (_bind$15 < 0 || _bind$15 >= strip_byte_counts.len) {
+              $panic();
+            }
+            byte_count = strip_byte_counts.buf[_bind$15];
+          } else {
+            byte_count = (Math.imul(Math.imul(width, height) | 0, samples_per_pixel) | 0) - all_data.len | 0;
+          }
+          const tmp = new _M0TPB5ArrayGyE(new Uint8Array([]), 0);
+          let i = strip_offset;
+          const end = i + byte_count | 0;
+          while (true) {
+            if (i < end) {
+              if (i < len) {
+                const _tmp$2 = i;
+                _M0MPC15array5Array4pushGyE(tmp, _tmp$2 >>> 0 < data.length ? data[_tmp$2] : $oob());
+              }
+              i = i + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+          const strip_data = _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(tmp.buf, 0, tmp.len));
+          const _bind$15 = _M0FP37walkzzz13image_2ecodec5codec22tiff__packbits__decode(strip_data);
+          let decoded;
+          if (_bind$15.$tag === 1) {
+            const _ok = _bind$15;
+            decoded = _ok._0;
+          } else {
+            return _bind$15;
+          }
+          const _bind$16 = decoded.len;
+          const _bind$17 = decoded.buf;
+          let _tmp$2 = 0;
+          while (true) {
+            const _ = _tmp$2;
+            if (_ < _bind$16) {
+              const d = _bind$17[_];
+              _M0MPC15array5Array4pushGyE(all_data, d);
+              _tmp$2 = _ + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+          strip_idx = strip_idx + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      decompressed = _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(all_data.buf, 0, all_data.len));
+    } else {
+      if (compression === 8) {
+        const all_data = new _M0TPB5ArrayGyE(new Uint8Array([]), 0);
+        let strip_idx = 0;
+        while (true) {
+          if (strip_idx < strip_offsets.len) {
+            const _bind$14 = strip_idx;
+            if (_bind$14 < 0 || _bind$14 >= strip_offsets.len) {
+              $panic();
+            }
+            const strip_offset = strip_offsets.buf[_bind$14];
+            let byte_count;
+            if (strip_idx < strip_byte_counts.len) {
+              const _bind$15 = strip_idx;
+              if (_bind$15 < 0 || _bind$15 >= strip_byte_counts.len) {
+                $panic();
+              }
+              byte_count = strip_byte_counts.buf[_bind$15];
+            } else {
+              byte_count = (Math.imul(Math.imul(width, height) | 0, samples_per_pixel) | 0) - all_data.len | 0;
+            }
+            const tmp = new _M0TPB5ArrayGyE(new Uint8Array([]), 0);
+            let i = strip_offset;
+            const end = i + byte_count | 0;
+            while (true) {
+              if (i < end) {
+                if (i < len) {
+                  const _tmp$2 = i;
+                  _M0MPC15array5Array4pushGyE(tmp, _tmp$2 >>> 0 < data.length ? data[_tmp$2] : $oob());
+                }
+                i = i + 1 | 0;
+                continue;
+              } else {
+                break;
+              }
+            }
+            const strip_data = _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(tmp.buf, 0, tmp.len));
+            const _bind$15 = _M0FP37walkzzz13image_2ecodec5codec21tiff__deflate__decode(strip_data);
+            let decoded;
+            if (_bind$15.$tag === 1) {
+              const _ok = _bind$15;
+              decoded = _ok._0;
+            } else {
+              return _bind$15;
+            }
+            const _bind$16 = decoded.len;
+            const _bind$17 = decoded.buf;
+            let _tmp$2 = 0;
+            while (true) {
+              const _ = _tmp$2;
+              if (_ < _bind$16) {
+                const d = _bind$17[_];
+                _M0MPC15array5Array4pushGyE(all_data, d);
+                _tmp$2 = _ + 1 | 0;
+                continue;
+              } else {
+                break;
+              }
+            }
+            strip_idx = strip_idx + 1 | 0;
+            continue;
+          } else {
+            break;
+          }
+        }
+        decompressed = _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(all_data.buf, 0, all_data.len));
+      } else {
+        const all_data = new _M0TPB5ArrayGyE(new Uint8Array([]), 0);
+        let strip_idx = 0;
+        while (true) {
+          if (strip_idx < strip_offsets.len) {
+            const _bind$14 = strip_idx;
+            if (_bind$14 < 0 || _bind$14 >= strip_offsets.len) {
+              $panic();
+            }
+            const strip_offset = strip_offsets.buf[_bind$14];
+            let byte_count;
+            if (strip_idx < strip_byte_counts.len) {
+              const _bind$15 = strip_idx;
+              if (_bind$15 < 0 || _bind$15 >= strip_byte_counts.len) {
+                $panic();
+              }
+              byte_count = strip_byte_counts.buf[_bind$15];
+            } else {
+              byte_count = (Math.imul(Math.imul(width, height) | 0, samples_per_pixel) | 0) - all_data.len | 0;
+            }
+            let i = strip_offset;
+            const end = i + byte_count | 0;
+            while (true) {
+              if (i < end && i < len) {
+                const _tmp$2 = i;
+                _M0MPC15array5Array4pushGyE(all_data, _tmp$2 >>> 0 < data.length ? data[_tmp$2] : $oob());
+                i = i + 1 | 0;
+                continue;
+              } else {
+                break;
+              }
+            }
+            strip_idx = strip_idx + 1 | 0;
+            continue;
+          } else {
+            break;
+          }
+        }
+        decompressed = _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(all_data.buf, 0, all_data.len));
+      }
+    }
+  }
+  const len$2 = decompressed.length;
+  let row = 0;
+  const _bind$14 = strip_offsets.len;
+  let _tmp$2 = 0;
+  while (true) {
+    const _ = _tmp$2;
+    if (_ < _bind$14) {
+      if (row >= height) {
+        break;
+      }
+      const rows_in_strip = (row + rows_per_strip | 0) > height ? height - row | 0 : rows_per_strip;
+      let _tmp$3 = 0;
+      while (true) {
+        const r = _tmp$3;
+        if (r < rows_in_strip) {
+          const y = row + r | 0;
+          const row_start = Math.imul(Math.imul(r, width) | 0, samples_per_pixel) | 0;
+          let _tmp$4 = 0;
+          while (true) {
+            const x = _tmp$4;
+            if (x < width) {
+              const src = row_start + (Math.imul(x, samples_per_pixel) | 0) | 0;
+              const dst = Math.imul((Math.imul(y, width) | 0) + x | 0, samples_per_pixel) | 0;
+              if ((src + samples_per_pixel | 0) > len$2) {
+                return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("TIFF 像素数据越界"));
+              }
+              if (samples_per_pixel === 1) {
+                const g = src >>> 0 < decompressed.length ? decompressed[src] : $oob();
+                const val = photometric === 0 ? 255 - g | 0 : g;
+                const _bind$15 = val & 255;
+                if (dst < 0 || dst >= pixels.len) {
+                  $panic();
+                }
+                pixels.buf[dst] = _bind$15;
+              } else {
+                if (photometric === 2) {
+                  const _bind$15 = src >>> 0 < decompressed.length ? decompressed[src] : $oob();
+                  if (dst < 0 || dst >= pixels.len) {
+                    $panic();
+                  }
+                  pixels.buf[dst] = _bind$15;
+                  const _bind$16 = dst + 1 | 0;
+                  const _tmp$5 = src + 1 | 0;
+                  const _bind$17 = _tmp$5 >>> 0 < decompressed.length ? decompressed[_tmp$5] : $oob();
+                  if (_bind$16 < 0 || _bind$16 >= pixels.len) {
+                    $panic();
+                  }
+                  pixels.buf[_bind$16] = _bind$17;
+                  const _bind$18 = dst + 2 | 0;
+                  const _tmp$6 = src + 2 | 0;
+                  const _bind$19 = _tmp$6 >>> 0 < decompressed.length ? decompressed[_tmp$6] : $oob();
+                  if (_bind$18 < 0 || _bind$18 >= pixels.len) {
+                    $panic();
+                  }
+                  pixels.buf[_bind$18] = _bind$19;
+                  if (samples_per_pixel === 4) {
+                    const _bind$20 = dst + 3 | 0;
+                    const _tmp$7 = src + 3 | 0;
+                    const _bind$21 = _tmp$7 >>> 0 < decompressed.length ? decompressed[_tmp$7] : $oob();
+                    if (_bind$20 < 0 || _bind$20 >= pixels.len) {
+                      $panic();
+                    }
+                    pixels.buf[_bind$20] = _bind$21;
+                  }
+                } else {
+                  if (photometric === 0 || photometric === 1) {
+                    const g = src >>> 0 < decompressed.length ? decompressed[src] : $oob();
+                    const val = photometric === 0 ? 255 - g | 0 : g;
+                    const _bind$15 = val & 255;
+                    if (dst < 0 || dst >= pixels.len) {
+                      $panic();
+                    }
+                    pixels.buf[dst] = _bind$15;
+                    const _bind$16 = dst + 1 | 0;
+                    const _bind$17 = val & 255;
+                    if (_bind$16 < 0 || _bind$16 >= pixels.len) {
+                      $panic();
+                    }
+                    pixels.buf[_bind$16] = _bind$17;
+                    const _bind$18 = dst + 2 | 0;
+                    const _bind$19 = val & 255;
+                    if (_bind$18 < 0 || _bind$18 >= pixels.len) {
+                      $panic();
+                    }
+                    pixels.buf[_bind$18] = _bind$19;
+                    if (samples_per_pixel === 4) {
+                      const _bind$20 = dst + 3 | 0;
+                      const _tmp$5 = src + 3 | 0;
+                      const _bind$21 = _tmp$5 >>> 0 < decompressed.length ? decompressed[_tmp$5] : $oob();
+                      if (_bind$20 < 0 || _bind$20 >= pixels.len) {
+                        $panic();
+                      }
+                      pixels.buf[_bind$20] = _bind$21;
+                    }
+                  } else {
+                    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("TIFF 不支持的 PhotometricInterpretation"));
+                  }
+                }
+              }
+              _tmp$4 = x + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+          _tmp$3 = r + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      row = row + rows_in_strip | 0;
+      _tmp$2 = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(new _M0TP37walkzzz12image_2ecore5types5Image(width, height, samples_per_pixel, _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(pixels.buf, 0, pixels.len))));
+}
+function _M0FP37walkzzz13image_2ecodec5codec14write__u16__le(buf, val) {
+  _M0MPC15array5Array4pushGyE(buf, val & 255);
+  _M0MPC15array5Array4pushGyE(buf, val >> 8 & 255);
+}
+function _M0FP37walkzzz13image_2ecodec5codec18encode__tiff__pureN12write__entryS3545(out, tag, type_id, count, value) {
+  _M0FP37walkzzz13image_2ecodec5codec14write__u16__le(out, tag);
+  _M0FP37walkzzz13image_2ecodec5codec14write__u16__le(out, type_id);
+  _M0FP37walkzzz13image_2ecodec5codec14write__u32__le(out, count);
+  _M0FP37walkzzz13image_2ecodec5codec14write__u32__le(out, value);
+}
+function _M0FP37walkzzz13image_2ecodec5codec18encode__tiff__pure(img) {
+  const width = img.width;
+  const height = img.height;
+  const channels = img.channels;
+  const data = img.data;
+  if (channels !== 1 && (channels !== 3 && channels !== 4)) {
+    return new _M0DTPC16result6ResultGzRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eEncodeFailed("TIFF 编码需要 channels 为 1 (灰度)、3 (RGB) 或 4 (RGBA)"));
+  }
+  if (width <= 0 || height <= 0) {
+    return new _M0DTPC16result6ResultGzRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eEncodeFailed("TIFF 编码需要宽高大于 0"));
+  }
+  const expected_size = Math.imul(Math.imul(width, height) | 0, channels) | 0;
+  if (data.length !== expected_size) {
+    const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+    const _p = "TIFF 编码像素数据长度不匹配：期望 ";
+    _string_builder.val = `${_string_builder.val}${_p}`;
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder, expected_size);
+    const _p$2 = "，实际 ";
+    _string_builder.val = `${_string_builder.val}${_p$2}`;
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder, data.length);
+    return new _M0DTPC16result6ResultGzRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eEncodeFailed(_string_builder.val));
+  }
+  const out = new _M0TPB5ArrayGyE(new Uint8Array([]), 0);
+  _M0MPC15array5Array4pushGyE(out, 73);
+  _M0MPC15array5Array4pushGyE(out, 73);
+  _M0FP37walkzzz13image_2ecodec5codec14write__u16__le(out, 42);
+  _M0FP37walkzzz13image_2ecodec5codec14write__u32__le(out, 8);
+  const bps_external = channels > 1;
+  const bps_bytes = bps_external ? 6 : 0;
+  const bps_actual = channels === 4 ? 8 : bps_bytes;
+  const pixel_offset = 122 + bps_actual | 0;
+  const pixel_size = Math.imul(Math.imul(width, height) | 0, channels) | 0;
+  _M0FP37walkzzz13image_2ecodec5codec14write__u16__le(out, 9);
+  _M0FP37walkzzz13image_2ecodec5codec18encode__tiff__pureN12write__entryS3545(out, 256, 4, 1, width);
+  _M0FP37walkzzz13image_2ecodec5codec18encode__tiff__pureN12write__entryS3545(out, 257, 4, 1, height);
+  if (bps_external) {
+    _M0FP37walkzzz13image_2ecodec5codec18encode__tiff__pureN12write__entryS3545(out, 258, 3, channels, 122);
+  } else {
+    _M0FP37walkzzz13image_2ecodec5codec18encode__tiff__pureN12write__entryS3545(out, 258, 3, 1, 8);
+  }
+  _M0FP37walkzzz13image_2ecodec5codec18encode__tiff__pureN12write__entryS3545(out, 259, 3, 1, 1);
+  const photometric = channels === 1 ? 1 : 2;
+  _M0FP37walkzzz13image_2ecodec5codec18encode__tiff__pureN12write__entryS3545(out, 262, 3, 1, photometric);
+  _M0FP37walkzzz13image_2ecodec5codec18encode__tiff__pureN12write__entryS3545(out, 273, 4, 1, pixel_offset);
+  _M0FP37walkzzz13image_2ecodec5codec18encode__tiff__pureN12write__entryS3545(out, 277, 3, 1, channels);
+  _M0FP37walkzzz13image_2ecodec5codec18encode__tiff__pureN12write__entryS3545(out, 278, 4, 1, height);
+  _M0FP37walkzzz13image_2ecodec5codec18encode__tiff__pureN12write__entryS3545(out, 279, 4, 1, pixel_size);
+  _M0FP37walkzzz13image_2ecodec5codec14write__u32__le(out, 0);
+  if (bps_external) {
+    let _tmp = 0;
+    while (true) {
+      const _ = _tmp;
+      if (_ < channels) {
+        _M0FP37walkzzz13image_2ecodec5codec14write__u16__le(out, 8);
+        _tmp = _ + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+  }
+  let _tmp = 0;
+  while (true) {
+    const y = _tmp;
+    if (y < height) {
+      let _tmp$2 = 0;
+      while (true) {
+        const x = _tmp$2;
+        if (x < width) {
+          const idx = Math.imul((Math.imul(y, width) | 0) + x | 0, channels) | 0;
+          if (channels === 1) {
+            _M0MPC15array5Array4pushGyE(out, idx >>> 0 < data.length ? data[idx] : $oob());
+          } else {
+            _M0MPC15array5Array4pushGyE(out, idx >>> 0 < data.length ? data[idx] : $oob());
+            const _tmp$3 = idx + 1 | 0;
+            _M0MPC15array5Array4pushGyE(out, _tmp$3 >>> 0 < data.length ? data[_tmp$3] : $oob());
+            const _tmp$4 = idx + 2 | 0;
+            _M0MPC15array5Array4pushGyE(out, _tmp$4 >>> 0 < data.length ? data[_tmp$4] : $oob());
+            if (channels === 4) {
+              const _tmp$5 = idx + 3 | 0;
+              _M0MPC15array5Array4pushGyE(out, _tmp$5 >>> 0 < data.length ? data[_tmp$5] : $oob());
+            }
+          }
+          _tmp$2 = x + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      _tmp = y + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0DTPC16result6ResultGzRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(_M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(out.buf, 0, out.len)));
+}
+function _M0FP37walkzzz13image_2ecodec5codec17encode__tga__pure(img) {
+  const width = img.width;
+  const height = img.height;
+  const channels = img.channels;
+  const data = img.data;
+  const bpp = channels >= 4 ? 32 : 24;
+  const out = new _M0TPB5ArrayGyE(new Uint8Array([]), 0);
+  _M0MPC15array5Array4pushGyE(out, 0);
+  _M0MPC15array5Array4pushGyE(out, 0);
+  _M0MPC15array5Array4pushGyE(out, 2);
+  _M0MPC15array5Array4pushGyE(out, 0);
+  _M0MPC15array5Array4pushGyE(out, 0);
+  _M0MPC15array5Array4pushGyE(out, 0);
+  _M0MPC15array5Array4pushGyE(out, 0);
+  _M0MPC15array5Array4pushGyE(out, 0);
+  _M0MPC15array5Array4pushGyE(out, 0);
+  _M0MPC15array5Array4pushGyE(out, 0);
+  _M0MPC15array5Array4pushGyE(out, 0);
+  _M0MPC15array5Array4pushGyE(out, 0);
+  _M0MPC15array5Array4pushGyE(out, width & 255);
+  _M0MPC15array5Array4pushGyE(out, width >> 8 & 255);
+  _M0MPC15array5Array4pushGyE(out, height & 255);
+  _M0MPC15array5Array4pushGyE(out, height >> 8 & 255);
+  _M0MPC15array5Array4pushGyE(out, bpp & 255);
+  _M0MPC15array5Array4pushGyE(out, bpp === 32 ? 40 : 32);
+  const ch = channels < 1 ? 1 : channels;
+  const px_total = Math.imul(width, height) | 0;
+  const avail_px = data.length / ch | 0;
+  const n_px = avail_px < px_total ? avail_px : px_total;
+  let i = 0;
+  while (true) {
+    if (i < n_px) {
+      const idx = Math.imul(i, ch) | 0;
+      const r = idx >>> 0 < data.length ? data[idx] : $oob();
+      let g;
+      if (ch >= 2) {
+        const _tmp = idx + 1 | 0;
+        g = _tmp >>> 0 < data.length ? data[_tmp] : $oob();
+      } else {
+        g = r;
+      }
+      let b;
+      if (ch >= 3) {
+        const _tmp = idx + 2 | 0;
+        b = _tmp >>> 0 < data.length ? data[_tmp] : $oob();
+      } else {
+        b = r;
+      }
+      _M0MPC15array5Array4pushGyE(out, b & 255);
+      _M0MPC15array5Array4pushGyE(out, g & 255);
+      _M0MPC15array5Array4pushGyE(out, r & 255);
+      if (bpp === 32) {
+        const _tmp = idx + 3 | 0;
+        _M0MPC15array5Array4pushGyE(out, _tmp >>> 0 < data.length ? data[_tmp] : $oob());
+      }
+      i = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(out.buf, 0, out.len));
+}
+function _M0FP37walkzzz13image_2ecodec5codec17decode__tga__pure(data) {
+  const len = data.length;
+  if (len < 18) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("TGA 数据过短"));
+  }
+  const id_length = 0 >>> 0 < data.length ? data[0] : $oob();
+  const color_map_type = 1 >>> 0 < data.length ? data[1] : $oob();
+  const image_type = 2 >>> 0 < data.length ? data[2] : $oob();
+  const width = _M0FP37walkzzz13image_2ecodec5codec13read__u16__le(data, 12);
+  const height = _M0FP37walkzzz13image_2ecodec5codec13read__u16__le(data, 14);
+  const bpp = 16 >>> 0 < data.length ? data[16] : $oob();
+  const descriptor = 17 >>> 0 < data.length ? data[17] : $oob();
+  if (color_map_type !== 0) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("不支持的 TGA 颜色映射类型，仅支持无颜色映射"));
+  }
+  if (image_type !== 2 && image_type !== 10) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("不支持的 TGA image type，仅支持 type 2 和 type 10"));
+  }
+  if (bpp !== 24 && bpp !== 32) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("不支持的 TGA 位深，仅支持 24-bit 和 32-bit"));
+  }
+  if (width === 0 || height === 0) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("TGA 尺寸无效"));
+  }
+  const bytes_per_pixel = bpp / 8 | 0;
+  const _bind = _M0FP37walkzzz12image_2ecore5types11check__dims(width, height, bytes_per_pixel);
+  if (_bind.$tag === 1) {
+    const _ok = _bind;
+    _ok._0;
+  } else {
+    return _bind;
+  }
+  const top_down = (descriptor & 32) !== 0;
+  const right_to_left = (descriptor & 16) !== 0;
+  const pixel_data_start = 18 + id_length | 0;
+  const pixel_count = Math.imul(width, height) | 0;
+  const raw_pixels = _M0MPC15array5Array4makeGyE(Math.imul(pixel_count, bytes_per_pixel) | 0, 0);
+  const pos = _M0MPC13ref3Ref3RefGiE(pixel_data_start);
+  const pixel_idx = _M0MPC13ref3Ref3RefGiE(0);
+  if (image_type === 2) {
+    while (true) {
+      if (pixel_idx.val < pixel_count) {
+        const p = pos.val;
+        if ((p + bytes_per_pixel | 0) > len) {
+          return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("TGA 像素数据越界"));
+        }
+        const b = p >>> 0 < data.length ? data[p] : $oob();
+        const _tmp = p + 1 | 0;
+        const g = _tmp >>> 0 < data.length ? data[_tmp] : $oob();
+        const _tmp$2 = p + 2 | 0;
+        const r = _tmp$2 >>> 0 < data.length ? data[_tmp$2] : $oob();
+        const out_idx = Math.imul(pixel_idx.val, bytes_per_pixel) | 0;
+        const _bind$2 = r & 255;
+        if (out_idx < 0 || out_idx >= raw_pixels.len) {
+          $panic();
+        }
+        raw_pixels.buf[out_idx] = _bind$2;
+        const _bind$3 = out_idx + 1 | 0;
+        const _bind$4 = g & 255;
+        if (_bind$3 < 0 || _bind$3 >= raw_pixels.len) {
+          $panic();
+        }
+        raw_pixels.buf[_bind$3] = _bind$4;
+        const _bind$5 = out_idx + 2 | 0;
+        const _bind$6 = b & 255;
+        if (_bind$5 < 0 || _bind$5 >= raw_pixels.len) {
+          $panic();
+        }
+        raw_pixels.buf[_bind$5] = _bind$6;
+        if (bytes_per_pixel === 4) {
+          const _tmp$3 = p + 3 | 0;
+          const a = _tmp$3 >>> 0 < data.length ? data[_tmp$3] : $oob();
+          const _bind$7 = out_idx + 3 | 0;
+          const _bind$8 = a & 255;
+          if (_bind$7 < 0 || _bind$7 >= raw_pixels.len) {
+            $panic();
+          }
+          raw_pixels.buf[_bind$7] = _bind$8;
+        }
+        pos.val = pos.val + bytes_per_pixel | 0;
+        pixel_idx.val = pixel_idx.val + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+  } else {
+    while (true) {
+      if (pixel_idx.val < pixel_count && pos.val < len) {
+        const _tmp = pos.val;
+        const header = _tmp >>> 0 < data.length ? data[_tmp] : $oob();
+        pos.val = pos.val + 1 | 0;
+        if ((header & 128) !== 0) {
+          const run = (header & 127) + 1 | 0;
+          const p = pos.val;
+          if ((p + bytes_per_pixel | 0) > len) {
+            return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("TGA RLE 像素数据越界"));
+          }
+          const b = p >>> 0 < data.length ? data[p] : $oob();
+          const _tmp$2 = p + 1 | 0;
+          const g = _tmp$2 >>> 0 < data.length ? data[_tmp$2] : $oob();
+          const _tmp$3 = p + 2 | 0;
+          const r = _tmp$3 >>> 0 < data.length ? data[_tmp$3] : $oob();
+          let a;
+          if (bytes_per_pixel === 4) {
+            const _tmp$4 = p + 3 | 0;
+            a = _tmp$4 >>> 0 < data.length ? data[_tmp$4] : $oob();
+          } else {
+            a = 0;
+          }
+          pos.val = pos.val + bytes_per_pixel | 0;
+          let _tmp$4 = 0;
+          while (true) {
+            const i = _tmp$4;
+            if (i < run) {
+              if ((pixel_idx.val + i | 0) < pixel_count) {
+                const out_idx = Math.imul(pixel_idx.val + i | 0, bytes_per_pixel) | 0;
+                const _bind$2 = r & 255;
+                if (out_idx < 0 || out_idx >= raw_pixels.len) {
+                  $panic();
+                }
+                raw_pixels.buf[out_idx] = _bind$2;
+                const _bind$3 = out_idx + 1 | 0;
+                const _bind$4 = g & 255;
+                if (_bind$3 < 0 || _bind$3 >= raw_pixels.len) {
+                  $panic();
+                }
+                raw_pixels.buf[_bind$3] = _bind$4;
+                const _bind$5 = out_idx + 2 | 0;
+                const _bind$6 = b & 255;
+                if (_bind$5 < 0 || _bind$5 >= raw_pixels.len) {
+                  $panic();
+                }
+                raw_pixels.buf[_bind$5] = _bind$6;
+                if (bytes_per_pixel === 4) {
+                  const _bind$7 = out_idx + 3 | 0;
+                  const _bind$8 = a & 255;
+                  if (_bind$7 < 0 || _bind$7 >= raw_pixels.len) {
+                    $panic();
+                  }
+                  raw_pixels.buf[_bind$7] = _bind$8;
+                }
+              }
+              _tmp$4 = i + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+          pixel_idx.val = pixel_idx.val + run | 0;
+        } else {
+          const count = (header & 127) + 1 | 0;
+          let _tmp$2 = 0;
+          while (true) {
+            const i = _tmp$2;
+            if (i < count) {
+              const p = pos.val + (Math.imul(i, bytes_per_pixel) | 0) | 0;
+              if ((p + bytes_per_pixel | 0) > len) {
+                return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("TGA RLE raw 像素数据越界"));
+              }
+              if ((pixel_idx.val + i | 0) < pixel_count) {
+                const b = p >>> 0 < data.length ? data[p] : $oob();
+                const _tmp$3 = p + 1 | 0;
+                const g = _tmp$3 >>> 0 < data.length ? data[_tmp$3] : $oob();
+                const _tmp$4 = p + 2 | 0;
+                const r = _tmp$4 >>> 0 < data.length ? data[_tmp$4] : $oob();
+                const out_idx = Math.imul(pixel_idx.val + i | 0, bytes_per_pixel) | 0;
+                const _bind$2 = r & 255;
+                if (out_idx < 0 || out_idx >= raw_pixels.len) {
+                  $panic();
+                }
+                raw_pixels.buf[out_idx] = _bind$2;
+                const _bind$3 = out_idx + 1 | 0;
+                const _bind$4 = g & 255;
+                if (_bind$3 < 0 || _bind$3 >= raw_pixels.len) {
+                  $panic();
+                }
+                raw_pixels.buf[_bind$3] = _bind$4;
+                const _bind$5 = out_idx + 2 | 0;
+                const _bind$6 = b & 255;
+                if (_bind$5 < 0 || _bind$5 >= raw_pixels.len) {
+                  $panic();
+                }
+                raw_pixels.buf[_bind$5] = _bind$6;
+                if (bytes_per_pixel === 4) {
+                  const _tmp$5 = p + 3 | 0;
+                  const a = _tmp$5 >>> 0 < data.length ? data[_tmp$5] : $oob();
+                  const _bind$7 = out_idx + 3 | 0;
+                  const _bind$8 = a & 255;
+                  if (_bind$7 < 0 || _bind$7 >= raw_pixels.len) {
+                    $panic();
+                  }
+                  raw_pixels.buf[_bind$7] = _bind$8;
+                }
+              }
+              _tmp$2 = i + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+          pos.val = pos.val + (Math.imul(count, bytes_per_pixel) | 0) | 0;
+          pixel_idx.val = pixel_idx.val + count | 0;
+        }
+        continue;
+      } else {
+        break;
+      }
+    }
+  }
+  const pixels = _M0MPC15array5Array4makeGyE(Math.imul(pixel_count, bytes_per_pixel) | 0, 0);
+  let _tmp = 0;
+  while (true) {
+    const file_row = _tmp;
+    if (file_row < height) {
+      const out_row = top_down ? file_row : (height - 1 | 0) - file_row | 0;
+      let _tmp$2 = 0;
+      while (true) {
+        const x = _tmp$2;
+        if (x < width) {
+          const src_x = right_to_left ? (width - 1 | 0) - x | 0 : x;
+          const src_idx = Math.imul((Math.imul(file_row, width) | 0) + src_x | 0, bytes_per_pixel) | 0;
+          const dst_idx = Math.imul((Math.imul(out_row, width) | 0) + x | 0, bytes_per_pixel) | 0;
+          let _tmp$3 = 0;
+          while (true) {
+            const c = _tmp$3;
+            if (c < bytes_per_pixel) {
+              const _bind$2 = dst_idx + c | 0;
+              const _bind$3 = src_idx + c | 0;
+              if (_bind$3 < 0 || _bind$3 >= raw_pixels.len) {
+                $panic();
+              }
+              const _bind$4 = raw_pixels.buf[_bind$3];
+              if (_bind$2 < 0 || _bind$2 >= pixels.len) {
+                $panic();
+              }
+              pixels.buf[_bind$2] = _bind$4;
+              _tmp$3 = c + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+          _tmp$2 = x + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      _tmp = file_row + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(new _M0TP37walkzzz12image_2ecore5types5Image(width, height, bytes_per_pixel, _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(pixels.buf, 0, pixels.len))));
+}
+function _M0FP37walkzzz13image_2ecodec5codec14paeth__predict(a, b, c) {
+  const p = (a + b | 0) - c | 0;
+  const _p = p - a | 0;
+  const pa = _p < 0 ? -_p | 0 : _p;
+  const _p$2 = p - b | 0;
+  const pb = _p$2 < 0 ? -_p$2 | 0 : _p$2;
+  const _p$3 = p - c | 0;
+  const pc = _p$3 < 0 ? -_p$3 | 0 : _p$3;
+  return pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
+}
+function _M0FP37walkzzz13image_2ecodec5codec13png__channels(color_type) {
+  switch (color_type) {
+    case 0: {
+      return _M0FP37walkzzz13image_2ecodec5codec13png__channelsN6constrS3675;
+    }
+    case 2: {
+      return _M0FP37walkzzz13image_2ecodec5codec13png__channelsN6constrS3676;
+    }
+    case 3: {
+      return _M0FP37walkzzz13image_2ecodec5codec13png__channelsN6constrS3677;
+    }
+    case 4: {
+      return _M0FP37walkzzz13image_2ecodec5codec13png__channelsN6constrS3678;
+    }
+    case 6: {
+      return _M0FP37walkzzz13image_2ecodec5codec13png__channelsN6constrS3679;
+    }
+    default: {
+      return undefined;
+    }
+  }
+}
+function _M0FP37walkzzz13image_2ecodec5codec9qoi__hash(r, g, b, a) {
+  return ((((Math.imul(r, 3) | 0) + (Math.imul(g, 5) | 0) | 0) + (Math.imul(b, 7) | 0) | 0) + (Math.imul(a, 11) | 0) | 0) % 64 | 0;
+}
+function _M0FP37walkzzz13image_2ecodec5codec17encode__qoi__pure(img) {
+  if (img.channels !== 3 && img.channels !== 4) {
+    return new _M0DTPC16result6ResultGzRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eEncodeFailed("QOI 编码需要 channels 为 3 (RGB) 或 4 (RGBA)"));
+  }
+  const out = new _M0TPB5ArrayGyE(new Uint8Array([]), 0);
+  _M0MPC15array5Array4pushGyE(out, 113);
+  _M0MPC15array5Array4pushGyE(out, 111);
+  _M0MPC15array5Array4pushGyE(out, 105);
+  _M0MPC15array5Array4pushGyE(out, 102);
+  _M0MPC15array5Array4pushGyE(out, img.width >> 24 & 255);
+  _M0MPC15array5Array4pushGyE(out, img.width >> 16 & 255);
+  _M0MPC15array5Array4pushGyE(out, img.width >> 8 & 255);
+  _M0MPC15array5Array4pushGyE(out, img.width & 255);
+  _M0MPC15array5Array4pushGyE(out, img.height >> 24 & 255);
+  _M0MPC15array5Array4pushGyE(out, img.height >> 16 & 255);
+  _M0MPC15array5Array4pushGyE(out, img.height >> 8 & 255);
+  _M0MPC15array5Array4pushGyE(out, img.height & 255);
+  _M0MPC15array5Array4pushGyE(out, img.channels & 255);
+  _M0MPC15array5Array4pushGyE(out, 0);
+  const index_r = _M0MPC15array5Array4makeGiE(64, 0);
+  const index_g = _M0MPC15array5Array4makeGiE(64, 0);
+  const index_b = _M0MPC15array5Array4makeGiE(64, 0);
+  const index_a = _M0MPC15array5Array4makeGiE(64, 0);
+  const prev_r = _M0MPC13ref3Ref3RefGiE(0);
+  const prev_g = _M0MPC13ref3Ref3RefGiE(0);
+  const prev_b = _M0MPC13ref3Ref3RefGiE(0);
+  const prev_a = _M0MPC13ref3Ref3RefGiE(255);
+  const has_alpha = img.channels === 4;
+  const pixel_count = Math.imul(img.width, img.height) | 0;
+  const run = _M0MPC13ref3Ref3RefGiE(0);
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < pixel_count) {
+      const _tmp$2 = img.data;
+      const _tmp$3 = Math.imul(i, img.channels) | 0;
+      const r = _tmp$3 >>> 0 < _tmp$2.length ? _tmp$2[_tmp$3] : $oob();
+      const _tmp$4 = img.data;
+      const _tmp$5 = (Math.imul(i, img.channels) | 0) + 1 | 0;
+      const g = _tmp$5 >>> 0 < _tmp$4.length ? _tmp$4[_tmp$5] : $oob();
+      const _tmp$6 = img.data;
+      const _tmp$7 = (Math.imul(i, img.channels) | 0) + 2 | 0;
+      const b = _tmp$7 >>> 0 < _tmp$6.length ? _tmp$6[_tmp$7] : $oob();
+      let a;
+      if (has_alpha) {
+        const _tmp$8 = img.data;
+        const _tmp$9 = (Math.imul(i, img.channels) | 0) + 3 | 0;
+        a = _tmp$9 >>> 0 < _tmp$8.length ? _tmp$8[_tmp$9] : $oob();
+      } else {
+        a = 255;
+      }
+      if (r === prev_r.val && (g === prev_g.val && (b === prev_b.val && a === prev_a.val))) {
+        run.val = run.val + 1 | 0;
+        if (run.val === 62) {
+          _M0MPC15array5Array4pushGyE(out, (192 | (run.val - 1 | 0)) & 255);
+          run.val = 0;
+        }
+      } else {
+        if (run.val > 0) {
+          _M0MPC15array5Array4pushGyE(out, (192 | (run.val - 1 | 0)) & 255);
+          run.val = 0;
+        }
+        const h = _M0FP37walkzzz13image_2ecodec5codec9qoi__hash(r, g, b, a);
+        let _tmp$8;
+        if (h < 0 || h >= index_r.len) {
+          $panic();
+        }
+        if (index_r.buf[h] === r) {
+          let _tmp$9;
+          if (h < 0 || h >= index_g.len) {
+            $panic();
+          }
+          if (index_g.buf[h] === g) {
+            let _tmp$10;
+            if (h < 0 || h >= index_b.len) {
+              $panic();
+            }
+            if (index_b.buf[h] === b) {
+              if (h < 0 || h >= index_a.len) {
+                $panic();
+              }
+              _tmp$10 = index_a.buf[h] === a;
+            } else {
+              _tmp$10 = false;
+            }
+            _tmp$9 = _tmp$10;
+          } else {
+            _tmp$9 = false;
+          }
+          _tmp$8 = _tmp$9;
+        } else {
+          _tmp$8 = false;
+        }
+        if (_tmp$8) {
+          _M0MPC15array5Array4pushGyE(out, h & 63 & 255);
+        } else {
+          if (a === prev_a.val) {
+            const dr = r - prev_r.val | 0;
+            const dg = g - prev_g.val | 0;
+            const db = b - prev_b.val | 0;
+            const dr_dg = dr - dg | 0;
+            const db_dg = db - dg | 0;
+            if (dr >= -2 && (dr <= 1 && (dg >= -2 && (dg <= 1 && (db >= -2 && db <= 1))))) {
+              _M0MPC15array5Array4pushGyE(out, (64 | dr + 2 << 4 | dg + 2 << 2 | (db + 2 | 0)) & 255);
+            } else {
+              if (dg >= -32 && (dg <= 31 && (dr_dg >= -8 && (dr_dg <= 7 && (db_dg >= -8 && db_dg <= 7))))) {
+                _M0MPC15array5Array4pushGyE(out, (128 | dg + 32 & 63) & 255);
+                _M0MPC15array5Array4pushGyE(out, (dr_dg + 8 << 4 | (db_dg + 8 | 0)) & 255);
+              } else {
+                _M0MPC15array5Array4pushGyE(out, 254);
+                _M0MPC15array5Array4pushGyE(out, r & 255);
+                _M0MPC15array5Array4pushGyE(out, g & 255);
+                _M0MPC15array5Array4pushGyE(out, b & 255);
+              }
+            }
+          } else {
+            _M0MPC15array5Array4pushGyE(out, 255);
+            _M0MPC15array5Array4pushGyE(out, r & 255);
+            _M0MPC15array5Array4pushGyE(out, g & 255);
+            _M0MPC15array5Array4pushGyE(out, b & 255);
+            _M0MPC15array5Array4pushGyE(out, a & 255);
+          }
+        }
+        if (h < 0 || h >= index_r.len) {
+          $panic();
+        }
+        index_r.buf[h] = r;
+        if (h < 0 || h >= index_g.len) {
+          $panic();
+        }
+        index_g.buf[h] = g;
+        if (h < 0 || h >= index_b.len) {
+          $panic();
+        }
+        index_b.buf[h] = b;
+        if (h < 0 || h >= index_a.len) {
+          $panic();
+        }
+        index_a.buf[h] = a;
+      }
+      prev_r.val = r;
+      prev_g.val = g;
+      prev_b.val = b;
+      prev_a.val = a;
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (run.val > 0) {
+    _M0MPC15array5Array4pushGyE(out, (192 | (run.val - 1 | 0)) & 255);
+  }
+  let _tmp$2 = 0;
+  while (true) {
+    const i = _tmp$2;
+    if (i < 8) {
+      if (i === 7) {
+        _M0MPC15array5Array4pushGyE(out, 1);
+      } else {
+        _M0MPC15array5Array4pushGyE(out, 0);
+      }
+      _tmp$2 = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0DTPC16result6ResultGzRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(_M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(out.buf, 0, out.len)));
+}
+function _M0FP37walkzzz13image_2ecodec5codec17decode__qoi__pure(data) {
+  const len = data.length;
+  if (len < 14) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("QOI 数据过短"));
+  }
+  if ((0 >>> 0 < data.length ? data[0] : $oob()) !== 113 || ((1 >>> 0 < data.length ? data[1] : $oob()) !== 111 || ((2 >>> 0 < data.length ? data[2] : $oob()) !== 105 || (3 >>> 0 < data.length ? data[3] : $oob()) !== 102))) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("QOI magic 不匹配"));
+  }
+  const width = (4 >>> 0 < data.length ? data[4] : $oob()) << 24 | (5 >>> 0 < data.length ? data[5] : $oob()) << 16 | (6 >>> 0 < data.length ? data[6] : $oob()) << 8 | (7 >>> 0 < data.length ? data[7] : $oob());
+  const height = (8 >>> 0 < data.length ? data[8] : $oob()) << 24 | (9 >>> 0 < data.length ? data[9] : $oob()) << 16 | (10 >>> 0 < data.length ? data[10] : $oob()) << 8 | (11 >>> 0 < data.length ? data[11] : $oob());
+  const channels = 12 >>> 0 < data.length ? data[12] : $oob();
+  if (width <= 0 || height <= 0) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("QOI 尺寸无效"));
+  }
+  const out_channels = channels === 3 ? 3 : 4;
+  const _bind = _M0FP37walkzzz12image_2ecore5types11check__dims(width, height, out_channels);
+  if (_bind.$tag === 1) {
+    const _ok = _bind;
+    _ok._0;
+  } else {
+    return _bind;
+  }
+  const pixel_count = Math.imul(width, height) | 0;
+  const pixels = _M0MPC15array5Array4makeGyE(Math.imul(pixel_count, out_channels) | 0, 0);
+  const index_r = _M0MPC15array5Array4makeGiE(64, 0);
+  const index_g = _M0MPC15array5Array4makeGiE(64, 0);
+  const index_b = _M0MPC15array5Array4makeGiE(64, 0);
+  const index_a = _M0MPC15array5Array4makeGiE(64, 0);
+  const px_r = _M0MPC13ref3Ref3RefGiE(0);
+  const px_g = _M0MPC13ref3Ref3RefGiE(0);
+  const px_b = _M0MPC13ref3Ref3RefGiE(0);
+  const px_a = _M0MPC13ref3Ref3RefGiE(255);
+  const pos = _M0MPC13ref3Ref3RefGiE(14);
+  const pixel_idx = _M0MPC13ref3Ref3RefGiE(0);
+  while (true) {
+    if (pixel_idx.val < pixel_count && pos.val < len) {
+      const _tmp = pos.val;
+      const tag = _tmp >>> 0 < data.length ? data[_tmp] : $oob();
+      pos.val = pos.val + 1 | 0;
+      if (tag === 254) {
+        if ((pos.val + 2 | 0) >= len) {
+          return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("QOI 数据截断: OP_RGB"));
+        }
+        const _tmp$2 = pos.val;
+        px_r.val = _tmp$2 >>> 0 < data.length ? data[_tmp$2] : $oob();
+        const _tmp$3 = pos.val + 1 | 0;
+        px_g.val = _tmp$3 >>> 0 < data.length ? data[_tmp$3] : $oob();
+        const _tmp$4 = pos.val + 2 | 0;
+        px_b.val = _tmp$4 >>> 0 < data.length ? data[_tmp$4] : $oob();
+        pos.val = pos.val + 3 | 0;
+      } else {
+        if (tag === 255) {
+          if ((pos.val + 3 | 0) >= len) {
+            return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("QOI 数据截断: OP_RGBA"));
+          }
+          const _tmp$2 = pos.val;
+          px_r.val = _tmp$2 >>> 0 < data.length ? data[_tmp$2] : $oob();
+          const _tmp$3 = pos.val + 1 | 0;
+          px_g.val = _tmp$3 >>> 0 < data.length ? data[_tmp$3] : $oob();
+          const _tmp$4 = pos.val + 2 | 0;
+          px_b.val = _tmp$4 >>> 0 < data.length ? data[_tmp$4] : $oob();
+          const _tmp$5 = pos.val + 3 | 0;
+          px_a.val = _tmp$5 >>> 0 < data.length ? data[_tmp$5] : $oob();
+          pos.val = pos.val + 4 | 0;
+        } else {
+          if ((tag & 192) === 0) {
+            const idx = tag & 63;
+            if (idx < 0 || idx >= index_r.len) {
+              $panic();
+            }
+            px_r.val = index_r.buf[idx];
+            if (idx < 0 || idx >= index_g.len) {
+              $panic();
+            }
+            px_g.val = index_g.buf[idx];
+            if (idx < 0 || idx >= index_b.len) {
+              $panic();
+            }
+            px_b.val = index_b.buf[idx];
+            if (idx < 0 || idx >= index_a.len) {
+              $panic();
+            }
+            px_a.val = index_a.buf[idx];
+          } else {
+            if ((tag & 192) === 64) {
+              px_r.val = (px_r.val + (tag >> 4 & 3) | 0) - 2 & 255;
+              px_g.val = (px_g.val + (tag >> 2 & 3) | 0) - 2 & 255;
+              px_b.val = (px_b.val + (tag & 3) | 0) - 2 & 255;
+            } else {
+              if ((tag & 192) === 128) {
+                if (pos.val >= len) {
+                  return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("QOI 数据截断: OP_LUMA"));
+                }
+                const dg = (tag & 63) - 32 | 0;
+                px_g.val = px_g.val + dg & 255;
+                const _tmp$2 = pos.val;
+                const b2 = _tmp$2 >>> 0 < data.length ? data[_tmp$2] : $oob();
+                pos.val = pos.val + 1 | 0;
+                const dr_dg = (b2 >> 4) - 8 | 0;
+                const db_dg = (b2 & 15) - 8 | 0;
+                px_r.val = (px_r.val + dr_dg | 0) + dg & 255;
+                px_b.val = (px_b.val + db_dg | 0) + dg & 255;
+              } else {
+                const run = (tag & 63) + 1 | 0;
+                let _tmp$2 = 0;
+                while (true) {
+                  const _ = _tmp$2;
+                  if (_ < run) {
+                    if (pixel_idx.val < pixel_count) {
+                      const _bind$2 = Math.imul(pixel_idx.val, out_channels) | 0;
+                      const _bind$3 = px_r.val & 255;
+                      if (_bind$2 < 0 || _bind$2 >= pixels.len) {
+                        $panic();
+                      }
+                      pixels.buf[_bind$2] = _bind$3;
+                      const _bind$4 = (Math.imul(pixel_idx.val, out_channels) | 0) + 1 | 0;
+                      const _bind$5 = px_g.val & 255;
+                      if (_bind$4 < 0 || _bind$4 >= pixels.len) {
+                        $panic();
+                      }
+                      pixels.buf[_bind$4] = _bind$5;
+                      const _bind$6 = (Math.imul(pixel_idx.val, out_channels) | 0) + 2 | 0;
+                      const _bind$7 = px_b.val & 255;
+                      if (_bind$6 < 0 || _bind$6 >= pixels.len) {
+                        $panic();
+                      }
+                      pixels.buf[_bind$6] = _bind$7;
+                      if (out_channels === 4) {
+                        const _bind$8 = (Math.imul(pixel_idx.val, out_channels) | 0) + 3 | 0;
+                        const _bind$9 = px_a.val & 255;
+                        if (_bind$8 < 0 || _bind$8 >= pixels.len) {
+                          $panic();
+                        }
+                        pixels.buf[_bind$8] = _bind$9;
+                      }
+                      pixel_idx.val = pixel_idx.val + 1 | 0;
+                    }
+                    _tmp$2 = _ + 1 | 0;
+                    continue;
+                  } else {
+                    break;
+                  }
+                }
+                continue;
+              }
+            }
+          }
+        }
+      }
+      const _bind$2 = Math.imul(pixel_idx.val, out_channels) | 0;
+      const _bind$3 = px_r.val & 255;
+      if (_bind$2 < 0 || _bind$2 >= pixels.len) {
+        $panic();
+      }
+      pixels.buf[_bind$2] = _bind$3;
+      const _bind$4 = (Math.imul(pixel_idx.val, out_channels) | 0) + 1 | 0;
+      const _bind$5 = px_g.val & 255;
+      if (_bind$4 < 0 || _bind$4 >= pixels.len) {
+        $panic();
+      }
+      pixels.buf[_bind$4] = _bind$5;
+      const _bind$6 = (Math.imul(pixel_idx.val, out_channels) | 0) + 2 | 0;
+      const _bind$7 = px_b.val & 255;
+      if (_bind$6 < 0 || _bind$6 >= pixels.len) {
+        $panic();
+      }
+      pixels.buf[_bind$6] = _bind$7;
+      if (out_channels === 4) {
+        const _bind$8 = (Math.imul(pixel_idx.val, out_channels) | 0) + 3 | 0;
+        const _bind$9 = px_a.val & 255;
+        if (_bind$8 < 0 || _bind$8 >= pixels.len) {
+          $panic();
+        }
+        pixels.buf[_bind$8] = _bind$9;
+      }
+      pixel_idx.val = pixel_idx.val + 1 | 0;
+      const h = _M0FP37walkzzz13image_2ecodec5codec9qoi__hash(px_r.val, px_g.val, px_b.val, px_a.val);
+      const _bind$8 = px_r.val;
+      if (h < 0 || h >= index_r.len) {
+        $panic();
+      }
+      index_r.buf[h] = _bind$8;
+      const _bind$9 = px_g.val;
+      if (h < 0 || h >= index_g.len) {
+        $panic();
+      }
+      index_g.buf[h] = _bind$9;
+      const _bind$10 = px_b.val;
+      if (h < 0 || h >= index_b.len) {
+        $panic();
+      }
+      index_b.buf[h] = _bind$10;
+      const _bind$11 = px_a.val;
+      if (h < 0 || h >= index_a.len) {
+        $panic();
+      }
+      index_a.buf[h] = _bind$11;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(new _M0TP37walkzzz12image_2ecore5types5Image(width, height, out_channels, _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(pixels.buf, 0, pixels.len))));
+}
+function _M0FP37walkzzz13image_2ecodec5codec17decode__psd__pure(data) {
+  const len = data.length;
+  if (len < 26) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("PSD 数据过短：无法读取完整 header"));
+  }
+  if ((0 >>> 0 < data.length ? data[0] : $oob()) !== 56 || ((1 >>> 0 < data.length ? data[1] : $oob()) !== 66 || ((2 >>> 0 < data.length ? data[2] : $oob()) !== 80 || (3 >>> 0 < data.length ? data[3] : $oob()) !== 83))) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("PSD signature 错误，非 \"8BPS\""));
+  }
+  const version = _M0FP37walkzzz13image_2ecodec5codec13read__u16__be(data, 4);
+  if (version !== 1) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("PSD version 错误，仅支持 1"));
+  }
+  const channel_count = _M0FP37walkzzz13image_2ecodec5codec13read__u16__be(data, 12);
+  if (channel_count !== 3 && channel_count !== 4) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("不支持的 PSD channelCount，仅支持 3（RGB）和 4（RGBA）"));
+  }
+  const h = _M0FP37walkzzz13image_2ecodec5codec13read__u32__be(data, 14);
+  const w = _M0FP37walkzzz13image_2ecodec5codec13read__u32__be(data, 18);
+  const bitdepth = _M0FP37walkzzz13image_2ecodec5codec13read__u16__be(data, 22);
+  if (bitdepth !== 8) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("不支持的 PSD bitdepth，仅支持 8"));
+  }
+  const color_mode = _M0FP37walkzzz13image_2ecodec5codec13read__u16__be(data, 24);
+  if (color_mode !== 3) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("不支持的 PSD colorMode，仅支持 3（RGB）"));
+  }
+  if (w === 0 || h === 0) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("PSD 尺寸无效"));
+  }
+  let pos = 26;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < 3) {
+      if ((pos + 4 | 0) > len) {
+        return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("PSD 数据过短：无法读取 4 字节 BE"));
+      }
+      const seg_len = _M0FP37walkzzz13image_2ecodec5codec13read__u32__be(data, pos);
+      pos = pos + 4 | 0;
+      if (seg_len > (len - pos | 0)) {
+        return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("PSD 段数据越界"));
+      }
+      pos = pos + seg_len | 0;
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  if ((pos + 2 | 0) > len) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("PSD 数据过短：无法读取 2 字节 BE"));
+  }
+  const compression = _M0FP37walkzzz13image_2ecodec5codec13read__u16__be(data, pos);
+  pos = pos + 2 | 0;
+  if (compression !== 0) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("不支持的 PSD compression，仅支持 0（无压缩）"));
+  }
+  const pixel_count = Math.imul(w, h) | 0;
+  const pixel_bytes = Math.imul(channel_count, pixel_count) | 0;
+  if ((pos + pixel_bytes | 0) > len) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("PSD 像素数据不足"));
+  }
+  const interleaved = _M0MPC15array5Array4makeGyE(pixel_bytes, 0);
+  let _tmp$2 = 0;
+  while (true) {
+    const c = _tmp$2;
+    if (c < channel_count) {
+      const channel_base = Math.imul(c, pixel_count) | 0;
+      let _tmp$3 = 0;
+      while (true) {
+        const i = _tmp$3;
+        if (i < pixel_count) {
+          const _bind = (Math.imul(i, channel_count) | 0) + c | 0;
+          const _tmp$4 = (pos + channel_base | 0) + i | 0;
+          const _bind$2 = _tmp$4 >>> 0 < data.length ? data[_tmp$4] : $oob();
+          if (_bind < 0 || _bind >= interleaved.len) {
+            $panic();
+          }
+          interleaved.buf[_bind] = _bind$2;
+          _tmp$3 = i + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      _tmp$2 = c + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(new _M0TP37walkzzz12image_2ecore5types5Image(w, h, channel_count, _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(interleaved.buf, 0, interleaved.len))));
+}
+function _M0FP37walkzzz13image_2ecodec5codec17encode__ppm__pure(img) {
+  const w = img.width;
+  const h = img.height;
+  const ch = img.channels;
+  const n = Math.imul(w, h) | 0;
+  const pixel_data = _M0MPC15array5Array4makeGyE(Math.imul(n, 3) | 0, 0);
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < n) {
+      const _tmp$2 = img.data;
+      const _tmp$3 = Math.imul(i, ch) | 0;
+      const r = _tmp$3 >>> 0 < _tmp$2.length ? _tmp$2[_tmp$3] : $oob();
+      let g;
+      if (ch >= 2) {
+        const _tmp$4 = img.data;
+        const _tmp$5 = (Math.imul(i, ch) | 0) + 1 | 0;
+        g = _tmp$5 >>> 0 < _tmp$4.length ? _tmp$4[_tmp$5] : $oob();
+      } else {
+        g = r;
+      }
+      let b;
+      if (ch >= 3) {
+        const _tmp$4 = img.data;
+        const _tmp$5 = (Math.imul(i, ch) | 0) + 2 | 0;
+        b = _tmp$5 >>> 0 < _tmp$4.length ? _tmp$4[_tmp$5] : $oob();
+      } else {
+        b = r;
+      }
+      const _bind = Math.imul(i, 3) | 0;
+      if (_bind < 0 || _bind >= pixel_data.len) {
+        $panic();
+      }
+      pixel_data.buf[_bind] = r;
+      const _bind$2 = (Math.imul(i, 3) | 0) + 1 | 0;
+      if (_bind$2 < 0 || _bind$2 >= pixel_data.len) {
+        $panic();
+      }
+      pixel_data.buf[_bind$2] = g;
+      const _bind$3 = (Math.imul(i, 3) | 0) + 2 | 0;
+      if (_bind$3 < 0 || _bind$3 >= pixel_data.len) {
+        $panic();
+      }
+      pixel_data.buf[_bind$3] = b;
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const header = `P6\n${_M0MPC13int3Int18to__string_2einner(w, 10)} ${_M0MPC13int3Int18to__string_2einner(h, 10)}\n255\n`;
+  const header_bytes = _M0FPC28encoding4utf814encode_2einner(new _M0TPC16string10StringView(header, 0, header.length), false);
+  const result = new _M0TPB5ArrayGyE(new Uint8Array([]), 0);
+  const _bind = header_bytes.length;
+  let _tmp$2 = 0;
+  while (true) {
+    const i = _tmp$2;
+    if (i < _bind) {
+      _M0MPC15array5Array4pushGyE(result, i >>> 0 < header_bytes.length ? header_bytes[i] : $oob());
+      _tmp$2 = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const _bind$2 = pixel_data.len;
+  let _tmp$3 = 0;
+  while (true) {
+    const i = _tmp$3;
+    if (i < _bind$2) {
+      if (i < 0 || i >= pixel_data.len) {
+        $panic();
+      }
+      _M0MPC15array5Array4pushGyE(result, pixel_data.buf[i]);
+      _tmp$3 = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(result.buf, 0, result.len));
+}
+function _M0FP37walkzzz13image_2ecodec5codec17encode__pgm__pure(img) {
+  const w = img.width;
+  const h = img.height;
+  const ch = img.channels;
+  const n = Math.imul(w, h) | 0;
+  const pixel_data = _M0MPC15array5Array4makeGyE(n, 0);
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < n) {
+      if (ch === 1) {
+        const _tmp$2 = img.data;
+        const _bind = i >>> 0 < _tmp$2.length ? _tmp$2[i] : $oob();
+        if (i < 0 || i >= pixel_data.len) {
+          $panic();
+        }
+        pixel_data.buf[i] = _bind;
+      } else {
+        const _tmp$2 = img.data;
+        const _tmp$3 = Math.imul(i, ch) | 0;
+        const r = _tmp$3 >>> 0 < _tmp$2.length ? _tmp$2[_tmp$3] : $oob();
+        const _tmp$4 = img.data;
+        const _tmp$5 = (Math.imul(i, ch) | 0) + 1 | 0;
+        const g = _tmp$5 >>> 0 < _tmp$4.length ? _tmp$4[_tmp$5] : $oob();
+        const _tmp$6 = img.data;
+        const _tmp$7 = (Math.imul(i, ch) | 0) + 2 | 0;
+        const b = _tmp$7 >>> 0 < _tmp$6.length ? _tmp$6[_tmp$7] : $oob();
+        const _bind = ((((Math.imul(r, 299) | 0) + (Math.imul(g, 587) | 0) | 0) + (Math.imul(b, 114) | 0) | 0) / 1000 | 0) & 255;
+        if (i < 0 || i >= pixel_data.len) {
+          $panic();
+        }
+        pixel_data.buf[i] = _bind;
+      }
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const header = `P5\n${_M0MPC13int3Int18to__string_2einner(w, 10)} ${_M0MPC13int3Int18to__string_2einner(h, 10)}\n255\n`;
+  const header_bytes = _M0FPC28encoding4utf814encode_2einner(new _M0TPC16string10StringView(header, 0, header.length), false);
+  const result = new _M0TPB5ArrayGyE(new Uint8Array([]), 0);
+  const _bind = header_bytes.length;
+  let _tmp$2 = 0;
+  while (true) {
+    const i = _tmp$2;
+    if (i < _bind) {
+      _M0MPC15array5Array4pushGyE(result, i >>> 0 < header_bytes.length ? header_bytes[i] : $oob());
+      _tmp$2 = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const _bind$2 = pixel_data.len;
+  let _tmp$3 = 0;
+  while (true) {
+    const i = _tmp$3;
+    if (i < _bind$2) {
+      if (i < 0 || i >= pixel_data.len) {
+        $panic();
+      }
+      _M0MPC15array5Array4pushGyE(result, pixel_data.buf[i]);
+      _tmp$3 = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(result.buf, 0, result.len));
+}
+function _M0FP37walkzzz13image_2ecodec5codec17encode__pnm__pure(img) {
+  return img.channels <= 1 ? _M0FP37walkzzz13image_2ecodec5codec17encode__pgm__pure(img) : _M0FP37walkzzz13image_2ecodec5codec17encode__ppm__pure(img);
+}
+function _M0FP37walkzzz13image_2ecodec5codec17decode__pnm__pure(data) {
+  const len = data.length;
+  if (len < 2) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("PNM 数据过短"));
+  }
+  const magic0 = 0 >>> 0 < data.length ? data[0] : $oob();
+  const magic1 = 1 >>> 0 < data.length ? data[1] : $oob();
+  if (!(magic0 === 80 && (magic1 === 53 || magic1 === 54))) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("不支持的 PNM magic，仅支持 P5 和 P6"));
+  }
+  const channels = magic1 === 54 ? 3 : 1;
+  const pos = _M0MPC13ref3Ref3RefGiE(2);
+  _M0FP37walkzzz13image_2ecodec5codec28pnm__skip__ws__and__comments(data, pos, len);
+  const _bind = _M0FP37walkzzz13image_2ecodec5codec21pnm__read__ascii__int(data, pos, len);
+  let width;
+  if (_bind.$tag === 1) {
+    const _ok = _bind;
+    width = _ok._0;
+  } else {
+    return _bind;
+  }
+  _M0FP37walkzzz13image_2ecodec5codec28pnm__skip__ws__and__comments(data, pos, len);
+  const _bind$2 = _M0FP37walkzzz13image_2ecodec5codec21pnm__read__ascii__int(data, pos, len);
+  let height;
+  if (_bind$2.$tag === 1) {
+    const _ok = _bind$2;
+    height = _ok._0;
+  } else {
+    return _bind$2;
+  }
+  _M0FP37walkzzz13image_2ecodec5codec28pnm__skip__ws__and__comments(data, pos, len);
+  const _bind$3 = _M0FP37walkzzz13image_2ecodec5codec21pnm__read__ascii__int(data, pos, len);
+  let maxval;
+  if (_bind$3.$tag === 1) {
+    const _ok = _bind$3;
+    maxval = _ok._0;
+  } else {
+    return _bind$3;
+  }
+  if (maxval >= 256) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("不支持的 PNM maxval，仅支持 8-bit（maxval < 256）"));
+  }
+  if (maxval <= 0) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("PNM maxval 无效"));
+  }
+  if (width <= 0 || height <= 0) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("PNM 尺寸无效"));
+  }
+  if (pos.val >= len) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("PNM 像素数据起始 whitespace 缺失"));
+  }
+  const _tmp = pos.val;
+  const sep = _tmp >>> 0 < data.length ? data[_tmp] : $oob();
+  if (!_M0FP37walkzzz13image_2ecodec5codec19pnm__is__whitespace(sep)) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("PNM maxval 后分隔符无效"));
+  }
+  pos.val = pos.val + 1 | 0;
+  const _bind$4 = _M0FP37walkzzz12image_2ecore5types11check__dims(width, height, channels);
+  if (_bind$4.$tag === 1) {
+    const _ok = _bind$4;
+    _ok._0;
+  } else {
+    return _bind$4;
+  }
+  const pixel_count = Math.imul(width, height) | 0;
+  const pixel_bytes = Math.imul(pixel_count, channels) | 0;
+  if ((pos.val + pixel_bytes | 0) > len) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("PNM 像素数据不足"));
+  }
+  const pixels = _M0MPC15array5Array4makeGyE(pixel_bytes, 0);
+  let _tmp$2 = 0;
+  while (true) {
+    const i = _tmp$2;
+    if (i < pixel_bytes) {
+      const _tmp$3 = pos.val + i | 0;
+      const _bind$5 = _tmp$3 >>> 0 < data.length ? data[_tmp$3] : $oob();
+      if (i < 0 || i >= pixels.len) {
+        $panic();
+      }
+      pixels.buf[i] = _bind$5;
+      _tmp$2 = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(new _M0TP37walkzzz12image_2ecore5types5Image(width, height, channels, _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(pixels.buf, 0, pixels.len))));
 }
 function _M0FP37walkzzz13image_2ecodec5codec16png__filter__row(raw, prev, bpp, ft) {
   const n = raw.len;
@@ -5872,6 +13452,485 @@ function _M0FP37walkzzz13image_2ecodec5codec17encode__png__pure(img) {
   _M0FP37walkzzz13image_2ecodec5codec12write__chunk(out, "IEND", _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(_bind, 0, 0)));
   return _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(out.buf, 0, out.len));
 }
+function _M0FP37walkzzz13image_2ecodec5codec25decode__png__pure_2einner(data, req_channels) {
+  const len = data.length;
+  if (len < 8 || !_M0FP37walkzzz13image_2ecodec5codec18is__png__signature(data, 0)) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("PNG signature 错误"));
+  }
+  let pos = 8;
+  let width = 0;
+  let height = 0;
+  let bit_depth = 0;
+  let color_type = 0;
+  let interlace = 0;
+  const palette = new _M0TPB5ArrayGUiiiEE([], 0);
+  const idat_data = new _M0TPB5ArrayGyE(new Uint8Array([]), 0);
+  let found_ihdr = false;
+  let found_iend = false;
+  while (true) {
+    if (pos < len && !found_iend) {
+      if ((pos + 8 | 0) > len) {
+        return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("PNG chunk 头部过短"));
+      }
+      const chunk_len = _M0FP37walkzzz13image_2ecodec5codec13read__u32__be(data, pos);
+      if (chunk_len < 0) {
+        return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("PNG chunk 长度无效"));
+      }
+      const chunk_key = _M0FP37walkzzz13image_2ecodec5codec13read__u32__be(data, pos + 4 | 0);
+      pos = pos + 8 | 0;
+      if (chunk_len > (len - pos | 0)) {
+        return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("PNG chunk 数据越界"));
+      }
+      switch (chunk_key) {
+        case 1229472850: {
+          if (chunk_len < 13) {
+            return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("PNG IHDR 过短"));
+          }
+          width = _M0FP37walkzzz13image_2ecodec5codec13read__u32__be(data, pos);
+          height = _M0FP37walkzzz13image_2ecodec5codec13read__u32__be(data, pos + 4 | 0);
+          const _tmp = pos + 8 | 0;
+          bit_depth = _tmp >>> 0 < data.length ? data[_tmp] : $oob();
+          const _tmp$2 = pos + 9 | 0;
+          color_type = _tmp$2 >>> 0 < data.length ? data[_tmp$2] : $oob();
+          const _tmp$3 = pos + 12 | 0;
+          interlace = _tmp$3 >>> 0 < data.length ? data[_tmp$3] : $oob();
+          found_ihdr = true;
+          break;
+        }
+        case 1347179589: {
+          const num_colors = chunk_len / 3 | 0;
+          let _tmp$4 = 0;
+          while (true) {
+            const i = _tmp$4;
+            if (i < num_colors) {
+              const _tmp$5 = pos + (Math.imul(i, 3) | 0) | 0;
+              const _tmp$6 = _tmp$5 >>> 0 < data.length ? data[_tmp$5] : $oob();
+              const _tmp$7 = (pos + (Math.imul(i, 3) | 0) | 0) + 1 | 0;
+              const _tmp$8 = _tmp$7 >>> 0 < data.length ? data[_tmp$7] : $oob();
+              const _tmp$9 = (pos + (Math.imul(i, 3) | 0) | 0) + 2 | 0;
+              _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(palette, { _0: _tmp$6, _1: _tmp$8, _2: _tmp$9 >>> 0 < data.length ? data[_tmp$9] : $oob() });
+              _tmp$4 = i + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+          break;
+        }
+        case 1229209940: {
+          let _tmp$5 = 0;
+          while (true) {
+            const i = _tmp$5;
+            if (i < chunk_len) {
+              const _tmp$6 = pos + i | 0;
+              _M0MPC15array5Array4pushGyE(idat_data, _tmp$6 >>> 0 < data.length ? data[_tmp$6] : $oob());
+              _tmp$5 = i + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+          break;
+        }
+        case 1229278788: {
+          found_iend = true;
+          break;
+        }
+      }
+      pos = pos + (chunk_len + 4 | 0) | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (!found_ihdr) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("PNG 无 IHDR chunk"));
+  }
+  if (width <= 0 || height <= 0) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("PNG 尺寸无效"));
+  }
+  if (interlace !== 0) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("PNG interlace 不支持"));
+  }
+  if (bit_depth !== 8) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("PNG 仅支持 8-bit bit depth"));
+  }
+  const _bind = _M0FP37walkzzz13image_2ecodec5codec13png__channels(color_type);
+  let ch;
+  if (_bind === undefined) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("PNG 无效 color type"));
+  } else {
+    const _Some = _bind;
+    ch = _Some;
+  }
+  const _bind$2 = _M0FP37walkzzz12image_2ecore5types11check__dims(width, height, ch);
+  if (_bind$2.$tag === 1) {
+    const _ok = _bind$2;
+    _ok._0;
+  } else {
+    return _bind$2;
+  }
+  const _bind$3 = _M0FP37walkzzz13image_2ecodec4util13zlib__inflate(_M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(idat_data.buf, 0, idat_data.len)));
+  let raw;
+  if (_bind$3.$tag === 1) {
+    const _ok = _bind$3;
+    raw = _ok._0;
+  } else {
+    return _bind$3;
+  }
+  const stride = Math.imul(width, ch) | 0;
+  const unfiltered = _M0MPC15array5Array4makeGyE(Math.imul(height, stride) | 0, 0);
+  let raw_pos = 0;
+  const _bind$4 = height;
+  let _tmp = 0;
+  while (true) {
+    const y = _tmp;
+    if (y < _bind$4) {
+      if (raw_pos >= raw.length) {
+        return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("PNG 解压数据过短"));
+      }
+      const _tmp$2 = raw_pos;
+      const filter_type = _tmp$2 >>> 0 < raw.length ? raw[_tmp$2] : $oob();
+      raw_pos = raw_pos + 1 | 0;
+      let _tmp$3 = 0;
+      while (true) {
+        const x = _tmp$3;
+        if (x < stride) {
+          if (raw_pos >= raw.length) {
+            return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("PNG 解压数据过短"));
+          }
+          const _tmp$4 = raw_pos;
+          const raw_byte = _tmp$4 >>> 0 < raw.length ? raw[_tmp$4] : $oob();
+          raw_pos = raw_pos + 1 | 0;
+          let a;
+          if (x >= ch) {
+            const _bind$5 = ((Math.imul(y, stride) | 0) + x | 0) - ch | 0;
+            if (_bind$5 < 0 || _bind$5 >= unfiltered.len) {
+              $panic();
+            }
+            a = unfiltered.buf[_bind$5];
+          } else {
+            a = 0;
+          }
+          let b;
+          if (y > 0) {
+            const _bind$5 = (Math.imul(y - 1 | 0, stride) | 0) + x | 0;
+            if (_bind$5 < 0 || _bind$5 >= unfiltered.len) {
+              $panic();
+            }
+            b = unfiltered.buf[_bind$5];
+          } else {
+            b = 0;
+          }
+          let c;
+          if (x >= ch && y > 0) {
+            const _bind$5 = ((Math.imul(y - 1 | 0, stride) | 0) + x | 0) - ch | 0;
+            if (_bind$5 < 0 || _bind$5 >= unfiltered.len) {
+              $panic();
+            }
+            c = unfiltered.buf[_bind$5];
+          } else {
+            c = 0;
+          }
+          let val;
+          switch (filter_type) {
+            case 0: {
+              val = raw_byte;
+              break;
+            }
+            case 1: {
+              val = raw_byte + a & 255;
+              break;
+            }
+            case 2: {
+              val = raw_byte + b & 255;
+              break;
+            }
+            case 3: {
+              val = raw_byte + ((a + b | 0) / 2 | 0) & 255;
+              break;
+            }
+            case 4: {
+              val = raw_byte + _M0FP37walkzzz13image_2ecodec5codec14paeth__predict(a, b, c) & 255;
+              break;
+            }
+            default: {
+              return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("PNG 无效 filter type"));
+            }
+          }
+          const _bind$5 = (Math.imul(y, stride) | 0) + x | 0;
+          const _bind$6 = val & 255;
+          if (_bind$5 < 0 || _bind$5 >= unfiltered.len) {
+            $panic();
+          }
+          unfiltered.buf[_bind$5] = _bind$6;
+          _tmp$3 = x + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      _tmp = y + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const pixel_count = Math.imul(width, height) | 0;
+  let out_ch;
+  if (req_channels === undefined) {
+    out_ch = ch;
+  } else {
+    const _Some = req_channels;
+    out_ch = _Some;
+  }
+  if (color_type === 3 && palette.len === 0) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("PNG palette 缺失"));
+  }
+  const out_data = _M0MPC15array5Array4makeGyE(Math.imul(pixel_count, out_ch) | 0, 0);
+  let _tmp$2 = 0;
+  while (true) {
+    const i = _tmp$2;
+    if (i < pixel_count) {
+      let r;
+      let g;
+      let b;
+      let a;
+      _L: {
+        const _bind$5 = color_type;
+        switch (_bind$5) {
+          case 3: {
+            if (i < 0 || i >= unfiltered.len) {
+              $panic();
+            }
+            const idx = unfiltered.buf[i];
+            if (idx >= palette.len) {
+              return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("PNG palette 索引越界"));
+            }
+            if (idx < 0 || idx >= palette.len) {
+              $panic();
+            }
+            const _bind$6 = palette.buf[idx];
+            const _r = _bind$6._0;
+            const _g = _bind$6._1;
+            const _b = _bind$6._2;
+            r = _r;
+            g = _g;
+            b = _b;
+            a = 255;
+            break _L;
+          }
+          case 0: {
+            if (i < 0 || i >= unfiltered.len) {
+              $panic();
+            }
+            const v = unfiltered.buf[i];
+            r = v;
+            g = v;
+            b = v;
+            a = 255;
+            break _L;
+          }
+          case 2: {
+            const _bind$7 = Math.imul(i, 3) | 0;
+            if (_bind$7 < 0 || _bind$7 >= unfiltered.len) {
+              $panic();
+            }
+            const _tmp$3 = unfiltered.buf[_bind$7];
+            const _bind$8 = (Math.imul(i, 3) | 0) + 1 | 0;
+            if (_bind$8 < 0 || _bind$8 >= unfiltered.len) {
+              $panic();
+            }
+            const _tmp$4 = unfiltered.buf[_bind$8];
+            const _bind$9 = (Math.imul(i, 3) | 0) + 2 | 0;
+            if (_bind$9 < 0 || _bind$9 >= unfiltered.len) {
+              $panic();
+            }
+            r = _tmp$3;
+            g = _tmp$4;
+            b = unfiltered.buf[_bind$9];
+            a = 255;
+            break _L;
+          }
+          case 4: {
+            const _bind$10 = Math.imul(i, 2) | 0;
+            if (_bind$10 < 0 || _bind$10 >= unfiltered.len) {
+              $panic();
+            }
+            const v$2 = unfiltered.buf[_bind$10];
+            const _bind$11 = (Math.imul(i, 2) | 0) + 1 | 0;
+            if (_bind$11 < 0 || _bind$11 >= unfiltered.len) {
+              $panic();
+            }
+            const a$2 = unfiltered.buf[_bind$11];
+            r = v$2;
+            g = v$2;
+            b = v$2;
+            a = a$2;
+            break _L;
+          }
+          default: {
+            const _bind$12 = Math.imul(i, 4) | 0;
+            if (_bind$12 < 0 || _bind$12 >= unfiltered.len) {
+              $panic();
+            }
+            const _tmp$5 = unfiltered.buf[_bind$12];
+            const _bind$13 = (Math.imul(i, 4) | 0) + 1 | 0;
+            if (_bind$13 < 0 || _bind$13 >= unfiltered.len) {
+              $panic();
+            }
+            const _tmp$6 = unfiltered.buf[_bind$13];
+            const _bind$14 = (Math.imul(i, 4) | 0) + 2 | 0;
+            if (_bind$14 < 0 || _bind$14 >= unfiltered.len) {
+              $panic();
+            }
+            const _tmp$7 = unfiltered.buf[_bind$14];
+            const _bind$15 = (Math.imul(i, 4) | 0) + 3 | 0;
+            if (_bind$15 < 0 || _bind$15 >= unfiltered.len) {
+              $panic();
+            }
+            r = _tmp$5;
+            g = _tmp$6;
+            b = _tmp$7;
+            a = unfiltered.buf[_bind$15];
+            break _L;
+          }
+        }
+      }
+      let or;
+      let og;
+      let ob;
+      let oa;
+      _L$2: {
+        switch (out_ch) {
+          case 1: {
+            const gray = (((Math.imul(r, 299) | 0) + (Math.imul(g, 587) | 0) | 0) + (Math.imul(b, 114) | 0) | 0) / 1000 | 0;
+            or = gray;
+            og = gray;
+            ob = gray;
+            oa = 255;
+            break _L$2;
+          }
+          case 2: {
+            const gray$2 = (((Math.imul(r, 299) | 0) + (Math.imul(g, 587) | 0) | 0) + (Math.imul(b, 114) | 0) | 0) / 1000 | 0;
+            or = gray$2;
+            og = gray$2;
+            ob = gray$2;
+            oa = a;
+            break _L$2;
+          }
+          case 3: {
+            or = r;
+            og = g;
+            ob = b;
+            oa = 255;
+            break _L$2;
+          }
+          default: {
+            or = r;
+            og = g;
+            ob = b;
+            oa = a;
+            break _L$2;
+          }
+        }
+      }
+      switch (out_ch) {
+        case 1: {
+          const _bind$5 = or & 255;
+          if (i < 0 || i >= out_data.len) {
+            $panic();
+          }
+          out_data.buf[i] = _bind$5;
+          break;
+        }
+        case 2: {
+          const _bind$6 = Math.imul(i, 2) | 0;
+          const _bind$7 = or & 255;
+          if (_bind$6 < 0 || _bind$6 >= out_data.len) {
+            $panic();
+          }
+          out_data.buf[_bind$6] = _bind$7;
+          const _bind$8 = (Math.imul(i, 2) | 0) + 1 | 0;
+          const _bind$9 = oa & 255;
+          if (_bind$8 < 0 || _bind$8 >= out_data.len) {
+            $panic();
+          }
+          out_data.buf[_bind$8] = _bind$9;
+          break;
+        }
+        case 3: {
+          const _bind$10 = Math.imul(i, 3) | 0;
+          const _bind$11 = or & 255;
+          if (_bind$10 < 0 || _bind$10 >= out_data.len) {
+            $panic();
+          }
+          out_data.buf[_bind$10] = _bind$11;
+          const _bind$12 = (Math.imul(i, 3) | 0) + 1 | 0;
+          const _bind$13 = og & 255;
+          if (_bind$12 < 0 || _bind$12 >= out_data.len) {
+            $panic();
+          }
+          out_data.buf[_bind$12] = _bind$13;
+          const _bind$14 = (Math.imul(i, 3) | 0) + 2 | 0;
+          const _bind$15 = ob & 255;
+          if (_bind$14 < 0 || _bind$14 >= out_data.len) {
+            $panic();
+          }
+          out_data.buf[_bind$14] = _bind$15;
+          break;
+        }
+        default: {
+          const _bind$16 = Math.imul(i, 4) | 0;
+          const _bind$17 = or & 255;
+          if (_bind$16 < 0 || _bind$16 >= out_data.len) {
+            $panic();
+          }
+          out_data.buf[_bind$16] = _bind$17;
+          const _bind$18 = (Math.imul(i, 4) | 0) + 1 | 0;
+          const _bind$19 = og & 255;
+          if (_bind$18 < 0 || _bind$18 >= out_data.len) {
+            $panic();
+          }
+          out_data.buf[_bind$18] = _bind$19;
+          const _bind$20 = (Math.imul(i, 4) | 0) + 2 | 0;
+          const _bind$21 = ob & 255;
+          if (_bind$20 < 0 || _bind$20 >= out_data.len) {
+            $panic();
+          }
+          out_data.buf[_bind$20] = _bind$21;
+          const _bind$22 = (Math.imul(i, 4) | 0) + 3 | 0;
+          const _bind$23 = oa & 255;
+          if (_bind$22 < 0 || _bind$22 >= out_data.len) {
+            $panic();
+          }
+          out_data.buf[_bind$22] = _bind$23;
+        }
+      }
+      _tmp$2 = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(new _M0TP37walkzzz12image_2ecore5types5Image(width, height, out_ch, _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(out_data.buf, 0, out_data.len))));
+}
+function _M0FP37walkzzz13image_2ecodec5codec17decode__png__pure(data, req_channels$46$opt) {
+  let req_channels;
+  if (req_channels$46$opt.$tag === 1) {
+    const _Some = req_channels$46$opt;
+    req_channels = _Some._0;
+  } else {
+    req_channels = undefined;
+  }
+  return _M0FP37walkzzz13image_2ecodec5codec25decode__png__pure_2einner(data, req_channels);
+}
+function _M0FP37walkzzz13image_2ecodec5codec14jpegxl__decode(data) {
+  if (!_M0FP37walkzzz13image_2ecodec5codec18is__jpegxl__format(data)) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error62walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eUnsupportedFormat("Not a JPEG-XL file"));
+  }
+  return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error62walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eUnsupportedFormat("JPEG-XL decode not yet implemented (JPEG-XL decoder required)"));
+}
 function _M0FP37walkzzz13image_2ecodec5codec12jpeg__colsum(plane, stride, near_row, far_row, c) {
   const _bind = (Math.imul(near_row, stride) | 0) + c | 0;
   if (_bind < 0 || _bind >= plane.len) {
@@ -6103,7 +14162,7 @@ function _M0FP37walkzzz13image_2ecodec5codec21jpeg__planes__to__rgb(header, plan
       const _pw = _bind$3._1;
       const _ph = _bind$3._2;
       const _up = _bind$3._3;
-      _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec16JpegHuffmanTableE(s_planes, _p);
+      _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(s_planes, _p);
       if (ci < 0 || ci >= s_w.len) {
         $panic();
       }
@@ -6313,7 +14372,7 @@ function _M0FP37walkzzz13image_2ecodec5codec19jpeg__parse__header(data) {
   while (true) {
     const _ = _tmp;
     if (_ < 4) {
-      _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec16JpegHuffmanTableE(quant_tables, _M0MPC15array5Array4makeGiE(64, 0));
+      _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(quant_tables, _M0MPC15array5Array4makeGiE(64, 0));
       _tmp = _ + 1 | 0;
       continue;
     } else {
@@ -6326,8 +14385,8 @@ function _M0FP37walkzzz13image_2ecodec5codec19jpeg__parse__header(data) {
   while (true) {
     const _ = _tmp$2;
     if (_ < 4) {
-      _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec16JpegHuffmanTableE(huff_dc, _M0FP37walkzzz13image_2ecodec5codec21empty__huffman__table());
-      _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec16JpegHuffmanTableE(huff_ac, _M0FP37walkzzz13image_2ecodec5codec21empty__huffman__table());
+      _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(huff_dc, _M0FP37walkzzz13image_2ecodec5codec21empty__huffman__table());
+      _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(huff_ac, _M0FP37walkzzz13image_2ecodec5codec21empty__huffman__table());
       _tmp$2 = _ + 1 | 0;
       continue;
     } else {
@@ -6653,8 +14712,8 @@ function _M0FP37walkzzz13image_2ecodec5codec19jpeg__parse__header(data) {
           while (true) {
             const _ = _tmp$39;
             if (_ < 4) {
-              _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec16JpegHuffmanTableE(sdc_tab, _M0FP37walkzzz13image_2ecodec5codec21empty__huffman__table());
-              _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec16JpegHuffmanTableE(sac_tab, _M0FP37walkzzz13image_2ecodec5codec21empty__huffman__table());
+              _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(sdc_tab, _M0FP37walkzzz13image_2ecodec5codec21empty__huffman__table());
+              _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(sac_tab, _M0FP37walkzzz13image_2ecodec5codec21empty__huffman__table());
               _tmp$39 = _ + 1 | 0;
               continue;
             } else {
@@ -6773,7 +14832,7 @@ function _M0FP37walkzzz13image_2ecodec5codec19jpeg__parse__header(data) {
               ahal = 0;
             }
             const e_end = _M0FP37walkzzz13image_2ecodec5codec31jpeg__skip__entropy__to__marker(data, entropy_start);
-            _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec16JpegHuffmanTableE(scans, new _M0TP37walkzzz13image_2ecodec5codec12JpegScanSpec(scan_ns, scomp, sdc_tab, sac_tab, ss, se, ahal >> 4 & 15, ahal & 15, entropy_start, e_end));
+            _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(scans, new _M0TP37walkzzz13image_2ecodec5codec12JpegScanSpec(scan_ns, scomp, sdc_tab, sac_tab, ss, se, ahal >> 4 & 15, ahal & 15, entropy_start, e_end));
             pos = e_end;
             continue _L;
           }
@@ -6893,7 +14952,7 @@ function _M0FP37walkzzz13image_2ecodec5codec22jpeg__progressive__ctx(header) {
       if (ci < 0 || ci >= _bind$7.len) {
         $panic();
       }
-      _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec16JpegHuffmanTableE(coefs, _M0MPC15array5Array4makeGiE(Math.imul(Math.imul(_tmp$3, _bind$7.buf[ci]) | 0, 64) | 0, 0));
+      _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(coefs, _M0MPC15array5Array4makeGiE(Math.imul(Math.imul(_tmp$3, _bind$7.buf[ci]) | 0, 64) | 0, 0));
       _tmp$2 = ci + 1 | 0;
       continue;
     } else {
@@ -7157,7 +15216,7 @@ function _M0FP37walkzzz13image_2ecodec5codec25jpeg__progressive__output(header, 
           break;
         }
       }
-      _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec16JpegHuffmanTableE(planes, p);
+      _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(planes, p);
       _tmp = ci + 1 | 0;
       continue;
     } else {
@@ -7594,6 +15653,236 @@ function _M0FP37walkzzz13image_2ecodec5codec23jpeg__dc__refine__block(r, buf, ba
 }
 function _M0FP37walkzzz13image_2ecodec5codec24jpeg__progressive__block(reader, buf, base, scan, zz, dc_tab, ac_tab, pred, eobrun) {
   return scan.ss === 0 && scan.se === 0 ? (scan.ah === 0 ? _M0FP37walkzzz13image_2ecodec5codec22jpeg__dc__first__block(reader, dc_tab, buf, base, scan.al, pred) : _M0FP37walkzzz13image_2ecodec5codec23jpeg__dc__refine__block(reader, buf, base, scan.al)) : scan.ah === 0 ? _M0FP37walkzzz13image_2ecodec5codec22jpeg__ac__first__block(reader, ac_tab, zz, buf, base, scan.ss, scan.se, scan.al, eobrun) : _M0FP37walkzzz13image_2ecodec5codec23jpeg__ac__refine__block(reader, ac_tab, zz, buf, base, scan.ss, scan.se, scan.al, eobrun);
+}
+function _M0FP37walkzzz13image_2ecodec5codec23jpeg__skip__to__restart(r) {
+  r.bit_cnt = 0;
+  r.bit_buf = 0;
+  while (true) {
+    if (r.pos < (r.len - 1 | 0)) {
+      let _tmp;
+      const _tmp$2 = r.data;
+      const _tmp$3 = r.pos;
+      if ((_tmp$3 >>> 0 < _tmp$2.length ? _tmp$2[_tmp$3] : $oob()) === 255) {
+        let _tmp$4;
+        const _tmp$5 = r.data;
+        const _tmp$6 = r.pos + 1 | 0;
+        if ((_tmp$6 >>> 0 < _tmp$5.length ? _tmp$5[_tmp$6] : $oob()) >= 208) {
+          const _tmp$7 = r.data;
+          const _tmp$8 = r.pos + 1 | 0;
+          _tmp$4 = (_tmp$8 >>> 0 < _tmp$7.length ? _tmp$7[_tmp$8] : $oob()) <= 215;
+        } else {
+          _tmp$4 = false;
+        }
+        _tmp = _tmp$4;
+      } else {
+        _tmp = false;
+      }
+      if (_tmp) {
+        r.pos = r.pos + 2 | 0;
+        return undefined;
+      }
+      r.pos = r.pos + 1 | 0;
+      continue;
+    } else {
+      return;
+    }
+  }
+}
+function _M0FP37walkzzz13image_2ecodec5codec23jpeg__progressive__scan(header, data, scan, coefs, bw, bh, stride_x, mcus_x, mcus_y) {
+  const reader = new _M0TP37walkzzz13image_2ecodec5codec13JpegBitReader(data, scan.entropy_end, scan.entropy_start, 0, 0, false);
+  const zz = _M0FP37walkzzz13image_2ecodec5codec6zigzag();
+  const pred = new _M0TPB5ArrayGRPC13ref3RefGiEE([], 0);
+  const _bind = header.num_components;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind) {
+      _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(pred, _M0MPC13ref3Ref3RefGiE(0));
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const eobrun = _M0MPC13ref3Ref3RefGiE(0);
+  let mcu_count = 0;
+  const interleaved = scan.ns > 1;
+  const _bind$2 = scan.comp_idx;
+  if (0 >= _bind$2.len) {
+    $panic();
+  }
+  const ci_lone = _bind$2.buf[0];
+  let units_x;
+  if (interleaved) {
+    units_x = mcus_x;
+  } else {
+    if (ci_lone < 0 || ci_lone >= bw.len) {
+      $panic();
+    }
+    units_x = bw.buf[ci_lone];
+  }
+  let units_y;
+  if (interleaved) {
+    units_y = mcus_y;
+  } else {
+    if (ci_lone < 0 || ci_lone >= bh.len) {
+      $panic();
+    }
+    units_y = bh.buf[ci_lone];
+  }
+  let _tmp$2 = 0;
+  while (true) {
+    const uy = _tmp$2;
+    if (uy < units_y) {
+      let _tmp$3 = 0;
+      while (true) {
+        const ux = _tmp$3;
+        if (ux < units_x) {
+          if (header.restart_interval > 0 && (mcu_count > 0 && (mcu_count % header.restart_interval | 0) === 0)) {
+            const _bind$3 = header.num_components;
+            let _tmp$4 = 0;
+            while (true) {
+              const i = _tmp$4;
+              if (i < _bind$3) {
+                if (i < 0 || i >= pred.len) {
+                  $panic();
+                }
+                pred.buf[i].val = 0;
+                _tmp$4 = i + 1 | 0;
+                continue;
+              } else {
+                break;
+              }
+            }
+            eobrun.val = 0;
+            _M0FP37walkzzz13image_2ecodec5codec23jpeg__skip__to__restart(reader);
+          }
+          if (interleaved) {
+            const _bind$3 = scan.ns;
+            let _tmp$4 = 0;
+            while (true) {
+              const si = _tmp$4;
+              if (si < _bind$3) {
+                const _bind$4 = scan.comp_idx;
+                if (si < 0 || si >= _bind$4.len) {
+                  $panic();
+                }
+                const ci = _bind$4.buf[si];
+                const _bind$5 = header.component_h;
+                if (ci < 0 || ci >= _bind$5.len) {
+                  $panic();
+                }
+                const hi = _bind$5.buf[ci];
+                const _bind$6 = header.component_v;
+                if (ci < 0 || ci >= _bind$6.len) {
+                  $panic();
+                }
+                const vi = _bind$6.buf[ci];
+                const _bind$7 = Math.imul(hi, vi) | 0;
+                let _tmp$5 = 0;
+                while (true) {
+                  const bi = _tmp$5;
+                  if (bi < _bind$7) {
+                    const gx = (Math.imul(ux, hi) | 0) + (bi % hi | 0) | 0;
+                    const gy = (Math.imul(uy, vi) | 0) + (bi / hi | 0) | 0;
+                    if (ci < 0 || ci >= coefs.len) {
+                      $panic();
+                    }
+                    const _tmp$6 = coefs.buf[ci];
+                    if (ci < 0 || ci >= stride_x.len) {
+                      $panic();
+                    }
+                    const _tmp$7 = Math.imul((Math.imul(gy, stride_x.buf[ci]) | 0) + gx | 0, 64) | 0;
+                    const _bind$8 = scan.dc_tabs;
+                    if (si < 0 || si >= _bind$8.len) {
+                      $panic();
+                    }
+                    const _tmp$8 = _bind$8.buf[si];
+                    const _bind$9 = scan.ac_tabs;
+                    if (si < 0 || si >= _bind$9.len) {
+                      $panic();
+                    }
+                    const _tmp$9 = _bind$9.buf[si];
+                    if (ci < 0 || ci >= pred.len) {
+                      $panic();
+                    }
+                    const _bind$10 = _M0FP37walkzzz13image_2ecodec5codec24jpeg__progressive__block(reader, _tmp$6, _tmp$7, scan, zz, _tmp$8, _tmp$9, pred.buf[ci], eobrun);
+                    if (_bind$10.$tag === 1) {
+                      const _ok = _bind$10;
+                      _ok._0;
+                    } else {
+                      return _bind$10;
+                    }
+                    _tmp$5 = bi + 1 | 0;
+                    continue;
+                  } else {
+                    break;
+                  }
+                }
+                _tmp$4 = si + 1 | 0;
+                continue;
+              } else {
+                break;
+              }
+            }
+          } else {
+            let _tmp$4;
+            if (ci_lone < 0 || ci_lone >= bw.len) {
+              $panic();
+            }
+            if (ux < bw.buf[ci_lone]) {
+              if (ci_lone < 0 || ci_lone >= bh.len) {
+                $panic();
+              }
+              _tmp$4 = uy < bh.buf[ci_lone];
+            } else {
+              _tmp$4 = false;
+            }
+            if (_tmp$4) {
+              if (ci_lone < 0 || ci_lone >= coefs.len) {
+                $panic();
+              }
+              const _tmp$5 = coefs.buf[ci_lone];
+              if (ci_lone < 0 || ci_lone >= stride_x.len) {
+                $panic();
+              }
+              const _tmp$6 = Math.imul((Math.imul(uy, stride_x.buf[ci_lone]) | 0) + ux | 0, 64) | 0;
+              const _bind$3 = scan.dc_tabs;
+              if (0 >= _bind$3.len) {
+                $panic();
+              }
+              const _tmp$7 = _bind$3.buf[0];
+              const _bind$4 = scan.ac_tabs;
+              if (0 >= _bind$4.len) {
+                $panic();
+              }
+              const _tmp$8 = _bind$4.buf[0];
+              if (ci_lone < 0 || ci_lone >= pred.len) {
+                $panic();
+              }
+              const _bind$5 = _M0FP37walkzzz13image_2ecodec5codec24jpeg__progressive__block(reader, _tmp$5, _tmp$6, scan, zz, _tmp$7, _tmp$8, pred.buf[ci_lone], eobrun);
+              if (_bind$5.$tag === 1) {
+                const _ok = _bind$5;
+                _ok._0;
+              } else {
+                return _bind$5;
+              }
+            }
+          }
+          mcu_count = mcu_count + 1 | 0;
+          _tmp$3 = ux + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      _tmp$2 = uy + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0DTPC16result6ResultGuRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(undefined);
 }
 function _M0FP37walkzzz13image_2ecodec5codec14jpeg__category(val) {
   if (val === 0) {
@@ -8779,7 +17068,7 @@ function _M0FP37walkzzz13image_2ecodec5codec35jpeg__progressive__partial__advanc
                 if (ci < 0 || ci >= _bind$8.len) {
                   $panic();
                 }
-                _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec16JpegHuffmanTableE(targets, { _0: ci, _1: Math.imul((Math.imul(gy, _bind$8.buf[ci]) | 0) + gx | 0, 64) | 0 });
+                _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(targets, { _0: ci, _1: Math.imul((Math.imul(gy, _bind$8.buf[ci]) | 0) + gx | 0, 64) | 0 });
                 _tmp$3 = bi + 1 | 0;
                 continue;
               } else {
@@ -8812,7 +17101,7 @@ function _M0FP37walkzzz13image_2ecodec5codec35jpeg__progressive__partial__advanc
           if (ci_lone < 0 || ci_lone >= _bind$4.len) {
             $panic();
           }
-          _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec16JpegHuffmanTableE(targets, { _0: ci_lone, _1: Math.imul((Math.imul(uy, _bind$4.buf[ci_lone]) | 0) + ux | 0, 64) | 0 });
+          _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(targets, { _0: ci_lone, _1: Math.imul((Math.imul(uy, _bind$4.buf[ci_lone]) | 0) + ux | 0, 64) | 0 });
         }
       }
       const saved = new _M0TPB5ArrayGRPB5ArrayGiEE([], 0);
@@ -8830,7 +17119,7 @@ function _M0FP37walkzzz13image_2ecodec5codec35jpeg__progressive__partial__advanc
             $panic();
           }
           _M0FP37walkzzz13image_2ecodec5codec26jpeg__partial__save__block(_bind$5.buf[_bind$6], t._1, s);
-          _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec16JpegHuffmanTableE(saved, s);
+          _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(saved, s);
           _tmp$2 = _ + 1 | 0;
           continue;
         } else {
@@ -8846,7 +17135,7 @@ function _M0FP37walkzzz13image_2ecodec5codec35jpeg__progressive__partial__advanc
           if (i < 0 || i >= _bind$5.len) {
             $panic();
           }
-          _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec16JpegHuffmanTableE(pred_refs, _M0MPC13ref3Ref3RefGiE(_bind$5.buf[i]));
+          _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(pred_refs, _M0MPC13ref3Ref3RefGiE(_bind$5.buf[i]));
           _tmp$3 = i + 1 | 0;
           continue;
         } else {
@@ -8964,7 +17253,7 @@ function _M0FP37walkzzz13image_2ecodec5codec35jpeg__progressive__partial__advanc
               break _L$2;
             }
           }
-          decoded = _M0FP37walkzzz13image_2ecodec5codec35jpeg__progressive__partial__advanceN6constrS2336;
+          decoded = _M0FP37walkzzz13image_2ecodec5codec35jpeg__progressive__partial__advanceN6constrS4952;
           break _L;
         }
         decoded = new _M0DTPB6ResultGbRP37walkzzz12image_2ecore5types9LoadErrorE3Err(_try_err);
@@ -9357,7 +17646,7 @@ function _M0FP37walkzzz13image_2ecodec5codec26prog420__ac__refine__plane(w, enc,
   }
   _M0FP37walkzzz13image_2ecodec5codec23jpeg__prog__flush__corr(w, freq, br);
 }
-function _M0FP37walkzzz13image_2ecodec5codec30encode__jpeg__progressive__420N11push__tableS2519(dht_data, tc_th, bits, vals) {
+function _M0FP37walkzzz13image_2ecodec5codec30encode__jpeg__progressive__420N11push__tableS5135(dht_data, tc_th, bits, vals) {
   _M0MPC15array5Array4pushGyE(dht_data, tc_th & 255);
   const _bind = bits.len;
   const _bind$2 = bits.buf;
@@ -9658,12 +17947,12 @@ function _M0FP37walkzzz13image_2ecodec5codec30encode__jpeg__progressive__420(img
   const ar_y_enc = _M0FP37walkzzz13image_2ecodec5codec23build__huffman__encoder(_ar_y_bits, _ar_y_vals);
   const ar_c_enc = _M0FP37walkzzz13image_2ecodec5codec23build__huffman__encoder(_ar_c_bits, _ar_c_vals);
   const dht_data = new _M0TPB5ArrayGyE(new Uint8Array([]), 0);
-  _M0FP37walkzzz13image_2ecodec5codec30encode__jpeg__progressive__420N11push__tableS2519(dht_data, 0, _M0FP37walkzzz13image_2ecodec5codec18std__dc__lum__bits(), _M0FP37walkzzz13image_2ecodec5codec18std__dc__lum__vals());
-  _M0FP37walkzzz13image_2ecodec5codec30encode__jpeg__progressive__420N11push__tableS2519(dht_data, 1, _M0FP37walkzzz13image_2ecodec5codec18std__dc__chr__bits(), _M0FP37walkzzz13image_2ecodec5codec18std__dc__chr__vals());
-  _M0FP37walkzzz13image_2ecodec5codec30encode__jpeg__progressive__420N11push__tableS2519(dht_data, 16, _af_y_bits, _af_y_vals);
-  _M0FP37walkzzz13image_2ecodec5codec30encode__jpeg__progressive__420N11push__tableS2519(dht_data, 17, _af_c_bits, _af_c_vals);
-  _M0FP37walkzzz13image_2ecodec5codec30encode__jpeg__progressive__420N11push__tableS2519(dht_data, 18, _ar_y_bits, _ar_y_vals);
-  _M0FP37walkzzz13image_2ecodec5codec30encode__jpeg__progressive__420N11push__tableS2519(dht_data, 19, _ar_c_bits, _ar_c_vals);
+  _M0FP37walkzzz13image_2ecodec5codec30encode__jpeg__progressive__420N11push__tableS5135(dht_data, 0, _M0FP37walkzzz13image_2ecodec5codec18std__dc__lum__bits(), _M0FP37walkzzz13image_2ecodec5codec18std__dc__lum__vals());
+  _M0FP37walkzzz13image_2ecodec5codec30encode__jpeg__progressive__420N11push__tableS5135(dht_data, 1, _M0FP37walkzzz13image_2ecodec5codec18std__dc__chr__bits(), _M0FP37walkzzz13image_2ecodec5codec18std__dc__chr__vals());
+  _M0FP37walkzzz13image_2ecodec5codec30encode__jpeg__progressive__420N11push__tableS5135(dht_data, 16, _af_y_bits, _af_y_vals);
+  _M0FP37walkzzz13image_2ecodec5codec30encode__jpeg__progressive__420N11push__tableS5135(dht_data, 17, _af_c_bits, _af_c_vals);
+  _M0FP37walkzzz13image_2ecodec5codec30encode__jpeg__progressive__420N11push__tableS5135(dht_data, 18, _ar_y_bits, _ar_y_vals);
+  _M0FP37walkzzz13image_2ecodec5codec30encode__jpeg__progressive__420N11push__tableS5135(dht_data, 19, _ar_c_bits, _ar_c_vals);
   const dht_len = 2 + dht_data.len | 0;
   _M0MPC15array5Array4pushGyE(out, 255);
   _M0MPC15array5Array4pushGyE(out, 196);
@@ -9902,6 +18191,3750 @@ function _M0FP37walkzzz13image_2ecodec5codec30encode__jpeg__progressive__420(img
   _M0MPC15array5Array4pushGyE(out, 255);
   _M0MPC15array5Array4pushGyE(out, 217);
   return new _M0DTPC16result6ResultGzRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(_M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(out.buf, 0, out.len)));
+}
+function _M0FP37walkzzz13image_2ecodec5codec25jpeg__decode__progressive(header, data) {
+  const _bind = _M0FP37walkzzz13image_2ecodec5codec22jpeg__progressive__ctx(header);
+  let ctx;
+  if (_bind.$tag === 1) {
+    const _ok = _bind;
+    ctx = _ok._0;
+  } else {
+    return _bind;
+  }
+  const _bind$2 = header.scans;
+  const _bind$3 = _bind$2.len;
+  const _bind$4 = _bind$2.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind$3) {
+      const scan = _bind$4[_];
+      const _bind$5 = _M0FP37walkzzz13image_2ecodec5codec23jpeg__progressive__scan(header, data, scan, ctx.coefs, ctx.bw, ctx.bh, ctx.stride_x, ctx.mcus_x, ctx.mcus_y);
+      if (_bind$5.$tag === 1) {
+        const _ok = _bind$5;
+        _ok._0;
+      } else {
+        return _bind$5;
+      }
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(_M0FP37walkzzz13image_2ecodec5codec25jpeg__progressive__render(header, ctx));
+}
+function _M0FP37walkzzz13image_2ecodec5codec18std__ac__lum__bits() {
+  return new _M0TPB5ArrayGiE([0, 2, 1, 3, 3, 2, 4, 3, 5, 5, 4, 4, 0, 0, 1, 125], 16);
+}
+function _M0FP37walkzzz13image_2ecodec5codec18std__ac__lum__vals() {
+  return new _M0TPB5ArrayGiE([1, 2, 3, 0, 4, 17, 5, 18, 33, 49, 65, 6, 19, 81, 97, 7, 34, 113, 20, 50, 129, 145, 161, 8, 35, 66, 177, 193, 21, 82, 209, 240, 36, 51, 98, 114, 130, 9, 10, 22, 23, 24, 25, 26, 37, 38, 39, 40, 41, 42, 52, 53, 54, 55, 56, 57, 58, 67, 68, 69, 70, 71, 72, 73, 74, 83, 84, 85, 86, 87, 88, 89, 90, 99, 100, 101, 102, 103, 104, 105, 106, 115, 116, 117, 118, 119, 120, 121, 122, 131, 132, 133, 134, 135, 136, 137, 138, 146, 147, 148, 149, 150, 151, 152, 153, 154, 162, 163, 164, 165, 166, 167, 168, 169, 170, 178, 179, 180, 181, 182, 183, 184, 185, 186, 194, 195, 196, 197, 198, 199, 200, 201, 202, 210, 211, 212, 213, 214, 215, 216, 217, 218, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250], 162);
+}
+function _M0FP37walkzzz13image_2ecodec5codec18std__ac__chr__bits() {
+  return new _M0TPB5ArrayGiE([0, 2, 1, 2, 4, 4, 3, 4, 7, 5, 4, 4, 0, 1, 2, 119], 16);
+}
+function _M0FP37walkzzz13image_2ecodec5codec18std__ac__chr__vals() {
+  return new _M0TPB5ArrayGiE([0, 1, 2, 3, 17, 4, 5, 33, 49, 6, 18, 65, 81, 7, 97, 113, 19, 34, 50, 129, 8, 20, 66, 145, 161, 177, 193, 9, 35, 51, 82, 240, 21, 98, 114, 209, 10, 22, 36, 52, 225, 37, 241, 23, 24, 25, 26, 38, 39, 40, 41, 42, 53, 54, 55, 56, 57, 58, 67, 68, 69, 70, 71, 72, 73, 74, 83, 84, 85, 86, 87, 88, 89, 90, 99, 100, 101, 102, 103, 104, 105, 106, 115, 116, 117, 118, 119, 120, 121, 122, 130, 131, 132, 133, 134, 135, 136, 137, 138, 146, 147, 148, 149, 150, 151, 152, 153, 154, 162, 163, 164, 165, 166, 167, 168, 169, 170, 178, 179, 180, 181, 182, 183, 184, 185, 186, 194, 195, 196, 197, 198, 199, 200, 201, 202, 210, 211, 212, 213, 214, 215, 216, 217, 218, 226, 227, 228, 229, 230, 231, 232, 233, 234, 242, 243, 244, 245, 246, 247, 248, 249, 250], 162);
+}
+function _M0FP37walkzzz13image_2ecodec5codec19jpeg__encode__block(w, block, dc_enc, ac_enc, prev_dc, inv_quant, zz, tmp_i, shifted, coeffs, quantized_zz) {
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < 64) {
+      if (i < 0 || i >= block.len) {
+        $panic();
+      }
+      const _bind = block.buf[i] - 128 | 0;
+      if (i < 0 || i >= shifted.len) {
+        $panic();
+      }
+      shifted.buf[i] = _bind;
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  _M0FP37walkzzz13image_2ecodec5codec15jpeg__fdct__int(shifted, tmp_i, coeffs);
+  let _tmp$2 = 0;
+  while (true) {
+    const k = _tmp$2;
+    if (k < 64) {
+      if (k < 0 || k >= zz.len) {
+        $panic();
+      }
+      const i = zz.buf[k];
+      if (i < 0 || i >= coeffs.len) {
+        $panic();
+      }
+      const _tmp$3 = Math.fround(coeffs.buf[i]);
+      if (i < 0 || i >= inv_quant.len) {
+        $panic();
+      }
+      const q = Math.fround(_tmp$3 * inv_quant.buf[i]);
+      const _bind = q >= Math.fround(0) ? _M0MPC15float5Float7to__int(Math.fround(q + Math.fround(0.5))) : -_M0MPC15float5Float7to__int(Math.fround(-q + Math.fround(0.5))) | 0;
+      if (k < 0 || k >= quantized_zz.len) {
+        $panic();
+      }
+      quantized_zz.buf[k] = _bind;
+      _tmp$2 = k + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (0 >= quantized_zz.len) {
+    $panic();
+  }
+  const dc = quantized_zz.buf[0];
+  const diff = dc - prev_dc.val | 0;
+  prev_dc.val = dc;
+  const cat = _M0FP37walkzzz13image_2ecodec5codec14jpeg__category(diff);
+  const _bind = dc_enc.codes;
+  if (cat < 0 || cat >= _bind.len) {
+    $panic();
+  }
+  const _tmp$3 = _bind.buf[cat];
+  const _bind$2 = dc_enc.lengths;
+  if (cat < 0 || cat >= _bind$2.len) {
+    $panic();
+  }
+  _M0FP37walkzzz13image_2ecodec5codec17jpeg__write__bits(w, _tmp$3, _bind$2.buf[cat]);
+  if (cat > 0) {
+    const bits = diff < 0 ? (diff + (1 << cat) | 0) - 1 | 0 : diff;
+    _M0FP37walkzzz13image_2ecodec5codec17jpeg__write__bits(w, bits, cat);
+  }
+  let run = 0;
+  let _tmp$4 = 1;
+  while (true) {
+    const k = _tmp$4;
+    if (k < 64) {
+      if (k < 0 || k >= quantized_zz.len) {
+        $panic();
+      }
+      const coeff = quantized_zz.buf[k];
+      if (coeff === 0) {
+        run = run + 1 | 0;
+      } else {
+        while (true) {
+          if (run > 15) {
+            const _bind$3 = ac_enc.codes;
+            if (240 >= _bind$3.len) {
+              $panic();
+            }
+            const _tmp$5 = _bind$3.buf[240];
+            const _bind$4 = ac_enc.lengths;
+            if (240 >= _bind$4.len) {
+              $panic();
+            }
+            _M0FP37walkzzz13image_2ecodec5codec17jpeg__write__bits(w, _tmp$5, _bind$4.buf[240]);
+            run = run - 16 | 0;
+            continue;
+          } else {
+            break;
+          }
+        }
+        const size = _M0FP37walkzzz13image_2ecodec5codec14jpeg__category(coeff);
+        const sym = run << 4 | size;
+        const _bind$3 = ac_enc.codes;
+        if (sym < 0 || sym >= _bind$3.len) {
+          $panic();
+        }
+        const _tmp$5 = _bind$3.buf[sym];
+        const _bind$4 = ac_enc.lengths;
+        if (sym < 0 || sym >= _bind$4.len) {
+          $panic();
+        }
+        _M0FP37walkzzz13image_2ecodec5codec17jpeg__write__bits(w, _tmp$5, _bind$4.buf[sym]);
+        const bits = coeff < 0 ? (coeff + (1 << size) | 0) - 1 | 0 : coeff;
+        _M0FP37walkzzz13image_2ecodec5codec17jpeg__write__bits(w, bits, size);
+        run = 0;
+      }
+      _tmp$4 = k + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (run > 0) {
+    const _bind$3 = ac_enc.codes;
+    if (0 >= _bind$3.len) {
+      $panic();
+    }
+    const _tmp$5 = _bind$3.buf[0];
+    const _bind$4 = ac_enc.lengths;
+    if (0 >= _bind$4.len) {
+      $panic();
+    }
+    _M0FP37walkzzz13image_2ecodec5codec17jpeg__write__bits(w, _tmp$5, _bind$4.buf[0]);
+    return;
+  } else {
+    return;
+  }
+}
+function _M0FP37walkzzz13image_2ecodec5codec27encode__jpeg__with__quality(img, quality) {
+  const width = img.width;
+  const height = img.height;
+  if (width <= 0 || height <= 0) {
+    return new _M0DTPC16result6ResultGzRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eEncodeFailed("JPEG 尺寸无效"));
+  }
+  const channels = img.channels;
+  const data = img.data;
+  const zz = _M0FP37walkzzz13image_2ecodec5codec12jpeg__zigzag();
+  const quant_lum = _M0FP37walkzzz13image_2ecodec5codec19jpeg__scaled__quant(_M0FP37walkzzz13image_2ecodec5codec21std__quant__luminance(), quality);
+  const quant_chr = _M0FP37walkzzz13image_2ecodec5codec19jpeg__scaled__quant(_M0FP37walkzzz13image_2ecodec5codec23std__quant__chrominance(), quality);
+  const dc_lum_enc = _M0FP37walkzzz13image_2ecodec5codec23build__huffman__encoder(_M0FP37walkzzz13image_2ecodec5codec18std__dc__lum__bits(), _M0FP37walkzzz13image_2ecodec5codec18std__dc__lum__vals());
+  const dc_chr_enc = _M0FP37walkzzz13image_2ecodec5codec23build__huffman__encoder(_M0FP37walkzzz13image_2ecodec5codec18std__dc__chr__bits(), _M0FP37walkzzz13image_2ecodec5codec18std__dc__chr__vals());
+  const ac_lum_enc = _M0FP37walkzzz13image_2ecodec5codec23build__huffman__encoder(_M0FP37walkzzz13image_2ecodec5codec18std__ac__lum__bits(), _M0FP37walkzzz13image_2ecodec5codec18std__ac__lum__vals());
+  const ac_chr_enc = _M0FP37walkzzz13image_2ecodec5codec23build__huffman__encoder(_M0FP37walkzzz13image_2ecodec5codec18std__ac__chr__bits(), _M0FP37walkzzz13image_2ecodec5codec18std__ac__chr__vals());
+  const out = new _M0TPB5ArrayGyE(new Uint8Array([]), 0);
+  _M0MPC15array5Array4pushGyE(out, 255);
+  _M0MPC15array5Array4pushGyE(out, 216);
+  _M0MPC15array5Array4pushGyE(out, 255);
+  _M0MPC15array5Array4pushGyE(out, 219);
+  _M0MPC15array5Array4pushGyE(out, 0);
+  _M0MPC15array5Array4pushGyE(out, 132);
+  _M0MPC15array5Array4pushGyE(out, 0);
+  let _tmp = 0;
+  while (true) {
+    const k = _tmp;
+    if (k < 64) {
+      if (k < 0 || k >= zz.len) {
+        $panic();
+      }
+      const _bind = zz.buf[k];
+      if (_bind < 0 || _bind >= quant_lum.len) {
+        $panic();
+      }
+      _M0MPC15array5Array4pushGyE(out, quant_lum.buf[_bind] & 255);
+      _tmp = k + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  _M0MPC15array5Array4pushGyE(out, 1);
+  let _tmp$2 = 0;
+  while (true) {
+    const k = _tmp$2;
+    if (k < 64) {
+      if (k < 0 || k >= zz.len) {
+        $panic();
+      }
+      const _bind = zz.buf[k];
+      if (_bind < 0 || _bind >= quant_chr.len) {
+        $panic();
+      }
+      _M0MPC15array5Array4pushGyE(out, quant_chr.buf[_bind] & 255);
+      _tmp$2 = k + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  _M0MPC15array5Array4pushGyE(out, 255);
+  _M0MPC15array5Array4pushGyE(out, 192);
+  _M0MPC15array5Array4pushGyE(out, 0);
+  _M0MPC15array5Array4pushGyE(out, 17);
+  _M0MPC15array5Array4pushGyE(out, 8);
+  _M0MPC15array5Array4pushGyE(out, height >> 8 & 255);
+  _M0MPC15array5Array4pushGyE(out, height & 255);
+  _M0MPC15array5Array4pushGyE(out, width >> 8 & 255);
+  _M0MPC15array5Array4pushGyE(out, width & 255);
+  _M0MPC15array5Array4pushGyE(out, 3);
+  _M0MPC15array5Array4pushGyE(out, 1);
+  _M0MPC15array5Array4pushGyE(out, 17);
+  _M0MPC15array5Array4pushGyE(out, 0);
+  _M0MPC15array5Array4pushGyE(out, 2);
+  _M0MPC15array5Array4pushGyE(out, 17);
+  _M0MPC15array5Array4pushGyE(out, 1);
+  _M0MPC15array5Array4pushGyE(out, 3);
+  _M0MPC15array5Array4pushGyE(out, 17);
+  _M0MPC15array5Array4pushGyE(out, 1);
+  const dht_data = new _M0TPB5ArrayGyE(new Uint8Array([]), 0);
+  _M0MPC15array5Array4pushGyE(dht_data, 0);
+  const _bind = _M0FP37walkzzz13image_2ecodec5codec18std__dc__lum__bits();
+  const _bind$2 = _bind.len;
+  const _bind$3 = _bind.buf;
+  let _tmp$3 = 0;
+  while (true) {
+    const _ = _tmp$3;
+    if (_ < _bind$2) {
+      const b = _bind$3[_];
+      _M0MPC15array5Array4pushGyE(dht_data, b & 255);
+      _tmp$3 = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const _bind$4 = _M0FP37walkzzz13image_2ecodec5codec18std__dc__lum__vals();
+  const _bind$5 = _bind$4.len;
+  const _bind$6 = _bind$4.buf;
+  let _tmp$4 = 0;
+  while (true) {
+    const _ = _tmp$4;
+    if (_ < _bind$5) {
+      const v = _bind$6[_];
+      _M0MPC15array5Array4pushGyE(dht_data, v & 255);
+      _tmp$4 = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  _M0MPC15array5Array4pushGyE(dht_data, 1);
+  const _bind$7 = _M0FP37walkzzz13image_2ecodec5codec18std__dc__chr__bits();
+  const _bind$8 = _bind$7.len;
+  const _bind$9 = _bind$7.buf;
+  let _tmp$5 = 0;
+  while (true) {
+    const _ = _tmp$5;
+    if (_ < _bind$8) {
+      const b = _bind$9[_];
+      _M0MPC15array5Array4pushGyE(dht_data, b & 255);
+      _tmp$5 = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const _bind$10 = _M0FP37walkzzz13image_2ecodec5codec18std__dc__chr__vals();
+  const _bind$11 = _bind$10.len;
+  const _bind$12 = _bind$10.buf;
+  let _tmp$6 = 0;
+  while (true) {
+    const _ = _tmp$6;
+    if (_ < _bind$11) {
+      const v = _bind$12[_];
+      _M0MPC15array5Array4pushGyE(dht_data, v & 255);
+      _tmp$6 = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  _M0MPC15array5Array4pushGyE(dht_data, 16);
+  const _bind$13 = _M0FP37walkzzz13image_2ecodec5codec18std__ac__lum__bits();
+  const _bind$14 = _bind$13.len;
+  const _bind$15 = _bind$13.buf;
+  let _tmp$7 = 0;
+  while (true) {
+    const _ = _tmp$7;
+    if (_ < _bind$14) {
+      const b = _bind$15[_];
+      _M0MPC15array5Array4pushGyE(dht_data, b & 255);
+      _tmp$7 = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const _bind$16 = _M0FP37walkzzz13image_2ecodec5codec18std__ac__lum__vals();
+  const _bind$17 = _bind$16.len;
+  const _bind$18 = _bind$16.buf;
+  let _tmp$8 = 0;
+  while (true) {
+    const _ = _tmp$8;
+    if (_ < _bind$17) {
+      const v = _bind$18[_];
+      _M0MPC15array5Array4pushGyE(dht_data, v & 255);
+      _tmp$8 = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  _M0MPC15array5Array4pushGyE(dht_data, 17);
+  const _bind$19 = _M0FP37walkzzz13image_2ecodec5codec18std__ac__chr__bits();
+  const _bind$20 = _bind$19.len;
+  const _bind$21 = _bind$19.buf;
+  let _tmp$9 = 0;
+  while (true) {
+    const _ = _tmp$9;
+    if (_ < _bind$20) {
+      const b = _bind$21[_];
+      _M0MPC15array5Array4pushGyE(dht_data, b & 255);
+      _tmp$9 = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const _bind$22 = _M0FP37walkzzz13image_2ecodec5codec18std__ac__chr__vals();
+  const _bind$23 = _bind$22.len;
+  const _bind$24 = _bind$22.buf;
+  let _tmp$10 = 0;
+  while (true) {
+    const _ = _tmp$10;
+    if (_ < _bind$23) {
+      const v = _bind$24[_];
+      _M0MPC15array5Array4pushGyE(dht_data, v & 255);
+      _tmp$10 = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const dht_len = 2 + dht_data.len | 0;
+  _M0MPC15array5Array4pushGyE(out, 255);
+  _M0MPC15array5Array4pushGyE(out, 196);
+  _M0MPC15array5Array4pushGyE(out, dht_len >> 8 & 255);
+  _M0MPC15array5Array4pushGyE(out, dht_len & 255);
+  const _bind$25 = dht_data.len;
+  const _bind$26 = dht_data.buf;
+  let _tmp$11 = 0;
+  while (true) {
+    const _ = _tmp$11;
+    if (_ < _bind$25) {
+      const b = _bind$26[_];
+      _M0MPC15array5Array4pushGyE(out, b);
+      _tmp$11 = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  _M0MPC15array5Array4pushGyE(out, 255);
+  _M0MPC15array5Array4pushGyE(out, 218);
+  _M0MPC15array5Array4pushGyE(out, 0);
+  _M0MPC15array5Array4pushGyE(out, 12);
+  _M0MPC15array5Array4pushGyE(out, 3);
+  _M0MPC15array5Array4pushGyE(out, 1);
+  _M0MPC15array5Array4pushGyE(out, 0);
+  _M0MPC15array5Array4pushGyE(out, 2);
+  _M0MPC15array5Array4pushGyE(out, 17);
+  _M0MPC15array5Array4pushGyE(out, 3);
+  _M0MPC15array5Array4pushGyE(out, 17);
+  _M0MPC15array5Array4pushGyE(out, 0);
+  _M0MPC15array5Array4pushGyE(out, 63);
+  _M0MPC15array5Array4pushGyE(out, 0);
+  const writer = new _M0TP37walkzzz13image_2ecodec5codec13JpegBitWriter(out, 0, 0);
+  const prev_dc_y = _M0MPC13ref3Ref3RefGiE(0);
+  const prev_dc_cb = _M0MPC13ref3Ref3RefGiE(0);
+  const prev_dc_cr = _M0MPC13ref3Ref3RefGiE(0);
+  const blocks_x = (width + 7 | 0) / 8 | 0;
+  const blocks_y = (height + 7 | 0) / 8 | 0;
+  const inv_lum = _M0MPC15array5Array4makeGfE(64, Math.fround(0));
+  const inv_chr = _M0MPC15array5Array4makeGfE(64, Math.fround(0));
+  let _tmp$12 = 0;
+  while (true) {
+    const i = _tmp$12;
+    if (i < 64) {
+      const _tmp$13 = Math.fround(1);
+      if (i < 0 || i >= quant_lum.len) {
+        $panic();
+      }
+      const _bind$27 = Math.fround(_tmp$13 / Math.fround(Math.fround(quant_lum.buf[i]) * Math.fround(8)));
+      if (i < 0 || i >= inv_lum.len) {
+        $panic();
+      }
+      inv_lum.buf[i] = _bind$27;
+      const _tmp$14 = Math.fround(1);
+      if (i < 0 || i >= quant_chr.len) {
+        $panic();
+      }
+      const _bind$28 = Math.fround(_tmp$14 / Math.fround(Math.fround(quant_chr.buf[i]) * Math.fround(8)));
+      if (i < 0 || i >= inv_chr.len) {
+        $panic();
+      }
+      inv_chr.buf[i] = _bind$28;
+      _tmp$12 = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const tmp_i = _M0MPC15array5Array4makeGiE(64, 0);
+  const shifted = _M0MPC15array5Array4makeGiE(64, 0);
+  const coeffs = _M0MPC15array5Array4makeGiE(64, 0);
+  const qzz = _M0MPC15array5Array4makeGiE(64, 0);
+  const y_block = _M0MPC15array5Array4makeGiE(64, 128);
+  const cb_block = _M0MPC15array5Array4makeGiE(64, 128);
+  const cr_block = _M0MPC15array5Array4makeGiE(64, 128);
+  let _tmp$13 = 0;
+  while (true) {
+    const by = _tmp$13;
+    if (by < blocks_y) {
+      let _tmp$14 = 0;
+      while (true) {
+        const bx = _tmp$14;
+        if (bx < blocks_x) {
+          let _tmp$15 = 0;
+          while (true) {
+            const py = _tmp$15;
+            if (py < 8) {
+              let _tmp$16 = 0;
+              while (true) {
+                const px = _tmp$16;
+                if (px < 8) {
+                  const ix = (Math.imul(bx, 8) | 0) + px | 0;
+                  const iy = (Math.imul(by, 8) | 0) + py | 0;
+                  const sx = ix >= width ? width - 1 | 0 : ix;
+                  const sy = iy >= height ? height - 1 | 0 : iy;
+                  const didx = (Math.imul(Math.imul(sy, width) | 0, channels) | 0) + (Math.imul(sx, channels) | 0) | 0;
+                  const r = didx >>> 0 < data.length ? data[didx] : $oob();
+                  let g;
+                  if (channels >= 2) {
+                    const _tmp$17 = didx + 1 | 0;
+                    g = _tmp$17 >>> 0 < data.length ? data[_tmp$17] : $oob();
+                  } else {
+                    g = r;
+                  }
+                  let b;
+                  if (channels >= 3) {
+                    const _tmp$17 = didx + 2 | 0;
+                    b = _tmp$17 >>> 0 < data.length ? data[_tmp$17] : $oob();
+                  } else {
+                    b = r;
+                  }
+                  const _bind$27 = _M0FP37walkzzz13image_2ecodec5codec14rgb__to__ycbcr(r, g, b);
+                  const _y = _bind$27._0;
+                  const _cb = _bind$27._1;
+                  const _cr = _bind$27._2;
+                  const _bind$28 = (Math.imul(py, 8) | 0) + px | 0;
+                  if (_bind$28 < 0 || _bind$28 >= y_block.len) {
+                    $panic();
+                  }
+                  y_block.buf[_bind$28] = _y;
+                  const _bind$29 = (Math.imul(py, 8) | 0) + px | 0;
+                  if (_bind$29 < 0 || _bind$29 >= cb_block.len) {
+                    $panic();
+                  }
+                  cb_block.buf[_bind$29] = _cb;
+                  const _bind$30 = (Math.imul(py, 8) | 0) + px | 0;
+                  if (_bind$30 < 0 || _bind$30 >= cr_block.len) {
+                    $panic();
+                  }
+                  cr_block.buf[_bind$30] = _cr;
+                  _tmp$16 = px + 1 | 0;
+                  continue;
+                } else {
+                  break;
+                }
+              }
+              _tmp$15 = py + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+          _M0FP37walkzzz13image_2ecodec5codec19jpeg__encode__block(writer, y_block, dc_lum_enc, ac_lum_enc, prev_dc_y, inv_lum, zz, tmp_i, shifted, coeffs, qzz);
+          _M0FP37walkzzz13image_2ecodec5codec19jpeg__encode__block(writer, cb_block, dc_chr_enc, ac_chr_enc, prev_dc_cb, inv_chr, zz, tmp_i, shifted, coeffs, qzz);
+          _M0FP37walkzzz13image_2ecodec5codec19jpeg__encode__block(writer, cr_block, dc_chr_enc, ac_chr_enc, prev_dc_cr, inv_chr, zz, tmp_i, shifted, coeffs, qzz);
+          _tmp$14 = bx + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      _tmp$13 = by + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  _M0FP37walkzzz13image_2ecodec5codec17jpeg__flush__bits(writer);
+  _M0MPC15array5Array4pushGyE(writer.out, 255);
+  _M0MPC15array5Array4pushGyE(writer.out, 217);
+  const _bind$27 = writer.out;
+  return new _M0DTPC16result6ResultGzRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(_M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(_bind$27.buf, 0, _bind$27.len)));
+}
+function _M0FP37walkzzz13image_2ecodec5codec19jpeg__decode__block(r, dc_table, ac_table, quant, prev_dc, zz, block) {
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < 64) {
+      if (i < 0 || i >= block.len) {
+        $panic();
+      }
+      block.buf[i] = 0;
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const _bind = _M0FP37walkzzz13image_2ecodec5codec21jpeg__decode__huffman(r, dc_table);
+  let s;
+  if (_bind.$tag === 1) {
+    const _ok = _bind;
+    s = _ok._0;
+  } else {
+    return _bind;
+  }
+  let diff;
+  if (s === 0) {
+    diff = 0;
+  } else {
+    const _bind$2 = _M0FP37walkzzz13image_2ecodec5codec16jpeg__read__bits(r, s);
+    let bits;
+    if (_bind$2.$tag === 1) {
+      const _ok = _bind$2;
+      bits = _ok._0;
+    } else {
+      return _bind$2;
+    }
+    diff = _M0FP37walkzzz13image_2ecodec5codec12jpeg__extend(bits, s);
+  }
+  const _bind$2 = prev_dc.val + diff | 0;
+  if (0 >= block.len) {
+    $panic();
+  }
+  block.buf[0] = _bind$2;
+  if (0 >= block.len) {
+    $panic();
+  }
+  prev_dc.val = block.buf[0];
+  let k = 1;
+  while (true) {
+    if (k < 64) {
+      const _bind$3 = _M0FP37walkzzz13image_2ecodec5codec21jpeg__decode__huffman(r, ac_table);
+      let rs;
+      if (_bind$3.$tag === 1) {
+        const _ok = _bind$3;
+        rs = _ok._0;
+      } else {
+        return _bind$3;
+      }
+      const run = rs >> 4 & 15;
+      const size = rs & 15;
+      if (size === 0) {
+        if (run === 15) {
+          k = k + 16 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      k = k + run | 0;
+      if (k >= 64) {
+        break;
+      }
+      const _bind$4 = _M0FP37walkzzz13image_2ecodec5codec16jpeg__read__bits(r, size);
+      let bits;
+      if (_bind$4.$tag === 1) {
+        const _ok = _bind$4;
+        bits = _ok._0;
+      } else {
+        return _bind$4;
+      }
+      const _bind$5 = k;
+      if (_bind$5 < 0 || _bind$5 >= zz.len) {
+        $panic();
+      }
+      const _bind$6 = zz.buf[_bind$5];
+      const _bind$7 = _M0FP37walkzzz13image_2ecodec5codec12jpeg__extend(bits, size);
+      if (_bind$6 < 0 || _bind$6 >= block.len) {
+        $panic();
+      }
+      block.buf[_bind$6] = _bind$7;
+      k = k + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  let _tmp$2 = 0;
+  while (true) {
+    const i = _tmp$2;
+    if (i < 64) {
+      if (i < 0 || i >= block.len) {
+        $panic();
+      }
+      const _tmp$3 = block.buf[i];
+      if (i < 0 || i >= quant.len) {
+        $panic();
+      }
+      const _bind$3 = Math.imul(_tmp$3, quant.buf[i]) | 0;
+      if (i < 0 || i >= block.len) {
+        $panic();
+      }
+      block.buf[i] = _bind$3;
+      _tmp$2 = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0DTPC16result6ResultGuRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(undefined);
+}
+function _M0FP37walkzzz13image_2ecodec5codec18jpeg__decode__scan(header, data) {
+  const width = header.width;
+  const height = header.height;
+  const num_components = header.num_components;
+  const zz = _M0FP37walkzzz13image_2ecodec5codec6zigzag();
+  const reader = new _M0TP37walkzzz13image_2ecodec5codec13JpegBitReader(data, data.length, header.entropy_start, 0, 0, false);
+  let max_h = 1;
+  let max_v = 1;
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < num_components) {
+      const _bind = header.component_h;
+      if (i < 0 || i >= _bind.len) {
+        $panic();
+      }
+      if (_bind.buf[i] > max_h) {
+        const _bind$2 = header.component_h;
+        if (i < 0 || i >= _bind$2.len) {
+          $panic();
+        }
+        max_h = _bind$2.buf[i];
+      }
+      const _bind$2 = header.component_v;
+      if (i < 0 || i >= _bind$2.len) {
+        $panic();
+      }
+      if (_bind$2.buf[i] > max_v) {
+        const _bind$3 = header.component_v;
+        if (i < 0 || i >= _bind$3.len) {
+          $panic();
+        }
+        max_v = _bind$3.buf[i];
+      }
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const mcu_width = Math.imul(max_h, 8) | 0;
+  const mcu_height = Math.imul(max_v, 8) | 0;
+  const mcus_x = ((width + mcu_width | 0) - 1 | 0) / mcu_width | 0;
+  const mcus_y = ((height + mcu_height | 0) - 1 | 0) / mcu_height | 0;
+  const dc_pred = new _M0TPB5ArrayGRPC13ref3RefGiEE([], 0);
+  let _tmp$2 = 0;
+  while (true) {
+    const _ = _tmp$2;
+    if (_ < num_components) {
+      _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(dc_pred, _M0MPC13ref3Ref3RefGiE(0));
+      _tmp$2 = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  let mcu_count = 0;
+  const cos_t = _M0FP37walkzzz13image_2ecodec5codec16idct__cos__table();
+  const tmpf = _M0MPC15array5Array4makeGfE(64, Math.fround(0));
+  const block = _M0MPC15array5Array4makeGiE(64, 0);
+  const spatial = _M0MPC15array5Array4makeGiE(64, 0);
+  const plane_stride = _M0MPC15array5Array4makeGiE(num_components, 0);
+  const comp_data = new _M0TPB5ArrayGRPB5ArrayGiEE([], 0);
+  let _tmp$3 = 0;
+  while (true) {
+    const i = _tmp$3;
+    if (i < num_components) {
+      const _bind = header.component_h;
+      if (i < 0 || i >= _bind.len) {
+        $panic();
+      }
+      const hi = _bind.buf[i];
+      const _bind$2 = header.component_v;
+      if (i < 0 || i >= _bind$2.len) {
+        $panic();
+      }
+      const vi = _bind$2.buf[i];
+      const dw = (((Math.imul(width, hi) | 0) + max_h | 0) - 1 | 0) / max_h | 0;
+      const dh = (((Math.imul(height, vi) | 0) + max_v | 0) - 1 | 0) / max_v | 0;
+      const stride = Math.imul((dw + 7 | 0) / 8 | 0, 8) | 0;
+      const ph = Math.imul((dh + 7 | 0) / 8 | 0, 8) | 0;
+      if (i < 0 || i >= plane_stride.len) {
+        $panic();
+      }
+      plane_stride.buf[i] = stride;
+      _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(comp_data, _M0MPC15array5Array4makeGiE(Math.imul(stride, ph) | 0, 0));
+      _tmp$3 = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  let _tmp$4 = 0;
+  while (true) {
+    const _my = _tmp$4;
+    if (_my < mcus_y) {
+      let _tmp$5 = 0;
+      while (true) {
+        const _mx = _tmp$5;
+        if (_mx < mcus_x) {
+          if (header.restart_interval > 0 && (mcu_count > 0 && (mcu_count % header.restart_interval | 0) === 0)) {
+            let _tmp$6 = 0;
+            while (true) {
+              const i = _tmp$6;
+              if (i < num_components) {
+                if (i < 0 || i >= dc_pred.len) {
+                  $panic();
+                }
+                dc_pred.buf[i].val = 0;
+                _tmp$6 = i + 1 | 0;
+                continue;
+              } else {
+                break;
+              }
+            }
+            reader.bit_cnt = 0;
+            while (true) {
+              if (reader.pos < (reader.len - 1 | 0)) {
+                let _tmp$7;
+                const _tmp$8 = reader.data;
+                const _tmp$9 = reader.pos;
+                if ((_tmp$9 >>> 0 < _tmp$8.length ? _tmp$8[_tmp$9] : $oob()) === 255) {
+                  let _tmp$10;
+                  const _tmp$11 = reader.data;
+                  const _tmp$12 = reader.pos + 1 | 0;
+                  if ((_tmp$12 >>> 0 < _tmp$11.length ? _tmp$11[_tmp$12] : $oob()) >= 208) {
+                    const _tmp$13 = reader.data;
+                    const _tmp$14 = reader.pos + 1 | 0;
+                    _tmp$10 = (_tmp$14 >>> 0 < _tmp$13.length ? _tmp$13[_tmp$14] : $oob()) <= 215;
+                  } else {
+                    _tmp$10 = false;
+                  }
+                  _tmp$7 = _tmp$10;
+                } else {
+                  _tmp$7 = false;
+                }
+                if (_tmp$7) {
+                  reader.pos = reader.pos + 2 | 0;
+                  break;
+                }
+                reader.pos = reader.pos + 1 | 0;
+                continue;
+              } else {
+                break;
+              }
+            }
+          }
+          const _bind = header.scan_ns;
+          let _tmp$6 = 0;
+          while (true) {
+            const si = _tmp$6;
+            if (si < _bind) {
+              const _bind$2 = header.scan_comp_idx;
+              if (si < 0 || si >= _bind$2.len) {
+                $panic();
+              }
+              const ci = _bind$2.buf[si];
+              const _bind$3 = header.component_h;
+              if (ci < 0 || ci >= _bind$3.len) {
+                $panic();
+              }
+              const hi = _bind$3.buf[ci];
+              const _bind$4 = header.component_v;
+              if (ci < 0 || ci >= _bind$4.len) {
+                $panic();
+              }
+              const vi = _bind$4.buf[ci];
+              const nblocks = Math.imul(hi, vi) | 0;
+              const _bind$5 = header.huff_dc;
+              const _bind$6 = header.scan_dc_table;
+              if (si < 0 || si >= _bind$6.len) {
+                $panic();
+              }
+              const _bind$7 = _bind$6.buf[si];
+              if (_bind$7 < 0 || _bind$7 >= _bind$5.len) {
+                $panic();
+              }
+              const dc_tab = _bind$5.buf[_bind$7];
+              const _bind$8 = header.huff_ac;
+              const _bind$9 = header.scan_ac_table;
+              if (si < 0 || si >= _bind$9.len) {
+                $panic();
+              }
+              const _bind$10 = _bind$9.buf[si];
+              if (_bind$10 < 0 || _bind$10 >= _bind$8.len) {
+                $panic();
+              }
+              const ac_tab = _bind$8.buf[_bind$10];
+              const _bind$11 = header.quant_tables;
+              const _bind$12 = header.component_qt;
+              if (ci < 0 || ci >= _bind$12.len) {
+                $panic();
+              }
+              const _bind$13 = _bind$12.buf[ci];
+              if (_bind$13 < 0 || _bind$13 >= _bind$11.len) {
+                $panic();
+              }
+              const qt = _bind$11.buf[_bind$13];
+              let _tmp$7 = 0;
+              while (true) {
+                const bi = _tmp$7;
+                if (bi < nblocks) {
+                  if (ci < 0 || ci >= dc_pred.len) {
+                    $panic();
+                  }
+                  const _bind$14 = _M0FP37walkzzz13image_2ecodec5codec19jpeg__decode__block(reader, dc_tab, ac_tab, qt, dc_pred.buf[ci], zz, block);
+                  if (_bind$14.$tag === 1) {
+                    const _ok = _bind$14;
+                    _ok._0;
+                  } else {
+                    return _bind$14;
+                  }
+                  _M0FP37walkzzz13image_2ecodec5codec9idct__8x8(block, cos_t, tmpf, spatial);
+                  const bx = (Math.imul(_mx, hi) | 0) + (bi % hi | 0) | 0;
+                  const by = (Math.imul(_my, vi) | 0) + (bi / hi | 0) | 0;
+                  if (ci < 0 || ci >= plane_stride.len) {
+                    $panic();
+                  }
+                  const stride = plane_stride.buf[ci];
+                  if (ci < 0 || ci >= comp_data.len) {
+                    $panic();
+                  }
+                  const plane = comp_data.buf[ci];
+                  const plane_len = plane.len;
+                  let _tmp$8 = 0;
+                  while (true) {
+                    const py = _tmp$8;
+                    if (py < 8) {
+                      let _tmp$9 = 0;
+                      while (true) {
+                        const px = _tmp$9;
+                        if (px < 8) {
+                          const gx = (Math.imul(bx, 8) | 0) + px | 0;
+                          const gy = (Math.imul(by, 8) | 0) + py | 0;
+                          const idx = (Math.imul(gy, stride) | 0) + gx | 0;
+                          if (idx >= 0 && idx < plane_len) {
+                            const _bind$15 = (Math.imul(py, 8) | 0) + px | 0;
+                            if (_bind$15 < 0 || _bind$15 >= spatial.len) {
+                              $panic();
+                            }
+                            const _bind$16 = spatial.buf[_bind$15];
+                            if (idx < 0 || idx >= plane.len) {
+                              $panic();
+                            }
+                            plane.buf[idx] = _bind$16;
+                          }
+                          _tmp$9 = px + 1 | 0;
+                          continue;
+                        } else {
+                          break;
+                        }
+                      }
+                      _tmp$8 = py + 1 | 0;
+                      continue;
+                    } else {
+                      break;
+                    }
+                  }
+                  _tmp$7 = bi + 1 | 0;
+                  continue;
+                } else {
+                  break;
+                }
+              }
+              _tmp$6 = si + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+          mcu_count = mcu_count + 1 | 0;
+          _tmp$5 = _mx + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      _tmp$4 = _my + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(_M0FP37walkzzz13image_2ecodec5codec21jpeg__planes__to__rgb(header, comp_data, plane_stride, max_h, max_v));
+}
+function _M0FP37walkzzz13image_2ecodec5codec18decode__jpeg__pure(data) {
+  const _bind = _M0FP37walkzzz13image_2ecodec5codec19jpeg__parse__header(data);
+  let header;
+  if (_bind.$tag === 1) {
+    const _ok = _bind;
+    header = _ok._0;
+  } else {
+    return _bind;
+  }
+  if (header.width <= 0 || header.height <= 0) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("JPEG 尺寸无效"));
+  }
+  const _bind$2 = _M0FP37walkzzz12image_2ecore5types11check__dims(header.width, header.height, header.num_components);
+  if (_bind$2.$tag === 1) {
+    const _ok = _bind$2;
+    _ok._0;
+  } else {
+    return _bind$2;
+  }
+  return header.progressive ? _M0FP37walkzzz13image_2ecodec5codec25jpeg__decode__progressive(header, data) : _M0FP37walkzzz13image_2ecodec5codec18jpeg__decode__scan(header, data);
+}
+function _M0FP37walkzzz13image_2ecodec5codec18parse__ico__header(data) {
+  const len = data.length;
+  if (len < 6) {
+    return new _M0DTPC16result6ResultGUiRPB5ArrayGRP37walkzzz13image_2ecodec5codec12IconDirEntryEERP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("ICO/CUR 数据过短"));
+  }
+  const icon_type = _M0FP37walkzzz13image_2ecodec5codec13read__u16__le(data, 2);
+  const count = _M0FP37walkzzz13image_2ecodec5codec13read__u16__le(data, 4);
+  if (icon_type !== 1 && icon_type !== 2) {
+    return new _M0DTPC16result6ResultGUiRPB5ArrayGRP37walkzzz13image_2ecodec5codec12IconDirEntryEERP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("ICO/CUR type 无效"));
+  }
+  if (count === 0) {
+    return new _M0DTPC16result6ResultGUiRPB5ArrayGRP37walkzzz13image_2ecodec5codec12IconDirEntryEERP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("ICO/CUR 无图像条目"));
+  }
+  if (len < (6 + (Math.imul(count, 16) | 0) | 0)) {
+    return new _M0DTPC16result6ResultGUiRPB5ArrayGRP37walkzzz13image_2ecodec5codec12IconDirEntryEERP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("ICO/CUR 目录数据不完整"));
+  }
+  const entries = new _M0TPB5ArrayGRP37walkzzz13image_2ecodec5codec12IconDirEntryE([], 0);
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < count) {
+      const base = 6 + (Math.imul(i, 16) | 0) | 0;
+      const w = base >>> 0 < data.length ? data[base] : $oob();
+      const _tmp$2 = base + 1 | 0;
+      const h = _tmp$2 >>> 0 < data.length ? data[_tmp$2] : $oob();
+      const byte_size = _M0FP37walkzzz13image_2ecodec5codec13read__u32__le(data, base + 8 | 0);
+      const offset = _M0FP37walkzzz13image_2ecodec5codec13read__u32__le(data, base + 12 | 0);
+      _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(entries, new _M0TP37walkzzz13image_2ecodec5codec12IconDirEntry(w === 0 ? 256 : w, h === 0 ? 256 : h, byte_size, offset));
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0DTPC16result6ResultGUiRPB5ArrayGRP37walkzzz13image_2ecodec5codec12IconDirEntryEERP37walkzzz12image_2ecore5types9LoadErrorE2Ok({ _0: icon_type, _1: entries });
+}
+function _M0FP37walkzzz13image_2ecodec5codec19select__best__entry(entries) {
+  let best_idx = 0;
+  let best_area = 0;
+  const _bind = entries.len;
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < _bind) {
+      if (i < 0 || i >= entries.len) {
+        $panic();
+      }
+      const _tmp$2 = entries.buf[i].width;
+      if (i < 0 || i >= entries.len) {
+        $panic();
+      }
+      const area = Math.imul(_tmp$2, entries.buf[i].height) | 0;
+      if (area > best_area) {
+        best_area = area;
+        best_idx = i;
+      }
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return best_idx;
+}
+function _M0FP37walkzzz13image_2ecodec5codec26decode__ico__bmp__subimage(data, offset, byte_size) {
+  const len = data.length;
+  if ((offset + 40 | 0) > len) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("ICO BMP 子图像数据不完整"));
+  }
+  const dib_size = _M0FP37walkzzz13image_2ecodec5codec13read__u32__le(data, offset);
+  if (dib_size < 40) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("ICO BMP DIB 头过短"));
+  }
+  const width = _M0FP37walkzzz13image_2ecodec5codec13read__u32__le(data, offset + 4 | 0);
+  const height2 = _M0FP37walkzzz13image_2ecodec5codec13read__u32__le(data, offset + 8 | 0);
+  const bpp = _M0FP37walkzzz13image_2ecodec5codec13read__u16__le(data, offset + 14 | 0);
+  const compression = _M0FP37walkzzz13image_2ecodec5codec13read__u32__le(data, offset + 16 | 0);
+  if (compression !== 0) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("ICO BMP 子图像不支持压缩"));
+  }
+  const height = height2 / 2 | 0;
+  if (width <= 0 || height <= 0) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("ICO BMP 子图像尺寸无效"));
+  }
+  const abs_w = width < 0 ? -width | 0 : width;
+  const abs_h = height < 0 ? -height | 0 : height;
+  const color_offset = offset + dib_size | 0;
+  const bytes_per_pixel = bpp / 8 | 0;
+  const row_size = Math.imul(((Math.imul(abs_w, bytes_per_pixel) | 0) + 3 | 0) / 4 | 0, 4) | 0;
+  const and_row_size = Math.imul((abs_w + 31 | 0) / 32 | 0, 4) | 0;
+  const pixel_count = Math.imul(abs_w, abs_h) | 0;
+  const pixels = _M0MPC15array5Array4makeGyE(Math.imul(pixel_count, 4) | 0, 0);
+  let _tmp = 0;
+  while (true) {
+    const file_row = _tmp;
+    if (file_row < abs_h) {
+      const out_row = (abs_h - 1 | 0) - file_row | 0;
+      const row_start = color_offset + (Math.imul(file_row, row_size) | 0) | 0;
+      let _tmp$2 = 0;
+      while (true) {
+        const x = _tmp$2;
+        if (x < abs_w) {
+          const px_off = row_start + (Math.imul(x, bytes_per_pixel) | 0) | 0;
+          if ((px_off + bytes_per_pixel | 0) > len) {
+            return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("ICO BMP 像素数据越界"));
+          }
+          const b = px_off >>> 0 < data.length ? data[px_off] : $oob();
+          const _tmp$3 = px_off + 1 | 0;
+          const g = _tmp$3 >>> 0 < data.length ? data[_tmp$3] : $oob();
+          const _tmp$4 = px_off + 2 | 0;
+          const r = _tmp$4 >>> 0 < data.length ? data[_tmp$4] : $oob();
+          let a;
+          if (bpp === 32) {
+            const _tmp$5 = px_off + 3 | 0;
+            a = _tmp$5 >>> 0 < data.length ? data[_tmp$5] : $oob();
+          } else {
+            a = 255;
+          }
+          const out_idx = Math.imul((Math.imul(out_row, abs_w) | 0) + x | 0, 4) | 0;
+          const _bind = r & 255;
+          if (out_idx < 0 || out_idx >= pixels.len) {
+            $panic();
+          }
+          pixels.buf[out_idx] = _bind;
+          const _bind$2 = out_idx + 1 | 0;
+          const _bind$3 = g & 255;
+          if (_bind$2 < 0 || _bind$2 >= pixels.len) {
+            $panic();
+          }
+          pixels.buf[_bind$2] = _bind$3;
+          const _bind$4 = out_idx + 2 | 0;
+          const _bind$5 = b & 255;
+          if (_bind$4 < 0 || _bind$4 >= pixels.len) {
+            $panic();
+          }
+          pixels.buf[_bind$4] = _bind$5;
+          const _bind$6 = out_idx + 3 | 0;
+          const _bind$7 = a & 255;
+          if (_bind$6 < 0 || _bind$6 >= pixels.len) {
+            $panic();
+          }
+          pixels.buf[_bind$6] = _bind$7;
+          _tmp$2 = x + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      _tmp = file_row + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (bpp !== 32) {
+    const and_offset = color_offset + (Math.imul(abs_h, row_size) | 0) | 0;
+    let _tmp$2 = 0;
+    while (true) {
+      const file_row = _tmp$2;
+      if (file_row < abs_h) {
+        const out_row = (abs_h - 1 | 0) - file_row | 0;
+        const and_row_start = and_offset + (Math.imul(file_row, and_row_size) | 0) | 0;
+        let _tmp$3 = 0;
+        while (true) {
+          const x = _tmp$3;
+          if (x < abs_w) {
+            const byte_idx = x / 8 | 0;
+            const bit_idx = 7 - (x % 8 | 0) | 0;
+            if ((and_row_start + byte_idx | 0) < len) {
+              const _tmp$4 = and_row_start + byte_idx | 0;
+              const mask_byte = _tmp$4 >>> 0 < data.length ? data[_tmp$4] : $oob();
+              if ((mask_byte >> bit_idx & 1) === 1) {
+                const out_idx = Math.imul((Math.imul(out_row, abs_w) | 0) + x | 0, 4) | 0;
+                const _bind = out_idx + 3 | 0;
+                if (_bind < 0 || _bind >= pixels.len) {
+                  $panic();
+                }
+                pixels.buf[_bind] = 0;
+              }
+            }
+            _tmp$3 = x + 1 | 0;
+            continue;
+          } else {
+            break;
+          }
+        }
+        _tmp$2 = file_row + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+  }
+  return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(new _M0TP37walkzzz12image_2ecore5types5Image(abs_w, abs_h, 4, _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(pixels.buf, 0, pixels.len))));
+}
+function _M0FP37walkzzz13image_2ecodec5codec17decode__ico__pure(data) {
+  const _bind = _M0FP37walkzzz13image_2ecodec5codec18parse__ico__header(data);
+  let _bind$2;
+  if (_bind.$tag === 1) {
+    const _ok = _bind;
+    _bind$2 = _ok._0;
+  } else {
+    return _bind;
+  }
+  const _icon_type = _bind$2._0;
+  const _entries = _bind$2._1;
+  if (_icon_type !== 1) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("ICO type 应为 1"));
+  }
+  const best = _M0FP37walkzzz13image_2ecodec5codec19select__best__entry(_entries);
+  if (best < 0 || best >= _entries.len) {
+    $panic();
+  }
+  const entry = _entries.buf[best];
+  const len = data.length;
+  if ((entry.offset + entry.byte_size | 0) > len) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("ICO 子图像数据越界"));
+  }
+  if (_M0FP37walkzzz13image_2ecodec5codec18is__png__signature(data, entry.offset)) {
+    const sub = new _M0TPB5ArrayGyE(new Uint8Array([]), 0);
+    const _bind$3 = entry.byte_size;
+    let _tmp = 0;
+    while (true) {
+      const i = _tmp;
+      if (i < _bind$3) {
+        const _tmp$2 = entry.offset + i | 0;
+        _M0MPC15array5Array4pushGyE(sub, _tmp$2 >>> 0 < data.length ? data[_tmp$2] : $oob());
+        _tmp = i + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    return _M0FP37walkzzz13image_2ecodec5codec17decode__png__pure(_M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(sub.buf, 0, sub.len)), _M0DTPC16option6OptionGOiE4None__);
+  } else {
+    return _M0FP37walkzzz13image_2ecodec5codec26decode__ico__bmp__subimage(data, entry.offset, entry.byte_size);
+  }
+}
+function _M0FP37walkzzz13image_2ecodec5codec17decode__cur__pure(data) {
+  const _bind = _M0FP37walkzzz13image_2ecodec5codec18parse__ico__header(data);
+  let _bind$2;
+  if (_bind.$tag === 1) {
+    const _ok = _bind;
+    _bind$2 = _ok._0;
+  } else {
+    return _bind;
+  }
+  const _icon_type = _bind$2._0;
+  const _entries = _bind$2._1;
+  if (_icon_type !== 2) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("CUR type 应为 2"));
+  }
+  const best = _M0FP37walkzzz13image_2ecodec5codec19select__best__entry(_entries);
+  if (best < 0 || best >= _entries.len) {
+    $panic();
+  }
+  const entry = _entries.buf[best];
+  const len = data.length;
+  if ((entry.offset + entry.byte_size | 0) > len) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("CUR 子图像数据越界"));
+  }
+  if (_M0FP37walkzzz13image_2ecodec5codec18is__png__signature(data, entry.offset)) {
+    const sub = new _M0TPB5ArrayGyE(new Uint8Array([]), 0);
+    const _bind$3 = entry.byte_size;
+    let _tmp = 0;
+    while (true) {
+      const i = _tmp;
+      if (i < _bind$3) {
+        const _tmp$2 = entry.offset + i | 0;
+        _M0MPC15array5Array4pushGyE(sub, _tmp$2 >>> 0 < data.length ? data[_tmp$2] : $oob());
+        _tmp = i + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    return _M0FP37walkzzz13image_2ecodec5codec17decode__png__pure(_M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(sub.buf, 0, sub.len)), _M0DTPC16option6OptionGOiE4None__);
+  } else {
+    return _M0FP37walkzzz13image_2ecodec5codec26decode__ico__bmp__subimage(data, entry.offset, entry.byte_size);
+  }
+}
+function _M0FP37walkzzz13image_2ecodec5codec26encode__ico__bmp__subimage(img) {
+  const width = img.width;
+  const height = img.height;
+  const channels = img.channels;
+  const data = img.data;
+  const out = new _M0TPB5ArrayGyE(new Uint8Array([]), 0);
+  _M0FP37walkzzz13image_2ecodec5codec14write__u32__le(out, 40);
+  _M0FP37walkzzz13image_2ecodec5codec14write__u32__le(out, width);
+  _M0FP37walkzzz13image_2ecodec5codec14write__u32__le(out, Math.imul(height, 2) | 0);
+  _M0FP37walkzzz13image_2ecodec5codec14write__u16__le(out, 1);
+  _M0FP37walkzzz13image_2ecodec5codec14write__u16__le(out, 32);
+  _M0FP37walkzzz13image_2ecodec5codec14write__u32__le(out, 0);
+  const xor_size = Math.imul(Math.imul(width, height) | 0, 4) | 0;
+  _M0FP37walkzzz13image_2ecodec5codec14write__u32__le(out, xor_size);
+  _M0FP37walkzzz13image_2ecodec5codec14write__u32__le(out, 0);
+  _M0FP37walkzzz13image_2ecodec5codec14write__u32__le(out, 0);
+  _M0FP37walkzzz13image_2ecodec5codec14write__u32__le(out, 0);
+  _M0FP37walkzzz13image_2ecodec5codec14write__u32__le(out, 0);
+  let _tmp = 0;
+  while (true) {
+    const y = _tmp;
+    if (y < height) {
+      const ry = (height - 1 | 0) - y | 0;
+      const row_start = Math.imul(Math.imul(ry, width) | 0, channels) | 0;
+      let _tmp$2 = 0;
+      while (true) {
+        const x = _tmp$2;
+        if (x < width) {
+          const idx = row_start + (Math.imul(x, channels) | 0) | 0;
+          const r = idx >>> 0 < data.length ? data[idx] : $oob();
+          let g;
+          if (channels >= 2) {
+            const _tmp$3 = idx + 1 | 0;
+            g = _tmp$3 >>> 0 < data.length ? data[_tmp$3] : $oob();
+          } else {
+            g = r;
+          }
+          let b;
+          if (channels >= 3) {
+            const _tmp$3 = idx + 2 | 0;
+            b = _tmp$3 >>> 0 < data.length ? data[_tmp$3] : $oob();
+          } else {
+            b = r;
+          }
+          let a;
+          if (channels >= 4) {
+            const _tmp$3 = idx + 3 | 0;
+            a = _tmp$3 >>> 0 < data.length ? data[_tmp$3] : $oob();
+          } else {
+            a = 255;
+          }
+          _M0MPC15array5Array4pushGyE(out, b & 255);
+          _M0MPC15array5Array4pushGyE(out, g & 255);
+          _M0MPC15array5Array4pushGyE(out, r & 255);
+          _M0MPC15array5Array4pushGyE(out, a & 255);
+          _tmp$2 = x + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      _tmp = y + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const and_row_bytes = Math.imul((width + 31 | 0) / 32 | 0, 4) | 0;
+  let _tmp$2 = 0;
+  while (true) {
+    const y = _tmp$2;
+    if (y < height) {
+      const ry = (height - 1 | 0) - y | 0;
+      const row_start = Math.imul(Math.imul(ry, width) | 0, channels) | 0;
+      const and_row = _M0MPC15array5Array4makeGyE(and_row_bytes, 0);
+      let _tmp$3 = 0;
+      while (true) {
+        const x = _tmp$3;
+        if (x < width) {
+          const idx = row_start + (Math.imul(x, channels) | 0) | 0;
+          let a;
+          if (channels >= 4) {
+            const _tmp$4 = idx + 3 | 0;
+            a = _tmp$4 >>> 0 < data.length ? data[_tmp$4] : $oob();
+          } else {
+            a = 255;
+          }
+          if (a === 0) {
+            const byte_idx = x / 8 | 0;
+            const bit_idx = 7 - (x % 8 | 0) | 0;
+            if (byte_idx < 0 || byte_idx >= and_row.len) {
+              $panic();
+            }
+            const _bind = (and_row.buf[byte_idx] | 1 << bit_idx) & 255;
+            if (byte_idx < 0 || byte_idx >= and_row.len) {
+              $panic();
+            }
+            and_row.buf[byte_idx] = _bind;
+          }
+          _tmp$3 = x + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      let _tmp$4 = 0;
+      while (true) {
+        const i = _tmp$4;
+        if (i < and_row_bytes) {
+          if (i < 0 || i >= and_row.len) {
+            $panic();
+          }
+          _M0MPC15array5Array4pushGyE(out, and_row.buf[i]);
+          _tmp$4 = i + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      _tmp$2 = y + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return { _0: out, _1: width, _2: height };
+}
+function _M0FP37walkzzz13image_2ecodec5codec30encode__ico__with__sizes__pure(images) {
+  const count = images.len;
+  const out = new _M0TPB5ArrayGyE(new Uint8Array([]), 0);
+  _M0FP37walkzzz13image_2ecodec5codec14write__u16__le(out, 0);
+  _M0FP37walkzzz13image_2ecodec5codec14write__u16__le(out, 1);
+  _M0FP37walkzzz13image_2ecodec5codec14write__u16__le(out, count);
+  const subimages = new _M0TPB5ArrayGURPB5ArrayGyEiiEE([], 0);
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < count) {
+      if (i < 0 || i >= images.len) {
+        $panic();
+      }
+      _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(subimages, _M0FP37walkzzz13image_2ecodec5codec26encode__ico__bmp__subimage(images.buf[i]));
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const dir_size = 6 + (Math.imul(count, 16) | 0) | 0;
+  let offset = dir_size;
+  let _tmp$2 = 0;
+  while (true) {
+    const i = _tmp$2;
+    if (i < count) {
+      if (i < 0 || i >= subimages.len) {
+        $panic();
+      }
+      const _bind = subimages.buf[i];
+      const _sub = _bind._0;
+      const _w = _bind._1;
+      const _h = _bind._2;
+      const byte_size = _sub.len;
+      _M0MPC15array5Array4pushGyE(out, (_w === 256 ? 0 : _w) & 255);
+      _M0MPC15array5Array4pushGyE(out, (_h === 256 ? 0 : _h) & 255);
+      _M0MPC15array5Array4pushGyE(out, 0);
+      _M0MPC15array5Array4pushGyE(out, 0);
+      _M0FP37walkzzz13image_2ecodec5codec14write__u16__le(out, 1);
+      _M0FP37walkzzz13image_2ecodec5codec14write__u16__le(out, 32);
+      _M0FP37walkzzz13image_2ecodec5codec14write__u32__le(out, byte_size);
+      _M0FP37walkzzz13image_2ecodec5codec14write__u32__le(out, offset);
+      offset = offset + byte_size | 0;
+      _tmp$2 = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  let _tmp$3 = 0;
+  while (true) {
+    const i = _tmp$3;
+    if (i < count) {
+      if (i < 0 || i >= subimages.len) {
+        $panic();
+      }
+      const _bind = subimages.buf[i];
+      const _sub = _bind._0;
+      const _bind$2 = _sub.len;
+      let _tmp$4 = 0;
+      while (true) {
+        const j = _tmp$4;
+        if (j < _bind$2) {
+          if (j < 0 || j >= _sub.len) {
+            $panic();
+          }
+          _M0MPC15array5Array4pushGyE(out, _sub.buf[j]);
+          _tmp$4 = j + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      _tmp$3 = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(out.buf, 0, out.len));
+}
+function _M0FP37walkzzz13image_2ecodec5codec17encode__ico__pure(img) {
+  return _M0FP37walkzzz13image_2ecodec5codec30encode__ico__with__sizes__pure(new _M0TPB5ArrayGRP37walkzzz12image_2ecore5types5ImageE([img], 1));
+}
+function _M0FP37walkzzz13image_2ecodec5codec32encode__cur__with__hotspot__pure(img, hotspot_x, hotspot_y) {
+  const out = new _M0TPB5ArrayGyE(new Uint8Array([]), 0);
+  _M0FP37walkzzz13image_2ecodec5codec14write__u16__le(out, 0);
+  _M0FP37walkzzz13image_2ecodec5codec14write__u16__le(out, 2);
+  _M0FP37walkzzz13image_2ecodec5codec14write__u16__le(out, 1);
+  const _bind = _M0FP37walkzzz13image_2ecodec5codec26encode__ico__bmp__subimage(img);
+  const _sub = _bind._0;
+  const _w = _bind._1;
+  const _h = _bind._2;
+  const byte_size = _sub.len;
+  _M0MPC15array5Array4pushGyE(out, (_w === 256 ? 0 : _w) & 255);
+  _M0MPC15array5Array4pushGyE(out, (_h === 256 ? 0 : _h) & 255);
+  _M0MPC15array5Array4pushGyE(out, 0);
+  _M0MPC15array5Array4pushGyE(out, 0);
+  _M0FP37walkzzz13image_2ecodec5codec14write__u16__le(out, hotspot_x);
+  _M0FP37walkzzz13image_2ecodec5codec14write__u16__le(out, hotspot_y);
+  _M0FP37walkzzz13image_2ecodec5codec14write__u32__le(out, byte_size);
+  _M0FP37walkzzz13image_2ecodec5codec14write__u32__le(out, 22);
+  const _bind$2 = _sub.len;
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < _bind$2) {
+      if (i < 0 || i >= _sub.len) {
+        $panic();
+      }
+      _M0MPC15array5Array4pushGyE(out, _sub.buf[i]);
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(out.buf, 0, out.len));
+}
+function _M0FP37walkzzz13image_2ecodec5codec17encode__cur__pure(img) {
+  return _M0FP37walkzzz13image_2ecodec5codec32encode__cur__with__hotspot__pure(img, img.width / 2 | 0, img.height / 2 | 0);
+}
+function _M0FP37walkzzz13image_2ecodec5codec20icns__size__to__type(size) {
+  switch (size) {
+    case 16: {
+      return "ic11";
+    }
+    case 32: {
+      return "ic12";
+    }
+    case 64: {
+      return "ic13";
+    }
+    case 128: {
+      return "ic07";
+    }
+    case 256: {
+      return "ic08";
+    }
+    case 512: {
+      return "ic09";
+    }
+    case 1024: {
+      return "ic10";
+    }
+    default: {
+      return "ic08";
+    }
+  }
+}
+function _M0FP37walkzzz13image_2ecodec5codec11parse__icns(data) {
+  const len = data.length;
+  if (len < 8) {
+    return new _M0DTPC16result6ResultGRPB5ArrayGRP37walkzzz13image_2ecodec5codec9IcnsChunkERP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("ICNS 数据过短"));
+  }
+  if ((0 >>> 0 < data.length ? data[0] : $oob()) !== 105 || ((1 >>> 0 < data.length ? data[1] : $oob()) !== 99 || ((2 >>> 0 < data.length ? data[2] : $oob()) !== 110 || (3 >>> 0 < data.length ? data[3] : $oob()) !== 115))) {
+    return new _M0DTPC16result6ResultGRPB5ArrayGRP37walkzzz13image_2ecodec5codec9IcnsChunkERP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("ICNS magic 不匹配"));
+  }
+  const file_size = _M0FP37walkzzz13image_2ecodec5codec13read__u32__be(data, 4);
+  const chunks = new _M0TPB5ArrayGRP37walkzzz13image_2ecodec5codec9IcnsChunkE([], 0);
+  let pos = 8;
+  const end = file_size < len ? file_size : len;
+  while (true) {
+    if ((pos + 8 | 0) <= end) {
+      const type_code = _M0FP37walkzzz13image_2ecodec5codec22icns__type__to__string(data, pos);
+      const chunk_len = _M0FP37walkzzz13image_2ecodec5codec13read__u32__be(data, pos + 4 | 0);
+      if (chunk_len < 8 || chunk_len > (end - pos | 0)) {
+        break;
+      }
+      const data_offset = pos + 8 | 0;
+      const data_size = chunk_len - 8 | 0;
+      const _bind = _M0FP37walkzzz13image_2ecodec5codec16icns__icon__info(type_code);
+      const _icon_size = _bind._0;
+      const _is_png = _bind._1;
+      _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(chunks, new _M0TP37walkzzz13image_2ecodec5codec9IcnsChunk(data_offset, data_size, _icon_size, _is_png));
+      pos = pos + chunk_len | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (chunks.len === 0) {
+    return new _M0DTPC16result6ResultGRPB5ArrayGRP37walkzzz13image_2ecodec5codec9IcnsChunkERP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("ICNS 无图标 chunk"));
+  }
+  return new _M0DTPC16result6ResultGRPB5ArrayGRP37walkzzz13image_2ecodec5codec9IcnsChunkERP37walkzzz12image_2ecore5types9LoadErrorE2Ok(chunks);
+}
+function _M0FP37walkzzz13image_2ecodec5codec18decode__icns__argb(data, offset, size) {
+  const len = data.length;
+  const pixel_count = Math.imul(size, size) | 0;
+  if ((offset + (Math.imul(pixel_count, 4) | 0) | 0) > len) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("ICNS ARGB 数据不完整"));
+  }
+  const pixels = _M0MPC15array5Array4makeGyE(Math.imul(pixel_count, 4) | 0, 0);
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < pixel_count) {
+      const src = offset + (Math.imul(i, 4) | 0) | 0;
+      const a = src >>> 0 < data.length ? data[src] : $oob();
+      const _tmp$2 = src + 1 | 0;
+      const r = _tmp$2 >>> 0 < data.length ? data[_tmp$2] : $oob();
+      const _tmp$3 = src + 2 | 0;
+      const g = _tmp$3 >>> 0 < data.length ? data[_tmp$3] : $oob();
+      const _tmp$4 = src + 3 | 0;
+      const b = _tmp$4 >>> 0 < data.length ? data[_tmp$4] : $oob();
+      const dst = Math.imul(i, 4) | 0;
+      const _bind = r & 255;
+      if (dst < 0 || dst >= pixels.len) {
+        $panic();
+      }
+      pixels.buf[dst] = _bind;
+      const _bind$2 = dst + 1 | 0;
+      const _bind$3 = g & 255;
+      if (_bind$2 < 0 || _bind$2 >= pixels.len) {
+        $panic();
+      }
+      pixels.buf[_bind$2] = _bind$3;
+      const _bind$4 = dst + 2 | 0;
+      const _bind$5 = b & 255;
+      if (_bind$4 < 0 || _bind$4 >= pixels.len) {
+        $panic();
+      }
+      pixels.buf[_bind$4] = _bind$5;
+      const _bind$6 = dst + 3 | 0;
+      const _bind$7 = a & 255;
+      if (_bind$6 < 0 || _bind$6 >= pixels.len) {
+        $panic();
+      }
+      pixels.buf[_bind$6] = _bind$7;
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(new _M0TP37walkzzz12image_2ecore5types5Image(size, size, 4, _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(pixels.buf, 0, pixels.len))));
+}
+function _M0FP37walkzzz13image_2ecodec5codec18decode__icns__pure(data) {
+  const _bind = _M0FP37walkzzz13image_2ecodec5codec11parse__icns(data);
+  let chunks;
+  if (_bind.$tag === 1) {
+    const _ok = _bind;
+    chunks = _ok._0;
+  } else {
+    return _bind;
+  }
+  let best_idx = 0;
+  let best_area = 0;
+  const _bind$2 = chunks.len;
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < _bind$2) {
+      if (i < 0 || i >= chunks.len) {
+        $panic();
+      }
+      const _tmp$2 = chunks.buf[i].icon_size;
+      if (i < 0 || i >= chunks.len) {
+        $panic();
+      }
+      const area = Math.imul(_tmp$2, chunks.buf[i].icon_size) | 0;
+      if (area > best_area) {
+        best_area = area;
+        best_idx = i;
+      }
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const _bind$3 = best_idx;
+  if (_bind$3 < 0 || _bind$3 >= chunks.len) {
+    $panic();
+  }
+  const chunk = chunks.buf[_bind$3];
+  if (chunk.icon_size === 0) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("ICNS 无有效图标 chunk"));
+  }
+  if (chunk.is_png) {
+    const sub = new _M0TPB5ArrayGyE(new Uint8Array([]), 0);
+    const _bind$4 = chunk.data_size;
+    let _tmp$2 = 0;
+    while (true) {
+      const i = _tmp$2;
+      if (i < _bind$4) {
+        const _tmp$3 = chunk.data_offset + i | 0;
+        _M0MPC15array5Array4pushGyE(sub, _tmp$3 >>> 0 < data.length ? data[_tmp$3] : $oob());
+        _tmp$2 = i + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    return _M0FP37walkzzz13image_2ecodec5codec17decode__png__pure(_M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(sub.buf, 0, sub.len)), _M0DTPC16option6OptionGOiE4None__);
+  } else {
+    return _M0FP37walkzzz13image_2ecodec5codec18decode__icns__argb(data, chunk.data_offset, chunk.icon_size);
+  }
+}
+function _M0FP37walkzzz13image_2ecodec5codec14write__u32__be(buf, val) {
+  _M0MPC15array5Array4pushGyE(buf, val >> 24 & 255);
+  _M0MPC15array5Array4pushGyE(buf, val >> 16 & 255);
+  _M0MPC15array5Array4pushGyE(buf, val >> 8 & 255);
+  _M0MPC15array5Array4pushGyE(buf, val & 255);
+}
+function _M0FP37walkzzz13image_2ecodec5codec18encode__icns__pure(img) {
+  const png_data = _M0FP37walkzzz13image_2ecodec5codec17encode__png__pure(img);
+  const type_code = _M0FP37walkzzz13image_2ecodec5codec20icns__size__to__type(img.width);
+  const type_bytes = _M0FPC28encoding4utf814encode_2einner(new _M0TPC16string10StringView(type_code, 0, type_code.length), false);
+  const chunk_data_size = png_data.length;
+  const chunk_total_size = 8 + chunk_data_size | 0;
+  const file_size = 8 + chunk_total_size | 0;
+  const out = new _M0TPB5ArrayGyE(new Uint8Array([]), 0);
+  _M0MPC15array5Array4pushGyE(out, 105);
+  _M0MPC15array5Array4pushGyE(out, 99);
+  _M0MPC15array5Array4pushGyE(out, 110);
+  _M0MPC15array5Array4pushGyE(out, 115);
+  _M0FP37walkzzz13image_2ecodec5codec14write__u32__be(out, file_size);
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < 4) {
+      _M0MPC15array5Array4pushGyE(out, i >>> 0 < type_bytes.length ? type_bytes[i] : $oob());
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  _M0FP37walkzzz13image_2ecodec5codec14write__u32__be(out, chunk_total_size);
+  let _tmp$2 = 0;
+  while (true) {
+    const i = _tmp$2;
+    if (i < chunk_data_size) {
+      _M0MPC15array5Array4pushGyE(out, i >>> 0 < png_data.length ? png_data[i] : $oob());
+      _tmp$2 = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(out.buf, 0, out.len));
+}
+function _M0FP37walkzzz13image_2ecodec5codec10heif__info(data) {
+  if (!_M0FP37walkzzz13image_2ecodec5codec16is__heif__format(data)) {
+    return new _M0DTPC16result6ResultGRP37walkzzz13image_2ecodec5codec8HeifInfoRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error62walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eUnsupportedFormat("Not a HEIF file"));
+  }
+  const len = data.length;
+  let offset = 0;
+  let width = 0;
+  let height = 0;
+  let bit_depth = 8;
+  let has_alpha = false;
+  while (true) {
+    if ((offset + 8 | 0) <= len) {
+      const _tmp = offset;
+      const _tmp$2 = (_tmp >>> 0 < data.length ? data[_tmp] : $oob()) << 24;
+      const _tmp$3 = offset + 1 | 0;
+      const _tmp$4 = _tmp$2 | (_tmp$3 >>> 0 < data.length ? data[_tmp$3] : $oob()) << 16;
+      const _tmp$5 = offset + 2 | 0;
+      const _tmp$6 = _tmp$4 | (_tmp$5 >>> 0 < data.length ? data[_tmp$5] : $oob()) << 8;
+      const _tmp$7 = offset + 3 | 0;
+      const box_size = _tmp$6 | (_tmp$7 >>> 0 < data.length ? data[_tmp$7] : $oob());
+      if (box_size < 8 || box_size > (len - offset | 0)) {
+        break;
+      }
+      const _tmp$8 = offset + 4 | 0;
+      const box_type_0 = _tmp$8 >>> 0 < data.length ? data[_tmp$8] : $oob();
+      const _tmp$9 = offset + 5 | 0;
+      const box_type_1 = _tmp$9 >>> 0 < data.length ? data[_tmp$9] : $oob();
+      const _tmp$10 = offset + 6 | 0;
+      const box_type_2 = _tmp$10 >>> 0 < data.length ? data[_tmp$10] : $oob();
+      const _tmp$11 = offset + 7 | 0;
+      const box_type_3 = _tmp$11 >>> 0 < data.length ? data[_tmp$11] : $oob();
+      if (box_type_0 === 105 && (box_type_1 === 115 && (box_type_2 === 112 && box_type_3 === 101))) {
+        if ((offset + 20 | 0) <= len) {
+          const _tmp$12 = offset + 12 | 0;
+          const _tmp$13 = (_tmp$12 >>> 0 < data.length ? data[_tmp$12] : $oob()) << 24;
+          const _tmp$14 = offset + 13 | 0;
+          const _tmp$15 = _tmp$13 | (_tmp$14 >>> 0 < data.length ? data[_tmp$14] : $oob()) << 16;
+          const _tmp$16 = offset + 14 | 0;
+          const _tmp$17 = _tmp$15 | (_tmp$16 >>> 0 < data.length ? data[_tmp$16] : $oob()) << 8;
+          const _tmp$18 = offset + 15 | 0;
+          width = _tmp$17 | (_tmp$18 >>> 0 < data.length ? data[_tmp$18] : $oob());
+          const _tmp$19 = offset + 16 | 0;
+          const _tmp$20 = (_tmp$19 >>> 0 < data.length ? data[_tmp$19] : $oob()) << 24;
+          const _tmp$21 = offset + 17 | 0;
+          const _tmp$22 = _tmp$20 | (_tmp$21 >>> 0 < data.length ? data[_tmp$21] : $oob()) << 16;
+          const _tmp$23 = offset + 18 | 0;
+          const _tmp$24 = _tmp$22 | (_tmp$23 >>> 0 < data.length ? data[_tmp$23] : $oob()) << 8;
+          const _tmp$25 = offset + 19 | 0;
+          height = _tmp$24 | (_tmp$25 >>> 0 < data.length ? data[_tmp$25] : $oob());
+        }
+      }
+      if (box_type_0 === 97 && (box_type_1 === 117 && (box_type_2 === 120 && box_type_3 === 67))) {
+        has_alpha = true;
+      }
+      if (box_type_0 === 112 && (box_type_1 === 105 && (box_type_2 === 120 && box_type_3 === 105))) {
+        if ((offset + 13 | 0) <= len) {
+          const _tmp$12 = offset + 12 | 0;
+          const num_ch = _tmp$12 >>> 0 < data.length ? data[_tmp$12] : $oob();
+          if (num_ch > 0 && ((offset + 13 | 0) + num_ch | 0) <= len) {
+            const _tmp$13 = offset + 13 | 0;
+            bit_depth = _tmp$13 >>> 0 < data.length ? data[_tmp$13] : $oob();
+          }
+        }
+      }
+      offset = offset + box_size | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (width === 0 || height === 0) {
+    return new _M0DTPC16result6ResultGRP37walkzzz13image_2ecodec5codec8HeifInfoRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("HEIF: could not determine image dimensions"));
+  }
+  const num_channels = has_alpha ? 4 : 3;
+  return new _M0DTPC16result6ResultGRP37walkzzz13image_2ecodec5codec8HeifInfoRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(new _M0TP37walkzzz13image_2ecodec5codec8HeifInfo(width, height, bit_depth, num_channels, has_alpha));
+}
+function _M0FP37walkzzz13image_2ecodec5codec12heif__decode(data) {
+  const _bind = _M0FP37walkzzz13image_2ecodec5codec10heif__info(data);
+  let info;
+  if (_bind.$tag === 1) {
+    const _ok = _bind;
+    info = _ok._0;
+  } else {
+    return _bind;
+  }
+  const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+  const _p = "HEIF decode not yet implemented (HEVC decoder required). Image is ";
+  _string_builder.val = `${_string_builder.val}${_p}`;
+  _M0MPB13StringBuilder13write__objectGiE(_string_builder, info.width);
+  const _p$2 = "x";
+  _string_builder.val = `${_string_builder.val}${_p$2}`;
+  _M0MPB13StringBuilder13write__objectGiE(_string_builder, info.height);
+  const _p$3 = " ";
+  _string_builder.val = `${_string_builder.val}${_p$3}`;
+  _M0MPB13StringBuilder13write__objectGiE(_string_builder, info.bit_depth);
+  const _p$4 = "-bit";
+  _string_builder.val = `${_string_builder.val}${_p$4}`;
+  return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error62walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eUnsupportedFormat(_string_builder.val));
+}
+function _M0FP37walkzzz13image_2ecodec5codec13quantize__332(r, g, b) {
+  const r_level = r >> 5 & 7;
+  const g_level = g >> 5 & 7;
+  const b_level = b >> 6 & 3;
+  return ((Math.imul(r_level, 32) | 0) + (Math.imul(g_level, 4) | 0) | 0) + b_level | 0;
+}
+function _M0FP37walkzzz13image_2ecodec5codec19build__332__palette() {
+  const palette = _M0MPC15array5Array4makeGyE(768, 0);
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < 256) {
+      const r_level = i / 32 | 0;
+      const g_level = (i % 32 | 0) / 4 | 0;
+      const b_level = i % 4 | 0;
+      const _bind = Math.imul(i, 3) | 0;
+      const _bind$2 = (Math.imul(r_level, 36) | 0) & 255;
+      if (_bind < 0 || _bind >= palette.len) {
+        $panic();
+      }
+      palette.buf[_bind] = _bind$2;
+      const _bind$3 = (Math.imul(i, 3) | 0) + 1 | 0;
+      const _bind$4 = (Math.imul(g_level, 36) | 0) & 255;
+      if (_bind$3 < 0 || _bind$3 >= palette.len) {
+        $panic();
+      }
+      palette.buf[_bind$3] = _bind$4;
+      const _bind$5 = (Math.imul(i, 3) | 0) + 2 | 0;
+      const _bind$6 = (Math.imul(b_level, 85) | 0) & 255;
+      if (_bind$5 < 0 || _bind$5 >= palette.len) {
+        $panic();
+      }
+      palette.buf[_bind$5] = _bind$6;
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return palette;
+}
+function _M0FP37walkzzz13image_2ecodec5codec13lzw__compressN10emit__codeS5842(_env, code) {
+  const bit_count = _env._3;
+  const bit_buffer = _env._2;
+  const code_size = _env._1;
+  const output = _env._0;
+  bit_buffer.val = bit_buffer.val | code << bit_count.val;
+  bit_count.val = bit_count.val + code_size.val | 0;
+  while (true) {
+    if (bit_count.val >= 8) {
+      _M0MPC15array5Array4pushGyE(output, bit_buffer.val & 255);
+      bit_buffer.val = bit_buffer.val >> 8;
+      bit_count.val = bit_count.val - 8 | 0;
+      continue;
+    } else {
+      return;
+    }
+  }
+}
+function _M0FP37walkzzz13image_2ecodec5codec13lzw__compress(indices, min_code_size) {
+  const clear_code = 1 << min_code_size;
+  const end_code = clear_code + 1 | 0;
+  const code_table = new _M0TPB5ArrayGUiiEE([], 0);
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < clear_code) {
+      _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(code_table, { _0: -1, _1: i });
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(code_table, _M0FP37walkzzz13image_2ecodec5codec13lzw__compressN5tupleS5843);
+  _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(code_table, _M0FP37walkzzz13image_2ecodec5codec13lzw__compressN5tupleS5844);
+  const next_code = _M0MPC13ref3Ref3RefGiE(clear_code + 2 | 0);
+  const code_size = _M0MPC13ref3Ref3RefGiE(min_code_size + 1 | 0);
+  const max_code = _M0MPC13ref3Ref3RefGiE((1 << code_size.val) - 1 | 0);
+  const bit_buffer = _M0MPC13ref3Ref3RefGiE(0);
+  const bit_count = _M0MPC13ref3Ref3RefGiE(0);
+  const output = new _M0TPB5ArrayGyE(new Uint8Array([]), 0);
+  const _env = { _0: output, _1: code_size, _2: bit_buffer, _3: bit_count };
+  _M0FP37walkzzz13image_2ecodec5codec13lzw__compressN10emit__codeS5842(_env, clear_code);
+  if (indices.len > 0) {
+    if (0 >= indices.len) {
+      $panic();
+    }
+    const prefix = _M0MPC13ref3Ref3RefGiE(indices.buf[0]);
+    const _bind = indices.len;
+    let _tmp$2 = 1;
+    while (true) {
+      const i = _tmp$2;
+      if (i < _bind) {
+        if (i < 0 || i >= indices.len) {
+          $panic();
+        }
+        const pixel = indices.buf[i];
+        const found = _M0MPC13ref3Ref3RefGiE(-1);
+        const _bind$2 = code_table.len;
+        let _tmp$3 = 0;
+        while (true) {
+          const j = _tmp$3;
+          if (j < _bind$2) {
+            if (j < 0 || j >= code_table.len) {
+              $panic();
+            }
+            const _bind$3 = code_table.buf[j];
+            const _p = _bind$3._0;
+            const _v = _bind$3._1;
+            if (_p === prefix.val && _v === pixel) {
+              found.val = j;
+              break;
+            }
+            _tmp$3 = j + 1 | 0;
+            continue;
+          } else {
+            break;
+          }
+        }
+        if (found.val >= 0) {
+          prefix.val = found.val;
+        } else {
+          _M0FP37walkzzz13image_2ecodec5codec13lzw__compressN10emit__codeS5842(_env, prefix.val);
+          if (next_code.val < 4096) {
+            _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(code_table, { _0: prefix.val, _1: pixel });
+            if (next_code.val > max_code.val && code_size.val < 12) {
+              code_size.val = code_size.val + 1 | 0;
+              max_code.val = (1 << code_size.val) - 1 | 0;
+            }
+            next_code.val = next_code.val + 1 | 0;
+          }
+          prefix.val = pixel;
+        }
+        _tmp$2 = i + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    _M0FP37walkzzz13image_2ecodec5codec13lzw__compressN10emit__codeS5842(_env, prefix.val);
+  }
+  _M0FP37walkzzz13image_2ecodec5codec13lzw__compressN10emit__codeS5842(_env, end_code);
+  if (bit_count.val > 0) {
+    _M0MPC15array5Array4pushGyE(output, bit_buffer.val & 255);
+  }
+  const result = new _M0TPB5ArrayGyE(new Uint8Array([]), 0);
+  const pos = _M0MPC13ref3Ref3RefGiE(0);
+  while (true) {
+    if (pos.val < output.len) {
+      const block_size = (output.len - pos.val | 0) > 255 ? 255 : output.len - pos.val | 0;
+      _M0MPC15array5Array4pushGyE(result, block_size & 255);
+      let _tmp$2 = 0;
+      while (true) {
+        const i = _tmp$2;
+        if (i < block_size) {
+          const _bind = pos.val + i | 0;
+          if (_bind < 0 || _bind >= output.len) {
+            $panic();
+          }
+          _M0MPC15array5Array4pushGyE(result, output.buf[_bind]);
+          _tmp$2 = i + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      pos.val = pos.val + block_size | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  _M0MPC15array5Array4pushGyE(result, 0);
+  return _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(result.buf, 0, result.len));
+}
+function _M0FP37walkzzz13image_2ecodec5codec17encode__gif__pure(img) {
+  if (img.channels !== 3 && img.channels !== 4) {
+    return new _M0DTPC16result6ResultGzRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eEncodeFailed("GIF 编码需要 channels 为 3 (RGB) 或 4 (RGBA)"));
+  }
+  const out = new _M0TPB5ArrayGyE(new Uint8Array([]), 0);
+  _M0MPC15array5Array4pushGyE(out, 71);
+  _M0MPC15array5Array4pushGyE(out, 73);
+  _M0MPC15array5Array4pushGyE(out, 70);
+  _M0MPC15array5Array4pushGyE(out, 56);
+  _M0MPC15array5Array4pushGyE(out, 57);
+  _M0MPC15array5Array4pushGyE(out, 97);
+  _M0MPC15array5Array4pushGyE(out, img.width & 255);
+  _M0MPC15array5Array4pushGyE(out, img.width >> 8 & 255);
+  _M0MPC15array5Array4pushGyE(out, img.height & 255);
+  _M0MPC15array5Array4pushGyE(out, img.height >> 8 & 255);
+  _M0MPC15array5Array4pushGyE(out, 247);
+  _M0MPC15array5Array4pushGyE(out, 0);
+  _M0MPC15array5Array4pushGyE(out, 0);
+  const palette = _M0FP37walkzzz13image_2ecodec5codec19build__332__palette();
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < 768) {
+      if (i < 0 || i >= palette.len) {
+        $panic();
+      }
+      _M0MPC15array5Array4pushGyE(out, palette.buf[i]);
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const indices = _M0MPC15array5Array4makeGiE(Math.imul(img.width, img.height) | 0, 0);
+  const _bind = img.height;
+  let _tmp$2 = 0;
+  while (true) {
+    const y = _tmp$2;
+    if (y < _bind) {
+      const _bind$2 = img.width;
+      let _tmp$3 = 0;
+      while (true) {
+        const x = _tmp$3;
+        if (x < _bind$2) {
+          const idx = (Math.imul(y, img.width) | 0) + x | 0;
+          const _tmp$4 = img.data;
+          const _tmp$5 = Math.imul(idx, img.channels) | 0;
+          const r = _tmp$5 >>> 0 < _tmp$4.length ? _tmp$4[_tmp$5] : $oob();
+          const _tmp$6 = img.data;
+          const _tmp$7 = (Math.imul(idx, img.channels) | 0) + 1 | 0;
+          const g = _tmp$7 >>> 0 < _tmp$6.length ? _tmp$6[_tmp$7] : $oob();
+          const _tmp$8 = img.data;
+          const _tmp$9 = (Math.imul(idx, img.channels) | 0) + 2 | 0;
+          const b = _tmp$9 >>> 0 < _tmp$8.length ? _tmp$8[_tmp$9] : $oob();
+          const _bind$3 = _M0FP37walkzzz13image_2ecodec5codec13quantize__332(r, g, b);
+          if (idx < 0 || idx >= indices.len) {
+            $panic();
+          }
+          indices.buf[idx] = _bind$3;
+          _tmp$3 = x + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      _tmp$2 = y + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  _M0MPC15array5Array4pushGyE(out, 44);
+  _M0MPC15array5Array4pushGyE(out, 0);
+  _M0MPC15array5Array4pushGyE(out, 0);
+  _M0MPC15array5Array4pushGyE(out, 0);
+  _M0MPC15array5Array4pushGyE(out, 0);
+  _M0MPC15array5Array4pushGyE(out, img.width & 255);
+  _M0MPC15array5Array4pushGyE(out, img.width >> 8 & 255);
+  _M0MPC15array5Array4pushGyE(out, img.height & 255);
+  _M0MPC15array5Array4pushGyE(out, img.height >> 8 & 255);
+  _M0MPC15array5Array4pushGyE(out, 0);
+  _M0MPC15array5Array4pushGyE(out, 8);
+  const lzw_data = _M0FP37walkzzz13image_2ecodec5codec13lzw__compress(indices, 8);
+  const _bind$2 = lzw_data.length;
+  let _tmp$3 = 0;
+  while (true) {
+    const i = _tmp$3;
+    if (i < _bind$2) {
+      _M0MPC15array5Array4pushGyE(out, i >>> 0 < lzw_data.length ? lzw_data[i] : $oob());
+      _tmp$3 = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  _M0MPC15array5Array4pushGyE(out, 59);
+  return new _M0DTPC16result6ResultGzRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(_M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(out.buf, 0, out.len)));
+}
+function _M0FP37walkzzz13image_2ecodec5codec11lzw__decode(data, min_code_size) {
+  const clear_code = 1 << min_code_size;
+  const end_code = clear_code + 1 | 0;
+  let code_width = min_code_size + 1 | 0;
+  let dict = new _M0TPB5ArrayGRPB5ArrayGiEE([], 0);
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < clear_code) {
+      _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(dict, new _M0TPB5ArrayGiE([i], 1));
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(dict, new _M0TPB5ArrayGiE([], 0));
+  _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(dict, new _M0TPB5ArrayGiE([], 0));
+  const output = new _M0TPB5ArrayGiE([], 0);
+  let bit_buffer = 0;
+  let bit_count = 0;
+  let data_pos = 0;
+  let prev = -1;
+  const data_len = data.len;
+  let done = false;
+  while (true) {
+    if (!done) {
+      while (true) {
+        if (bit_count < code_width) {
+          if (data_pos >= data_len) {
+            done = true;
+            break;
+          }
+          const _tmp$2 = bit_buffer;
+          const _bind = data_pos;
+          if (_bind < 0 || _bind >= data.len) {
+            $panic();
+          }
+          bit_buffer = _tmp$2 | data.buf[_bind] << bit_count;
+          bit_count = bit_count + 8 | 0;
+          data_pos = data_pos + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      if (done) {
+        break;
+      }
+      const code = bit_buffer & ((1 << code_width) - 1 | 0);
+      bit_buffer = bit_buffer >> code_width;
+      bit_count = bit_count - code_width | 0;
+      if (code === clear_code) {
+        dict = new _M0TPB5ArrayGRPB5ArrayGiEE([], 0);
+        let _tmp$2 = 0;
+        while (true) {
+          const i = _tmp$2;
+          if (i < clear_code) {
+            _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(dict, new _M0TPB5ArrayGiE([i], 1));
+            _tmp$2 = i + 1 | 0;
+            continue;
+          } else {
+            break;
+          }
+        }
+        _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(dict, new _M0TPB5ArrayGiE([], 0));
+        _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(dict, new _M0TPB5ArrayGiE([], 0));
+        code_width = min_code_size + 1 | 0;
+        prev = -1;
+      } else {
+        if (code === end_code) {
+          done = true;
+        } else {
+          let entry;
+          if (code < dict.len) {
+            const _bind = dict;
+            if (code < 0 || code >= _bind.len) {
+              $panic();
+            }
+            entry = _bind.buf[code];
+          } else {
+            if (code === dict.len && prev >= 0) {
+              const _bind = dict;
+              const _bind$2 = prev;
+              if (_bind$2 < 0 || _bind$2 >= _bind.len) {
+                $panic();
+              }
+              const prev_entry = _bind.buf[_bind$2];
+              const new_entry = new _M0TPB5ArrayGiE([], 0);
+              const _bind$3 = prev_entry.len;
+              const _bind$4 = prev_entry.buf;
+              let _tmp$2 = 0;
+              while (true) {
+                const _ = _tmp$2;
+                if (_ < _bind$3) {
+                  const v = _bind$4[_];
+                  _M0MPC15array5Array4pushGiE(new_entry, v);
+                  _tmp$2 = _ + 1 | 0;
+                  continue;
+                } else {
+                  break;
+                }
+              }
+              if (0 >= prev_entry.len) {
+                $panic();
+              }
+              _M0MPC15array5Array4pushGiE(new_entry, prev_entry.buf[0]);
+              entry = new_entry;
+            } else {
+              return new _M0DTPC16result6ResultGRPB5ArrayGiERP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("GIF LZW 解码错误：code 超出字典范围"));
+            }
+          }
+          const _bind = entry.len;
+          const _bind$2 = entry.buf;
+          let _tmp$2 = 0;
+          while (true) {
+            const _ = _tmp$2;
+            if (_ < _bind) {
+              const v = _bind$2[_];
+              _M0MPC15array5Array4pushGiE(output, v);
+              _tmp$2 = _ + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+          if (prev >= 0) {
+            const _bind$3 = dict;
+            const _bind$4 = prev;
+            if (_bind$4 < 0 || _bind$4 >= _bind$3.len) {
+              $panic();
+            }
+            const prev_entry = _bind$3.buf[_bind$4];
+            const new_entry = new _M0TPB5ArrayGiE([], 0);
+            const _bind$5 = prev_entry.len;
+            const _bind$6 = prev_entry.buf;
+            let _tmp$3 = 0;
+            while (true) {
+              const _ = _tmp$3;
+              if (_ < _bind$5) {
+                const v = _bind$6[_];
+                _M0MPC15array5Array4pushGiE(new_entry, v);
+                _tmp$3 = _ + 1 | 0;
+                continue;
+              } else {
+                break;
+              }
+            }
+            if (0 >= entry.len) {
+              $panic();
+            }
+            _M0MPC15array5Array4pushGiE(new_entry, entry.buf[0]);
+            _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(dict, new_entry);
+            if (dict.len === 1 << code_width && code_width < 12) {
+              code_width = code_width + 1 | 0;
+            }
+          }
+          prev = code;
+        }
+      }
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0DTPC16result6ResultGRPB5ArrayGiERP37walkzzz12image_2ecore5types9LoadErrorE2Ok(output);
+}
+function _M0FP37walkzzz13image_2ecodec5codec20gif__apply__disposal(disposal, canvas, prev_canvas, left, top, img_width, img_height, screen_width, screen_height, bg_r, bg_g, bg_b) {
+  switch (disposal) {
+    case 2: {
+      let _tmp = 0;
+      while (true) {
+        const y = _tmp;
+        if (y < img_height) {
+          let _tmp$2 = 0;
+          while (true) {
+            const x = _tmp$2;
+            if (x < img_width) {
+              _L: {
+                const cx = left + x | 0;
+                const cy = top + y | 0;
+                if (cx >= screen_width || cy >= screen_height) {
+                  break _L;
+                }
+                const canvas_off = Math.imul((Math.imul(cy, screen_width) | 0) + cx | 0, 3) | 0;
+                const _bind = bg_r & 255;
+                if (canvas_off < 0 || canvas_off >= canvas.len) {
+                  $panic();
+                }
+                canvas.buf[canvas_off] = _bind;
+                const _bind$2 = canvas_off + 1 | 0;
+                const _bind$3 = bg_g & 255;
+                if (_bind$2 < 0 || _bind$2 >= canvas.len) {
+                  $panic();
+                }
+                canvas.buf[_bind$2] = _bind$3;
+                const _bind$4 = canvas_off + 2 | 0;
+                const _bind$5 = bg_b & 255;
+                if (_bind$4 < 0 || _bind$4 >= canvas.len) {
+                  $panic();
+                }
+                canvas.buf[_bind$4] = _bind$5;
+                break _L;
+              }
+              _tmp$2 = x + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+          _tmp = y + 1 | 0;
+          continue;
+        } else {
+          return;
+        }
+      }
+    }
+    case 3: {
+      const _bind = Math.imul(Math.imul(screen_width, screen_height) | 0, 3) | 0;
+      let _tmp$2 = 0;
+      while (true) {
+        const i = _tmp$2;
+        if (i < _bind) {
+          if (i < 0 || i >= prev_canvas.len) {
+            $panic();
+          }
+          const _bind$2 = prev_canvas.buf[i];
+          if (i < 0 || i >= canvas.len) {
+            $panic();
+          }
+          canvas.buf[i] = _bind$2;
+          _tmp$2 = i + 1 | 0;
+          continue;
+        } else {
+          return;
+        }
+      }
+    }
+    default: {
+      return;
+    }
+  }
+}
+function _M0FP37walkzzz13image_2ecodec5codec23gif__read__color__table(data, pos, size, len) {
+  if ((pos + (Math.imul(size, 3) | 0) | 0) > len) {
+    return new _M0DTPC16result6ResultGURPB5ArrayGUiiiEEiERP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("GIF 数据过短：无法读取 Color Table"));
+  }
+  const table = new _M0TPB5ArrayGUiiiEE([], 0);
+  let p = pos;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < size) {
+      const _tmp$2 = p;
+      const r = _tmp$2 >>> 0 < data.length ? data[_tmp$2] : $oob();
+      const _tmp$3 = p + 1 | 0;
+      const g = _tmp$3 >>> 0 < data.length ? data[_tmp$3] : $oob();
+      const _tmp$4 = p + 2 | 0;
+      const b = _tmp$4 >>> 0 < data.length ? data[_tmp$4] : $oob();
+      _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(table, { _0: r, _1: g, _2: b });
+      p = p + 3 | 0;
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0DTPC16result6ResultGURPB5ArrayGUiiiEEiERP37walkzzz12image_2ecore5types9LoadErrorE2Ok({ _0: table, _1: p });
+}
+function _M0FP37walkzzz13image_2ecodec5codec22gif__read__sub__blocks(data, pos, len) {
+  const result = new _M0TPB5ArrayGyE(new Uint8Array([]), 0);
+  let p = pos;
+  while (true) {
+    if (p < len) {
+      const _tmp = p;
+      const sub_len = _tmp >>> 0 < data.length ? data[_tmp] : $oob();
+      p = p + 1 | 0;
+      if (sub_len === 0) {
+        break;
+      }
+      if ((p + sub_len | 0) > len) {
+        return new _M0DTPC16result6ResultGURPB5ArrayGyEiERP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("GIF 子块长度越界"));
+      }
+      let _tmp$2 = 0;
+      while (true) {
+        const i = _tmp$2;
+        if (i < sub_len) {
+          const _tmp$3 = p + i | 0;
+          _M0MPC15array5Array4pushGyE(result, _tmp$3 >>> 0 < data.length ? data[_tmp$3] : $oob());
+          _tmp$2 = i + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      p = p + sub_len | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0DTPC16result6ResultGURPB5ArrayGyEiERP37walkzzz12image_2ecore5types9LoadErrorE2Ok({ _0: result, _1: p });
+}
+function _M0FP37walkzzz13image_2ecodec5codec22gif__skip__sub__blocks(data, pos, len) {
+  let p = pos;
+  while (true) {
+    if (p < len) {
+      const _tmp = p;
+      const sub_len = _tmp >>> 0 < data.length ? data[_tmp] : $oob();
+      p = p + 1 | 0;
+      if (sub_len === 0) {
+        break;
+      }
+      if ((p + sub_len | 0) > len) {
+        return new _M0DTPC16result6ResultGiRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("GIF 子块长度越界"));
+      }
+      p = p + sub_len | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0DTPC16result6ResultGiRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(p);
+}
+function _M0FP37walkzzz13image_2ecodec5codec25gif__write__frame__pixels(indices, color_table, left, top, img_width, img_height, screen_width, screen_height, gce_transparent, canvas) {
+  let _tmp = 0;
+  while (true) {
+    const y = _tmp;
+    if (y < img_height) {
+      let _tmp$2 = 0;
+      while (true) {
+        const x = _tmp$2;
+        if (x < img_width) {
+          _L: {
+            const _bind = (Math.imul(y, img_width) | 0) + x | 0;
+            if (_bind < 0 || _bind >= indices.len) {
+              $panic();
+            }
+            const idx = indices.buf[_bind];
+            const cx = left + x | 0;
+            const cy = top + y | 0;
+            if (cx >= screen_width || cy >= screen_height) {
+              break _L;
+            }
+            if (gce_transparent >= 0 && idx === gce_transparent) {
+              break _L;
+            }
+            if (idx >= color_table.len) {
+              return new _M0DTPC16result6ResultGuRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("GIF 颜色表索引越界"));
+            }
+            if (idx < 0 || idx >= color_table.len) {
+              $panic();
+            }
+            const _bind$2 = color_table.buf[idx];
+            const _r = _bind$2._0;
+            const _g = _bind$2._1;
+            const _b = _bind$2._2;
+            const canvas_off = Math.imul((Math.imul(cy, screen_width) | 0) + cx | 0, 3) | 0;
+            const _bind$3 = _r & 255;
+            if (canvas_off < 0 || canvas_off >= canvas.len) {
+              $panic();
+            }
+            canvas.buf[canvas_off] = _bind$3;
+            const _bind$4 = canvas_off + 1 | 0;
+            const _bind$5 = _g & 255;
+            if (_bind$4 < 0 || _bind$4 >= canvas.len) {
+              $panic();
+            }
+            canvas.buf[_bind$4] = _bind$5;
+            const _bind$6 = canvas_off + 2 | 0;
+            const _bind$7 = _b & 255;
+            if (_bind$6 < 0 || _bind$6 >= canvas.len) {
+              $panic();
+            }
+            canvas.buf[_bind$6] = _bind$7;
+            break _L;
+          }
+          _tmp$2 = x + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      _tmp = y + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0DTPC16result6ResultGuRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(undefined);
+}
+function _M0FP37walkzzz13image_2ecodec5codec28decode__gif__animation__pure(data) {
+  const len = data.length;
+  if (len < 13) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types12GifAnimationRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("GIF 数据过短：无法读取完整 header"));
+  }
+  if ((0 >>> 0 < data.length ? data[0] : $oob()) !== 71 || ((1 >>> 0 < data.length ? data[1] : $oob()) !== 73 || ((2 >>> 0 < data.length ? data[2] : $oob()) !== 70 || ((3 >>> 0 < data.length ? data[3] : $oob()) !== 56 || ((4 >>> 0 < data.length ? data[4] : $oob()) !== 57 && (4 >>> 0 < data.length ? data[4] : $oob()) !== 55 || (5 >>> 0 < data.length ? data[5] : $oob()) !== 97))))) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types12GifAnimationRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("GIF signature 错误，非 \"GIF87a\"/\"GIF89a\""));
+  }
+  const screen_width = _M0FP37walkzzz13image_2ecodec5codec13read__u16__le(data, 6);
+  const screen_height = _M0FP37walkzzz13image_2ecodec5codec13read__u16__le(data, 8);
+  const _bind = _M0FP37walkzzz12image_2ecore5types11check__dims(screen_width, screen_height, 3);
+  if (_bind.$tag === 1) {
+    const _ok = _bind;
+    _ok._0;
+  } else {
+    return _bind;
+  }
+  const packed = 10 >>> 0 < data.length ? data[10] : $oob();
+  const has_gct = (packed & 128) !== 0;
+  const gct_size = 1 << ((packed & 7) + 1 | 0);
+  const bg_idx = 11 >>> 0 < data.length ? data[11] : $oob();
+  let pos = 13;
+  let gct;
+  if (has_gct) {
+    const _bind$2 = _M0FP37walkzzz13image_2ecodec5codec23gif__read__color__table(data, pos, gct_size, len);
+    let _bind$3;
+    if (_bind$2.$tag === 1) {
+      const _ok = _bind$2;
+      _bind$3 = _ok._0;
+    } else {
+      return _bind$2;
+    }
+    const _table = _bind$3._0;
+    const _new_pos = _bind$3._1;
+    pos = _new_pos;
+    gct = _table;
+  } else {
+    gct = new _M0TPB5ArrayGUiiiEE([], 0);
+  }
+  let _bind$2;
+  if (bg_idx < gct.len) {
+    if (bg_idx < 0 || bg_idx >= gct.len) {
+      $panic();
+    }
+    _bind$2 = gct.buf[bg_idx];
+  } else {
+    _bind$2 = _M0FP37walkzzz13image_2ecodec5codec28decode__gif__animation__pureN5tupleS6036;
+  }
+  const _bg_r = _bind$2._0;
+  const _bg_g = _bind$2._1;
+  const _bg_b = _bind$2._2;
+  const frames = new _M0TPB5ArrayGRP37walkzzz12image_2ecore5types5ImageE([], 0);
+  const delays = new _M0TPB5ArrayGiE([], 0);
+  const canvas = _M0MPC15array5Array4makeGyE(Math.imul(Math.imul(screen_width, screen_height) | 0, 3) | 0, _bg_r & 255);
+  const _bind$3 = Math.imul(screen_width, screen_height) | 0;
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < _bind$3) {
+      const _bind$4 = Math.imul(i, 3) | 0;
+      const _bind$5 = _bg_r & 255;
+      if (_bind$4 < 0 || _bind$4 >= canvas.len) {
+        $panic();
+      }
+      canvas.buf[_bind$4] = _bind$5;
+      const _bind$6 = (Math.imul(i, 3) | 0) + 1 | 0;
+      const _bind$7 = _bg_g & 255;
+      if (_bind$6 < 0 || _bind$6 >= canvas.len) {
+        $panic();
+      }
+      canvas.buf[_bind$6] = _bind$7;
+      const _bind$8 = (Math.imul(i, 3) | 0) + 2 | 0;
+      const _bind$9 = _bg_b & 255;
+      if (_bind$8 < 0 || _bind$8 >= canvas.len) {
+        $panic();
+      }
+      canvas.buf[_bind$8] = _bind$9;
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const prev_canvas = _M0MPC15array5Array4makeGyE(Math.imul(Math.imul(screen_width, screen_height) | 0, 3) | 0, 0);
+  let gce_delay = 0;
+  let gce_transparent = -1;
+  let gce_disposal = 0;
+  _L: while (true) {
+    if (pos < len) {
+      const _tmp$2 = pos;
+      const block_type = _tmp$2 >>> 0 < data.length ? data[_tmp$2] : $oob();
+      pos = pos + 1 | 0;
+      switch (block_type) {
+        case 44: {
+          if ((pos + 9 | 0) > len) {
+            return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types12GifAnimationRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("GIF 数据过短：无法读取 Image Descriptor"));
+          }
+          const left = _M0FP37walkzzz13image_2ecodec5codec13read__u16__le(data, pos);
+          const top = _M0FP37walkzzz13image_2ecodec5codec13read__u16__le(data, pos + 2 | 0);
+          const img_width = _M0FP37walkzzz13image_2ecodec5codec13read__u16__le(data, pos + 4 | 0);
+          const img_height = _M0FP37walkzzz13image_2ecodec5codec13read__u16__le(data, pos + 6 | 0);
+          const _tmp$3 = pos + 8 | 0;
+          const img_packed = _tmp$3 >>> 0 < data.length ? data[_tmp$3] : $oob();
+          pos = pos + 9 | 0;
+          const has_lct = (img_packed & 128) !== 0;
+          const is_interlaced = (img_packed & 64) !== 0;
+          const lct_size_val = 1 << ((img_packed & 7) + 1 | 0);
+          if (is_interlaced) {
+            return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types12GifAnimationRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("GIF interlace 不支持"));
+          }
+          let lct;
+          if (has_lct) {
+            const _bind$4 = _M0FP37walkzzz13image_2ecodec5codec23gif__read__color__table(data, pos, lct_size_val, len);
+            let _bind$5;
+            if (_bind$4.$tag === 1) {
+              const _ok = _bind$4;
+              _bind$5 = _ok._0;
+            } else {
+              return _bind$4;
+            }
+            const _table = _bind$5._0;
+            const _new_pos = _bind$5._1;
+            pos = _new_pos;
+            lct = _table;
+          } else {
+            lct = new _M0TPB5ArrayGUiiiEE([], 0);
+          }
+          if (pos >= len) {
+            return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types12GifAnimationRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("GIF 数据过短：无法读取 LZW min code size"));
+          }
+          const _tmp$4 = pos;
+          const lzw_min_code_size = _tmp$4 >>> 0 < data.length ? data[_tmp$4] : $oob();
+          pos = pos + 1 | 0;
+          if (lzw_min_code_size < 2 || lzw_min_code_size > 8) {
+            return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types12GifAnimationRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("GIF LZW minimum code size 无效"));
+          }
+          const _bind$4 = _M0FP37walkzzz13image_2ecodec5codec22gif__read__sub__blocks(data, pos, len);
+          let _bind$5;
+          if (_bind$4.$tag === 1) {
+            const _ok = _bind$4;
+            _bind$5 = _ok._0;
+          } else {
+            return _bind$4;
+          }
+          const _lzw_data = _bind$5._0;
+          const _new_pos = _bind$5._1;
+          pos = _new_pos;
+          const _bind$6 = _M0FP37walkzzz13image_2ecodec5codec11lzw__decode(_lzw_data, lzw_min_code_size);
+          let indices;
+          if (_bind$6.$tag === 1) {
+            const _ok = _bind$6;
+            indices = _ok._0;
+          } else {
+            return _bind$6;
+          }
+          const color_table = lct.len > 0 ? lct : gct;
+          if (color_table.len === 0) {
+            return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types12GifAnimationRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("GIF 无颜色表可用"));
+          }
+          const _bind$7 = Math.imul(Math.imul(screen_width, screen_height) | 0, 3) | 0;
+          let _tmp$5 = 0;
+          while (true) {
+            const i = _tmp$5;
+            if (i < _bind$7) {
+              if (i < 0 || i >= canvas.len) {
+                $panic();
+              }
+              const _bind$8 = canvas.buf[i];
+              if (i < 0 || i >= prev_canvas.len) {
+                $panic();
+              }
+              prev_canvas.buf[i] = _bind$8;
+              _tmp$5 = i + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+          const _bind$8 = _M0FP37walkzzz13image_2ecodec5codec25gif__write__frame__pixels(indices, color_table, left, top, img_width, img_height, screen_width, screen_height, gce_transparent, canvas);
+          if (_bind$8.$tag === 1) {
+            const _ok = _bind$8;
+            _ok._0;
+          } else {
+            return _bind$8;
+          }
+          const frame_data = _M0MPC15array5Array4makeGyE(Math.imul(Math.imul(screen_width, screen_height) | 0, 3) | 0, 0);
+          const _bind$9 = Math.imul(Math.imul(screen_width, screen_height) | 0, 3) | 0;
+          let _tmp$6 = 0;
+          while (true) {
+            const i = _tmp$6;
+            if (i < _bind$9) {
+              if (i < 0 || i >= canvas.len) {
+                $panic();
+              }
+              const _bind$10 = canvas.buf[i];
+              if (i < 0 || i >= frame_data.len) {
+                $panic();
+              }
+              frame_data.buf[i] = _bind$10;
+              _tmp$6 = i + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+          _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(frames, new _M0TP37walkzzz12image_2ecore5types5Image(screen_width, screen_height, 3, _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(frame_data.buf, 0, frame_data.len))));
+          _M0MPC15array5Array4pushGiE(delays, gce_delay);
+          _M0FP37walkzzz13image_2ecodec5codec20gif__apply__disposal(gce_disposal, canvas, prev_canvas, left, top, img_width, img_height, screen_width, screen_height, _bg_r, _bg_g, _bg_b);
+          gce_delay = 0;
+          gce_transparent = -1;
+          gce_disposal = 0;
+          break;
+        }
+        case 33: {
+          if (pos >= len) {
+            return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types12GifAnimationRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("GIF 数据过短：无法读取 Extension label"));
+          }
+          const _tmp$7 = pos;
+          const label = _tmp$7 >>> 0 < data.length ? data[_tmp$7] : $oob();
+          pos = pos + 1 | 0;
+          if (label === 249 && (pos + 6 | 0) <= len) {
+            const _tmp$8 = pos;
+            _tmp$8 >>> 0 < data.length ? data[_tmp$8] : $oob();
+            const _tmp$9 = pos + 1 | 0;
+            const gce_packed = _tmp$9 >>> 0 < data.length ? data[_tmp$9] : $oob();
+            gce_delay = Math.imul(_M0FP37walkzzz13image_2ecodec5codec13read__u16__le(data, pos + 2 | 0), 10) | 0;
+            let _tmp$10;
+            if ((gce_packed & 1) !== 0) {
+              const _tmp$11 = pos + 4 | 0;
+              _tmp$10 = _tmp$11 >>> 0 < data.length ? data[_tmp$11] : $oob();
+            } else {
+              _tmp$10 = -1;
+            }
+            gce_transparent = _tmp$10;
+            gce_disposal = gce_packed >> 2 & 7;
+            pos = pos + 6 | 0;
+          } else {
+            if (label === 1) {
+              if ((pos + 8 | 0) > len) {
+                return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types12GifAnimationRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("GIF 数据过短：无法读取 Plain Text Extension header"));
+              }
+              pos = pos + 8 | 0;
+              const _bind$10 = _M0FP37walkzzz13image_2ecodec5codec22gif__skip__sub__blocks(data, pos, len);
+              let _tmp$8;
+              if (_bind$10.$tag === 1) {
+                const _ok = _bind$10;
+                _tmp$8 = _ok._0;
+              } else {
+                return _bind$10;
+              }
+              pos = _tmp$8;
+            } else {
+              const _bind$10 = _M0FP37walkzzz13image_2ecodec5codec22gif__skip__sub__blocks(data, pos, len);
+              let _tmp$8;
+              if (_bind$10.$tag === 1) {
+                const _ok = _bind$10;
+                _tmp$8 = _ok._0;
+              } else {
+                return _bind$10;
+              }
+              pos = _tmp$8;
+            }
+          }
+          break;
+        }
+        case 59: {
+          break _L;
+        }
+        default: {
+          return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types12GifAnimationRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("GIF 未知 block type"));
+        }
+      }
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (frames.len === 0) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types12GifAnimationRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("GIF 无 Image Separator"));
+  }
+  return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types12GifAnimationRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(new _M0TP37walkzzz12image_2ecore5types12GifAnimation(frames, delays));
+}
+function _M0FP37walkzzz13image_2ecodec5codec17decode__gif__pure(data) {
+  const _bind = _M0FP37walkzzz13image_2ecodec5codec28decode__gif__animation__pure(data);
+  let anim;
+  if (_bind.$tag === 1) {
+    const _ok = _bind;
+    anim = _ok._0;
+  } else {
+    return _bind;
+  }
+  if (anim.frames.len === 0) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("GIF 无有效帧"));
+  }
+  const _bind$2 = anim.frames;
+  if (0 >= _bind$2.len) {
+    $panic();
+  }
+  return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(_bind$2.buf[0]);
+}
+function _M0FP37walkzzz13image_2ecodec5codec17apng__chunk__type(data, offset) {
+  const _tmp = offset >>> 0 < data.length ? data[offset] : $oob();
+  const _tmp$2 = offset + 1 | 0;
+  const _tmp$3 = _tmp$2 >>> 0 < data.length ? data[_tmp$2] : $oob();
+  const _tmp$4 = offset + 2 | 0;
+  const _tmp$5 = _tmp$4 >>> 0 < data.length ? data[_tmp$4] : $oob();
+  const _tmp$6 = offset + 3 | 0;
+  let buf_buf = new Uint8Array([_tmp, _tmp$3, _tmp$5, _tmp$6 >>> 0 < data.length ? data[_tmp$6] : $oob()]);
+  let buf_len = 4;
+  let _try_err;
+  _L: {
+    const _bind = _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(buf_buf, 0, buf_len));
+    const _bind$2 = _M0FPC28encoding4utf814decode_2einner(new _M0TPC15bytes9BytesView(_bind, 0, _bind.length), false);
+    if (_bind$2.$tag === 1) {
+      const _ok = _bind$2;
+      return _ok._0;
+    } else {
+      const _err = _bind$2;
+      _try_err = _err._0;
+      break _L;
+    }
+  }
+  return "????";
+}
+function _M0FP37walkzzz13image_2ecodec5codec19apng__parse__chunks(data) {
+  const len = data.length;
+  if (len < 8) {
+    return new _M0DTPC16result6ResultGRPB5ArrayGRP37walkzzz13image_2ecodec5codec8PngChunkERP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("PNG/APNG 数据过短"));
+  }
+  if (!_M0FP37walkzzz13image_2ecodec5codec18is__png__signature(data, 0)) {
+    return new _M0DTPC16result6ResultGRPB5ArrayGRP37walkzzz13image_2ecodec5codec8PngChunkERP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("PNG signature 错误"));
+  }
+  const chunks = new _M0TPB5ArrayGRP37walkzzz13image_2ecodec5codec8PngChunkE([], 0);
+  let pos = 8;
+  while (true) {
+    if ((pos + 8 | 0) <= len) {
+      const chunk_len = _M0FP37walkzzz13image_2ecodec5codec13read__u32__be(data, pos);
+      const chunk_type = _M0FP37walkzzz13image_2ecodec5codec17apng__chunk__type(data, pos + 4 | 0);
+      pos = pos + 8 | 0;
+      if (chunk_len < 0 || chunk_len > ((len - pos | 0) - 4 | 0)) {
+        return new _M0DTPC16result6ResultGRPB5ArrayGRP37walkzzz13image_2ecodec5codec8PngChunkERP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("PNG chunk 数据越界"));
+      }
+      _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(chunks, new _M0TP37walkzzz13image_2ecodec5codec8PngChunk(chunk_type, pos, chunk_len));
+      pos = pos + (chunk_len + 4 | 0) | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0DTPC16result6ResultGRPB5ArrayGRP37walkzzz13image_2ecodec5codec8PngChunkERP37walkzzz12image_2ecore5types9LoadErrorE2Ok(chunks);
+}
+function _M0FP37walkzzz13image_2ecodec5codec26apng__extract__chunk__data(data, chunk) {
+  const out = new _M0TPB5ArrayGyE(new Uint8Array([]), 0);
+  const _bind = chunk.data_size;
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < _bind) {
+      const _tmp$2 = chunk.data_offset + i | 0;
+      _M0MPC15array5Array4pushGyE(out, _tmp$2 >>> 0 < data.length ? data[_tmp$2] : $oob());
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(out.buf, 0, out.len));
+}
+function _M0FP37walkzzz13image_2ecodec5codec19bmp__write__i32__le(out, val) {
+  _M0MPC15array5Array4pushGyE(out, val & 255);
+  _M0MPC15array5Array4pushGyE(out, val >> 8 & 255);
+  _M0MPC15array5Array4pushGyE(out, val >> 16 & 255);
+  _M0MPC15array5Array4pushGyE(out, val >> 24 & 255);
+}
+function _M0FP37walkzzz13image_2ecodec5codec17encode__bmp__pure(img) {
+  const width = img.width;
+  const height = img.height;
+  const channels = img.channels;
+  const data = img.data;
+  const row_padded = (Math.imul(width, 3) | 0) + 3 & 2147483644;
+  const pixel_size = Math.imul(row_padded, height) | 0;
+  const file_size = 54 + pixel_size | 0;
+  const out = new _M0TPB5ArrayGyE(new Uint8Array([]), 0);
+  _M0MPC15array5Array4pushGyE(out, 66);
+  _M0MPC15array5Array4pushGyE(out, 77);
+  _M0FP37walkzzz13image_2ecodec5codec19bmp__write__i32__le(out, file_size);
+  _M0MPC15array5Array4pushGyE(out, 0);
+  _M0MPC15array5Array4pushGyE(out, 0);
+  _M0MPC15array5Array4pushGyE(out, 0);
+  _M0MPC15array5Array4pushGyE(out, 0);
+  _M0MPC15array5Array4pushGyE(out, 54);
+  _M0MPC15array5Array4pushGyE(out, 0);
+  _M0MPC15array5Array4pushGyE(out, 0);
+  _M0MPC15array5Array4pushGyE(out, 0);
+  _M0MPC15array5Array4pushGyE(out, 40);
+  _M0MPC15array5Array4pushGyE(out, 0);
+  _M0MPC15array5Array4pushGyE(out, 0);
+  _M0MPC15array5Array4pushGyE(out, 0);
+  _M0FP37walkzzz13image_2ecodec5codec19bmp__write__i32__le(out, width);
+  _M0FP37walkzzz13image_2ecodec5codec19bmp__write__i32__le(out, height);
+  _M0MPC15array5Array4pushGyE(out, 1);
+  _M0MPC15array5Array4pushGyE(out, 0);
+  _M0MPC15array5Array4pushGyE(out, 24);
+  _M0MPC15array5Array4pushGyE(out, 0);
+  _M0MPC15array5Array4pushGyE(out, 0);
+  _M0MPC15array5Array4pushGyE(out, 0);
+  _M0MPC15array5Array4pushGyE(out, 0);
+  _M0MPC15array5Array4pushGyE(out, 0);
+  _M0FP37walkzzz13image_2ecodec5codec19bmp__write__i32__le(out, pixel_size);
+  _M0MPC15array5Array4pushGyE(out, 0);
+  _M0MPC15array5Array4pushGyE(out, 0);
+  _M0MPC15array5Array4pushGyE(out, 0);
+  _M0MPC15array5Array4pushGyE(out, 0);
+  _M0MPC15array5Array4pushGyE(out, 0);
+  _M0MPC15array5Array4pushGyE(out, 0);
+  _M0MPC15array5Array4pushGyE(out, 0);
+  _M0MPC15array5Array4pushGyE(out, 0);
+  _M0MPC15array5Array4pushGyE(out, 0);
+  _M0MPC15array5Array4pushGyE(out, 0);
+  _M0MPC15array5Array4pushGyE(out, 0);
+  _M0MPC15array5Array4pushGyE(out, 0);
+  _M0MPC15array5Array4pushGyE(out, 0);
+  _M0MPC15array5Array4pushGyE(out, 0);
+  _M0MPC15array5Array4pushGyE(out, 0);
+  _M0MPC15array5Array4pushGyE(out, 0);
+  let _tmp = 0;
+  while (true) {
+    const y = _tmp;
+    if (y < height) {
+      const ry = (height - 1 | 0) - y | 0;
+      const row_start = Math.imul(Math.imul(ry, width) | 0, channels) | 0;
+      let _tmp$2 = 0;
+      while (true) {
+        const x = _tmp$2;
+        if (x < width) {
+          const idx = row_start + (Math.imul(x, channels) | 0) | 0;
+          const r = idx >>> 0 < data.length ? data[idx] : $oob();
+          let g;
+          if (channels >= 2) {
+            const _tmp$3 = idx + 1 | 0;
+            g = _tmp$3 >>> 0 < data.length ? data[_tmp$3] : $oob();
+          } else {
+            g = r;
+          }
+          let b;
+          if (channels >= 3) {
+            const _tmp$3 = idx + 2 | 0;
+            b = _tmp$3 >>> 0 < data.length ? data[_tmp$3] : $oob();
+          } else {
+            b = r;
+          }
+          _M0MPC15array5Array4pushGyE(out, b & 255);
+          _M0MPC15array5Array4pushGyE(out, g & 255);
+          _M0MPC15array5Array4pushGyE(out, r & 255);
+          _tmp$2 = x + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      const padding = row_padded - (Math.imul(width, 3) | 0) | 0;
+      let _tmp$3 = 0;
+      while (true) {
+        const _ = _tmp$3;
+        if (_ < padding) {
+          _M0MPC15array5Array4pushGyE(out, 0);
+          _tmp$3 = _ + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      _tmp = y + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(out.buf, 0, out.len));
+}
+function _M0FP37walkzzz13image_2ecodec5codec10avif__info(data) {
+  if (!_M0FP37walkzzz13image_2ecodec5codec16is__avif__format(data)) {
+    return new _M0DTPC16result6ResultGRP37walkzzz13image_2ecodec5codec8AvifInfoRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error62walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eUnsupportedFormat("Not an AVIF file"));
+  }
+  const len = data.length;
+  let offset = 0;
+  let width = 0;
+  let height = 0;
+  let bit_depth = 8;
+  let has_alpha = false;
+  while (true) {
+    if ((offset + 8 | 0) <= len) {
+      const _tmp = offset;
+      const _tmp$2 = (_tmp >>> 0 < data.length ? data[_tmp] : $oob()) << 24;
+      const _tmp$3 = offset + 1 | 0;
+      const _tmp$4 = _tmp$2 | (_tmp$3 >>> 0 < data.length ? data[_tmp$3] : $oob()) << 16;
+      const _tmp$5 = offset + 2 | 0;
+      const _tmp$6 = _tmp$4 | (_tmp$5 >>> 0 < data.length ? data[_tmp$5] : $oob()) << 8;
+      const _tmp$7 = offset + 3 | 0;
+      const box_size = _tmp$6 | (_tmp$7 >>> 0 < data.length ? data[_tmp$7] : $oob());
+      if (box_size < 8 || box_size > (len - offset | 0)) {
+        break;
+      }
+      const _tmp$8 = offset + 4 | 0;
+      const box_type_0 = _tmp$8 >>> 0 < data.length ? data[_tmp$8] : $oob();
+      const _tmp$9 = offset + 5 | 0;
+      const box_type_1 = _tmp$9 >>> 0 < data.length ? data[_tmp$9] : $oob();
+      const _tmp$10 = offset + 6 | 0;
+      const box_type_2 = _tmp$10 >>> 0 < data.length ? data[_tmp$10] : $oob();
+      const _tmp$11 = offset + 7 | 0;
+      const box_type_3 = _tmp$11 >>> 0 < data.length ? data[_tmp$11] : $oob();
+      if (box_type_0 === 105 && (box_type_1 === 115 && (box_type_2 === 112 && box_type_3 === 101))) {
+        if ((offset + 20 | 0) <= len) {
+          const _tmp$12 = offset + 12 | 0;
+          const _tmp$13 = (_tmp$12 >>> 0 < data.length ? data[_tmp$12] : $oob()) << 24;
+          const _tmp$14 = offset + 13 | 0;
+          const _tmp$15 = _tmp$13 | (_tmp$14 >>> 0 < data.length ? data[_tmp$14] : $oob()) << 16;
+          const _tmp$16 = offset + 14 | 0;
+          const _tmp$17 = _tmp$15 | (_tmp$16 >>> 0 < data.length ? data[_tmp$16] : $oob()) << 8;
+          const _tmp$18 = offset + 15 | 0;
+          width = _tmp$17 | (_tmp$18 >>> 0 < data.length ? data[_tmp$18] : $oob());
+          const _tmp$19 = offset + 16 | 0;
+          const _tmp$20 = (_tmp$19 >>> 0 < data.length ? data[_tmp$19] : $oob()) << 24;
+          const _tmp$21 = offset + 17 | 0;
+          const _tmp$22 = _tmp$20 | (_tmp$21 >>> 0 < data.length ? data[_tmp$21] : $oob()) << 16;
+          const _tmp$23 = offset + 18 | 0;
+          const _tmp$24 = _tmp$22 | (_tmp$23 >>> 0 < data.length ? data[_tmp$23] : $oob()) << 8;
+          const _tmp$25 = offset + 19 | 0;
+          height = _tmp$24 | (_tmp$25 >>> 0 < data.length ? data[_tmp$25] : $oob());
+        }
+      }
+      if (box_type_0 === 97 && (box_type_1 === 117 && (box_type_2 === 120 && box_type_3 === 67))) {
+        has_alpha = true;
+      }
+      if (box_type_0 === 112 && (box_type_1 === 105 && (box_type_2 === 120 && box_type_3 === 105))) {
+        if ((offset + 13 | 0) <= len) {
+          const _tmp$12 = offset + 12 | 0;
+          const num_ch = _tmp$12 >>> 0 < data.length ? data[_tmp$12] : $oob();
+          if (num_ch > 0 && ((offset + 13 | 0) + num_ch | 0) <= len) {
+            const _tmp$13 = offset + 13 | 0;
+            bit_depth = _tmp$13 >>> 0 < data.length ? data[_tmp$13] : $oob();
+          }
+        }
+      }
+      offset = offset + box_size | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (width === 0 || height === 0) {
+    return new _M0DTPC16result6ResultGRP37walkzzz13image_2ecodec5codec8AvifInfoRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("AVIF: could not determine image dimensions"));
+  }
+  const num_channels = has_alpha ? 4 : 3;
+  return new _M0DTPC16result6ResultGRP37walkzzz13image_2ecodec5codec8AvifInfoRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(new _M0TP37walkzzz13image_2ecodec5codec8AvifInfo(width, height, bit_depth, num_channels, has_alpha));
+}
+function _M0FP37walkzzz13image_2ecodec5codec12avif__decode(data) {
+  const _bind = _M0FP37walkzzz13image_2ecodec5codec10avif__info(data);
+  let info;
+  if (_bind.$tag === 1) {
+    const _ok = _bind;
+    info = _ok._0;
+  } else {
+    return _bind;
+  }
+  const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+  const _p = "AVIF decode not yet implemented (AV1 decoder required). Image is ";
+  _string_builder.val = `${_string_builder.val}${_p}`;
+  _M0MPB13StringBuilder13write__objectGiE(_string_builder, info.width);
+  const _p$2 = "x";
+  _string_builder.val = `${_string_builder.val}${_p$2}`;
+  _M0MPB13StringBuilder13write__objectGiE(_string_builder, info.height);
+  const _p$3 = " ";
+  _string_builder.val = `${_string_builder.val}${_p$3}`;
+  _M0MPB13StringBuilder13write__objectGiE(_string_builder, info.bit_depth);
+  const _p$4 = "-bit";
+  _string_builder.val = `${_string_builder.val}${_p$4}`;
+  return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error62walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eUnsupportedFormat(_string_builder.val));
+}
+function _M0FP37walkzzz13image_2ecodec5codec22build__standalone__png(ihdr_data, idat_data) {
+  const out = new _M0TPB5ArrayGyE(new Uint8Array([]), 0);
+  _M0MPC15array5Array4pushGyE(out, 137);
+  _M0MPC15array5Array4pushGyE(out, 80);
+  _M0MPC15array5Array4pushGyE(out, 78);
+  _M0MPC15array5Array4pushGyE(out, 71);
+  _M0MPC15array5Array4pushGyE(out, 13);
+  _M0MPC15array5Array4pushGyE(out, 10);
+  _M0MPC15array5Array4pushGyE(out, 26);
+  _M0MPC15array5Array4pushGyE(out, 10);
+  _M0FP37walkzzz13image_2ecodec5codec14write__u32__be(out, ihdr_data.length);
+  _M0MPC15array5Array4pushGyE(out, 73);
+  _M0MPC15array5Array4pushGyE(out, 72);
+  _M0MPC15array5Array4pushGyE(out, 68);
+  _M0MPC15array5Array4pushGyE(out, 82);
+  const _bind = ihdr_data.length;
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < _bind) {
+      _M0MPC15array5Array4pushGyE(out, i >>> 0 < ihdr_data.length ? ihdr_data[i] : $oob());
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const crc_data = new _M0TPB5ArrayGyE(new Uint8Array([73, 72, 68, 82]), 4);
+  const _bind$2 = ihdr_data.length;
+  let _tmp$2 = 0;
+  while (true) {
+    const i = _tmp$2;
+    if (i < _bind$2) {
+      _M0MPC15array5Array4pushGyE(crc_data, i >>> 0 < ihdr_data.length ? ihdr_data[i] : $oob());
+      _tmp$2 = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const ihdr_crc = _M0FP37walkzzz13image_2ecodec4util5crc32(_M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(crc_data.buf, 0, crc_data.len)));
+  _M0FP37walkzzz13image_2ecodec5codec14write__u32__be(out, ihdr_crc);
+  _M0FP37walkzzz13image_2ecodec5codec14write__u32__be(out, idat_data.length);
+  _M0MPC15array5Array4pushGyE(out, 73);
+  _M0MPC15array5Array4pushGyE(out, 68);
+  _M0MPC15array5Array4pushGyE(out, 65);
+  _M0MPC15array5Array4pushGyE(out, 84);
+  const _bind$3 = idat_data.length;
+  let _tmp$3 = 0;
+  while (true) {
+    const i = _tmp$3;
+    if (i < _bind$3) {
+      _M0MPC15array5Array4pushGyE(out, i >>> 0 < idat_data.length ? idat_data[i] : $oob());
+      _tmp$3 = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const idat_crc_data = new _M0TPB5ArrayGyE(new Uint8Array([73, 68, 65, 84]), 4);
+  const _bind$4 = idat_data.length;
+  let _tmp$4 = 0;
+  while (true) {
+    const i = _tmp$4;
+    if (i < _bind$4) {
+      _M0MPC15array5Array4pushGyE(idat_crc_data, i >>> 0 < idat_data.length ? idat_data[i] : $oob());
+      _tmp$4 = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const idat_crc = _M0FP37walkzzz13image_2ecodec4util5crc32(_M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(idat_crc_data.buf, 0, idat_crc_data.len)));
+  _M0FP37walkzzz13image_2ecodec5codec14write__u32__be(out, idat_crc);
+  _M0FP37walkzzz13image_2ecodec5codec14write__u32__be(out, 0);
+  _M0MPC15array5Array4pushGyE(out, 73);
+  _M0MPC15array5Array4pushGyE(out, 69);
+  _M0MPC15array5Array4pushGyE(out, 78);
+  _M0MPC15array5Array4pushGyE(out, 68);
+  const iend_crc = _M0FP37walkzzz13image_2ecodec4util5crc32($bytes_literal$1);
+  _M0FP37walkzzz13image_2ecodec5codec14write__u32__be(out, iend_crc);
+  return _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(out.buf, 0, out.len));
+}
+function _M0FP37walkzzz13image_2ecodec5codec18decode__apng__pure(data) {
+  const _bind = _M0FP37walkzzz13image_2ecodec5codec19apng__parse__chunks(data);
+  let chunks;
+  if (_bind.$tag === 1) {
+    const _ok = _bind;
+    chunks = _ok._0;
+  } else {
+    return _bind;
+  }
+  let ihdr_data = $bytes_literal$0;
+  let found_ihdr = false;
+  const _bind$2 = chunks.len;
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < _bind$2) {
+      if (i < 0 || i >= chunks.len) {
+        $panic();
+      }
+      if (chunks.buf[i].chunk_type === "IHDR") {
+        if (i < 0 || i >= chunks.len) {
+          $panic();
+        }
+        ihdr_data = _M0FP37walkzzz13image_2ecodec5codec26apng__extract__chunk__data(data, chunks.buf[i]);
+        found_ihdr = true;
+        break;
+      }
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (!found_ihdr) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types12PngAnimationRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("PNG/APNG 缺少 IHDR"));
+  }
+  let has_actl = false;
+  const _bind$3 = chunks.len;
+  let _tmp$2 = 0;
+  while (true) {
+    const i = _tmp$2;
+    if (i < _bind$3) {
+      if (i < 0 || i >= chunks.len) {
+        $panic();
+      }
+      if (chunks.buf[i].chunk_type === "acTL") {
+        has_actl = true;
+        break;
+      }
+      _tmp$2 = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (!has_actl) {
+    const _bind$4 = _M0FP37walkzzz13image_2ecodec5codec17decode__png__pure(data, _M0DTPC16option6OptionGOiE4None__);
+    let img;
+    if (_bind$4.$tag === 1) {
+      const _ok = _bind$4;
+      img = _ok._0;
+    } else {
+      return _bind$4;
+    }
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types12PngAnimationRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(new _M0TP37walkzzz12image_2ecore5types12PngAnimation(new _M0TPB5ArrayGRP37walkzzz12image_2ecore5types5ImageE([img], 1), new _M0TPB5ArrayGiE([0], 1)));
+  }
+  const frames = new _M0TPB5ArrayGRP37walkzzz12image_2ecore5types5ImageE([], 0);
+  const delays = new _M0TPB5ArrayGiE([], 0);
+  let idat_data = $bytes_literal$0;
+  let found_idat = false;
+  const _bind$4 = chunks.len;
+  let _tmp$3 = 0;
+  while (true) {
+    const i = _tmp$3;
+    if (i < _bind$4) {
+      if (i < 0 || i >= chunks.len) {
+        $panic();
+      }
+      if (chunks.buf[i].chunk_type === "IDAT") {
+        if (i < 0 || i >= chunks.len) {
+          $panic();
+        }
+        const chunk_data = _M0FP37walkzzz13image_2ecodec5codec26apng__extract__chunk__data(data, chunks.buf[i]);
+        if (!found_idat) {
+          idat_data = chunk_data;
+          found_idat = true;
+        } else {
+          const merged = new _M0TPB5ArrayGyE(new Uint8Array([]), 0);
+          const _bind$5 = idat_data.length;
+          let _tmp$4 = 0;
+          while (true) {
+            const j = _tmp$4;
+            if (j < _bind$5) {
+              const _tmp$5 = idat_data;
+              _M0MPC15array5Array4pushGyE(merged, j >>> 0 < _tmp$5.length ? _tmp$5[j] : $oob());
+              _tmp$4 = j + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+          const _bind$6 = chunk_data.length;
+          let _tmp$5 = 0;
+          while (true) {
+            const j = _tmp$5;
+            if (j < _bind$6) {
+              _M0MPC15array5Array4pushGyE(merged, j >>> 0 < chunk_data.length ? chunk_data[j] : $oob());
+              _tmp$5 = j + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+          idat_data = _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(merged.buf, 0, merged.len));
+        }
+      }
+      _tmp$3 = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  let i = 0;
+  let first_frame_done = false;
+  while (true) {
+    if (i < chunks.len) {
+      const _bind$5 = i;
+      if (_bind$5 < 0 || _bind$5 >= chunks.len) {
+        $panic();
+      }
+      if (chunks.buf[_bind$5].chunk_type === "fcTL") {
+        const _bind$6 = i;
+        if (_bind$6 < 0 || _bind$6 >= chunks.len) {
+          $panic();
+        }
+        const fctl_data = _M0FP37walkzzz13image_2ecodec5codec26apng__extract__chunk__data(data, chunks.buf[_bind$6]);
+        const delay_num = _M0FP37walkzzz13image_2ecodec5codec13read__u16__be(fctl_data, 20);
+        const delay_den = _M0FP37walkzzz13image_2ecodec5codec13read__u16__be(fctl_data, 22);
+        const delay_ms = delay_den === 0 ? 0 : (Math.imul(delay_num, 1000) | 0) / delay_den | 0;
+        let frame_idat = $bytes_literal$0;
+        let found_frame_data = false;
+        let j = i + 1 | 0;
+        while (true) {
+          if (j < chunks.len) {
+            let _tmp$4;
+            const _bind$7 = j;
+            if (_bind$7 < 0 || _bind$7 >= chunks.len) {
+              $panic();
+            }
+            if (chunks.buf[_bind$7].chunk_type === "IDAT") {
+              _tmp$4 = !first_frame_done;
+            } else {
+              _tmp$4 = false;
+            }
+            if (_tmp$4) {
+              frame_idat = idat_data;
+              found_frame_data = true;
+              first_frame_done = true;
+              break;
+            } else {
+              const _bind$8 = j;
+              if (_bind$8 < 0 || _bind$8 >= chunks.len) {
+                $panic();
+              }
+              if (chunks.buf[_bind$8].chunk_type === "fdAT") {
+                const _bind$9 = j;
+                if (_bind$9 < 0 || _bind$9 >= chunks.len) {
+                  $panic();
+                }
+                const fdat_data = _M0FP37walkzzz13image_2ecodec5codec26apng__extract__chunk__data(data, chunks.buf[_bind$9]);
+                const fdat_idat = new _M0TPB5ArrayGyE(new Uint8Array([]), 0);
+                const _bind$10 = fdat_data.length;
+                let _tmp$5 = 4;
+                while (true) {
+                  const k = _tmp$5;
+                  if (k < _bind$10) {
+                    _M0MPC15array5Array4pushGyE(fdat_idat, k >>> 0 < fdat_data.length ? fdat_data[k] : $oob());
+                    _tmp$5 = k + 1 | 0;
+                    continue;
+                  } else {
+                    break;
+                  }
+                }
+                frame_idat = _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(fdat_idat.buf, 0, fdat_idat.len));
+                found_frame_data = true;
+                break;
+              } else {
+                const _bind$9 = j;
+                if (_bind$9 < 0 || _bind$9 >= chunks.len) {
+                  $panic();
+                }
+                if (chunks.buf[_bind$9].chunk_type === "fcTL") {
+                  break;
+                }
+              }
+            }
+            j = j + 1 | 0;
+            continue;
+          } else {
+            break;
+          }
+        }
+        if (found_frame_data) {
+          const png = _M0FP37walkzzz13image_2ecodec5codec22build__standalone__png(ihdr_data, frame_idat);
+          const _bind$7 = _M0FP37walkzzz13image_2ecodec5codec17decode__png__pure(png, _M0DTPC16option6OptionGOiE4None__);
+          let img;
+          if (_bind$7.$tag === 1) {
+            const _ok = _bind$7;
+            img = _ok._0;
+          } else {
+            return _bind$7;
+          }
+          _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(frames, img);
+          _M0MPC15array5Array4pushGiE(delays, delay_ms);
+        }
+      }
+      i = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (frames.len === 0) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types12PngAnimationRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("APNG 无有效帧"));
+  }
+  return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types12PngAnimationRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(new _M0TP37walkzzz12image_2ecore5types12PngAnimation(frames, delays));
+}
+function _M0FP37walkzzz13image_2ecodec5codec17decode__bmp__pure(data) {
+  const len = data.length;
+  if (len < 54) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("BMP 数据过短"));
+  }
+  if ((0 >>> 0 < data.length ? data[0] : $oob()) !== 66 || (1 >>> 0 < data.length ? data[1] : $oob()) !== 77) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("BMP magic 不匹配"));
+  }
+  const data_offset = _M0FP37walkzzz13image_2ecodec5codec13read__u32__le(data, 10);
+  const dib_size = _M0FP37walkzzz13image_2ecodec5codec13read__u32__le(data, 14);
+  if (dib_size !== 40) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("不支持的 BMP DIB 头大小，仅支持 BITMAPINFOHEADER（40 字节）"));
+  }
+  const width = _M0FP37walkzzz13image_2ecodec5codec13read__u32__le(data, 18);
+  const height = _M0FP37walkzzz13image_2ecodec5codec13read__u32__le(data, 22);
+  const bpp = _M0FP37walkzzz13image_2ecodec5codec13read__u16__le(data, 28);
+  const compression = _M0FP37walkzzz13image_2ecodec5codec13read__u32__le(data, 30);
+  if (bpp !== 24 && bpp !== 32) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("不支持的 BMP 位深，仅支持 24-bit 和 32-bit"));
+  }
+  if (compression !== 0) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("不支持的 BMP 压缩方式，仅支持 BI_RGB（无压缩）"));
+  }
+  if (width === 0 || height === 0) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("BMP 尺寸无效"));
+  }
+  const abs_width = width < 0 ? -width | 0 : width;
+  const abs_height = height < 0 ? -height | 0 : height;
+  const bottom_up = height > 0;
+  const bytes_per_pixel = bpp / 8 | 0;
+  const row_size = Math.imul(((Math.imul(abs_width, bytes_per_pixel) | 0) + 3 | 0) / 4 | 0, 4) | 0;
+  const _bind = _M0FP37walkzzz12image_2ecore5types11check__dims(abs_width, abs_height, bytes_per_pixel);
+  if (_bind.$tag === 1) {
+    const _ok = _bind;
+    _ok._0;
+  } else {
+    return _bind;
+  }
+  const pixel_count = Math.imul(abs_width, abs_height) | 0;
+  const pixels = _M0MPC15array5Array4makeGyE(Math.imul(pixel_count, bytes_per_pixel) | 0, 0);
+  let _tmp = 0;
+  while (true) {
+    const file_row = _tmp;
+    if (file_row < abs_height) {
+      const out_row = bottom_up ? (abs_height - 1 | 0) - file_row | 0 : file_row;
+      const row_start = data_offset + (Math.imul(file_row, row_size) | 0) | 0;
+      let _tmp$2 = 0;
+      while (true) {
+        const x = _tmp$2;
+        if (x < abs_width) {
+          const pixel_offset = row_start + (Math.imul(x, bytes_per_pixel) | 0) | 0;
+          if (pixel_offset > (len - bytes_per_pixel | 0)) {
+            return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("BMP 像素数据越界"));
+          }
+          const b = pixel_offset >>> 0 < data.length ? data[pixel_offset] : $oob();
+          const _tmp$3 = pixel_offset + 1 | 0;
+          const g = _tmp$3 >>> 0 < data.length ? data[_tmp$3] : $oob();
+          const _tmp$4 = pixel_offset + 2 | 0;
+          const r = _tmp$4 >>> 0 < data.length ? data[_tmp$4] : $oob();
+          const out_idx = Math.imul((Math.imul(out_row, abs_width) | 0) + x | 0, bytes_per_pixel) | 0;
+          const _bind$2 = r & 255;
+          if (out_idx < 0 || out_idx >= pixels.len) {
+            $panic();
+          }
+          pixels.buf[out_idx] = _bind$2;
+          const _bind$3 = out_idx + 1 | 0;
+          const _bind$4 = g & 255;
+          if (_bind$3 < 0 || _bind$3 >= pixels.len) {
+            $panic();
+          }
+          pixels.buf[_bind$3] = _bind$4;
+          const _bind$5 = out_idx + 2 | 0;
+          const _bind$6 = b & 255;
+          if (_bind$5 < 0 || _bind$5 >= pixels.len) {
+            $panic();
+          }
+          pixels.buf[_bind$5] = _bind$6;
+          if (bytes_per_pixel === 4) {
+            const _tmp$5 = pixel_offset + 3 | 0;
+            const a = _tmp$5 >>> 0 < data.length ? data[_tmp$5] : $oob();
+            const _bind$7 = out_idx + 3 | 0;
+            const _bind$8 = a & 255;
+            if (_bind$7 < 0 || _bind$7 >= pixels.len) {
+              $panic();
+            }
+            pixels.buf[_bind$7] = _bind$8;
+          }
+          _tmp$2 = x + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      _tmp = file_row + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(new _M0TP37walkzzz12image_2ecore5types5Image(abs_width, abs_height, bytes_per_pixel, _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(pixels.buf, 0, pixels.len))));
+}
+function _M0FP37walkzzz13image_2ecodec5color19to__grayscale__pure(img) {
+  if (img.channels === 1) {
+    return img;
+  }
+  const pixel_count = Math.imul(img.width, img.height) | 0;
+  const ch = img.channels;
+  const data_int = _M0MPC15array5Array4makeGiE(Math.imul(pixel_count, ch) | 0, 0);
+  const _bind = Math.imul(pixel_count, ch) | 0;
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < _bind) {
+      const _tmp$2 = img.data;
+      const _bind$2 = i >>> 0 < _tmp$2.length ? _tmp$2[i] : $oob();
+      if (i < 0 || i >= data_int.len) {
+        $panic();
+      }
+      data_int.buf[i] = _bind$2;
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const out = _M0MPC15array5Array4makeGyE(pixel_count, 0);
+  let _tmp$2 = 0;
+  while (true) {
+    const i = _tmp$2;
+    if (i < pixel_count) {
+      const _bind$2 = Math.imul(i, ch) | 0;
+      if (_bind$2 < 0 || _bind$2 >= data_int.len) {
+        $panic();
+      }
+      const r = data_int.buf[_bind$2];
+      const _bind$3 = (Math.imul(i, ch) | 0) + 1 | 0;
+      if (_bind$3 < 0 || _bind$3 >= data_int.len) {
+        $panic();
+      }
+      const g = data_int.buf[_bind$3];
+      const _bind$4 = (Math.imul(i, ch) | 0) + 2 | 0;
+      if (_bind$4 < 0 || _bind$4 >= data_int.len) {
+        $panic();
+      }
+      const b = data_int.buf[_bind$4];
+      const gray = (((Math.imul(r, 299) | 0) + (Math.imul(g, 587) | 0) | 0) + (Math.imul(b, 114) | 0) | 0) / 1000 | 0;
+      const _bind$5 = gray & 255;
+      if (i < 0 || i >= out.len) {
+        $panic();
+      }
+      out.buf[i] = _bind$5;
+      _tmp$2 = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0TP37walkzzz12image_2ecore5types5Image(img.width, img.height, 1, _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(out.buf, 0, out.len)));
+}
+function _M0FP37walkzzz13image_2ecodec5color13to__rgb__pure(img) {
+  if (img.channels === 3) {
+    return img;
+  }
+  if (img.channels < 3) {
+    return img;
+  }
+  const pixel_count = Math.imul(img.width, img.height) | 0;
+  const out = _M0MPC15array5Array4makeGyE(Math.imul(pixel_count, 3) | 0, 0);
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < pixel_count) {
+      const _bind = Math.imul(i, 3) | 0;
+      const _tmp$2 = img.data;
+      const _tmp$3 = Math.imul(i, img.channels) | 0;
+      const _bind$2 = _tmp$3 >>> 0 < _tmp$2.length ? _tmp$2[_tmp$3] : $oob();
+      if (_bind < 0 || _bind >= out.len) {
+        $panic();
+      }
+      out.buf[_bind] = _bind$2;
+      const _bind$3 = (Math.imul(i, 3) | 0) + 1 | 0;
+      const _tmp$4 = img.data;
+      const _tmp$5 = (Math.imul(i, img.channels) | 0) + 1 | 0;
+      const _bind$4 = _tmp$5 >>> 0 < _tmp$4.length ? _tmp$4[_tmp$5] : $oob();
+      if (_bind$3 < 0 || _bind$3 >= out.len) {
+        $panic();
+      }
+      out.buf[_bind$3] = _bind$4;
+      const _bind$5 = (Math.imul(i, 3) | 0) + 2 | 0;
+      const _tmp$6 = img.data;
+      const _tmp$7 = (Math.imul(i, img.channels) | 0) + 2 | 0;
+      const _bind$6 = _tmp$7 >>> 0 < _tmp$6.length ? _tmp$6[_tmp$7] : $oob();
+      if (_bind$5 < 0 || _bind$5 >= out.len) {
+        $panic();
+      }
+      out.buf[_bind$5] = _bind$6;
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0TP37walkzzz12image_2ecore5types5Image(img.width, img.height, 3, _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(out.buf, 0, out.len)));
+}
+function _M0FP37walkzzz13image_2ecodec5color14to__rgba__pure(img) {
+  if (img.channels === 4) {
+    return img;
+  }
+  const pixel_count = Math.imul(img.width, img.height) | 0;
+  const out = _M0MPC15array5Array4makeGyE(Math.imul(pixel_count, 4) | 0, 0);
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < pixel_count) {
+      const src_ch = img.channels;
+      const _bind = Math.imul(i, 4) | 0;
+      const _tmp$2 = img.data;
+      const _tmp$3 = Math.imul(i, src_ch) | 0;
+      const _bind$2 = _tmp$3 >>> 0 < _tmp$2.length ? _tmp$2[_tmp$3] : $oob();
+      if (_bind < 0 || _bind >= out.len) {
+        $panic();
+      }
+      out.buf[_bind] = _bind$2;
+      const _bind$3 = (Math.imul(i, 4) | 0) + 1 | 0;
+      let _bind$4;
+      if (src_ch >= 2) {
+        const _tmp$4 = img.data;
+        const _tmp$5 = (Math.imul(i, src_ch) | 0) + 1 | 0;
+        _bind$4 = _tmp$5 >>> 0 < _tmp$4.length ? _tmp$4[_tmp$5] : $oob();
+      } else {
+        _bind$4 = 0;
+      }
+      if (_bind$3 < 0 || _bind$3 >= out.len) {
+        $panic();
+      }
+      out.buf[_bind$3] = _bind$4;
+      const _bind$5 = (Math.imul(i, 4) | 0) + 2 | 0;
+      let _bind$6;
+      if (src_ch >= 3) {
+        const _tmp$4 = img.data;
+        const _tmp$5 = (Math.imul(i, src_ch) | 0) + 2 | 0;
+        _bind$6 = _tmp$5 >>> 0 < _tmp$4.length ? _tmp$4[_tmp$5] : $oob();
+      } else {
+        _bind$6 = 0;
+      }
+      if (_bind$5 < 0 || _bind$5 >= out.len) {
+        $panic();
+      }
+      out.buf[_bind$5] = _bind$6;
+      const _bind$7 = (Math.imul(i, 4) | 0) + 3 | 0;
+      if (_bind$7 < 0 || _bind$7 >= out.len) {
+        $panic();
+      }
+      out.buf[_bind$7] = 255;
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0TP37walkzzz12image_2ecore5types5Image(img.width, img.height, 4, _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(out.buf, 0, out.len)));
+}
+function _M0FP37walkzzz13image_2ecodec5color23convert__channels__pure(img, req_channels) {
+  if (req_channels === img.channels) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(img);
+  }
+  const pixel_count = Math.imul(img.width, img.height) | 0;
+  const src_ch = img.channels;
+  switch (req_channels) {
+    case 1: {
+      return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(_M0FP37walkzzz13image_2ecodec5color19to__grayscale__pure(img));
+    }
+    case 2: {
+      const out = _M0MPC15array5Array4makeGyE(Math.imul(pixel_count, 2) | 0, 0);
+      let _tmp = 0;
+      while (true) {
+        const i = _tmp;
+        if (i < pixel_count) {
+          let gray;
+          if (src_ch >= 3) {
+            const _tmp$2 = img.data;
+            const _tmp$3 = Math.imul(i, src_ch) | 0;
+            const r = _tmp$3 >>> 0 < _tmp$2.length ? _tmp$2[_tmp$3] : $oob();
+            const _tmp$4 = img.data;
+            const _tmp$5 = (Math.imul(i, src_ch) | 0) + 1 | 0;
+            const g = _tmp$5 >>> 0 < _tmp$4.length ? _tmp$4[_tmp$5] : $oob();
+            const _tmp$6 = img.data;
+            const _tmp$7 = (Math.imul(i, src_ch) | 0) + 2 | 0;
+            const b = _tmp$7 >>> 0 < _tmp$6.length ? _tmp$6[_tmp$7] : $oob();
+            gray = (((Math.imul(r, 299) | 0) + (Math.imul(g, 587) | 0) | 0) + (Math.imul(b, 114) | 0) | 0) / 1000 | 0;
+          } else {
+            const _tmp$2 = img.data;
+            const _tmp$3 = Math.imul(i, src_ch) | 0;
+            gray = _tmp$3 >>> 0 < _tmp$2.length ? _tmp$2[_tmp$3] : $oob();
+          }
+          let alpha;
+          if (src_ch === 2 || src_ch === 4) {
+            const _tmp$2 = img.data;
+            const _tmp$3 = ((Math.imul(i, src_ch) | 0) + src_ch | 0) - 1 | 0;
+            alpha = _tmp$3 >>> 0 < _tmp$2.length ? _tmp$2[_tmp$3] : $oob();
+          } else {
+            alpha = 255;
+          }
+          const _bind = Math.imul(i, 2) | 0;
+          const _bind$2 = gray & 255;
+          if (_bind < 0 || _bind >= out.len) {
+            $panic();
+          }
+          out.buf[_bind] = _bind$2;
+          const _bind$3 = (Math.imul(i, 2) | 0) + 1 | 0;
+          const _bind$4 = alpha & 255;
+          if (_bind$3 < 0 || _bind$3 >= out.len) {
+            $panic();
+          }
+          out.buf[_bind$3] = _bind$4;
+          _tmp = i + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(new _M0TP37walkzzz12image_2ecore5types5Image(img.width, img.height, 2, _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(out.buf, 0, out.len))));
+    }
+    case 3: {
+      if (src_ch === 1) {
+        const out$2 = _M0MPC15array5Array4makeGyE(Math.imul(pixel_count, 3) | 0, 0);
+        let _tmp$2 = 0;
+        while (true) {
+          const i = _tmp$2;
+          if (i < pixel_count) {
+            const _tmp$3 = img.data;
+            const v = i >>> 0 < _tmp$3.length ? _tmp$3[i] : $oob();
+            const _bind = Math.imul(i, 3) | 0;
+            if (_bind < 0 || _bind >= out$2.len) {
+              $panic();
+            }
+            out$2.buf[_bind] = v;
+            const _bind$2 = (Math.imul(i, 3) | 0) + 1 | 0;
+            if (_bind$2 < 0 || _bind$2 >= out$2.len) {
+              $panic();
+            }
+            out$2.buf[_bind$2] = v;
+            const _bind$3 = (Math.imul(i, 3) | 0) + 2 | 0;
+            if (_bind$3 < 0 || _bind$3 >= out$2.len) {
+              $panic();
+            }
+            out$2.buf[_bind$3] = v;
+            _tmp$2 = i + 1 | 0;
+            continue;
+          } else {
+            break;
+          }
+        }
+        return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(new _M0TP37walkzzz12image_2ecore5types5Image(img.width, img.height, 3, _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(out$2.buf, 0, out$2.len))));
+      } else {
+        return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(_M0FP37walkzzz13image_2ecodec5color13to__rgb__pure(img));
+      }
+    }
+    case 4: {
+      return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(_M0FP37walkzzz13image_2ecodec5color14to__rgba__pure(img));
+    }
+    default: {
+      return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("不支持的 req_channels 值"));
+    }
+  }
 }
 function _M0FP37walkzzz13image_2ecodec3lib14detect__format(data) {
   const len = data.length;
@@ -10189,8 +22222,284 @@ function _M0FP37walkzzz13image_2ecodec3lib19get__image__summary(data) {
   }
   return new _M0DTPC16result6ResultGsRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(`${info.format_name} ${_M0MPC13int3Int18to__string_2einner(info.width, 10)}x${_M0MPC13int3Int18to__string_2einner(info.height, 10)} ${_M0MPC13int3Int18to__string_2einner(info.channels, 10)}ch ${_M0MPC13int3Int18to__string_2einner(info.bit_depth, 10)}bit`);
 }
+function _M0FP37walkzzz13image_2ecodec3lib31load__from__bytes__auto_2einner(data, req_channels) {
+  const _bind = _M0FP37walkzzz13image_2ecodec3lib14detect__format(data);
+  let img;
+  switch (_bind) {
+    case 0: {
+      const _bind$2 = _M0FP37walkzzz13image_2ecodec5codec25decode__png__pure_2einner(data, req_channels);
+      if (_bind$2.$tag === 1) {
+        const _ok = _bind$2;
+        img = _ok._0;
+      } else {
+        return _bind$2;
+      }
+      break;
+    }
+    case 1: {
+      const _bind$3 = _M0FP37walkzzz13image_2ecodec5codec18decode__jpeg__pure(data);
+      if (_bind$3.$tag === 1) {
+        const _ok = _bind$3;
+        img = _ok._0;
+      } else {
+        return _bind$3;
+      }
+      break;
+    }
+    case 2: {
+      const _bind$4 = _M0FP37walkzzz13image_2ecodec5codec17decode__bmp__pure(data);
+      if (_bind$4.$tag === 1) {
+        const _ok = _bind$4;
+        img = _ok._0;
+      } else {
+        return _bind$4;
+      }
+      break;
+    }
+    case 8: {
+      const _bind$5 = _M0FP37walkzzz13image_2ecodec5codec17decode__qoi__pure(data);
+      if (_bind$5.$tag === 1) {
+        const _ok = _bind$5;
+        img = _ok._0;
+      } else {
+        return _bind$5;
+      }
+      break;
+    }
+    case 7: {
+      const _bind$6 = _M0FP37walkzzz13image_2ecodec5codec17decode__pnm__pure(data);
+      if (_bind$6.$tag === 1) {
+        const _ok = _bind$6;
+        img = _ok._0;
+      } else {
+        return _bind$6;
+      }
+      break;
+    }
+    case 5: {
+      const _bind$7 = _M0FP37walkzzz13image_2ecodec5codec17decode__psd__pure(data);
+      if (_bind$7.$tag === 1) {
+        const _ok = _bind$7;
+        img = _ok._0;
+      } else {
+        return _bind$7;
+      }
+      break;
+    }
+    case 3: {
+      const _bind$8 = _M0FP37walkzzz13image_2ecodec5codec17decode__gif__pure(data);
+      if (_bind$8.$tag === 1) {
+        const _ok = _bind$8;
+        img = _ok._0;
+      } else {
+        return _bind$8;
+      }
+      break;
+    }
+    case 9: {
+      const _bind$9 = _M0FP37walkzzz13image_2ecodec5codec18decode__webp__pure(data);
+      if (_bind$9.$tag === 1) {
+        const _ok = _bind$9;
+        img = _ok._0;
+      } else {
+        return _bind$9;
+      }
+      break;
+    }
+    case 6: {
+      return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("HDR 格式需要显式调用 decode_hdr_pure"));
+    }
+    case 4: {
+      const _bind$10 = _M0FP37walkzzz13image_2ecodec5codec17decode__tga__pure(data);
+      if (_bind$10.$tag === 1) {
+        const _ok = _bind$10;
+        img = _ok._0;
+      } else {
+        return _bind$10;
+      }
+      break;
+    }
+    case 10: {
+      const _bind$11 = _M0FP37walkzzz13image_2ecodec5codec18decode__tiff__pure(data);
+      if (_bind$11.$tag === 1) {
+        const _ok = _bind$11;
+        img = _ok._0;
+      } else {
+        return _bind$11;
+      }
+      break;
+    }
+    case 11: {
+      const _bind$12 = _M0FP37walkzzz13image_2ecodec5codec17decode__ico__pure(data);
+      if (_bind$12.$tag === 1) {
+        const _ok = _bind$12;
+        img = _ok._0;
+      } else {
+        return _bind$12;
+      }
+      break;
+    }
+    case 12: {
+      const _bind$13 = _M0FP37walkzzz13image_2ecodec5codec17decode__cur__pure(data);
+      if (_bind$13.$tag === 1) {
+        const _ok = _bind$13;
+        img = _ok._0;
+      } else {
+        return _bind$13;
+      }
+      break;
+    }
+    case 13: {
+      const _bind$14 = _M0FP37walkzzz13image_2ecodec5codec18decode__icns__pure(data);
+      if (_bind$14.$tag === 1) {
+        const _ok = _bind$14;
+        img = _ok._0;
+      } else {
+        return _bind$14;
+      }
+      break;
+    }
+    case 14: {
+      const _bind$15 = _M0FP37walkzzz13image_2ecodec5codec18decode__apng__pure(data);
+      let anim;
+      if (_bind$15.$tag === 1) {
+        const _ok = _bind$15;
+        anim = _ok._0;
+      } else {
+        return _bind$15;
+      }
+      if (anim.frames.len === 0) {
+        return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("APNG 无帧"));
+      }
+      const _bind$16 = anim.frames;
+      if (0 >= _bind$16.len) {
+        $panic();
+      }
+      img = _bind$16.buf[0];
+      break;
+    }
+    case 15: {
+      const _bind$17 = _M0FP37walkzzz13image_2ecodec5codec12avif__decode(data);
+      if (_bind$17.$tag === 1) {
+        const _ok = _bind$17;
+        img = _ok._0;
+      } else {
+        return _bind$17;
+      }
+      break;
+    }
+    case 16: {
+      const _bind$18 = _M0FP37walkzzz13image_2ecodec5codec12heif__decode(data);
+      if (_bind$18.$tag === 1) {
+        const _ok = _bind$18;
+        img = _ok._0;
+      } else {
+        return _bind$18;
+      }
+      break;
+    }
+    case 17: {
+      const _bind$19 = _M0FP37walkzzz13image_2ecodec5codec14jpegxl__decode(data);
+      if (_bind$19.$tag === 1) {
+        const _ok = _bind$19;
+        img = _ok._0;
+      } else {
+        return _bind$19;
+      }
+      break;
+    }
+    case 18: {
+      return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("不支持或无法识别的格式（TGA 无 magic bytes，需显式调用 decode_tga_pure）"));
+    }
+    default: {
+      return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("不支持或无法识别的格式"));
+    }
+  }
+  if (req_channels === undefined) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(img);
+  } else {
+    const _Some = req_channels;
+    const _n = _Some;
+    return _M0FP37walkzzz13image_2ecodec5color23convert__channels__pure(img, _n);
+  }
+}
+function _M0FP37walkzzz13image_2ecodec3lib23load__from__bytes__auto(data, req_channels$46$opt) {
+  let req_channels;
+  if (req_channels$46$opt.$tag === 1) {
+    const _Some = req_channels$46$opt;
+    req_channels = _Some._0;
+  } else {
+    req_channels = undefined;
+  }
+  return _M0FP37walkzzz13image_2ecodec3lib31load__from__bytes__auto_2einner(data, req_channels);
+}
 function _M0FP37walkzzz13image_2ecodec3lib11encode__png(img) {
   return _M0FP37walkzzz13image_2ecodec5codec17encode__png__pure(img);
+}
+function _M0FP37walkzzz13image_2ecodec3lib26save__image__with__quality(img, format, quality) {
+  switch (format) {
+    case 9: {
+      return _M0FP37walkzzz13image_2ecodec5codec22encode__webp__lossless(img);
+    }
+    case 0: {
+      return new _M0DTPC16result6ResultGzRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(_M0FP37walkzzz13image_2ecodec5codec17encode__png__pure(img));
+    }
+    case 1: {
+      return _M0FP37walkzzz13image_2ecodec5codec27encode__jpeg__with__quality(img, quality);
+    }
+    case 2: {
+      return new _M0DTPC16result6ResultGzRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(_M0FP37walkzzz13image_2ecodec5codec17encode__bmp__pure(img));
+    }
+    case 8: {
+      return _M0FP37walkzzz13image_2ecodec5codec17encode__qoi__pure(img);
+    }
+    case 7: {
+      return new _M0DTPC16result6ResultGzRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(_M0FP37walkzzz13image_2ecodec5codec17encode__pnm__pure(img));
+    }
+    case 3: {
+      return _M0FP37walkzzz13image_2ecodec5codec17encode__gif__pure(img);
+    }
+    case 4: {
+      return new _M0DTPC16result6ResultGzRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(_M0FP37walkzzz13image_2ecodec5codec17encode__tga__pure(img));
+    }
+    case 10: {
+      return _M0FP37walkzzz13image_2ecodec5codec18encode__tiff__pure(img);
+    }
+    case 11: {
+      return new _M0DTPC16result6ResultGzRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(_M0FP37walkzzz13image_2ecodec5codec17encode__ico__pure(img));
+    }
+    case 12: {
+      return new _M0DTPC16result6ResultGzRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(_M0FP37walkzzz13image_2ecodec5codec17encode__cur__pure(img));
+    }
+    case 13: {
+      return new _M0DTPC16result6ResultGzRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(_M0FP37walkzzz13image_2ecodec5codec18encode__icns__pure(img));
+    }
+    default: {
+      return new _M0DTPC16result6ResultGzRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eEncodeFailed("不支持此格式的编码"));
+    }
+  }
+}
+function _M0FP37walkzzz13image_2ecodec3lib10has__alpha(img) {
+  if (img.channels !== 4) {
+    return false;
+  }
+  const n = Math.imul(img.width, img.height) | 0;
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < n) {
+      const _tmp$2 = img.data;
+      const _tmp$3 = (Math.imul(i, 4) | 0) + 3 | 0;
+      if ((_tmp$3 >>> 0 < _tmp$2.length ? _tmp$2[_tmp$3] : $oob()) !== 255) {
+        return true;
+      }
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return false;
 }
 function _M0FP37walkzzz12image_2ecore7testgen11qr__gf__mul(a, b) {
   let x = a & 255;
@@ -10375,22 +22684,22 @@ function _M0FP37walkzzz12image_2ecore7testgen16qr__format__bits(ec_level, mask) 
 function _M0FP37walkzzz12image_2ecore7testgen12qr__l__block(version) {
   switch (version) {
     case 1: {
-      return _M0FP37walkzzz12image_2ecore7testgen12qr__l__blockN5tupleS2793;
+      return _M0FP37walkzzz12image_2ecore7testgen12qr__l__blockN5tupleS6459;
     }
     case 2: {
-      return _M0FP37walkzzz12image_2ecore7testgen12qr__l__blockN5tupleS2794;
+      return _M0FP37walkzzz12image_2ecore7testgen12qr__l__blockN5tupleS6460;
     }
     case 3: {
-      return _M0FP37walkzzz12image_2ecore7testgen12qr__l__blockN5tupleS2795;
+      return _M0FP37walkzzz12image_2ecore7testgen12qr__l__blockN5tupleS6461;
     }
     case 4: {
-      return _M0FP37walkzzz12image_2ecore7testgen12qr__l__blockN5tupleS2796;
+      return _M0FP37walkzzz12image_2ecore7testgen12qr__l__blockN5tupleS6462;
     }
     case 5: {
-      return _M0FP37walkzzz12image_2ecore7testgen12qr__l__blockN5tupleS2797;
+      return _M0FP37walkzzz12image_2ecore7testgen12qr__l__blockN5tupleS6463;
     }
     default: {
-      return _M0FP37walkzzz12image_2ecore7testgen12qr__l__blockN5tupleS2798;
+      return _M0FP37walkzzz12image_2ecore7testgen12qr__l__blockN5tupleS6464;
     }
   }
 }
@@ -10411,7 +22720,7 @@ function _M0FP37walkzzz12image_2ecore7testgen17qr__pick__version(payload_len) {
   }
   return v;
 }
-function _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN3setS2807(_env, idx, v) {
+function _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN3setS6473(_env, idx, v) {
   const is_func = _env._1;
   const modules = _env._0;
   if (idx < 0 || idx >= modules.len) {
@@ -10431,7 +22740,7 @@ function _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__v(payload, ver
   const modules = _M0MPC15array5Array4makeGiE(Math.imul(size, size) | 0, 0);
   const is_func = _M0MPC15array5Array4makeGbE(Math.imul(size, size) | 0, false);
   const _env = { _0: modules, _1: is_func };
-  let finder_pos_buf = [_M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS2808, { _0: 0, _1: size - 7 | 0 }, { _0: size - 7 | 0, _1: 0 }];
+  let finder_pos_buf = [_M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6474, { _0: 0, _1: size - 7 | 0 }, { _0: size - 7 | 0, _1: 0 }];
   let finder_pos_len = 3;
   const _bind$2 = finder_pos_len;
   const _bind$3 = finder_pos_buf;
@@ -10460,7 +22769,7 @@ function _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__v(payload, ver
                   const center = r >= 2 && (r <= 4 && (c >= 2 && c <= 4));
                   v = border || center ? 1 : 0;
                 }
-                _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN3setS2807(_env, (Math.imul(rr, size) | 0) + cc | 0, v);
+                _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN3setS6473(_env, (Math.imul(rr, size) | 0) + cc | 0, v);
               }
               _tmp$3 = c + 1 | 0;
               continue;
@@ -10485,8 +22794,8 @@ function _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__v(payload, ver
   while (true) {
     const i = _tmp$2;
     if (i < _bind$4) {
-      _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN3setS2807(_env, (Math.imul(6, size) | 0) + i | 0, (i % 2 | 0) === 0 ? 1 : 0);
-      _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN3setS2807(_env, (Math.imul(i, size) | 0) + 6 | 0, (i % 2 | 0) === 0 ? 1 : 0);
+      _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN3setS6473(_env, (Math.imul(6, size) | 0) + i | 0, (i % 2 | 0) === 0 ? 1 : 0);
+      _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN3setS6473(_env, (Math.imul(i, size) | 0) + 6 | 0, (i % 2 | 0) === 0 ? 1 : 0);
       _tmp$2 = i + 1 | 0;
       continue;
     } else {
@@ -10508,7 +22817,7 @@ function _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__v(payload, ver
             const c2 = cc + dc | 0;
             const ring = dr === -2 || (dr === 2 || (dc === -2 || dc === 2));
             const center = dr === 0 && dc === 0;
-            _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN3setS2807(_env, (Math.imul(rr, size) | 0) + c2 | 0, ring || center ? 1 : 0);
+            _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN3setS6473(_env, (Math.imul(rr, size) | 0) + c2 | 0, ring || center ? 1 : 0);
             _tmp$4 = dc + 1 | 0;
             continue;
           } else {
@@ -10522,8 +22831,8 @@ function _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__v(payload, ver
       }
     }
   }
-  _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN3setS2807(_env, (Math.imul(size - 8 | 0, size) | 0) + 8 | 0, 1);
-  let fmt_pos_a_buf = [_M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS2809, _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS2810, _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS2811, _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS2812, _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS2813, _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS2814, _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS2815, _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS2816, _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS2817, _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS2818, _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS2819, _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS2820, _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS2821, _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS2822, _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS2823];
+  _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN3setS6473(_env, (Math.imul(size - 8 | 0, size) | 0) + 8 | 0, 1);
+  let fmt_pos_a_buf = [_M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6475, _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6476, _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6477, _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6478, _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6479, _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6480, _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6481, _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6482, _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6483, _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6484, _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6485, _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6486, _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6487, _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6488, _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6489];
   let fmt_pos_a_len = 15;
   const _bind$5 = fmt_pos_a_len;
   const _bind$6 = fmt_pos_a_buf;
@@ -10534,7 +22843,7 @@ function _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__v(payload, ver
       const _foreach_element = _bind$6[_];
       const _r = _foreach_element._0;
       const _c = _foreach_element._1;
-      _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN3setS2807(_env, (Math.imul(_r, size) | 0) + _c | 0, 0);
+      _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN3setS6473(_env, (Math.imul(_r, size) | 0) + _c | 0, 0);
       _tmp$3 = _ + 1 | 0;
       continue;
     } else {
@@ -10545,7 +22854,7 @@ function _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__v(payload, ver
   while (true) {
     const i = _tmp$4;
     if (i < 7) {
-      _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN3setS2807(_env, (Math.imul((size - 1 | 0) - i | 0, size) | 0) + 8 | 0, 0);
+      _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN3setS6473(_env, (Math.imul((size - 1 | 0) - i | 0, size) | 0) + 8 | 0, 0);
       _tmp$4 = i + 1 | 0;
       continue;
     } else {
@@ -10556,7 +22865,7 @@ function _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__v(payload, ver
   while (true) {
     const i = _tmp$5;
     if (i < 8) {
-      _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN3setS2807(_env, (Math.imul(8, size) | 0) + ((size - 8 | 0) + i | 0) | 0, 0);
+      _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN3setS6473(_env, (Math.imul(8, size) | 0) + ((size - 8 | 0) + i | 0) | 0, 0);
       _tmp$5 = i + 1 | 0;
       continue;
     } else {
@@ -10950,6 +23259,920 @@ function _M0FP37walkzzz12image_2ecore7testgen14qr__max__bytes() {
 function _M0FP37walkzzz12image_2ecore7testgen8qr__fits(payload) {
   return payload.length <= _M0FP37walkzzz12image_2ecore7testgen14qr__max__bytes();
 }
+function _M0FP37walkzzz13image_2ecodec7barcode29scan__qr__pattern__horizontal(data, w, start_x, y) {
+  let x = start_x;
+  let m1 = 0;
+  while (true) {
+    let _tmp;
+    if (x < w) {
+      const _tmp$2 = (Math.imul(y, w) | 0) + x | 0;
+      _tmp = (_tmp$2 >>> 0 < data.length ? data[_tmp$2] : $oob()) < 128;
+    } else {
+      _tmp = false;
+    }
+    if (_tmp) {
+      m1 = m1 + 1 | 0;
+      x = x + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  let m2 = 0;
+  while (true) {
+    let _tmp;
+    if (x < w) {
+      const _tmp$2 = (Math.imul(y, w) | 0) + x | 0;
+      _tmp = (_tmp$2 >>> 0 < data.length ? data[_tmp$2] : $oob()) >= 128;
+    } else {
+      _tmp = false;
+    }
+    if (_tmp) {
+      m2 = m2 + 1 | 0;
+      x = x + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  let m3 = 0;
+  while (true) {
+    let _tmp;
+    if (x < w) {
+      const _tmp$2 = (Math.imul(y, w) | 0) + x | 0;
+      _tmp = (_tmp$2 >>> 0 < data.length ? data[_tmp$2] : $oob()) < 128;
+    } else {
+      _tmp = false;
+    }
+    if (_tmp) {
+      m3 = m3 + 1 | 0;
+      x = x + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  let m4 = 0;
+  while (true) {
+    let _tmp;
+    if (x < w) {
+      const _tmp$2 = (Math.imul(y, w) | 0) + x | 0;
+      _tmp = (_tmp$2 >>> 0 < data.length ? data[_tmp$2] : $oob()) >= 128;
+    } else {
+      _tmp = false;
+    }
+    if (_tmp) {
+      m4 = m4 + 1 | 0;
+      x = x + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  let m5 = 0;
+  while (true) {
+    let _tmp;
+    if (x < w) {
+      const _tmp$2 = (Math.imul(y, w) | 0) + x | 0;
+      _tmp = (_tmp$2 >>> 0 < data.length ? data[_tmp$2] : $oob()) < 128;
+    } else {
+      _tmp = false;
+    }
+    if (_tmp) {
+      m5 = m5 + 1 | 0;
+      x = x + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const total = (((m1 + m2 | 0) + m3 | 0) + m4 | 0) + m5 | 0;
+  if (total < 20) {
+    return _M0FP37walkzzz13image_2ecodec7barcode29scan__qr__pattern__horizontalN5tupleS6649;
+  }
+  const module_val = total / 7 | 0;
+  const m1d = m1 + 0;
+  const m2d = m2 + 0;
+  const m3d = m3 + 0;
+  const m4d = m4 + 0;
+  const m5d = m5 + 0;
+  const mod_d = module_val + 0;
+  const ratio_ok = m1d >= mod_d * 0.5 && (m1d <= mod_d * 1.5 && (m2d >= mod_d * 0.5 && (m2d <= mod_d * 1.5 && (m3d >= mod_d * 2.5 && (m3d <= mod_d * 3.5 && (m4d >= mod_d * 0.5 && (m4d <= mod_d * 1.5 && (m5d >= mod_d * 0.5 && m5d <= mod_d * 1.5))))))));
+  if (ratio_ok) {
+    return { _0: true, _1: start_x, _2: total };
+  }
+  return _M0FP37walkzzz13image_2ecodec7barcode29scan__qr__pattern__horizontalN5tupleS6650;
+}
+function _M0FP37walkzzz13image_2ecodec7barcode29verify__qr__pattern__vertical(data, w, h, start_x, start_y, size) {
+  const center_x = start_x + (size / 2 | 0) | 0;
+  if (center_x >= w) {
+    return false;
+  }
+  const cell = size / 7 | 0;
+  let y = start_y - (Math.imul(3, cell) | 0) | 0;
+  if (y < 0) {
+    y = 0;
+  }
+  let m1 = 0;
+  while (true) {
+    let _tmp;
+    if (y < h) {
+      const _tmp$2 = (Math.imul(y, w) | 0) + center_x | 0;
+      _tmp = (_tmp$2 >>> 0 < data.length ? data[_tmp$2] : $oob()) < 128;
+    } else {
+      _tmp = false;
+    }
+    if (_tmp) {
+      m1 = m1 + 1 | 0;
+      y = y + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  let m2 = 0;
+  while (true) {
+    let _tmp;
+    if (y < h) {
+      const _tmp$2 = (Math.imul(y, w) | 0) + center_x | 0;
+      _tmp = (_tmp$2 >>> 0 < data.length ? data[_tmp$2] : $oob()) >= 128;
+    } else {
+      _tmp = false;
+    }
+    if (_tmp) {
+      m2 = m2 + 1 | 0;
+      y = y + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  let m3 = 0;
+  while (true) {
+    let _tmp;
+    if (y < h) {
+      const _tmp$2 = (Math.imul(y, w) | 0) + center_x | 0;
+      _tmp = (_tmp$2 >>> 0 < data.length ? data[_tmp$2] : $oob()) < 128;
+    } else {
+      _tmp = false;
+    }
+    if (_tmp) {
+      m3 = m3 + 1 | 0;
+      y = y + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  let m4 = 0;
+  while (true) {
+    let _tmp;
+    if (y < h) {
+      const _tmp$2 = (Math.imul(y, w) | 0) + center_x | 0;
+      _tmp = (_tmp$2 >>> 0 < data.length ? data[_tmp$2] : $oob()) >= 128;
+    } else {
+      _tmp = false;
+    }
+    if (_tmp) {
+      m4 = m4 + 1 | 0;
+      y = y + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  let m5 = 0;
+  while (true) {
+    let _tmp;
+    if (y < h) {
+      const _tmp$2 = (Math.imul(y, w) | 0) + center_x | 0;
+      _tmp = (_tmp$2 >>> 0 < data.length ? data[_tmp$2] : $oob()) < 128;
+    } else {
+      _tmp = false;
+    }
+    if (_tmp) {
+      m5 = m5 + 1 | 0;
+      y = y + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const total = (((m1 + m2 | 0) + m3 | 0) + m4 | 0) + m5 | 0;
+  if (total < 20) {
+    return false;
+  }
+  const module_val = total / 7 | 0;
+  const m1d = m1 + 0;
+  const m2d = m2 + 0;
+  const m3d = m3 + 0;
+  const m4d = m4 + 0;
+  const m5d = m5 + 0;
+  const mod_d = module_val + 0;
+  return m1d >= mod_d * 0.5 && (m1d <= mod_d * 1.5 && (m2d >= mod_d * 0.5 && (m2d <= mod_d * 1.5 && (m3d >= mod_d * 2.5 && (m3d <= mod_d * 3.5 && (m4d >= mod_d * 0.5 && (m4d <= mod_d * 1.5 && (m5d >= mod_d * 0.5 && m5d <= mod_d * 1.5))))))));
+}
+function _M0FP37walkzzz13image_2ecodec7barcode28detect__qr__finder__patterns(img) {
+  if (img.width <= 0 || img.height <= 0) {
+    return new _M0DTPC16result6ResultGRPB5ArrayGRP37walkzzz13image_2ecodec7barcode15QrFinderPatternERP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("detect_qr_finder_patterns: 图像尺寸必须大于0"));
+  }
+  if (img.channels < 1 || img.channels > 4) {
+    return new _M0DTPC16result6ResultGRPB5ArrayGRP37walkzzz13image_2ecodec7barcode15QrFinderPatternERP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("detect_qr_finder_patterns: 通道数必须在1-4之间"));
+  }
+  const expected_size = Math.imul(Math.imul(img.width, img.height) | 0, img.channels) | 0;
+  if (img.data.length !== expected_size) {
+    return new _M0DTPC16result6ResultGRPB5ArrayGRP37walkzzz13image_2ecodec7barcode15QrFinderPatternERP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("detect_qr_finder_patterns: 数据大小不匹配"));
+  }
+  const w = img.width;
+  const h = img.height;
+  const data = img.data;
+  const patterns = new _M0TPB5ArrayGRP37walkzzz13image_2ecodec7barcode15QrFinderPatternE([], 0);
+  let _tmp = 0;
+  while (true) {
+    const y = _tmp;
+    if (y < h) {
+      let x = 0;
+      while (true) {
+        if (x < w) {
+          const _tmp$2 = (Math.imul(y, w) | 0) + x | 0;
+          if ((_tmp$2 >>> 0 < data.length ? data[_tmp$2] : $oob()) < 128) {
+            const _bind = _M0FP37walkzzz13image_2ecodec7barcode29scan__qr__pattern__horizontal(data, w, x, y);
+            const _found = _bind._0;
+            const _pattern_x = _bind._1;
+            const _pattern_size = _bind._2;
+            if (_found && _pattern_size > 10) {
+              const vertical_valid = _M0FP37walkzzz13image_2ecodec7barcode29verify__qr__pattern__vertical(data, w, h, _pattern_x, y, _pattern_size);
+              if (vertical_valid) {
+                const cell = _pattern_size / 7 | 0;
+                const top_y = y - (Math.imul(3, cell) | 0) | 0;
+                const top = top_y < 0 ? 0 : top_y;
+                let duplicate = false;
+                const _bind$2 = patterns.len;
+                const _bind$3 = patterns.buf;
+                let _tmp$3 = 0;
+                while (true) {
+                  const _ = _tmp$3;
+                  if (_ < _bind$2) {
+                    const q = _bind$3[_];
+                    if (Math.abs(q.x - (_pattern_x + 0)) < 1 && Math.abs(q.y - (top + 0)) <= (_pattern_size / 2 | 0) + 0) {
+                      duplicate = true;
+                    }
+                    _tmp$3 = _ + 1 | 0;
+                    continue;
+                  } else {
+                    break;
+                  }
+                }
+                if (!duplicate) {
+                  _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(patterns, new _M0TP37walkzzz13image_2ecodec7barcode15QrFinderPattern(_pattern_x + 0, top + 0, _pattern_size + 0, 0.8));
+                }
+              }
+              x = (_pattern_x + _pattern_size | 0) + 1 | 0;
+            } else {
+              x = x + 1 | 0;
+            }
+          } else {
+            x = x + 1 | 0;
+          }
+          continue;
+        } else {
+          break;
+        }
+      }
+      _tmp = y + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0DTPC16result6ResultGRPB5ArrayGRP37walkzzz13image_2ecodec7barcode15QrFinderPatternERP37walkzzz12image_2ecore5types9LoadErrorE2Ok(patterns);
+}
+function _M0FP37walkzzz13image_2ecodec7barcode18binarize__scanline(pixels) {
+  let sum = 0;
+  const _bind = pixels.len;
+  const _bind$2 = pixels.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind) {
+      const p = _bind$2[_];
+      sum = sum + p | 0;
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const threshold = pixels.len > 0 ? sum / pixels.len | 0 : 128;
+  const binary = new _M0TPB5ArrayGiE([], 0);
+  const _bind$3 = pixels.len;
+  const _bind$4 = pixels.buf;
+  let _tmp$2 = 0;
+  while (true) {
+    const _ = _tmp$2;
+    if (_ < _bind$3) {
+      const p = _bind$4[_];
+      _M0MPC15array5Array4pushGiE(binary, p < threshold ? 1 : 0);
+      _tmp$2 = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return binary;
+}
+function _M0FP37walkzzz13image_2ecodec7barcode20decode__ean13__digit(binary, start, module_width, is_left) {
+  const modules = new _M0TPB5ArrayGiE([], 0);
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < 7) {
+      const pos = (start + (Math.imul(i, module_width) | 0) | 0) + (module_width / 2 | 0) | 0;
+      if (pos < binary.len) {
+        if (pos < 0 || pos >= binary.len) {
+          $panic();
+        }
+        _M0MPC15array5Array4pushGiE(modules, binary.buf[pos]);
+      } else {
+        _M0MPC15array5Array4pushGiE(modules, 0);
+      }
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (is_left) {
+    let _tmp$2 = 0;
+    while (true) {
+      const d = _tmp$2;
+      if (d < 10) {
+        if (d < 0 || d >= _M0FP37walkzzz13image_2ecodec7barcode15ean13__l__codes.len) {
+          $panic();
+        }
+        if (_M0IPC15array5ArrayPB2Eq5equalGiE(modules, _M0FP37walkzzz13image_2ecodec7barcode15ean13__l__codes.buf[d])) {
+          return { _0: d, _1: 0 };
+        }
+        _tmp$2 = d + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    let _tmp$3 = 0;
+    while (true) {
+      const d = _tmp$3;
+      if (d < 10) {
+        if (d < 0 || d >= _M0FP37walkzzz13image_2ecodec7barcode15ean13__g__codes.len) {
+          $panic();
+        }
+        if (_M0IPC15array5ArrayPB2Eq5equalGiE(modules, _M0FP37walkzzz13image_2ecodec7barcode15ean13__g__codes.buf[d])) {
+          return { _0: d, _1: 1 };
+        }
+        _tmp$3 = d + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+  } else {
+    let _tmp$2 = 0;
+    while (true) {
+      const d = _tmp$2;
+      if (d < 10) {
+        if (d < 0 || d >= _M0FP37walkzzz13image_2ecodec7barcode15ean13__r__codes.len) {
+          $panic();
+        }
+        if (_M0IPC15array5ArrayPB2Eq5equalGiE(modules, _M0FP37walkzzz13image_2ecodec7barcode15ean13__r__codes.buf[d])) {
+          return { _0: d, _1: 0 };
+        }
+        _tmp$2 = d + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+  }
+  return _M0FP37walkzzz13image_2ecodec7barcode20decode__ean13__digitN5tupleS6741;
+}
+function _M0FP37walkzzz13image_2ecodec7barcode22match__parity__pattern(parity) {
+  let _tmp = 0;
+  while (true) {
+    const d = _tmp;
+    if (d < 10) {
+      let is_match = true;
+      let _tmp$2 = 0;
+      while (true) {
+        const i = _tmp$2;
+        if (i < 6) {
+          if (i < 0 || i >= parity.len) {
+            $panic();
+          }
+          const _tmp$3 = parity.buf[i];
+          if (d < 0 || d >= _M0FP37walkzzz13image_2ecodec7barcode23ean13__parity__patterns.len) {
+            $panic();
+          }
+          const _bind = _M0FP37walkzzz13image_2ecodec7barcode23ean13__parity__patterns.buf[d];
+          if (i < 0 || i >= _bind.len) {
+            $panic();
+          }
+          if (_tmp$3 !== _bind.buf[i]) {
+            is_match = false;
+          }
+          _tmp$2 = i + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      if (is_match) {
+        return d;
+      }
+      _tmp = d + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return -1;
+}
+function _M0FP37walkzzz13image_2ecodec7barcode25validate__ean13__checksum(barcode) {
+  if (barcode.length !== 13) {
+    return false;
+  }
+  let sum = 0;
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < 12) {
+      const digit = (i >>> 0 < barcode.length ? barcode.charCodeAt(i) : $oob()) - 48 | 0;
+      if ((i % 2 | 0) === 0) {
+        sum = sum + digit | 0;
+      } else {
+        sum = sum + (Math.imul(digit, 3) | 0) | 0;
+      }
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const checksum = (10 - (sum % 10 | 0) | 0) % 10 | 0;
+  const actual = (12 >>> 0 < barcode.length ? barcode.charCodeAt(12) : $oob()) - 48 | 0;
+  return checksum === actual;
+}
+function _M0FP37walkzzz13image_2ecodec7barcode17decode__ean13__at(binary, start_idx, module_width, y) {
+  const left_digits = new _M0TPB5ArrayGiE([], 0);
+  const left_parity = new _M0TPB5ArrayGiE([], 0);
+  let pos = start_idx + (Math.imul(3, module_width) | 0) | 0;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < 6) {
+      const _bind = _M0FP37walkzzz13image_2ecodec7barcode20decode__ean13__digit(binary, pos, module_width, true);
+      const _digit = _bind._0;
+      const _parity = _bind._1;
+      if (_digit < 0) {
+        return undefined;
+      }
+      _M0MPC15array5Array4pushGiE(left_digits, _digit);
+      _M0MPC15array5Array4pushGiE(left_parity, _parity);
+      pos = pos + (Math.imul(7, module_width) | 0) | 0;
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  pos = pos + (Math.imul(5, module_width) | 0) | 0;
+  const right_digits = new _M0TPB5ArrayGiE([], 0);
+  let _tmp$2 = 0;
+  while (true) {
+    const _ = _tmp$2;
+    if (_ < 6) {
+      const _bind = _M0FP37walkzzz13image_2ecodec7barcode20decode__ean13__digit(binary, pos, module_width, false);
+      const _digit = _bind._0;
+      if (_digit < 0) {
+        return undefined;
+      }
+      _M0MPC15array5Array4pushGiE(right_digits, _digit);
+      pos = pos + (Math.imul(7, module_width) | 0) | 0;
+      _tmp$2 = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const first_digit = _M0FP37walkzzz13image_2ecodec7barcode22match__parity__pattern(left_parity);
+  if (first_digit < 0) {
+    return undefined;
+  }
+  let barcode = _M0MPC13int3Int18to__string_2einner(first_digit, 10);
+  const _bind = left_digits.len;
+  const _bind$2 = left_digits.buf;
+  let _tmp$3 = 0;
+  while (true) {
+    const _ = _tmp$3;
+    if (_ < _bind) {
+      const d = _bind$2[_];
+      barcode = `${barcode}${_M0MPC13int3Int18to__string_2einner(d, 10)}`;
+      _tmp$3 = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const _bind$3 = right_digits.len;
+  const _bind$4 = right_digits.buf;
+  let _tmp$4 = 0;
+  while (true) {
+    const _ = _tmp$4;
+    if (_ < _bind$3) {
+      const d = _bind$4[_];
+      barcode = `${barcode}${_M0MPC13int3Int18to__string_2einner(d, 10)}`;
+      _tmp$4 = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const valid = _M0FP37walkzzz13image_2ecodec7barcode25validate__ean13__checksum(barcode);
+  const confidence = valid ? 0.95 : 0.5;
+  return new _M0TP37walkzzz13image_2ecodec7barcode13BarcodeResult(0, barcode, confidence, start_idx, y, Math.imul(95, module_width) | 0, 1);
+}
+function _M0FP37walkzzz13image_2ecodec7barcode15quiet__left__of(binary, i) {
+  let n = 0;
+  let j = i;
+  while (true) {
+    let _tmp;
+    if (j >= 0) {
+      const _bind = j;
+      if (_bind < 0 || _bind >= binary.len) {
+        $panic();
+      }
+      _tmp = binary.buf[_bind] === 0;
+    } else {
+      _tmp = false;
+    }
+    if (_tmp) {
+      n = n + 1 | 0;
+      j = j - 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return n;
+}
+function _M0FP37walkzzz13image_2ecodec7barcode7run__of(binary, i) {
+  const w = binary.len;
+  if (i < 0 || i >= w) {
+    return 0;
+  }
+  if (i < 0 || i >= binary.len) {
+    $panic();
+  }
+  const v = binary.buf[i];
+  let n = 0;
+  let j = i;
+  while (true) {
+    let _tmp;
+    if (j < w) {
+      const _bind = j;
+      if (_bind < 0 || _bind >= binary.len) {
+        $panic();
+      }
+      _tmp = binary.buf[_bind] === v;
+    } else {
+      _tmp = false;
+    }
+    if (_tmp) {
+      n = n + 1 | 0;
+      j = j + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return n;
+}
+function _M0FP37walkzzz13image_2ecodec7barcode24start__guard__candidates(binary) {
+  const out = new _M0TPB5ArrayGUiiEE([], 0);
+  const w = binary.len;
+  let i = 0;
+  while (true) {
+    if ((i + 2 | 0) < w && out.len < 4) {
+      let _tmp;
+      const _bind = i;
+      if (_bind < 0 || _bind >= binary.len) {
+        $panic();
+      }
+      if (binary.buf[_bind] === 1) {
+        let _tmp$2;
+        if (i === 0) {
+          _tmp$2 = true;
+        } else {
+          const _bind$2 = i - 1 | 0;
+          if (_bind$2 < 0 || _bind$2 >= binary.len) {
+            $panic();
+          }
+          _tmp$2 = binary.buf[_bind$2] === 0;
+        }
+        _tmp = _tmp$2;
+      } else {
+        _tmp = false;
+      }
+      if (_tmp) {
+        const b1 = _M0FP37walkzzz13image_2ecodec7barcode7run__of(binary, i);
+        const b2 = _M0FP37walkzzz13image_2ecodec7barcode7run__of(binary, i + b1 | 0);
+        const b3 = _M0FP37walkzzz13image_2ecodec7barcode7run__of(binary, (i + b1 | 0) + b2 | 0);
+        const mn0 = b1 < b2 ? b1 : b2;
+        const mn = mn0 < b3 ? mn0 : b3;
+        const mx0 = b1 > b2 ? b1 : b2;
+        const mx = mx0 > b3 ? mx0 : b3;
+        if (mn > 0 && (mx - mn | 0) <= (1 + (mn / 2 | 0) | 0)) {
+          const mw = (((b1 + b2 | 0) + b3 | 0) + 1 | 0) / 3 | 0;
+          const quiet_ok = i === 0 ? true : _M0FP37walkzzz13image_2ecodec7barcode15quiet__left__of(binary, i - 1 | 0) >= mw;
+          if (quiet_ok) {
+            _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(out, { _0: i, _1: mw });
+          }
+        }
+      }
+      i = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return out;
+}
+function _M0FP37walkzzz13image_2ecodec7barcode27decode__ean13__from__binary(binary, y, _img_width, _img_height) {
+  const w = binary.len;
+  if (w < 95) {
+    return undefined;
+  }
+  const candidates = _M0FP37walkzzz13image_2ecodec7barcode24start__guard__candidates(binary);
+  let fallback = undefined;
+  const _bind = candidates.len;
+  const _bind$2 = candidates.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind) {
+      const c = _bind$2[_];
+      const _bind$3 = _M0FP37walkzzz13image_2ecodec7barcode17decode__ean13__at(binary, c._0, c._1, y);
+      if (_bind$3 === undefined) {
+      } else {
+        const _Some = _bind$3;
+        const _r = _Some;
+        if (_r.confidence > 0.9) {
+          return _r;
+        } else {
+          const _bind$4 = fallback;
+          if (_bind$4 === undefined) {
+            fallback = _r;
+          }
+        }
+      }
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return fallback;
+}
+function _M0FP37walkzzz13image_2ecodec7barcode13decode__ean13(img, config) {
+  if (img.width <= 0 || img.height <= 0) {
+    return new _M0DTPC16result6ResultGORP37walkzzz13image_2ecodec7barcode13BarcodeResultRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("decode_ean13: 图像尺寸必须大于0"));
+  }
+  if (img.channels < 1 || img.channels > 4) {
+    return new _M0DTPC16result6ResultGORP37walkzzz13image_2ecodec7barcode13BarcodeResultRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("decode_ean13: 通道数必须在1-4之间"));
+  }
+  const expected_size = Math.imul(Math.imul(img.width, img.height) | 0, img.channels) | 0;
+  if (img.data.length !== expected_size) {
+    return new _M0DTPC16result6ResultGORP37walkzzz13image_2ecodec7barcode13BarcodeResultRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("decode_ean13: 数据大小不匹配"));
+  }
+  let cfg;
+  if (config === undefined) {
+    cfg = _M0FP37walkzzz13image_2ecodec7barcode24barcode__default__configN6recordS6726;
+  } else {
+    const _Some = config;
+    cfg = _Some;
+  }
+  if (!cfg.enable_ean13) {
+    return new _M0DTPC16result6ResultGORP37walkzzz13image_2ecodec7barcode13BarcodeResultRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(undefined);
+  }
+  const w = img.width;
+  const h = img.height;
+  const data = img.data;
+  let best_result = undefined;
+  let best_confidence = 0;
+  const line_step = h / (cfg.scan_lines + 1 | 0) | 0;
+  const _bind = cfg.scan_lines + 1 | 0;
+  let _tmp = 1;
+  while (true) {
+    const line_idx = _tmp;
+    if (line_idx < _bind) {
+      const y = Math.imul(line_idx, line_step) | 0;
+      if (y >= h) {
+        break;
+      }
+      const scan_line = new _M0TPB5ArrayGiE([], 0);
+      let _tmp$2 = 0;
+      while (true) {
+        const x = _tmp$2;
+        if (x < w) {
+          const _tmp$3 = (Math.imul(y, w) | 0) + x | 0;
+          _M0MPC15array5Array4pushGiE(scan_line, _tmp$3 >>> 0 < data.length ? data[_tmp$3] : $oob());
+          _tmp$2 = x + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      const binary = _M0FP37walkzzz13image_2ecodec7barcode18binarize__scanline(scan_line);
+      const result = _M0FP37walkzzz13image_2ecodec7barcode27decode__ean13__from__binary(binary, y, w, h);
+      if (result === undefined) {
+      } else {
+        const _Some = result;
+        const _r = _Some;
+        if (_r.confidence > best_confidence) {
+          best_confidence = _r.confidence;
+          best_result = _r;
+        }
+      }
+      _tmp = line_idx + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0DTPC16result6ResultGORP37walkzzz13image_2ecodec7barcode13BarcodeResultRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(best_result);
+}
+function _M0FP37walkzzz13image_2ecodec7barcode14decode__qrcode(img, config) {
+  if (img.width <= 0 || img.height <= 0) {
+    return new _M0DTPC16result6ResultGORP37walkzzz13image_2ecodec7barcode13BarcodeResultRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("decode_qrcode: 图像尺寸必须大于0"));
+  }
+  if (img.channels < 1 || img.channels > 4) {
+    return new _M0DTPC16result6ResultGORP37walkzzz13image_2ecodec7barcode13BarcodeResultRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("decode_qrcode: 通道数必须在1-4之间"));
+  }
+  const expected_size = Math.imul(Math.imul(img.width, img.height) | 0, img.channels) | 0;
+  if (img.data.length !== expected_size) {
+    return new _M0DTPC16result6ResultGORP37walkzzz13image_2ecodec7barcode13BarcodeResultRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("decode_qrcode: 数据大小不匹配"));
+  }
+  let cfg;
+  if (config === undefined) {
+    cfg = _M0FP37walkzzz13image_2ecodec7barcode24barcode__default__configN6recordS6726;
+  } else {
+    const _Some = config;
+    cfg = _Some;
+  }
+  if (!cfg.enable_qrcode) {
+    return new _M0DTPC16result6ResultGORP37walkzzz13image_2ecodec7barcode13BarcodeResultRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(undefined);
+  }
+  const _bind = _M0FP37walkzzz13image_2ecodec7barcode28detect__qr__finder__patterns(img);
+  let patterns;
+  if (_bind.$tag === 1) {
+    const _ok = _bind;
+    patterns = _ok._0;
+  } else {
+    return _bind;
+  }
+  if (patterns.len < 3) {
+    return new _M0DTPC16result6ResultGORP37walkzzz13image_2ecodec7barcode13BarcodeResultRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(undefined);
+  }
+  if (0 >= patterns.len) {
+    $panic();
+  }
+  const p1 = patterns.buf[0];
+  if (1 >= patterns.len) {
+    $panic();
+  }
+  const p2 = patterns.buf[1];
+  if (2 >= patterns.len) {
+    $panic();
+  }
+  const p3 = patterns.buf[2];
+  const avg_size = (p1.size + p2.size + p3.size) / 3;
+  const module_size = avg_size / 7;
+  _M0MPC16double6Double7to__int(21 * module_size);
+  const min_x = _M0MPC16double6Double7to__int(_M0MPC16double6Double3min(_M0MPC16double6Double3min(p1.x, p2.x), p3.x));
+  const min_y = _M0MPC16double6Double7to__int(_M0MPC16double6Double3min(_M0MPC16double6Double3min(p1.y, p2.y), p3.y));
+  const max_x = _M0MPC16double6Double7to__int(_M0MPC16double6Double3max(_M0MPC16double6Double3max(p1.x + p1.size, p2.x + p2.size), p3.x + p3.size));
+  const max_y = _M0MPC16double6Double7to__int(_M0MPC16double6Double3max(_M0MPC16double6Double3max(p1.y + p1.size, p2.y + p2.size), p3.y + p3.size));
+  const width = max_x - min_x | 0;
+  const height = max_y - min_y | 0;
+  const info = `QR Code detected: 3 finder patterns, ~${_M0MPC13int3Int18to__string_2einner(_M0MPC16double6Double7to__int(module_size), 10)}px/module_val, ~v1 size`;
+  return new _M0DTPC16result6ResultGORP37walkzzz13image_2ecodec7barcode13BarcodeResultRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(new _M0TP37walkzzz13image_2ecodec7barcode13BarcodeResult(3, info, 0.7, min_x, min_y, width, height));
+}
+function _M0FP37walkzzz13image_2ecodec7barcode15decode__barcode(img, config) {
+  if (img.width <= 0 || img.height <= 0) {
+    return new _M0DTPC16result6ResultGRPB5ArrayGRP37walkzzz13image_2ecodec7barcode13BarcodeResultERP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("decode_barcode: 图像尺寸必须大于0"));
+  }
+  if (img.channels < 1 || img.channels > 4) {
+    return new _M0DTPC16result6ResultGRPB5ArrayGRP37walkzzz13image_2ecodec7barcode13BarcodeResultERP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("decode_barcode: 通道数必须在1-4之间"));
+  }
+  const expected_size = Math.imul(Math.imul(img.width, img.height) | 0, img.channels) | 0;
+  if (img.data.length !== expected_size) {
+    return new _M0DTPC16result6ResultGRPB5ArrayGRP37walkzzz13image_2ecodec7barcode13BarcodeResultERP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("decode_barcode: 数据大小不匹配"));
+  }
+  const results = new _M0TPB5ArrayGRP37walkzzz13image_2ecodec7barcode13BarcodeResultE([], 0);
+  let ean13_result;
+  if (config === undefined) {
+    const _bind = _M0FP37walkzzz13image_2ecodec7barcode13decode__ean13(img, undefined);
+    if (_bind.$tag === 1) {
+      const _ok = _bind;
+      ean13_result = _ok._0;
+    } else {
+      return _bind;
+    }
+  } else {
+    const _Some = config;
+    const _c = _Some;
+    const _bind = _M0FP37walkzzz13image_2ecodec7barcode13decode__ean13(img, _c);
+    if (_bind.$tag === 1) {
+      const _ok = _bind;
+      ean13_result = _ok._0;
+    } else {
+      return _bind;
+    }
+  }
+  if (ean13_result === undefined) {
+  } else {
+    const _Some = ean13_result;
+    const _r = _Some;
+    _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(results, _r);
+  }
+  let qr_result;
+  if (config === undefined) {
+    const _bind = _M0FP37walkzzz13image_2ecodec7barcode14decode__qrcode(img, undefined);
+    if (_bind.$tag === 1) {
+      const _ok = _bind;
+      qr_result = _ok._0;
+    } else {
+      return _bind;
+    }
+  } else {
+    const _Some = config;
+    const _c = _Some;
+    const _bind = _M0FP37walkzzz13image_2ecodec7barcode14decode__qrcode(img, _c);
+    if (_bind.$tag === 1) {
+      const _ok = _bind;
+      qr_result = _ok._0;
+    } else {
+      return _bind;
+    }
+  }
+  if (qr_result === undefined) {
+  } else {
+    const _Some = qr_result;
+    const _r = _Some;
+    _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(results, _r);
+  }
+  return new _M0DTPC16result6ResultGRPB5ArrayGRP37walkzzz13image_2ecodec7barcode13BarcodeResultERP37walkzzz12image_2ecore5types9LoadErrorE2Ok(results);
+}
+function _M0FP37walkzzz15image_2eprocess5color13to__grayscale(img) {
+  if (img.width <= 0 || img.height <= 0) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("to_grayscale: 图像尺寸必须大于0"));
+  }
+  if (img.channels < 1 || img.channels > 4) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("to_grayscale: 通道数必须在1-4之间"));
+  }
+  const expected_size = Math.imul(Math.imul(img.width, img.height) | 0, img.channels) | 0;
+  if (img.data.length !== expected_size) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed(`to_grayscale: 数据大小不匹配，期望 ${_M0MPC13int3Int18to__string_2einner(expected_size, 10)}，实际 ${_M0MPC13int3Int18to__string_2einner(img.data.length, 10)}`));
+  }
+  if (img.channels === 1) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(img);
+  }
+  const pixel_count = Math.imul(img.width, img.height) | 0;
+  const ch = img.channels;
+  const out = _M0MPC15array5Array4makeGyE(pixel_count, 0);
+  const data = img.data;
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < pixel_count) {
+      const base = Math.imul(i, ch) | 0;
+      const r = base >>> 0 < data.length ? data[base] : $oob();
+      const _tmp$2 = base + 1 | 0;
+      const g = _tmp$2 >>> 0 < data.length ? data[_tmp$2] : $oob();
+      const _tmp$3 = base + 2 | 0;
+      const b = _tmp$3 >>> 0 < data.length ? data[_tmp$3] : $oob();
+      const gray = (((Math.imul(r, 299) | 0) + (Math.imul(g, 587) | 0) | 0) + (Math.imul(b, 114) | 0) | 0) / 1000 | 0;
+      const _bind = gray & 255;
+      if (i < 0 || i >= out.len) {
+        $panic();
+      }
+      out.buf[i] = _bind;
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(new _M0TP37walkzzz12image_2ecore5types5Image(img.width, img.height, 1, _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(out.buf, 0, out.len))));
+}
 function _M0FP37walkzzz15image_2eprocess5color18adjust__brightness(img, delta) {
   if (img.width <= 0 || img.height <= 0) {
     return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("adjust_brightness: 图像尺寸必须大于0"));
@@ -11024,6 +24247,988 @@ function _M0FP37walkzzz15image_2eprocess5color18adjust__brightness(img, delta) {
     }
   }
   return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(new _M0TP37walkzzz12image_2ecore5types5Image(img.width, img.height, ch, _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(out.buf, 0, out.len))));
+}
+function _M0FP37walkzzz15image_2eprocess5color11tile__clamp(tx, ty, ntx, nty) {
+  const cx = tx < 0 ? 0 : tx >= ntx ? ntx - 1 | 0 : tx;
+  const cy = ty < 0 ? 0 : ty >= nty ? nty - 1 | 0 : ty;
+  return (Math.imul(cy, ntx) | 0) + cx | 0;
+}
+function _M0FP37walkzzz15image_2eprocess5color14clahe__channel(img, out, channel, ch, tile_size, clip_limit) {
+  const w = img.width;
+  const h = img.height;
+  const n = Math.imul(w, h) | 0;
+  const data_int = _M0MPC15array5Array4makeGiE(Math.imul(n, ch) | 0, 0);
+  const _bind = Math.imul(n, ch) | 0;
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < _bind) {
+      const _tmp$2 = img.data;
+      const _bind$2 = i >>> 0 < _tmp$2.length ? _tmp$2[i] : $oob();
+      if (i < 0 || i >= data_int.len) {
+        $panic();
+      }
+      data_int.buf[i] = _bind$2;
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const ntx = ((w + tile_size | 0) - 1 | 0) / tile_size | 0;
+  const nty = ((h + tile_size | 0) - 1 | 0) / tile_size | 0;
+  const n_tiles = Math.imul(ntx, nty) | 0;
+  const luts = _M0MPC15array5Array4makeGRPB5ArrayGiEE(n_tiles, _M0MPC15array5Array4makeGiE(256, 0));
+  let _tmp$2 = 0;
+  while (true) {
+    const ty = _tmp$2;
+    if (ty < nty) {
+      let _tmp$3 = 0;
+      while (true) {
+        const tx = _tmp$3;
+        if (tx < ntx) {
+          const hist = _M0MPC15array5Array4makeGiE(256, 0);
+          const x0 = Math.imul(tx, tile_size) | 0;
+          const y0 = Math.imul(ty, tile_size) | 0;
+          const x1 = (x0 + tile_size | 0) < w ? x0 + tile_size | 0 : w;
+          const y1 = (y0 + tile_size | 0) < h ? y0 + tile_size | 0 : h;
+          const tile_pixels = Math.imul(x1 - x0 | 0, y1 - y0 | 0) | 0;
+          let _tmp$4 = y0;
+          while (true) {
+            const y = _tmp$4;
+            if (y < y1) {
+              const row_base = Math.imul(y, w) | 0;
+              let _tmp$5 = x0;
+              while (true) {
+                const x = _tmp$5;
+                if (x < x1) {
+                  const _bind$2 = (Math.imul(row_base + x | 0, ch) | 0) + channel | 0;
+                  if (_bind$2 < 0 || _bind$2 >= data_int.len) {
+                    $panic();
+                  }
+                  const v = data_int.buf[_bind$2];
+                  if (v < 0 || v >= hist.len) {
+                    $panic();
+                  }
+                  const _bind$3 = hist.buf[v] + 1 | 0;
+                  if (v < 0 || v >= hist.len) {
+                    $panic();
+                  }
+                  hist.buf[v] = _bind$3;
+                  _tmp$5 = x + 1 | 0;
+                  continue;
+                } else {
+                  break;
+                }
+              }
+              _tmp$4 = y + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+          const clip_count = _M0MPC15float5Float7to__int(Math.fround(Math.fround(Math.fround(tile_pixels) * clip_limit) / Math.fround(256)));
+          let excess = 0;
+          let _tmp$5 = 0;
+          while (true) {
+            const i = _tmp$5;
+            if (i < 256) {
+              if (i < 0 || i >= hist.len) {
+                $panic();
+              }
+              if (hist.buf[i] > clip_count) {
+                const _tmp$6 = excess;
+                if (i < 0 || i >= hist.len) {
+                  $panic();
+                }
+                excess = _tmp$6 + (hist.buf[i] - clip_count | 0) | 0;
+                if (i < 0 || i >= hist.len) {
+                  $panic();
+                }
+                hist.buf[i] = clip_count;
+              }
+              _tmp$5 = i + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+          const redistribute = excess / 256 | 0;
+          let remainder = excess - (Math.imul(redistribute, 256) | 0) | 0;
+          let _tmp$6 = 0;
+          while (true) {
+            const i = _tmp$6;
+            if (i < 256) {
+              if (i < 0 || i >= hist.len) {
+                $panic();
+              }
+              const _bind$2 = hist.buf[i] + redistribute | 0;
+              if (i < 0 || i >= hist.len) {
+                $panic();
+              }
+              hist.buf[i] = _bind$2;
+              if (remainder > 0) {
+                if (i < 0 || i >= hist.len) {
+                  $panic();
+                }
+                const _bind$3 = hist.buf[i] + 1 | 0;
+                if (i < 0 || i >= hist.len) {
+                  $panic();
+                }
+                hist.buf[i] = _bind$3;
+                remainder = remainder - 1 | 0;
+              }
+              _tmp$6 = i + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+          const _bind$2 = (Math.imul(ty, ntx) | 0) + tx | 0;
+          if (_bind$2 < 0 || _bind$2 >= luts.len) {
+            $panic();
+          }
+          const lut = luts.buf[_bind$2];
+          let cdf = 0;
+          let _tmp$7 = 0;
+          while (true) {
+            const i = _tmp$7;
+            if (i < 256) {
+              const _tmp$8 = cdf;
+              if (i < 0 || i >= hist.len) {
+                $panic();
+              }
+              cdf = _tmp$8 + hist.buf[i] | 0;
+              const _bind$3 = tile_pixels > 0 ? _M0FP37walkzzz12image_2ecore5types10clamp__int((Math.imul(cdf, 255) | 0) / tile_pixels | 0, 0, 255) : i;
+              if (i < 0 || i >= lut.len) {
+                $panic();
+              }
+              lut.buf[i] = _bind$3;
+              _tmp$7 = i + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+          _tmp$3 = tx + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      _tmp$2 = ty + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const inv_tile_size = Math.fround(Math.fround(1) / Math.fround(tile_size));
+  const tx_arr = _M0MPC15array5Array4makeGiE(w, 0);
+  const wx_arr = _M0MPC15array5Array4makeGfE(w, Math.fround(0));
+  let _tmp$3 = 0;
+  while (true) {
+    const x = _tmp$3;
+    if (x < w) {
+      const fx = Math.fround(Math.fround(Math.fround(x) * inv_tile_size) - Math.fround(0.5));
+      const t = _M0MPC15float5Float7to__int(fx);
+      if (x < 0 || x >= tx_arr.len) {
+        $panic();
+      }
+      tx_arr.buf[x] = t;
+      const _bind$2 = Math.fround(fx - Math.fround(t));
+      if (x < 0 || x >= wx_arr.len) {
+        $panic();
+      }
+      wx_arr.buf[x] = _bind$2;
+      _tmp$3 = x + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const ty_arr = _M0MPC15array5Array4makeGiE(h, 0);
+  const wy_arr = _M0MPC15array5Array4makeGfE(h, Math.fround(0));
+  let _tmp$4 = 0;
+  while (true) {
+    const y = _tmp$4;
+    if (y < h) {
+      const fy = Math.fround(Math.fround(Math.fround(y) * inv_tile_size) - Math.fround(0.5));
+      const t = _M0MPC15float5Float7to__int(fy);
+      if (y < 0 || y >= ty_arr.len) {
+        $panic();
+      }
+      ty_arr.buf[y] = t;
+      const _bind$2 = Math.fround(fy - Math.fround(t));
+      if (y < 0 || y >= wy_arr.len) {
+        $panic();
+      }
+      wy_arr.buf[y] = _bind$2;
+      _tmp$4 = y + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  let _tmp$5 = 0;
+  while (true) {
+    const y = _tmp$5;
+    if (y < h) {
+      if (y < 0 || y >= ty_arr.len) {
+        $panic();
+      }
+      const ty = ty_arr.buf[y];
+      if (y < 0 || y >= wy_arr.len) {
+        $panic();
+      }
+      const wy = wy_arr.buf[y];
+      const row_base = Math.imul(y, w) | 0;
+      const wy_inv = Math.fround(Math.fround(1) - wy);
+      let _tmp$6 = 0;
+      while (true) {
+        const x = _tmp$6;
+        if (x < w) {
+          if (x < 0 || x >= tx_arr.len) {
+            $panic();
+          }
+          const tx = tx_arr.buf[x];
+          if (x < 0 || x >= wx_arr.len) {
+            $panic();
+          }
+          const wx = wx_arr.buf[x];
+          const _bind$2 = (Math.imul(row_base + x | 0, ch) | 0) + channel | 0;
+          if (_bind$2 < 0 || _bind$2 >= data_int.len) {
+            $panic();
+          }
+          const v = data_int.buf[_bind$2];
+          const t00 = _M0FP37walkzzz15image_2eprocess5color11tile__clamp(tx, ty, ntx, nty);
+          const t01 = _M0FP37walkzzz15image_2eprocess5color11tile__clamp(tx + 1 | 0, ty, ntx, nty);
+          const t10 = _M0FP37walkzzz15image_2eprocess5color11tile__clamp(tx, ty + 1 | 0, ntx, nty);
+          const t11 = _M0FP37walkzzz15image_2eprocess5color11tile__clamp(tx + 1 | 0, ty + 1 | 0, ntx, nty);
+          if (t00 < 0 || t00 >= luts.len) {
+            $panic();
+          }
+          const _bind$3 = luts.buf[t00];
+          if (v < 0 || v >= _bind$3.len) {
+            $panic();
+          }
+          const v00 = Math.fround(_bind$3.buf[v]);
+          if (t01 < 0 || t01 >= luts.len) {
+            $panic();
+          }
+          const _bind$4 = luts.buf[t01];
+          if (v < 0 || v >= _bind$4.len) {
+            $panic();
+          }
+          const v01 = Math.fround(_bind$4.buf[v]);
+          if (t10 < 0 || t10 >= luts.len) {
+            $panic();
+          }
+          const _bind$5 = luts.buf[t10];
+          if (v < 0 || v >= _bind$5.len) {
+            $panic();
+          }
+          const v10 = Math.fround(_bind$5.buf[v]);
+          if (t11 < 0 || t11 >= luts.len) {
+            $panic();
+          }
+          const _bind$6 = luts.buf[t11];
+          if (v < 0 || v >= _bind$6.len) {
+            $panic();
+          }
+          const v11 = Math.fround(_bind$6.buf[v]);
+          const wx_inv = Math.fround(Math.fround(1) - wx);
+          const top = Math.fround(Math.fround(v00 * wx_inv) + Math.fround(v01 * wx));
+          const bot = Math.fround(Math.fround(v10 * wx_inv) + Math.fround(v11 * wx));
+          const result = _M0FP37walkzzz12image_2ecore5types10clamp__int(_M0MPC15float5Float7to__int(Math.fround(Math.fround(top * wy_inv) + Math.fround(bot * wy))), 0, 255);
+          const _bind$7 = (Math.imul(row_base + x | 0, ch) | 0) + channel | 0;
+          const _bind$8 = result & 255;
+          if (_bind$7 < 0 || _bind$7 >= out.len) {
+            $panic();
+          }
+          out.buf[_bind$7] = _bind$8;
+          _tmp$6 = x + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      _tmp$5 = y + 1 | 0;
+      continue;
+    } else {
+      return;
+    }
+  }
+}
+function _M0FP37walkzzz15image_2eprocess5color5clahe(img, tile_size, clip_limit) {
+  if (img.width <= 0 || img.height <= 0) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("clahe: 图像尺寸必须大于0"));
+  }
+  if (img.channels !== 1 && (img.channels !== 3 && img.channels !== 4)) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("clahe 仅支持 channels=1/3/4"));
+  }
+  const expected_size = Math.imul(Math.imul(img.width, img.height) | 0, img.channels) | 0;
+  if (img.data.length !== expected_size) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed(`clahe: 数据大小不匹配，期望 ${_M0MPC13int3Int18to__string_2einner(expected_size, 10)}，实际 ${_M0MPC13int3Int18to__string_2einner(img.data.length, 10)}`));
+  }
+  if (tile_size < 2) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("tile_size 必须 >= 2"));
+  }
+  if (clip_limit <= Math.fround(0)) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("clip_limit 必须大于0"));
+  }
+  const ch = img.channels;
+  const color_ch = ch >= 3 ? 3 : 1;
+  const n = Math.imul(img.width, img.height) | 0;
+  const out = _M0MPC15array5Array4makeGyE(Math.imul(n, ch) | 0, 0);
+  let _tmp = 0;
+  while (true) {
+    const c = _tmp;
+    if (c < color_ch) {
+      _M0FP37walkzzz15image_2eprocess5color14clahe__channel(img, out, c, ch, tile_size, clip_limit);
+      _tmp = c + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (ch === 4) {
+    let _tmp$2 = 0;
+    while (true) {
+      const i = _tmp$2;
+      if (i < n) {
+        const _bind = (Math.imul(i, 4) | 0) + 3 | 0;
+        const _tmp$3 = img.data;
+        const _tmp$4 = (Math.imul(i, 4) | 0) + 3 | 0;
+        const _bind$2 = _tmp$4 >>> 0 < _tmp$3.length ? _tmp$3[_tmp$4] : $oob();
+        if (_bind < 0 || _bind >= out.len) {
+          $panic();
+        }
+        out.buf[_bind] = _bind$2;
+        _tmp$2 = i + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+  }
+  return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(new _M0TP37walkzzz12image_2ecore5types5Image(img.width, img.height, ch, _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(out.buf, 0, out.len))));
+}
+function _M0FP37walkzzz15image_2eprocess5color29adaptive__threshold__gaussian(img, block_size, c) {
+  if (img.width <= 0 || img.height <= 0) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("adaptive_threshold_gaussian: 图像尺寸必须大于0"));
+  }
+  if (img.channels !== 1 && (img.channels !== 3 && img.channels !== 4)) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("adaptive_threshold_gaussian 仅支持 channels=1/3/4"));
+  }
+  const expected_size = Math.imul(Math.imul(img.width, img.height) | 0, img.channels) | 0;
+  if (img.data.length !== expected_size) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed(`adaptive_threshold_gaussian: 数据大小不匹配，期望 ${_M0MPC13int3Int18to__string_2einner(expected_size, 10)}，实际 ${_M0MPC13int3Int18to__string_2einner(img.data.length, 10)}`));
+  }
+  if (block_size < 3 || (block_size % 2 | 0) === 0) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("block_size 必须为 >=3 的奇数"));
+  }
+  const ch = img.channels;
+  const color_ch = ch >= 3 ? 3 : 1;
+  const w = img.width;
+  const h = img.height;
+  const n = Math.imul(w, h) | 0;
+  const out = _M0MPC15array5Array4makeGyE(Math.imul(n, ch) | 0, 0);
+  const half = block_size / 2 | 0;
+  const sigma = Math.fround(Math.fround(half) / Math.fround(2));
+  const two_sigma_sq = Math.fround(Math.fround(Math.fround(2) * sigma) * sigma);
+  const weights = _M0MPC15array5Array4makeGfE(Math.imul(block_size, block_size) | 0, Math.fround(0));
+  let total_weight = Math.fround(0);
+  let _tmp = 0;
+  while (true) {
+    const dy = _tmp;
+    if (dy < block_size) {
+      let _tmp$2 = 0;
+      while (true) {
+        const dx = _tmp$2;
+        if (dx < block_size) {
+          const fy = Math.fround(dy - half | 0);
+          const fx = Math.fround(dx - half | 0);
+          const wt = _M0FPC14math4expf(Math.fround(-Math.fround(Math.fround(fx * fx) + Math.fround(fy * fy)) / two_sigma_sq));
+          const _bind = (Math.imul(dy, block_size) | 0) + dx | 0;
+          if (_bind < 0 || _bind >= weights.len) {
+            $panic();
+          }
+          weights.buf[_bind] = wt;
+          total_weight = Math.fround(total_weight + wt);
+          _tmp$2 = dx + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      _tmp = dy + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const src = _M0MPC15array5Array4makeGfE(Math.imul(n, ch) | 0, Math.fround(0));
+  const _bind = Math.imul(n, ch) | 0;
+  let _tmp$2 = 0;
+  while (true) {
+    const i = _tmp$2;
+    if (i < _bind) {
+      const _tmp$3 = img.data;
+      const _bind$2 = Math.fround(i >>> 0 < _tmp$3.length ? _tmp$3[i] : $oob());
+      if (i < 0 || i >= src.len) {
+        $panic();
+      }
+      src.buf[i] = _bind$2;
+      _tmp$2 = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  let _tmp$3 = 0;
+  while (true) {
+    const c_idx = _tmp$3;
+    if (c_idx < color_ch) {
+      const _bind$2 = h - half | 0;
+      let _tmp$4 = half;
+      while (true) {
+        const y = _tmp$4;
+        if (y < _bind$2) {
+          const _bind$3 = w - half | 0;
+          let _tmp$5 = half;
+          while (true) {
+            const x = _tmp$5;
+            if (x < _bind$3) {
+              let sum = Math.fround(0);
+              let _tmp$6 = 0;
+              while (true) {
+                const dy = _tmp$6;
+                if (dy < block_size) {
+                  const row = Math.imul((y + dy | 0) - half | 0, w) | 0;
+                  const wbase = Math.imul(dy, block_size) | 0;
+                  let _tmp$7 = 0;
+                  while (true) {
+                    const dx = _tmp$7;
+                    if (dx < block_size) {
+                      const _tmp$8 = sum;
+                      const _bind$4 = (Math.imul(((row + x | 0) + dx | 0) - half | 0, ch) | 0) + c_idx | 0;
+                      if (_bind$4 < 0 || _bind$4 >= src.len) {
+                        $panic();
+                      }
+                      const _tmp$9 = src.buf[_bind$4];
+                      const _bind$5 = wbase + dx | 0;
+                      if (_bind$5 < 0 || _bind$5 >= weights.len) {
+                        $panic();
+                      }
+                      sum = Math.fround(_tmp$8 + Math.fround(_tmp$9 * weights.buf[_bind$5]));
+                      _tmp$7 = dx + 1 | 0;
+                      continue;
+                    } else {
+                      break;
+                    }
+                  }
+                  _tmp$6 = dy + 1 | 0;
+                  continue;
+                } else {
+                  break;
+                }
+              }
+              const mean = Math.fround(sum / total_weight);
+              const threshold = Math.fround(mean - Math.fround(c));
+              const _bind$4 = (Math.imul((Math.imul(y, w) | 0) + x | 0, ch) | 0) + c_idx | 0;
+              if (_bind$4 < 0 || _bind$4 >= src.len) {
+                $panic();
+              }
+              const v = src.buf[_bind$4];
+              const _bind$5 = (Math.imul((Math.imul(y, w) | 0) + x | 0, ch) | 0) + c_idx | 0;
+              const _bind$6 = v > threshold ? 255 : 0;
+              if (_bind$5 < 0 || _bind$5 >= out.len) {
+                $panic();
+              }
+              out.buf[_bind$5] = _bind$6;
+              _tmp$5 = x + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+          _tmp$4 = y + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      let _tmp$5 = 0;
+      while (true) {
+        const y = _tmp$5;
+        if (y < h) {
+          const y_inner = y >= half && y < (h - half | 0);
+          let _tmp$6 = 0;
+          while (true) {
+            const x = _tmp$6;
+            if (x < w) {
+              _L: {
+                if (y_inner && (x >= half && x < (w - half | 0))) {
+                  break _L;
+                }
+                let sum = Math.fround(0);
+                let weight_sum = Math.fround(0);
+                const _bind$3 = -half | 0;
+                let _tmp$7 = _bind$3;
+                let _tmp$8 = _bind$3 <= half;
+                while (true) {
+                  const dy = _tmp$7;
+                  const _more = _tmp$8;
+                  if (_more) {
+                    const _bind$4 = -half | 0;
+                    let _tmp$9 = _bind$4;
+                    let _tmp$10 = _bind$4 <= half;
+                    while (true) {
+                      const dx = _tmp$9;
+                      const _more$2 = _tmp$10;
+                      if (_more$2) {
+                        const ny = y + dy | 0;
+                        const nx = x + dx | 0;
+                        if (ny >= 0 && (ny < h && (nx >= 0 && nx < w))) {
+                          const _bind$5 = (Math.imul(dy + half | 0, block_size) | 0) + (dx + half | 0) | 0;
+                          if (_bind$5 < 0 || _bind$5 >= weights.len) {
+                            $panic();
+                          }
+                          const weight = weights.buf[_bind$5];
+                          const _tmp$11 = sum;
+                          const _bind$6 = (Math.imul((Math.imul(ny, w) | 0) + nx | 0, ch) | 0) + c_idx | 0;
+                          if (_bind$6 < 0 || _bind$6 >= src.len) {
+                            $panic();
+                          }
+                          sum = Math.fround(_tmp$11 + Math.fround(src.buf[_bind$6] * weight));
+                          weight_sum = Math.fround(weight_sum + weight);
+                        }
+                        _tmp$9 = dx + 1 | 0;
+                        _tmp$10 = dx < half;
+                        continue;
+                      } else {
+                        break;
+                      }
+                    }
+                    _tmp$7 = dy + 1 | 0;
+                    _tmp$8 = dy < half;
+                    continue;
+                  } else {
+                    break;
+                  }
+                }
+                const mean = weight_sum > Math.fround(0) ? Math.fround(sum / weight_sum) : Math.fround(0);
+                const threshold = Math.fround(mean - Math.fround(c));
+                const _bind$4 = (Math.imul((Math.imul(y, w) | 0) + x | 0, ch) | 0) + c_idx | 0;
+                if (_bind$4 < 0 || _bind$4 >= src.len) {
+                  $panic();
+                }
+                const v = src.buf[_bind$4];
+                const _bind$5 = (Math.imul((Math.imul(y, w) | 0) + x | 0, ch) | 0) + c_idx | 0;
+                const _bind$6 = v > threshold ? 255 : 0;
+                if (_bind$5 < 0 || _bind$5 >= out.len) {
+                  $panic();
+                }
+                out.buf[_bind$5] = _bind$6;
+                break _L;
+              }
+              _tmp$6 = x + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+          _tmp$5 = y + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      _tmp$3 = c_idx + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (ch === 4) {
+    let _tmp$4 = 0;
+    while (true) {
+      const i = _tmp$4;
+      if (i < n) {
+        const _bind$2 = (Math.imul(i, 4) | 0) + 3 | 0;
+        const _tmp$5 = img.data;
+        const _tmp$6 = (Math.imul(i, 4) | 0) + 3 | 0;
+        const _bind$3 = _tmp$6 >>> 0 < _tmp$5.length ? _tmp$5[_tmp$6] : $oob();
+        if (_bind$2 < 0 || _bind$2 >= out.len) {
+          $panic();
+        }
+        out.buf[_bind$2] = _bind$3;
+        _tmp$4 = i + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+  }
+  return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(new _M0TP37walkzzz12image_2ecore5types5Image(w, h, ch, _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(out.buf, 0, out.len))));
+}
+function _M0FP37walkzzz15image_2eprocess9transform4crop(img, x, y, w, h) {
+  if (x < 0 || (y < 0 || (w <= 0 || (h <= 0 || ((x + w | 0) > img.width || (y + h | 0) > img.height))))) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("crop 区域越界"));
+  }
+  const ch = img.channels;
+  const out = _M0MPC15array5Array4makeGyE(Math.imul(Math.imul(w, h) | 0, ch) | 0, 0);
+  let _tmp = 0;
+  while (true) {
+    const row = _tmp;
+    if (row < h) {
+      const src_off = Math.imul((Math.imul(y + row | 0, img.width) | 0) + x | 0, ch) | 0;
+      const dst_off = Math.imul(Math.imul(row, w) | 0, ch) | 0;
+      const _bind = Math.imul(w, ch) | 0;
+      let _tmp$2 = 0;
+      while (true) {
+        const i = _tmp$2;
+        if (i < _bind) {
+          const _bind$2 = dst_off + i | 0;
+          const _tmp$3 = img.data;
+          const _tmp$4 = src_off + i | 0;
+          const _bind$3 = _tmp$4 >>> 0 < _tmp$3.length ? _tmp$3[_tmp$4] : $oob();
+          if (_bind$2 < 0 || _bind$2 >= out.len) {
+            $panic();
+          }
+          out.buf[_bind$2] = _bind$3;
+          _tmp$2 = i + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      _tmp = row + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(new _M0TP37walkzzz12image_2ecore5types5Image(w, h, ch, _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(out.buf, 0, out.len))));
+}
+function _M0FP37walkzzz15image_2eprocess9transform15thumbnail__dims(width, height, max_side) {
+  if (width <= 0 || (height <= 0 || max_side <= 0)) {
+    return _M0FP37walkzzz15image_2eprocess9transform15thumbnail__dimsN5tupleS7150;
+  }
+  if (width >= height) {
+    const oh_raw = ((Math.imul(height, max_side) | 0) + (width / 2 | 0) | 0) / width | 0;
+    const oh = oh_raw < 1 ? 1 : oh_raw;
+    return { _0: max_side, _1: oh };
+  } else {
+    const ow_raw = ((Math.imul(width, max_side) | 0) + (height / 2 | 0) | 0) / height | 0;
+    const ow = ow_raw < 1 ? 1 : ow_raw;
+    return { _0: ow, _1: max_side };
+  }
+}
+function _M0FP37walkzzz15image_2eprocess9transform17resize__to__cover(img, target_w, target_h) {
+  if (target_w <= 0 || target_h <= 0) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("目标尺寸必须为正数"));
+  }
+  const scale_w = Math.fround(Math.fround(target_w) / Math.fround(img.width));
+  const scale_h = Math.fround(Math.fround(target_h) / Math.fround(img.height));
+  const scale = scale_w > scale_h ? scale_w : scale_h;
+  const scaled_w = _M0MPC15float5Float7to__int(Math.fround(Math.fround(img.width) * scale));
+  const scaled_h = _M0MPC15float5Float7to__int(Math.fround(Math.fround(img.height) * scale));
+  const _bind = _M0FP37walkzzz13image_2ecodec4util12resize__pure(img, scaled_w, scaled_h, undefined, undefined);
+  let scaled;
+  if (_bind.$tag === 1) {
+    const _ok = _bind;
+    scaled = _ok._0;
+  } else {
+    return _bind;
+  }
+  const x = (scaled_w - target_w | 0) / 2 | 0;
+  const y = (scaled_h - target_h | 0) / 2 | 0;
+  return _M0FP37walkzzz15image_2eprocess9transform4crop(scaled, x, y, target_w, target_h);
+}
+function _M0FP37walkzzz15image_2eprocess9transform10pad__image(img, px, py, pad_color) {
+  if (px < 0 || py < 0) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("pad 填充必须非负"));
+  }
+  const ch = img.channels;
+  const new_w = img.width + (Math.imul(2, px) | 0) | 0;
+  const new_h = img.height + (Math.imul(2, py) | 0) | 0;
+  const out = _M0MPC15array5Array4makeGyE(Math.imul(Math.imul(new_w, new_h) | 0, ch) | 0, 0);
+  const color_len = pad_color.len;
+  if (color_len === 0) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("pad_color 不能为空"));
+  }
+  let _tmp = 0;
+  while (true) {
+    const y = _tmp;
+    if (y < new_h) {
+      let _tmp$2 = 0;
+      while (true) {
+        const x = _tmp$2;
+        if (x < new_w) {
+          const dst_off = Math.imul((Math.imul(y, new_w) | 0) + x | 0, ch) | 0;
+          if (x >= px && (x < (px + img.width | 0) && (y >= py && y < (py + img.height | 0)))) {
+            const src_off = Math.imul((Math.imul(y - py | 0, img.width) | 0) + (x - px | 0) | 0, ch) | 0;
+            let _tmp$3 = 0;
+            while (true) {
+              const c = _tmp$3;
+              if (c < ch) {
+                const _bind = dst_off + c | 0;
+                const _tmp$4 = img.data;
+                const _tmp$5 = src_off + c | 0;
+                const _bind$2 = _tmp$5 >>> 0 < _tmp$4.length ? _tmp$4[_tmp$5] : $oob();
+                if (_bind < 0 || _bind >= out.len) {
+                  $panic();
+                }
+                out.buf[_bind] = _bind$2;
+                _tmp$3 = c + 1 | 0;
+                continue;
+              } else {
+                break;
+              }
+            }
+          } else {
+            let _tmp$3 = 0;
+            while (true) {
+              const c = _tmp$3;
+              if (c < ch) {
+                const _bind = dst_off + c | 0;
+                const _bind$2 = c % color_len | 0;
+                if (_bind$2 < 0 || _bind$2 >= pad_color.len) {
+                  $panic();
+                }
+                const _bind$3 = pad_color.buf[_bind$2];
+                if (_bind < 0 || _bind >= out.len) {
+                  $panic();
+                }
+                out.buf[_bind] = _bind$3;
+                _tmp$3 = c + 1 | 0;
+                continue;
+              } else {
+                break;
+              }
+            }
+          }
+          _tmp$2 = x + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      _tmp = y + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(new _M0TP37walkzzz12image_2ecore5types5Image(new_w, new_h, ch, _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(out.buf, 0, out.len))));
+}
+function _M0FP37walkzzz15image_2eprocess9transform19resize__to__contain(img, target_w, target_h, fill_color) {
+  if (target_w <= 0 || target_h <= 0) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("目标尺寸必须为正数"));
+  }
+  const scale_w = Math.fround(Math.fround(target_w) / Math.fround(img.width));
+  const scale_h = Math.fround(Math.fround(target_h) / Math.fround(img.height));
+  const scale = scale_w < scale_h ? scale_w : scale_h;
+  const scaled_w = _M0MPC15float5Float7to__int(Math.fround(Math.fround(img.width) * scale));
+  const scaled_h = _M0MPC15float5Float7to__int(Math.fround(Math.fround(img.height) * scale));
+  const _bind = _M0FP37walkzzz13image_2ecodec4util12resize__pure(img, scaled_w, scaled_h, undefined, undefined);
+  let scaled;
+  if (_bind.$tag === 1) {
+    const _ok = _bind;
+    scaled = _ok._0;
+  } else {
+    return _bind;
+  }
+  const px = (target_w - scaled_w | 0) / 2 | 0;
+  const py = (target_h - scaled_h | 0) / 2 | 0;
+  return _M0FP37walkzzz15image_2eprocess9transform10pad__image(scaled, px, py, fill_color);
+}
+function _M0FP37walkzzz15image_2eprocess6filter14redact__blocks(img, r, block) {
+  if (r.w <= 0 || r.h <= 0) {
+    const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+    const _p = "打码区域宽高必须为正（收到 ";
+    _string_builder.val = `${_string_builder.val}${_p}`;
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder, r.x);
+    const _p$2 = ",";
+    _string_builder.val = `${_string_builder.val}${_p$2}`;
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder, r.y);
+    const _p$3 = ",";
+    _string_builder.val = `${_string_builder.val}${_p$3}`;
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder, r.w);
+    const _p$4 = ",";
+    _string_builder.val = `${_string_builder.val}${_p$4}`;
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder, r.h);
+    const _p$5 = "）";
+    _string_builder.val = `${_string_builder.val}${_p$5}`;
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types10ImageErrorE3Err(new _M0DTPC15error5Error53walkzzz_2fimage_2ecore_2ftypes_2eImageError_2eProcess(3, _string_builder.val));
+  }
+  const x0 = r.x < 0 ? 0 : r.x;
+  const y0 = r.y < 0 ? 0 : r.y;
+  const x1 = (r.x + r.w | 0) > img.width ? img.width : r.x + r.w | 0;
+  const y1 = (r.y + r.h | 0) > img.height ? img.height : r.y + r.h | 0;
+  if (x1 <= x0 || y1 <= y0) {
+    const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+    const _p = "打码区域完全在图外（图 ";
+    _string_builder.val = `${_string_builder.val}${_p}`;
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder, img.width);
+    const _p$2 = "x";
+    _string_builder.val = `${_string_builder.val}${_p$2}`;
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder, img.height);
+    const _p$3 = "，区域 ";
+    _string_builder.val = `${_string_builder.val}${_p$3}`;
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder, r.x);
+    const _p$4 = ",";
+    _string_builder.val = `${_string_builder.val}${_p$4}`;
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder, r.y);
+    const _p$5 = ",";
+    _string_builder.val = `${_string_builder.val}${_p$5}`;
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder, r.w);
+    const _p$6 = ",";
+    _string_builder.val = `${_string_builder.val}${_p$6}`;
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder, r.h);
+    const _p$7 = "）";
+    _string_builder.val = `${_string_builder.val}${_p$7}`;
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types10ImageErrorE3Err(new _M0DTPC15error5Error53walkzzz_2fimage_2ecore_2ftypes_2eImageError_2eProcess(3, _string_builder.val));
+  }
+  const br = block < 1 ? 1 : block;
+  const ch = img.channels;
+  const src = img.data;
+  const dst = new _M0TPB5ArrayGyE(new Uint8Array([]), 0);
+  const _bind = src.length;
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < _bind) {
+      _M0MPC15array5Array4pushGyE(dst, i >>> 0 < src.length ? src[i] : $oob());
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  let by = y0;
+  while (true) {
+    if (by < y1) {
+      const bh = (by + br | 0) > y1 ? y1 - by | 0 : br;
+      let bx = x0;
+      while (true) {
+        if (bx < x1) {
+          const bw = (bx + br | 0) > x1 ? x1 - bx | 0 : br;
+          const sums = _M0MPC15array5Array4makeGiE(ch, 0);
+          let _tmp$2 = 0;
+          while (true) {
+            const yy = _tmp$2;
+            if (yy < bh) {
+              let _tmp$3 = 0;
+              while (true) {
+                const xx = _tmp$3;
+                if (xx < bw) {
+                  const off = Math.imul((Math.imul(by + yy | 0, img.width) | 0) + (bx + xx | 0) | 0, ch) | 0;
+                  let _tmp$4 = 0;
+                  while (true) {
+                    const c = _tmp$4;
+                    if (c < ch) {
+                      if (c < 0 || c >= sums.len) {
+                        $panic();
+                      }
+                      const _tmp$5 = sums.buf[c];
+                      const _tmp$6 = off + c | 0;
+                      const _bind$2 = _tmp$5 + (_tmp$6 >>> 0 < src.length ? src[_tmp$6] : $oob()) | 0;
+                      if (c < 0 || c >= sums.len) {
+                        $panic();
+                      }
+                      sums.buf[c] = _bind$2;
+                      _tmp$4 = c + 1 | 0;
+                      continue;
+                    } else {
+                      break;
+                    }
+                  }
+                  _tmp$3 = xx + 1 | 0;
+                  continue;
+                } else {
+                  break;
+                }
+              }
+              _tmp$2 = yy + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+          const count = Math.imul(bw, bh) | 0;
+          const means = new _M0TPB5ArrayGyE(new Uint8Array([]), 0);
+          let _tmp$3 = 0;
+          while (true) {
+            const c = _tmp$3;
+            if (c < ch) {
+              if (c < 0 || c >= sums.len) {
+                $panic();
+              }
+              _M0MPC15array5Array4pushGyE(means, (sums.buf[c] / count | 0) & 255);
+              _tmp$3 = c + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+          let _tmp$4 = 0;
+          while (true) {
+            const yy = _tmp$4;
+            if (yy < bh) {
+              let _tmp$5 = 0;
+              while (true) {
+                const xx = _tmp$5;
+                if (xx < bw) {
+                  const off = Math.imul((Math.imul(by + yy | 0, img.width) | 0) + (bx + xx | 0) | 0, ch) | 0;
+                  let _tmp$6 = 0;
+                  while (true) {
+                    const c = _tmp$6;
+                    if (c < ch) {
+                      const _bind$2 = off + c | 0;
+                      if (c < 0 || c >= means.len) {
+                        $panic();
+                      }
+                      const _bind$3 = means.buf[c];
+                      if (_bind$2 < 0 || _bind$2 >= dst.len) {
+                        $panic();
+                      }
+                      dst.buf[_bind$2] = _bind$3;
+                      _tmp$6 = c + 1 | 0;
+                      continue;
+                    } else {
+                      break;
+                    }
+                  }
+                  _tmp$5 = xx + 1 | 0;
+                  continue;
+                } else {
+                  break;
+                }
+              }
+              _tmp$4 = yy + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+          bx = bx + bw | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      by = by + bh | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types10ImageErrorE2Ok(new _M0TP37walkzzz12image_2ecore5types5Image(img.width, img.height, ch, _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(dst.buf, 0, dst.len))));
+}
+function _M0FP37walkzzz15image_2eprocess6filter19redact__blocks__all(img, block) {
+  return _M0FP37walkzzz15image_2eprocess6filter14redact__blocks(img, new _M0TP37walkzzz12image_2ecore5types6Region(0, 0, img.width, img.height), block);
 }
 function _M0FP37walkzzz15image_2eprocess6filter9box__blur(img, radius) {
   if (img.width <= 0 || img.height <= 0) {
@@ -11200,6 +25405,2534 @@ function _M0FP37walkzzz15image_2eprocess6filter9box__blur(img, radius) {
   }
   return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(new _M0TP37walkzzz12image_2ecore5types5Image(w, h, ch, _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(out.buf, 0, out.len))));
 }
+function _M0FP37walkzzz15image_2eprocess7segment5erode(img) {
+  const ch = img.channels;
+  const w = img.width;
+  const h = img.height;
+  const n = Math.imul(w, h) | 0;
+  const out = _M0MPC15array5Array4makeGyE(Math.imul(n, ch) | 0, 0);
+  const src = _M0MPC15array5Array4makeGiE(Math.imul(n, ch) | 0, 0);
+  const _bind = Math.imul(n, ch) | 0;
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < _bind) {
+      const _tmp$2 = img.data;
+      const _bind$2 = i >>> 0 < _tmp$2.length ? _tmp$2[i] : $oob();
+      if (i < 0 || i >= src.len) {
+        $panic();
+      }
+      src.buf[i] = _bind$2;
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const _bind$2 = h - 1 | 0;
+  let _tmp$2 = 1;
+  while (true) {
+    const y = _tmp$2;
+    if (y < _bind$2) {
+      const _bind$3 = w - 1 | 0;
+      let _tmp$3 = 1;
+      while (true) {
+        const x = _tmp$3;
+        if (x < _bind$3) {
+          let _tmp$4 = 0;
+          while (true) {
+            const c = _tmp$4;
+            if (c < ch) {
+              const base = (Math.imul((Math.imul(y - 1 | 0, w) | 0) + (x - 1 | 0) | 0, ch) | 0) + c | 0;
+              if (base < 0 || base >= src.len) {
+                $panic();
+              }
+              let min_v = src.buf[base];
+              const _bind$4 = base + ch | 0;
+              if (_bind$4 < 0 || _bind$4 >= src.len) {
+                $panic();
+              }
+              if (src.buf[_bind$4] < min_v) {
+                const _bind$5 = base + ch | 0;
+                if (_bind$5 < 0 || _bind$5 >= src.len) {
+                  $panic();
+                }
+                min_v = src.buf[_bind$5];
+              }
+              const _bind$5 = base + (Math.imul(2, ch) | 0) | 0;
+              if (_bind$5 < 0 || _bind$5 >= src.len) {
+                $panic();
+              }
+              if (src.buf[_bind$5] < min_v) {
+                const _bind$6 = base + (Math.imul(2, ch) | 0) | 0;
+                if (_bind$6 < 0 || _bind$6 >= src.len) {
+                  $panic();
+                }
+                min_v = src.buf[_bind$6];
+              }
+              const row1 = base + (Math.imul(w, ch) | 0) | 0;
+              if (row1 < 0 || row1 >= src.len) {
+                $panic();
+              }
+              if (src.buf[row1] < min_v) {
+                if (row1 < 0 || row1 >= src.len) {
+                  $panic();
+                }
+                min_v = src.buf[row1];
+              }
+              const _bind$6 = row1 + ch | 0;
+              if (_bind$6 < 0 || _bind$6 >= src.len) {
+                $panic();
+              }
+              if (src.buf[_bind$6] < min_v) {
+                const _bind$7 = row1 + ch | 0;
+                if (_bind$7 < 0 || _bind$7 >= src.len) {
+                  $panic();
+                }
+                min_v = src.buf[_bind$7];
+              }
+              const _bind$7 = row1 + (Math.imul(2, ch) | 0) | 0;
+              if (_bind$7 < 0 || _bind$7 >= src.len) {
+                $panic();
+              }
+              if (src.buf[_bind$7] < min_v) {
+                const _bind$8 = row1 + (Math.imul(2, ch) | 0) | 0;
+                if (_bind$8 < 0 || _bind$8 >= src.len) {
+                  $panic();
+                }
+                min_v = src.buf[_bind$8];
+              }
+              const row2 = base + (Math.imul(Math.imul(2, w) | 0, ch) | 0) | 0;
+              if (row2 < 0 || row2 >= src.len) {
+                $panic();
+              }
+              if (src.buf[row2] < min_v) {
+                if (row2 < 0 || row2 >= src.len) {
+                  $panic();
+                }
+                min_v = src.buf[row2];
+              }
+              const _bind$8 = row2 + ch | 0;
+              if (_bind$8 < 0 || _bind$8 >= src.len) {
+                $panic();
+              }
+              if (src.buf[_bind$8] < min_v) {
+                const _bind$9 = row2 + ch | 0;
+                if (_bind$9 < 0 || _bind$9 >= src.len) {
+                  $panic();
+                }
+                min_v = src.buf[_bind$9];
+              }
+              const _bind$9 = row2 + (Math.imul(2, ch) | 0) | 0;
+              if (_bind$9 < 0 || _bind$9 >= src.len) {
+                $panic();
+              }
+              if (src.buf[_bind$9] < min_v) {
+                const _bind$10 = row2 + (Math.imul(2, ch) | 0) | 0;
+                if (_bind$10 < 0 || _bind$10 >= src.len) {
+                  $panic();
+                }
+                min_v = src.buf[_bind$10];
+              }
+              const _bind$10 = (Math.imul((Math.imul(y, w) | 0) + x | 0, ch) | 0) + c | 0;
+              const _bind$11 = min_v & 255;
+              if (_bind$10 < 0 || _bind$10 >= out.len) {
+                $panic();
+              }
+              out.buf[_bind$10] = _bind$11;
+              _tmp$4 = c + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+          _tmp$3 = x + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      _tmp$2 = y + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  let _tmp$3 = 0;
+  while (true) {
+    const y = _tmp$3;
+    if (y < h) {
+      const y_inner = y >= 1 && y < (h - 1 | 0);
+      let _tmp$4 = 0;
+      while (true) {
+        const x = _tmp$4;
+        if (x < w) {
+          _L: {
+            if (y_inner && (x >= 1 && x < (w - 1 | 0))) {
+              break _L;
+            }
+            let _tmp$5 = 0;
+            while (true) {
+              const c = _tmp$5;
+              if (c < ch) {
+                let min_v = 255;
+                let _tmp$6 = -1;
+                let _tmp$7 = true;
+                while (true) {
+                  const dy = _tmp$6;
+                  const _more = _tmp$7;
+                  if (_more) {
+                    let _tmp$8 = -1;
+                    let _tmp$9 = true;
+                    while (true) {
+                      const dx = _tmp$8;
+                      const _more$2 = _tmp$9;
+                      if (_more$2) {
+                        const sx = _M0FP37walkzzz12image_2ecore5types10clamp__int(x + dx | 0, 0, w - 1 | 0);
+                        const sy = _M0FP37walkzzz12image_2ecore5types10clamp__int(y + dy | 0, 0, h - 1 | 0);
+                        const _bind$3 = (Math.imul((Math.imul(sy, w) | 0) + sx | 0, ch) | 0) + c | 0;
+                        if (_bind$3 < 0 || _bind$3 >= src.len) {
+                          $panic();
+                        }
+                        const v = src.buf[_bind$3];
+                        if (v < min_v) {
+                          min_v = v;
+                        }
+                        _tmp$8 = dx + 1 | 0;
+                        _tmp$9 = dx < 1;
+                        continue;
+                      } else {
+                        break;
+                      }
+                    }
+                    _tmp$6 = dy + 1 | 0;
+                    _tmp$7 = dy < 1;
+                    continue;
+                  } else {
+                    break;
+                  }
+                }
+                const _bind$3 = (Math.imul((Math.imul(y, w) | 0) + x | 0, ch) | 0) + c | 0;
+                const _bind$4 = min_v & 255;
+                if (_bind$3 < 0 || _bind$3 >= out.len) {
+                  $panic();
+                }
+                out.buf[_bind$3] = _bind$4;
+                _tmp$5 = c + 1 | 0;
+                continue;
+              } else {
+                break;
+              }
+            }
+            break _L;
+          }
+          _tmp$4 = x + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      _tmp$3 = y + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0TP37walkzzz12image_2ecore5types5Image(w, h, ch, _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(out.buf, 0, out.len)));
+}
+function _M0FP37walkzzz15image_2eprocess7segment6dilate(img) {
+  const ch = img.channels;
+  const w = img.width;
+  const h = img.height;
+  const n = Math.imul(w, h) | 0;
+  const out = _M0MPC15array5Array4makeGyE(Math.imul(n, ch) | 0, 0);
+  const src = _M0MPC15array5Array4makeGiE(Math.imul(n, ch) | 0, 0);
+  const _bind = Math.imul(n, ch) | 0;
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < _bind) {
+      const _tmp$2 = img.data;
+      const _bind$2 = i >>> 0 < _tmp$2.length ? _tmp$2[i] : $oob();
+      if (i < 0 || i >= src.len) {
+        $panic();
+      }
+      src.buf[i] = _bind$2;
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const _bind$2 = h - 1 | 0;
+  let _tmp$2 = 1;
+  while (true) {
+    const y = _tmp$2;
+    if (y < _bind$2) {
+      const _bind$3 = w - 1 | 0;
+      let _tmp$3 = 1;
+      while (true) {
+        const x = _tmp$3;
+        if (x < _bind$3) {
+          let _tmp$4 = 0;
+          while (true) {
+            const c = _tmp$4;
+            if (c < ch) {
+              const base = (Math.imul((Math.imul(y - 1 | 0, w) | 0) + (x - 1 | 0) | 0, ch) | 0) + c | 0;
+              if (base < 0 || base >= src.len) {
+                $panic();
+              }
+              let max_v = src.buf[base];
+              const _bind$4 = base + ch | 0;
+              if (_bind$4 < 0 || _bind$4 >= src.len) {
+                $panic();
+              }
+              if (src.buf[_bind$4] > max_v) {
+                const _bind$5 = base + ch | 0;
+                if (_bind$5 < 0 || _bind$5 >= src.len) {
+                  $panic();
+                }
+                max_v = src.buf[_bind$5];
+              }
+              const _bind$5 = base + (Math.imul(2, ch) | 0) | 0;
+              if (_bind$5 < 0 || _bind$5 >= src.len) {
+                $panic();
+              }
+              if (src.buf[_bind$5] > max_v) {
+                const _bind$6 = base + (Math.imul(2, ch) | 0) | 0;
+                if (_bind$6 < 0 || _bind$6 >= src.len) {
+                  $panic();
+                }
+                max_v = src.buf[_bind$6];
+              }
+              const row1 = base + (Math.imul(w, ch) | 0) | 0;
+              if (row1 < 0 || row1 >= src.len) {
+                $panic();
+              }
+              if (src.buf[row1] > max_v) {
+                if (row1 < 0 || row1 >= src.len) {
+                  $panic();
+                }
+                max_v = src.buf[row1];
+              }
+              const _bind$6 = row1 + ch | 0;
+              if (_bind$6 < 0 || _bind$6 >= src.len) {
+                $panic();
+              }
+              if (src.buf[_bind$6] > max_v) {
+                const _bind$7 = row1 + ch | 0;
+                if (_bind$7 < 0 || _bind$7 >= src.len) {
+                  $panic();
+                }
+                max_v = src.buf[_bind$7];
+              }
+              const _bind$7 = row1 + (Math.imul(2, ch) | 0) | 0;
+              if (_bind$7 < 0 || _bind$7 >= src.len) {
+                $panic();
+              }
+              if (src.buf[_bind$7] > max_v) {
+                const _bind$8 = row1 + (Math.imul(2, ch) | 0) | 0;
+                if (_bind$8 < 0 || _bind$8 >= src.len) {
+                  $panic();
+                }
+                max_v = src.buf[_bind$8];
+              }
+              const row2 = base + (Math.imul(Math.imul(2, w) | 0, ch) | 0) | 0;
+              if (row2 < 0 || row2 >= src.len) {
+                $panic();
+              }
+              if (src.buf[row2] > max_v) {
+                if (row2 < 0 || row2 >= src.len) {
+                  $panic();
+                }
+                max_v = src.buf[row2];
+              }
+              const _bind$8 = row2 + ch | 0;
+              if (_bind$8 < 0 || _bind$8 >= src.len) {
+                $panic();
+              }
+              if (src.buf[_bind$8] > max_v) {
+                const _bind$9 = row2 + ch | 0;
+                if (_bind$9 < 0 || _bind$9 >= src.len) {
+                  $panic();
+                }
+                max_v = src.buf[_bind$9];
+              }
+              const _bind$9 = row2 + (Math.imul(2, ch) | 0) | 0;
+              if (_bind$9 < 0 || _bind$9 >= src.len) {
+                $panic();
+              }
+              if (src.buf[_bind$9] > max_v) {
+                const _bind$10 = row2 + (Math.imul(2, ch) | 0) | 0;
+                if (_bind$10 < 0 || _bind$10 >= src.len) {
+                  $panic();
+                }
+                max_v = src.buf[_bind$10];
+              }
+              const _bind$10 = (Math.imul((Math.imul(y, w) | 0) + x | 0, ch) | 0) + c | 0;
+              const _bind$11 = max_v & 255;
+              if (_bind$10 < 0 || _bind$10 >= out.len) {
+                $panic();
+              }
+              out.buf[_bind$10] = _bind$11;
+              _tmp$4 = c + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+          _tmp$3 = x + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      _tmp$2 = y + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  let _tmp$3 = 0;
+  while (true) {
+    const y = _tmp$3;
+    if (y < h) {
+      const y_inner = y >= 1 && y < (h - 1 | 0);
+      let _tmp$4 = 0;
+      while (true) {
+        const x = _tmp$4;
+        if (x < w) {
+          _L: {
+            if (y_inner && (x >= 1 && x < (w - 1 | 0))) {
+              break _L;
+            }
+            let _tmp$5 = 0;
+            while (true) {
+              const c = _tmp$5;
+              if (c < ch) {
+                let max_v = 0;
+                let _tmp$6 = -1;
+                let _tmp$7 = true;
+                while (true) {
+                  const dy = _tmp$6;
+                  const _more = _tmp$7;
+                  if (_more) {
+                    let _tmp$8 = -1;
+                    let _tmp$9 = true;
+                    while (true) {
+                      const dx = _tmp$8;
+                      const _more$2 = _tmp$9;
+                      if (_more$2) {
+                        const sx = _M0FP37walkzzz12image_2ecore5types10clamp__int(x + dx | 0, 0, w - 1 | 0);
+                        const sy = _M0FP37walkzzz12image_2ecore5types10clamp__int(y + dy | 0, 0, h - 1 | 0);
+                        const _bind$3 = (Math.imul((Math.imul(sy, w) | 0) + sx | 0, ch) | 0) + c | 0;
+                        if (_bind$3 < 0 || _bind$3 >= src.len) {
+                          $panic();
+                        }
+                        const v = src.buf[_bind$3];
+                        if (v > max_v) {
+                          max_v = v;
+                        }
+                        _tmp$8 = dx + 1 | 0;
+                        _tmp$9 = dx < 1;
+                        continue;
+                      } else {
+                        break;
+                      }
+                    }
+                    _tmp$6 = dy + 1 | 0;
+                    _tmp$7 = dy < 1;
+                    continue;
+                  } else {
+                    break;
+                  }
+                }
+                const _bind$3 = (Math.imul((Math.imul(y, w) | 0) + x | 0, ch) | 0) + c | 0;
+                const _bind$4 = max_v & 255;
+                if (_bind$3 < 0 || _bind$3 >= out.len) {
+                  $panic();
+                }
+                out.buf[_bind$3] = _bind$4;
+                _tmp$5 = c + 1 | 0;
+                continue;
+              } else {
+                break;
+              }
+            }
+            break _L;
+          }
+          _tmp$4 = x + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      _tmp$3 = y + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0TP37walkzzz12image_2ecore5types5Image(w, h, ch, _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(out.buf, 0, out.len)));
+}
+function _M0FP37walkzzz15image_2eprocess7segment12morph__close(img) {
+  return _M0FP37walkzzz15image_2eprocess7segment5erode(_M0FP37walkzzz15image_2eprocess7segment6dilate(img));
+}
+function _M0FP37walkzzz15image_2eprocess7segment10find__root(parent, x) {
+  let root = x;
+  while (true) {
+    const _bind = root;
+    if (_bind < 0 || _bind >= parent.len) {
+      $panic();
+    }
+    if (parent.buf[_bind] !== root) {
+      const _bind$2 = root;
+      if (_bind$2 < 0 || _bind$2 >= parent.len) {
+        $panic();
+      }
+      root = parent.buf[_bind$2];
+      continue;
+    } else {
+      break;
+    }
+  }
+  let i = x;
+  while (true) {
+    const _bind = i;
+    if (_bind < 0 || _bind >= parent.len) {
+      $panic();
+    }
+    if (parent.buf[_bind] !== root) {
+      const _bind$2 = i;
+      if (_bind$2 < 0 || _bind$2 >= parent.len) {
+        $panic();
+      }
+      const next = parent.buf[_bind$2];
+      const _bind$3 = i;
+      const _bind$4 = root;
+      if (_bind$3 < 0 || _bind$3 >= parent.len) {
+        $panic();
+      }
+      parent.buf[_bind$3] = _bind$4;
+      i = next;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return root;
+}
+function _M0FP37walkzzz15image_2eprocess7segment13union__labels(parent, a, b) {
+  const ra = _M0FP37walkzzz15image_2eprocess7segment10find__root(parent, a);
+  const rb = _M0FP37walkzzz15image_2eprocess7segment10find__root(parent, b);
+  if (ra !== rb) {
+    if (ra < rb) {
+      if (rb < 0 || rb >= parent.len) {
+        $panic();
+      }
+      parent.buf[rb] = ra;
+      return;
+    } else {
+      if (ra < 0 || ra >= parent.len) {
+        $panic();
+      }
+      parent.buf[ra] = rb;
+      return;
+    }
+  } else {
+    return;
+  }
+}
+function _M0FP37walkzzz15image_2eprocess7segment21connected__components(img, connectivity) {
+  if (connectivity !== 4 && connectivity !== 8) {
+    return new _M0DTPC16result6ResultGURP37walkzzz15image_2eprocess7segment28ConnectedComponentLabelImageRPB5ArrayGRP37walkzzz15image_2eprocess7segment18ConnectedComponentEERP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("connectivity 必须为 4 或 8"));
+  }
+  if (img.channels !== 1 && (img.channels !== 3 && img.channels !== 4)) {
+    return new _M0DTPC16result6ResultGURP37walkzzz15image_2eprocess7segment28ConnectedComponentLabelImageRPB5ArrayGRP37walkzzz15image_2eprocess7segment18ConnectedComponentEERP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("connected_components 仅支持 channels=1/3/4"));
+  }
+  const w = img.width;
+  const h = img.height;
+  const n = Math.imul(w, h) | 0;
+  const binary = _M0MPC15array5Array4makeGbE(n, false);
+  const ch = img.channels;
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < n) {
+      const _tmp$2 = img.data;
+      const _tmp$3 = Math.imul(i, ch) | 0;
+      const _bind = (_tmp$3 >>> 0 < _tmp$2.length ? _tmp$2[_tmp$3] : $oob()) > 0;
+      if (i < 0 || i >= binary.len) {
+        $panic();
+      }
+      binary.buf[i] = _bind;
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const labels = _M0MPC15array5Array4makeGiE(n, 0);
+  const parent = new _M0TPB5ArrayGiE([0], 1);
+  let next_label = 1;
+  let _tmp$2 = 0;
+  while (true) {
+    const y = _tmp$2;
+    if (y < h) {
+      let _tmp$3 = 0;
+      while (true) {
+        const x = _tmp$3;
+        if (x < w) {
+          _L: {
+            const idx = (Math.imul(y, w) | 0) + x | 0;
+            if (idx < 0 || idx >= binary.len) {
+              $panic();
+            }
+            if (!binary.buf[idx]) {
+              break _L;
+            }
+            let left = 0;
+            let up = 0;
+            let ul = 0;
+            let ur = 0;
+            let _tmp$4;
+            if (x > 0) {
+              const _bind = idx - 1 | 0;
+              if (_bind < 0 || _bind >= binary.len) {
+                $panic();
+              }
+              _tmp$4 = binary.buf[_bind];
+            } else {
+              _tmp$4 = false;
+            }
+            if (_tmp$4) {
+              const _bind = idx - 1 | 0;
+              if (_bind < 0 || _bind >= labels.len) {
+                $panic();
+              }
+              left = labels.buf[_bind];
+            }
+            let _tmp$5;
+            if (y > 0) {
+              const _bind = idx - w | 0;
+              if (_bind < 0 || _bind >= binary.len) {
+                $panic();
+              }
+              _tmp$5 = binary.buf[_bind];
+            } else {
+              _tmp$5 = false;
+            }
+            if (_tmp$5) {
+              const _bind = idx - w | 0;
+              if (_bind < 0 || _bind >= labels.len) {
+                $panic();
+              }
+              up = labels.buf[_bind];
+            }
+            if (connectivity === 8) {
+              let _tmp$6;
+              if (x > 0) {
+                let _tmp$7;
+                if (y > 0) {
+                  const _bind = (idx - w | 0) - 1 | 0;
+                  if (_bind < 0 || _bind >= binary.len) {
+                    $panic();
+                  }
+                  _tmp$7 = binary.buf[_bind];
+                } else {
+                  _tmp$7 = false;
+                }
+                _tmp$6 = _tmp$7;
+              } else {
+                _tmp$6 = false;
+              }
+              if (_tmp$6) {
+                const _bind = (idx - w | 0) - 1 | 0;
+                if (_bind < 0 || _bind >= labels.len) {
+                  $panic();
+                }
+                ul = labels.buf[_bind];
+              }
+              let _tmp$7;
+              if (x < (w - 1 | 0)) {
+                let _tmp$8;
+                if (y > 0) {
+                  const _bind = (idx - w | 0) + 1 | 0;
+                  if (_bind < 0 || _bind >= binary.len) {
+                    $panic();
+                  }
+                  _tmp$8 = binary.buf[_bind];
+                } else {
+                  _tmp$8 = false;
+                }
+                _tmp$7 = _tmp$8;
+              } else {
+                _tmp$7 = false;
+              }
+              if (_tmp$7) {
+                const _bind = (idx - w | 0) + 1 | 0;
+                if (_bind < 0 || _bind >= labels.len) {
+                  $panic();
+                }
+                ur = labels.buf[_bind];
+              }
+            }
+            let n1 = 0;
+            let n2 = 0;
+            let n3 = 0;
+            let n4 = 0;
+            let nc = 0;
+            if (left > 0) {
+              n1 = left;
+              nc = 1;
+            }
+            if (up > 0) {
+              if (nc === 0) {
+                n1 = up;
+                nc = 1;
+              } else {
+                n2 = up;
+                nc = 2;
+              }
+            }
+            if (ul > 0) {
+              if (nc === 0) {
+                n1 = ul;
+                nc = 1;
+              } else {
+                if (nc === 1) {
+                  n2 = ul;
+                  nc = 2;
+                } else {
+                  n3 = ul;
+                  nc = 3;
+                }
+              }
+            }
+            if (ur > 0) {
+              if (nc === 0) {
+                n1 = ur;
+                nc = 1;
+              } else {
+                if (nc === 1) {
+                  n2 = ur;
+                  nc = 2;
+                } else {
+                  if (nc === 2) {
+                    n3 = ur;
+                    nc = 3;
+                  } else {
+                    n4 = ur;
+                    nc = 4;
+                  }
+                }
+              }
+            }
+            if (nc === 0) {
+              const _bind = next_label;
+              if (idx < 0 || idx >= labels.len) {
+                $panic();
+              }
+              labels.buf[idx] = _bind;
+              _M0MPC15array5Array4pushGiE(parent, next_label);
+              next_label = next_label + 1 | 0;
+            } else {
+              let min_label = n1;
+              if (nc >= 2 && n2 < min_label) {
+                min_label = n2;
+              }
+              if (nc >= 3 && n3 < min_label) {
+                min_label = n3;
+              }
+              if (nc >= 4 && n4 < min_label) {
+                min_label = n4;
+              }
+              const _bind = min_label;
+              if (idx < 0 || idx >= labels.len) {
+                $panic();
+              }
+              labels.buf[idx] = _bind;
+              _M0FP37walkzzz15image_2eprocess7segment13union__labels(parent, min_label, n1);
+              if (nc >= 2) {
+                _M0FP37walkzzz15image_2eprocess7segment13union__labels(parent, min_label, n2);
+              }
+              if (nc >= 3) {
+                _M0FP37walkzzz15image_2eprocess7segment13union__labels(parent, min_label, n3);
+              }
+              if (nc >= 4) {
+                _M0FP37walkzzz15image_2eprocess7segment13union__labels(parent, min_label, n4);
+              }
+            }
+            break _L;
+          }
+          _tmp$3 = x + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      _tmp$2 = y + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const label_map = _M0MPC15array5Array4makeGiE(parent.len, 0);
+  let final_count = 0;
+  const _bind = parent.len;
+  let _tmp$3 = 1;
+  while (true) {
+    const i = _tmp$3;
+    if (i < _bind) {
+      const root = _M0FP37walkzzz15image_2eprocess7segment10find__root(parent, i);
+      if (root < 0 || root >= label_map.len) {
+        $panic();
+      }
+      if (label_map.buf[root] === 0) {
+        final_count = final_count + 1 | 0;
+        const _bind$2 = final_count;
+        if (root < 0 || root >= label_map.len) {
+          $panic();
+        }
+        label_map.buf[root] = _bind$2;
+      }
+      if (root < 0 || root >= label_map.len) {
+        $panic();
+      }
+      const _bind$2 = label_map.buf[root];
+      if (i < 0 || i >= label_map.len) {
+        $panic();
+      }
+      label_map.buf[i] = _bind$2;
+      _tmp$3 = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const out_labels = _M0MPC15array5Array4makeGiE(n, 0);
+  let _tmp$4 = 0;
+  while (true) {
+    const i = _tmp$4;
+    if (i < n) {
+      if (i < 0 || i >= labels.len) {
+        $panic();
+      }
+      const _bind$2 = labels.buf[i];
+      if (_bind$2 < 0 || _bind$2 >= label_map.len) {
+        $panic();
+      }
+      const _bind$3 = label_map.buf[_bind$2];
+      if (i < 0 || i >= out_labels.len) {
+        $panic();
+      }
+      out_labels.buf[i] = _bind$3;
+      _tmp$4 = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const areas = _M0MPC15array5Array4makeGiE(final_count + 1 | 0, 0);
+  const sum_x = _M0MPC15array5Array4makeGiE(final_count + 1 | 0, 0);
+  const sum_y = _M0MPC15array5Array4makeGiE(final_count + 1 | 0, 0);
+  const min_x = _M0MPC15array5Array4makeGiE(final_count + 1 | 0, w);
+  const min_y = _M0MPC15array5Array4makeGiE(final_count + 1 | 0, h);
+  const max_x = _M0MPC15array5Array4makeGiE(final_count + 1 | 0, 0);
+  const max_y = _M0MPC15array5Array4makeGiE(final_count + 1 | 0, 0);
+  let _tmp$5 = 0;
+  while (true) {
+    const y = _tmp$5;
+    if (y < h) {
+      let _tmp$6 = 0;
+      while (true) {
+        const x = _tmp$6;
+        if (x < w) {
+          _L: {
+            const _bind$2 = (Math.imul(y, w) | 0) + x | 0;
+            if (_bind$2 < 0 || _bind$2 >= out_labels.len) {
+              $panic();
+            }
+            const label = out_labels.buf[_bind$2];
+            if (label === 0) {
+              break _L;
+            }
+            if (label < 0 || label >= areas.len) {
+              $panic();
+            }
+            const _bind$3 = areas.buf[label] + 1 | 0;
+            if (label < 0 || label >= areas.len) {
+              $panic();
+            }
+            areas.buf[label] = _bind$3;
+            if (label < 0 || label >= sum_x.len) {
+              $panic();
+            }
+            const _bind$4 = sum_x.buf[label] + x | 0;
+            if (label < 0 || label >= sum_x.len) {
+              $panic();
+            }
+            sum_x.buf[label] = _bind$4;
+            if (label < 0 || label >= sum_y.len) {
+              $panic();
+            }
+            const _bind$5 = sum_y.buf[label] + y | 0;
+            if (label < 0 || label >= sum_y.len) {
+              $panic();
+            }
+            sum_y.buf[label] = _bind$5;
+            if (label < 0 || label >= min_x.len) {
+              $panic();
+            }
+            if (x < min_x.buf[label]) {
+              if (label < 0 || label >= min_x.len) {
+                $panic();
+              }
+              min_x.buf[label] = x;
+            }
+            if (label < 0 || label >= min_y.len) {
+              $panic();
+            }
+            if (y < min_y.buf[label]) {
+              if (label < 0 || label >= min_y.len) {
+                $panic();
+              }
+              min_y.buf[label] = y;
+            }
+            if (label < 0 || label >= max_x.len) {
+              $panic();
+            }
+            if (x > max_x.buf[label]) {
+              if (label < 0 || label >= max_x.len) {
+                $panic();
+              }
+              max_x.buf[label] = x;
+            }
+            if (label < 0 || label >= max_y.len) {
+              $panic();
+            }
+            if (y > max_y.buf[label]) {
+              if (label < 0 || label >= max_y.len) {
+                $panic();
+              }
+              max_y.buf[label] = y;
+            }
+            break _L;
+          }
+          _tmp$6 = x + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      _tmp$5 = y + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const components = new _M0TPB5ArrayGRP37walkzzz15image_2eprocess7segment18ConnectedComponentE([], 0);
+  const _bind$2 = final_count;
+  let _tmp$6 = 1;
+  let _tmp$7 = 1 <= _bind$2;
+  while (true) {
+    const label = _tmp$6;
+    const _more = _tmp$7;
+    if (_more) {
+      if (label < 0 || label >= areas.len) {
+        $panic();
+      }
+      const area = areas.buf[label];
+      let cx;
+      if (area > 0) {
+        if (label < 0 || label >= sum_x.len) {
+          $panic();
+        }
+        cx = Math.fround(Math.fround(sum_x.buf[label]) / Math.fround(area));
+      } else {
+        cx = Math.fround(0);
+      }
+      let cy;
+      if (area > 0) {
+        if (label < 0 || label >= sum_y.len) {
+          $panic();
+        }
+        cy = Math.fround(Math.fround(sum_y.buf[label]) / Math.fround(area));
+      } else {
+        cy = Math.fround(0);
+      }
+      if (label < 0 || label >= min_x.len) {
+        $panic();
+      }
+      const _tmp$8 = min_x.buf[label];
+      if (label < 0 || label >= min_y.len) {
+        $panic();
+      }
+      const _tmp$9 = min_y.buf[label];
+      if (label < 0 || label >= max_x.len) {
+        $panic();
+      }
+      const _tmp$10 = max_x.buf[label];
+      if (label < 0 || label >= min_x.len) {
+        $panic();
+      }
+      const _tmp$11 = (_tmp$10 - min_x.buf[label] | 0) + 1 | 0;
+      if (label < 0 || label >= max_y.len) {
+        $panic();
+      }
+      const _tmp$12 = max_y.buf[label];
+      if (label < 0 || label >= min_y.len) {
+        $panic();
+      }
+      _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(components, new _M0TP37walkzzz15image_2eprocess7segment18ConnectedComponent(label, area, _tmp$8, _tmp$9, _tmp$11, (_tmp$12 - min_y.buf[label] | 0) + 1 | 0, cx, cy));
+      _tmp$6 = label + 1 | 0;
+      _tmp$7 = label < _bind$2;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0DTPC16result6ResultGURP37walkzzz15image_2eprocess7segment28ConnectedComponentLabelImageRPB5ArrayGRP37walkzzz15image_2eprocess7segment18ConnectedComponentEERP37walkzzz12image_2ecore5types9LoadErrorE2Ok({ _0: new _M0TP37walkzzz15image_2eprocess7segment28ConnectedComponentLabelImage(w, h, out_labels), _1: components });
+}
+function _M0FP37walkzzz11image_2epro6recipe10encode__at(img, fmt, q) {
+  let _try_err;
+  _L: {
+    const _bind = _M0FP37walkzzz13image_2ecodec3lib26save__image__with__quality(img, fmt, q);
+    let _tmp;
+    if (_bind.$tag === 1) {
+      const _ok = _bind;
+      _tmp = _ok._0;
+    } else {
+      const _err = _bind;
+      _try_err = _err._0;
+      break _L;
+    }
+    return new _M0DTPC16result6ResultGzRP37walkzzz12image_2ecore5types10ImageErrorE2Ok(_tmp);
+  }
+  return new _M0DTPC16result6ResultGzRP37walkzzz12image_2ecore5types10ImageErrorE3Err(_M0FP37walkzzz12image_2ecore5types24image__error__from__load(_try_err));
+}
+function _M0FP37walkzzz11image_2epro6recipe18has__quality__axis(fmt) {
+  switch (fmt) {
+    case 1: {
+      return true;
+    }
+    case 9: {
+      return true;
+    }
+    default: {
+      return false;
+    }
+  }
+}
+function _M0FP37walkzzz11image_2epro6recipe11encode__fit(img, fmt, quality, max_bytes) {
+  const q0 = quality <= 0 ? 85 : quality > 100 ? 100 : quality;
+  const _bind = _M0FP37walkzzz11image_2epro6recipe10encode__at(img, fmt, q0);
+  let first;
+  if (_bind.$tag === 1) {
+    const _ok = _bind;
+    first = _ok._0;
+  } else {
+    return _bind;
+  }
+  const n0 = first.length;
+  if (max_bytes <= 0 || n0 <= max_bytes) {
+    return new _M0DTPC16result6ResultGUziERP37walkzzz12image_2ecore5types10ImageErrorE2Ok({ _0: first, _1: q0 });
+  }
+  if (!_M0FP37walkzzz11image_2epro6recipe18has__quality__axis(fmt)) {
+    const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+    const _p = "该格式无质量轴，";
+    _string_builder.val = `${_string_builder.val}${_p}`;
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder, n0);
+    const _p$2 = " 字节已超上限 ";
+    _string_builder.val = `${_string_builder.val}${_p$2}`;
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder, max_bytes);
+    const _p$3 = "：换 jpeg/webp 或先缩尺寸";
+    _string_builder.val = `${_string_builder.val}${_p$3}`;
+    return new _M0DTPC16result6ResultGUziERP37walkzzz12image_2ecore5types10ImageErrorE3Err(new _M0DTPC15error5Error53walkzzz_2fimage_2ecore_2ftypes_2eImageError_2eProcess(8, _string_builder.val));
+  }
+  let lo = 1;
+  let hi = q0;
+  let best = undefined;
+  let best_q = 0;
+  let best_n = n0;
+  while (true) {
+    if (lo <= hi) {
+      const mid = (lo + hi | 0) / 2 | 0;
+      const _bind$2 = _M0FP37walkzzz11image_2epro6recipe10encode__at(img, fmt, mid);
+      let b;
+      if (_bind$2.$tag === 1) {
+        const _ok = _bind$2;
+        b = _ok._0;
+      } else {
+        return _bind$2;
+      }
+      const nb = b.length;
+      if (nb <= max_bytes) {
+        best = b;
+        best_q = mid;
+        best_n = nb;
+        lo = mid + 1 | 0;
+      } else {
+        hi = mid - 1 | 0;
+      }
+      continue;
+    } else {
+      break;
+    }
+  }
+  const _bind$2 = best;
+  if (_bind$2 === undefined) {
+    const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+    const _p = "质量降到 1 仍有 ";
+    _string_builder.val = `${_string_builder.val}${_p}`;
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder, best_n);
+    const _p$2 = " 字节，超过上限 ";
+    _string_builder.val = `${_string_builder.val}${_p$2}`;
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder, max_bytes);
+    const _p$3 = "：换格式或先缩尺寸";
+    _string_builder.val = `${_string_builder.val}${_p$3}`;
+    return new _M0DTPC16result6ResultGUziERP37walkzzz12image_2ecore5types10ImageErrorE3Err(new _M0DTPC15error5Error53walkzzz_2fimage_2ecore_2ftypes_2eImageError_2eProcess(8, _string_builder.val));
+  } else {
+    const _Some = _bind$2;
+    const _b = _Some;
+    return new _M0DTPC16result6ResultGUziERP37walkzzz12image_2ecore5types10ImageErrorE2Ok({ _0: _b, _1: best_q });
+  }
+}
+function _M0FP37walkzzz11image_2epro6recipe12fit__longest(img, longest) {
+  if (longest <= 0) {
+    return { _0: img.width, _1: img.height };
+  }
+  const lw = img.width;
+  const lh = img.height;
+  const long = lw >= lh ? lw : lh;
+  if (longest >= long) {
+    return { _0: lw, _1: lh };
+  }
+  return _M0FP37walkzzz15image_2eprocess9transform15thumbnail__dims(lw, lh, longest);
+}
+function _M0FP37walkzzz11image_2epro6recipe12pick__format(img, want) {
+  if (want === 18) {
+    return _M0FP37walkzzz13image_2ecodec3lib10has__alpha(img) ? 0 : 1;
+  } else {
+    return want;
+  }
+}
+function _M0FP37walkzzz11image_2epro6recipe7seg__ms() {
+  const now = _M0FPC15bench23monotonic__clock__start();
+  const _bind = _M0FP37walkzzz11image_2epro6recipe7rc__seg.val;
+  let us;
+  if (_bind.$tag === 1) {
+    const _Some = _bind;
+    const _t = _Some._0;
+    us = _M0FPC15bench21monotonic__clock__end(_t);
+  } else {
+    us = 0;
+  }
+  _M0FP37walkzzz11image_2epro6recipe7rc__seg.val = new _M0DTPC16option6OptionGRPC15bench9TimestampE4Some(now);
+  return us / 1000;
+}
+function _M0FP37walkzzz11image_2epro6recipe12step__decode(data, steps) {
+  let img;
+  let _try_err;
+  _L: {
+    _L$2: {
+      const _bind = _M0FP37walkzzz13image_2ecodec3lib23load__from__bytes__auto(data, _M0DTPC16option6OptionGOiE4None__);
+      if (_bind.$tag === 1) {
+        const _ok = _bind;
+        img = _ok._0;
+      } else {
+        const _err = _bind;
+        _try_err = _err._0;
+        break _L$2;
+      }
+      break _L;
+    }
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types10ImageErrorE3Err(_M0FP37walkzzz12image_2ecore5types24image__error__from__load(_try_err));
+  }
+  _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(steps, new _M0TP37walkzzz11image_2epro6recipe7StepRec("decode", "", img.width, img.height, -1, _M0FP37walkzzz11image_2epro6recipe7seg__ms()));
+  return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types10ImageErrorE2Ok(img);
+}
+function _M0FP37walkzzz11image_2epro6recipe13recipe__thumb(data, opts) {
+  const steps = new _M0TPB5ArrayGRP37walkzzz11image_2epro6recipe7StepRecE([], 0);
+  const _bind = _M0FP37walkzzz11image_2epro6recipe12step__decode(data, steps);
+  let img;
+  if (_bind.$tag === 1) {
+    const _ok = _bind;
+    img = _ok._0;
+  } else {
+    return _bind;
+  }
+  const _bind$2 = _M0FP37walkzzz11image_2epro6recipe12fit__longest(img, opts.longest);
+  const _tw = _bind$2._0;
+  const _th = _bind$2._1;
+  if (_tw !== img.width || _th !== img.height) {
+    let _tmp;
+    let _try_err;
+    _L: {
+      _L$2: {
+        const _bind$3 = _M0FP37walkzzz15image_2eprocess9transform19resize__to__contain(img, _tw, _th, _M0MPC15array5Array4makeGyE(img.channels, 255));
+        if (_bind$3.$tag === 1) {
+          const _ok = _bind$3;
+          _tmp = _ok._0;
+        } else {
+          const _err = _bind$3;
+          _try_err = _err._0;
+          break _L$2;
+        }
+        break _L;
+      }
+      return new _M0DTPC16result6ResultGRP37walkzzz11image_2epro6recipe12RecipeResultRP37walkzzz12image_2ecore5types10ImageErrorE3Err(_M0FP37walkzzz12image_2ecore5types24image__error__from__load(_try_err));
+    }
+    img = _tmp;
+    _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(steps, new _M0TP37walkzzz11image_2epro6recipe7StepRec("resize", "", img.width, img.height, -1, _M0FP37walkzzz11image_2epro6recipe7seg__ms()));
+  }
+  const fmt0 = _M0FP37walkzzz11image_2epro6recipe12pick__format(img, opts.format);
+  let cur = img;
+  let res = undefined;
+  let tries = 0;
+  while (true) {
+    const _bind$3 = res;
+    if (_bind$3 === undefined) {
+      if (tries < 5) {
+        let attempt;
+        let _try_err;
+        _L: {
+          _L$2: {
+            const _bind$4 = _M0FP37walkzzz11image_2epro6recipe11encode__fit(cur, fmt0, opts.quality, opts.max_bytes);
+            if (_bind$4.$tag === 1) {
+              const _ok = _bind$4;
+              attempt = _ok._0;
+            } else {
+              const _err = _bind$4;
+              _try_err = _err._0;
+              break _L$2;
+            }
+            break _L;
+          }
+          let e;
+          _L$3: {
+            _L$4: {
+              if (_try_err.$tag === 7) {
+                const _Process = _try_err;
+                const _x = _Process._0;
+                if (_x === 8) {
+                  attempt = undefined;
+                } else {
+                  e = _try_err;
+                  break _L$4;
+                }
+              } else {
+                e = _try_err;
+                break _L$4;
+              }
+              break _L$3;
+            }
+            return new _M0DTPC16result6ResultGRP37walkzzz11image_2epro6recipe12RecipeResultRP37walkzzz12image_2ecore5types10ImageErrorE3Err(e);
+          }
+        }
+        if (attempt === undefined) {
+          if (opts.max_bytes <= 0) {
+            break;
+          }
+          const side = cur.width >= cur.height ? cur.width : cur.height;
+          const next = (Math.imul(side, 4) | 0) / 5 | 0;
+          if (next < 16 || next >= side) {
+            break;
+          }
+          const _bind$4 = _M0FP37walkzzz11image_2epro6recipe12fit__longest(cur, next);
+          const _nw = _bind$4._0;
+          const _nh = _bind$4._1;
+          let _tmp;
+          let _try_err$2;
+          _L$2: {
+            _L$3: {
+              const _bind$5 = _M0FP37walkzzz15image_2eprocess9transform19resize__to__contain(cur, _nw, _nh, _M0MPC15array5Array4makeGyE(cur.channels, 255));
+              if (_bind$5.$tag === 1) {
+                const _ok = _bind$5;
+                _tmp = _ok._0;
+              } else {
+                const _err = _bind$5;
+                _try_err$2 = _err._0;
+                break _L$3;
+              }
+              break _L$2;
+            }
+            return new _M0DTPC16result6ResultGRP37walkzzz11image_2epro6recipe12RecipeResultRP37walkzzz12image_2ecore5types10ImageErrorE3Err(_M0FP37walkzzz12image_2ecore5types24image__error__from__load(_try_err$2));
+          }
+          cur = _tmp;
+          _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(steps, new _M0TP37walkzzz11image_2epro6recipe7StepRec("resize", "fit-budget", cur.width, cur.height, -1, _M0FP37walkzzz11image_2epro6recipe7seg__ms()));
+          tries = tries + 1 | 0;
+        } else {
+          const _Some = attempt;
+          const _v = _Some;
+          res = _v;
+        }
+        continue;
+      } else {
+        break;
+      }
+    } else {
+      break;
+    }
+  }
+  const _bind$3 = res;
+  if (_bind$3 === undefined) {
+    let n0;
+    let _try_err;
+    _L: {
+      _L$2: {
+        const _bind$4 = _M0FP37walkzzz13image_2ecodec3lib26save__image__with__quality(cur, fmt0, 1);
+        if (_bind$4.$tag === 1) {
+          const _ok = _bind$4;
+          n0 = _ok._0;
+        } else {
+          const _err = _bind$4;
+          _try_err = _err._0;
+          break _L$2;
+        }
+        break _L;
+      }
+      return new _M0DTPC16result6ResultGRP37walkzzz11image_2epro6recipe12RecipeResultRP37walkzzz12image_2ecore5types10ImageErrorE3Err(_M0FP37walkzzz12image_2ecore5types24image__error__from__load(_try_err));
+    }
+    const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+    const _p = "缩到 ";
+    _string_builder.val = `${_string_builder.val}${_p}`;
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder, cur.width);
+    const _p$2 = "x";
+    _string_builder.val = `${_string_builder.val}${_p$2}`;
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder, cur.height);
+    const _p$3 = " 且质量 1 仍有 ";
+    _string_builder.val = `${_string_builder.val}${_p$3}`;
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder, n0.length);
+    const _p$4 = " 字节，超过上限 ";
+    _string_builder.val = `${_string_builder.val}${_p$4}`;
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder, opts.max_bytes);
+    const _p$5 = "：换格式或调高上限";
+    _string_builder.val = `${_string_builder.val}${_p$5}`;
+    return new _M0DTPC16result6ResultGRP37walkzzz11image_2epro6recipe12RecipeResultRP37walkzzz12image_2ecore5types10ImageErrorE3Err(new _M0DTPC15error5Error53walkzzz_2fimage_2ecore_2ftypes_2eImageError_2eProcess(8, _string_builder.val));
+  } else {
+    const _Some = _bind$3;
+    const _x = _Some;
+    const _b = _x._0;
+    const _q0 = _x._1;
+    const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+    const _p = "quality=";
+    _string_builder.val = `${_string_builder.val}${_p}`;
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder, _q0);
+    _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(steps, new _M0TP37walkzzz11image_2epro6recipe7StepRec("encode", _string_builder.val, cur.width, cur.height, _b.length, _M0FP37walkzzz11image_2epro6recipe7seg__ms()));
+    return new _M0DTPC16result6ResultGRP37walkzzz11image_2epro6recipe12RecipeResultRP37walkzzz12image_2ecore5types10ImageErrorE2Ok(new _M0TP37walkzzz11image_2epro6recipe12RecipeResult("thumb", cur, _b, fmt0, steps, _q0, 0, false, new _M0TPB5ArrayGRP37walkzzz11image_2epro6recipe7CodeHitE([], 0)));
+  }
+}
+function _M0FP37walkzzz11image_2epro6recipe20recipe__thumb__batch(data, opts) {
+  const _bind = _M0FP37walkzzz11image_2epro6recipe13recipe__thumb(data, opts);
+  let r;
+  if (_bind.$tag === 1) {
+    const _ok = _bind;
+    r = _ok._0;
+  } else {
+    return _bind;
+  }
+  return new _M0DTPC16result6ResultGRP37walkzzz11image_2epro6recipe12RecipeResultRP37walkzzz12image_2ecore5types10ImageErrorE2Ok(new _M0TP37walkzzz11image_2epro6recipe12RecipeResult("thumb-batch", r.image, r.bytes, r.format, r.steps, r.quality, 0, false, new _M0TPB5ArrayGRP37walkzzz11image_2epro6recipe7CodeHitE([], 0)));
+}
+function _M0FP37walkzzz11image_2epro6recipe20ri__row__is__striped(img, x0, x1, y) {
+  const w = img.width;
+  const ch = img.channels;
+  let jumps = 0;
+  let prev = -1;
+  let x = x0;
+  while (true) {
+    if (x < x1) {
+      const base = Math.imul((Math.imul(y, w) | 0) + x | 0, ch) | 0;
+      let v;
+      if (ch === 1) {
+        const _tmp = img.data;
+        v = base >>> 0 < _tmp.length ? _tmp[base] : $oob();
+      } else {
+        const _tmp = img.data;
+        const r = base >>> 0 < _tmp.length ? _tmp[base] : $oob();
+        const _tmp$2 = img.data;
+        const _tmp$3 = base + 1 | 0;
+        const g = _tmp$3 >>> 0 < _tmp$2.length ? _tmp$2[_tmp$3] : $oob();
+        const _tmp$4 = img.data;
+        const _tmp$5 = base + 2 | 0;
+        const b = _tmp$5 >>> 0 < _tmp$4.length ? _tmp$4[_tmp$5] : $oob();
+        v = (((Math.imul(r, 77) | 0) + (Math.imul(g, 150) | 0) | 0) + (Math.imul(b, 29) | 0) | 0) / 256 | 0;
+      }
+      let _tmp;
+      if (prev >= 0) {
+        const _p = v - prev | 0;
+        _tmp = (_p < 0 ? -_p | 0 : _p) > 40;
+      } else {
+        _tmp = false;
+      }
+      if (_tmp) {
+        jumps = jumps + 1 | 0;
+      }
+      prev = v;
+      x = x + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return jumps >= 6;
+}
+function _M0FP37walkzzz11image_2epro6recipe14ri__code__band(img, x0, x1, y_hint) {
+  const w = img.width;
+  const h = img.height;
+  const lx = x0 < 0 ? 0 : x0;
+  const rx = x1 > w ? w : x1;
+  let top = y_hint < 0 ? 0 : y_hint;
+  while (true) {
+    if (top > 0 && _M0FP37walkzzz11image_2epro6recipe20ri__row__is__striped(img, lx, rx, top - 1 | 0)) {
+      top = top - 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  let bot = top + 1 | 0;
+  while (true) {
+    if (bot < h && _M0FP37walkzzz11image_2epro6recipe20ri__row__is__striped(img, lx, rx, bot)) {
+      bot = bot + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return { _0: top, _1: bot };
+}
+function _M0FP37walkzzz11image_2epro6recipe11solid__fill(img, r, rv, gv, bv) {
+  const w = img.width;
+  const h = img.height;
+  const ch = img.channels;
+  const x0 = r.x < 0 ? 0 : r.x;
+  const y0 = r.y < 0 ? 0 : r.y;
+  const x1 = (r.x + r.w | 0) > w ? w : r.x + r.w | 0;
+  const y1 = (r.y + r.h | 0) > h ? h : r.y + r.h | 0;
+  const n = img.data.length;
+  const out = _M0MPC15array5Array4makeGyE(n, 0);
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < n) {
+      const _tmp$2 = img.data;
+      const _bind = i >>> 0 < _tmp$2.length ? _tmp$2[i] : $oob();
+      if (i < 0 || i >= out.len) {
+        $panic();
+      }
+      out.buf[i] = _bind;
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (x1 <= x0 || y1 <= y0) {
+    return new _M0TP37walkzzz12image_2ecore5types5Image(w, h, ch, _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(out.buf, 0, out.len)));
+  }
+  let _tmp$2 = y0;
+  while (true) {
+    const y = _tmp$2;
+    if (y < y1) {
+      let _tmp$3 = x0;
+      while (true) {
+        const x = _tmp$3;
+        if (x < x1) {
+          const base = Math.imul((Math.imul(y, w) | 0) + x | 0, ch) | 0;
+          if (ch === 1) {
+            if (base < 0 || base >= out.len) {
+              $panic();
+            }
+            out.buf[base] = rv;
+          } else {
+            if (base < 0 || base >= out.len) {
+              $panic();
+            }
+            out.buf[base] = rv;
+            const _bind = base + 1 | 0;
+            if (_bind < 0 || _bind >= out.len) {
+              $panic();
+            }
+            out.buf[_bind] = gv;
+            const _bind$2 = base + 2 | 0;
+            if (_bind$2 < 0 || _bind$2 >= out.len) {
+              $panic();
+            }
+            out.buf[_bind$2] = bv;
+          }
+          _tmp$3 = x + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      _tmp$2 = y + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0TP37walkzzz12image_2ecore5types5Image(w, h, ch, _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(out.buf, 0, out.len)));
+}
+function _M0FP37walkzzz11image_2epro6recipe19barcode__kind__name(t) {
+  switch (t) {
+    case 0: {
+      return "ean13";
+    }
+    case 1: {
+      return "upca";
+    }
+    case 2: {
+      return "code128";
+    }
+    case 3: {
+      return "qrcode";
+    }
+    case 4: {
+      return "unknown";
+    }
+    default: {
+      return "unknown";
+    }
+  }
+}
+function _M0FP37walkzzz11image_2epro6recipe11scan__codes(img) {
+  let found;
+  let _try_err;
+  _L: {
+    _L$2: {
+      const _bind = _M0FP37walkzzz13image_2ecodec7barcode15decode__barcode(img, undefined);
+      if (_bind.$tag === 1) {
+        const _ok = _bind;
+        found = _ok._0;
+      } else {
+        const _err = _bind;
+        _try_err = _err._0;
+        break _L$2;
+      }
+      break _L;
+    }
+    return new _M0DTPC16result6ResultGRPB5ArrayGRP37walkzzz11image_2epro6recipe7CodeHitERP37walkzzz12image_2ecore5types10ImageErrorE3Err(_M0FP37walkzzz12image_2ecore5types24image__error__from__load(_try_err));
+  }
+  const out = new _M0TPB5ArrayGRP37walkzzz11image_2epro6recipe7CodeHitE([], 0);
+  const _bind = found.len;
+  const _bind$2 = found.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind) {
+      const r = _bind$2[_];
+      _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(out, new _M0TP37walkzzz11image_2epro6recipe7CodeHit(_M0FP37walkzzz11image_2epro6recipe19barcode__kind__name(r.barcode_type), r.data, r.confidence, r.x, r.y, r.width, r.height));
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0DTPC16result6ResultGRPB5ArrayGRP37walkzzz11image_2epro6recipe7CodeHitERP37walkzzz12image_2ecore5types10ImageErrorE2Ok(out);
+}
+function _M0FP37walkzzz11image_2epro6recipe18recipe__redact__id(data, opts) {
+  const steps = new _M0TPB5ArrayGRP37walkzzz11image_2epro6recipe7StepRecE([], 0);
+  const _bind = _M0FP37walkzzz11image_2epro6recipe12step__decode(data, steps);
+  let img0;
+  if (_bind.$tag === 1) {
+    const _ok = _bind;
+    img0 = _ok._0;
+  } else {
+    return _bind;
+  }
+  let img = img0;
+  const pad = opts.block > 0 ? opts.block : 4;
+  const _bind$2 = _M0FP37walkzzz11image_2epro6recipe11scan__codes(img);
+  let hits;
+  if (_bind$2.$tag === 1) {
+    const _ok = _bind$2;
+    hits = _ok._0;
+  } else {
+    return _bind$2;
+  }
+  const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+  const _p = "hits=";
+  _string_builder.val = `${_string_builder.val}${_p}`;
+  _M0MPB13StringBuilder13write__objectGiE(_string_builder, hits.len);
+  _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(steps, new _M0TP37walkzzz11image_2epro6recipe7StepRec("scan", _string_builder.val, img.width, img.height, -1, _M0FP37walkzzz11image_2epro6recipe7seg__ms()));
+  let auto = 0;
+  const _bind$3 = hits.len;
+  const _bind$4 = hits.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind$3) {
+      const hit = _bind$4[_];
+      const _bind$5 = _M0FP37walkzzz11image_2epro6recipe14ri__code__band(img, hit.x, hit.x + hit.width | 0, hit.y + (hit.height / 2 | 0) | 0);
+      const _top = _bind$5._0;
+      const _bot = _bind$5._1;
+      const r = _M0MP37walkzzz12image_2ecore5types6Region3new(hit.x - pad | 0, _top - pad | 0, hit.width + (Math.imul(pad, 2) | 0) | 0, (_bot - _top | 0) + (Math.imul(pad, 2) | 0) | 0);
+      img = _M0FP37walkzzz11image_2epro6recipe11solid__fill(img, r, 0, 0, 0);
+      auto = auto + 1 | 0;
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (auto > 0) {
+    const _string_builder$2 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+    const _p$2 = "blocks=";
+    _string_builder$2.val = `${_string_builder$2.val}${_p$2}`;
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder$2, auto);
+    const _p$3 = " pad=";
+    _string_builder$2.val = `${_string_builder$2.val}${_p$3}`;
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder$2, pad);
+    _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(steps, new _M0TP37walkzzz11image_2epro6recipe7StepRec("redact-auto", _string_builder$2.val, img.width, img.height, -1, _M0FP37walkzzz11image_2epro6recipe7seg__ms()));
+  }
+  let manual = 0;
+  const _bind$5 = opts.regions;
+  const _bind$6 = _bind$5.len;
+  const _bind$7 = _bind$5.buf;
+  let _tmp$2 = 0;
+  while (true) {
+    const _ = _tmp$2;
+    if (_ < _bind$6) {
+      const r = _bind$7[_];
+      img = _M0FP37walkzzz11image_2epro6recipe11solid__fill(img, r, 0, 0, 0);
+      manual = manual + 1 | 0;
+      _tmp$2 = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (manual > 0) {
+    const _string_builder$2 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+    const _p$2 = "blocks=";
+    _string_builder$2.val = `${_string_builder$2.val}${_p$2}`;
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder$2, manual);
+    _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(steps, new _M0TP37walkzzz11image_2epro6recipe7StepRec("redact-manual", _string_builder$2.val, img.width, img.height, -1, _M0FP37walkzzz11image_2epro6recipe7seg__ms()));
+  }
+  if (auto === 0 && manual === 0) {
+    _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(steps, new _M0TP37walkzzz11image_2epro6recipe7StepRec("redact", "nothing-to-redact", img.width, img.height, -1, _M0FP37walkzzz11image_2epro6recipe7seg__ms()));
+  }
+  const _bind$8 = _M0FP37walkzzz11image_2epro6recipe12fit__longest(img, opts.longest);
+  const _tw = _bind$8._0;
+  const _th = _bind$8._1;
+  let cur = img;
+  if (_tw !== cur.width || _th !== cur.height) {
+    let _tmp$3;
+    let _try_err;
+    _L: {
+      _L$2: {
+        const _bind$9 = _M0FP37walkzzz15image_2eprocess9transform19resize__to__contain(cur, _tw, _th, _M0MPC15array5Array4makeGyE(cur.channels, 255));
+        if (_bind$9.$tag === 1) {
+          const _ok = _bind$9;
+          _tmp$3 = _ok._0;
+        } else {
+          const _err = _bind$9;
+          _try_err = _err._0;
+          break _L$2;
+        }
+        break _L;
+      }
+      return new _M0DTPC16result6ResultGRP37walkzzz11image_2epro6recipe12RecipeResultRP37walkzzz12image_2ecore5types10ImageErrorE3Err(_M0FP37walkzzz12image_2ecore5types24image__error__from__load(_try_err));
+    }
+    cur = _tmp$3;
+    _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(steps, new _M0TP37walkzzz11image_2epro6recipe7StepRec("resize", "", cur.width, cur.height, -1, _M0FP37walkzzz11image_2epro6recipe7seg__ms()));
+  }
+  const fmt0 = _M0FP37walkzzz11image_2epro6recipe12pick__format(cur, opts.format);
+  const _bind$9 = _M0FP37walkzzz11image_2epro6recipe11encode__fit(cur, fmt0, opts.quality, opts.max_bytes);
+  let _bind$10;
+  if (_bind$9.$tag === 1) {
+    const _ok = _bind$9;
+    _bind$10 = _ok._0;
+  } else {
+    return _bind$9;
+  }
+  const _bytes = _bind$10._0;
+  const _q0 = _bind$10._1;
+  const _string_builder$2 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+  const _p$2 = "quality=";
+  _string_builder$2.val = `${_string_builder$2.val}${_p$2}`;
+  _M0MPB13StringBuilder13write__objectGiE(_string_builder$2, _q0);
+  _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(steps, new _M0TP37walkzzz11image_2epro6recipe7StepRec("encode", _string_builder$2.val, cur.width, cur.height, _bytes.length, _M0FP37walkzzz11image_2epro6recipe7seg__ms()));
+  return new _M0DTPC16result6ResultGRP37walkzzz11image_2epro6recipe12RecipeResultRP37walkzzz12image_2ecore5types10ImageErrorE2Ok(new _M0TP37walkzzz11image_2epro6recipe12RecipeResult("redact-id", cur, _bytes, fmt0, steps, _q0, auto + manual | 0, false, hits));
+}
+function _M0MP37walkzzz11image_2epro6recipe10RecipeOpts3new() {
+  return new _M0TP37walkzzz11image_2epro6recipe10RecipeOpts(18, 0, 0, 85, 8, 0, "standard", new _M0TPB5ArrayGRP37walkzzz12image_2ecore5types6RegionE([], 0));
+}
+function _M0FP37walkzzz11image_2epro6recipe14rc__seg__start() {
+  _M0FP37walkzzz11image_2epro6recipe7rc__seg.val = new _M0DTPC16option6OptionGRPC15bench9TimestampE4Some(_M0FPC15bench23monotonic__clock__start());
+}
+function _M0FP37walkzzz11image_2epro6recipe13recipe__names() {
+  return new _M0TPB5ArrayGsE(["sanitize", "thumb", "avatar", "code-intake", "thumb-batch", "doc-scan", "ecom-white", "redact-id"], 8);
+}
+function _M0FP37walkzzz11image_2epro6recipe12step__encode(img, fmt, quality, max_bytes, steps) {
+  const _bind = _M0FP37walkzzz11image_2epro6recipe11encode__fit(img, fmt, quality, max_bytes);
+  let _bind$2;
+  if (_bind.$tag === 1) {
+    const _ok = _bind;
+    _bind$2 = _ok._0;
+  } else {
+    return _bind;
+  }
+  const _bytes = _bind$2._0;
+  const _q = _bind$2._1;
+  const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+  const _p = "quality=";
+  _string_builder.val = `${_string_builder.val}${_p}`;
+  _M0MPB13StringBuilder13write__objectGiE(_string_builder, _q);
+  _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(steps, new _M0TP37walkzzz11image_2epro6recipe7StepRec("encode", _string_builder.val, img.width, img.height, _bytes.length, _M0FP37walkzzz11image_2epro6recipe7seg__ms()));
+  return new _M0DTPC16result6ResultGUziERP37walkzzz12image_2ecore5types10ImageErrorE2Ok({ _0: _bytes, _1: _q });
+}
+function _M0FP37walkzzz11image_2epro6recipe16recipe__sanitize(data, opts) {
+  const steps = new _M0TPB5ArrayGRP37walkzzz11image_2epro6recipe7StepRecE([], 0);
+  const policy = opts.policy;
+  let _tmp;
+  const _p = "metadata";
+  if (!(policy === _p)) {
+    let _tmp$2;
+    const _p$2 = "standard";
+    if (!(policy === _p$2)) {
+      const _p$3 = "strict";
+      _tmp$2 = !(policy === _p$3);
+    } else {
+      _tmp$2 = false;
+    }
+    _tmp = _tmp$2;
+  } else {
+    _tmp = false;
+  }
+  if (_tmp) {
+    const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+    const _p$2 = "policy 只能是 metadata / standard / strict（收到 ";
+    _string_builder.val = `${_string_builder.val}${_p$2}`;
+    _M0MPB13StringBuilder13write__objectGsE(_string_builder, policy);
+    const _p$3 = "）";
+    _string_builder.val = `${_string_builder.val}${_p$3}`;
+    return new _M0DTPC16result6ResultGRP37walkzzz11image_2epro6recipe12RecipeResultRP37walkzzz12image_2ecore5types10ImageErrorE3Err(new _M0DTPC15error5Error53walkzzz_2fimage_2ecore_2ftypes_2eImageError_2eProcess(3, _string_builder.val));
+  }
+  const _bind = _M0FP37walkzzz11image_2epro6recipe12step__decode(data, steps);
+  let img;
+  if (_bind.$tag === 1) {
+    const _ok = _bind;
+    img = _ok._0;
+  } else {
+    return _bind;
+  }
+  const use_regions = policy === "standard" || policy === "strict";
+  const use_blur = policy === "strict";
+  let redacted = 0;
+  if (use_regions) {
+    if (opts.regions.len === 0) {
+      if (use_blur) {
+        const _bind$2 = _M0FP37walkzzz15image_2eprocess6filter19redact__blocks__all(img, opts.block);
+        let _tmp$2;
+        if (_bind$2.$tag === 1) {
+          const _ok = _bind$2;
+          _tmp$2 = _ok._0;
+        } else {
+          return _bind$2;
+        }
+        img = _tmp$2;
+        redacted = 1;
+      }
+    } else {
+      const _bind$2 = opts.regions;
+      const _bind$3 = _bind$2.len;
+      const _bind$4 = _bind$2.buf;
+      let _tmp$2 = 0;
+      while (true) {
+        const _ = _tmp$2;
+        if (_ < _bind$3) {
+          const r = _bind$4[_];
+          const _bind$5 = _M0FP37walkzzz15image_2eprocess6filter14redact__blocks(img, r, opts.block);
+          let _tmp$3;
+          if (_bind$5.$tag === 1) {
+            const _ok = _bind$5;
+            _tmp$3 = _ok._0;
+          } else {
+            return _bind$5;
+          }
+          img = _tmp$3;
+          redacted = redacted + 1 | 0;
+          _tmp$2 = _ + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+    }
+  }
+  if (use_blur) {
+    const radius = opts.blur_radius > 0 ? opts.blur_radius : opts.block < 2 ? 2 : opts.block;
+    let _tmp$2;
+    let _try_err;
+    _L: {
+      _L$2: {
+        const _bind$2 = _M0FP37walkzzz15image_2eprocess6filter9box__blur(img, radius);
+        if (_bind$2.$tag === 1) {
+          const _ok = _bind$2;
+          _tmp$2 = _ok._0;
+        } else {
+          const _err = _bind$2;
+          _try_err = _err._0;
+          break _L$2;
+        }
+        break _L;
+      }
+      return new _M0DTPC16result6ResultGRP37walkzzz11image_2epro6recipe12RecipeResultRP37walkzzz12image_2ecore5types10ImageErrorE3Err(_M0FP37walkzzz12image_2ecore5types24image__error__from__load(_try_err));
+    }
+    img = _tmp$2;
+  }
+  const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+  _M0MPB13StringBuilder13write__objectGsE(_string_builder, policy);
+  const _p$2 = " regions=";
+  _string_builder.val = `${_string_builder.val}${_p$2}`;
+  _M0MPB13StringBuilder13write__objectGiE(_string_builder, redacted);
+  const _p$3 = " blur=";
+  _string_builder.val = `${_string_builder.val}${_p$3}`;
+  _M0MPB13StringBuilder13write__objectGbE(_string_builder, use_blur);
+  _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(steps, new _M0TP37walkzzz11image_2epro6recipe7StepRec("policy", _string_builder.val, -1, -1, -1, _M0FP37walkzzz11image_2epro6recipe7seg__ms()));
+  const fmt0 = _M0FP37walkzzz11image_2epro6recipe12pick__format(img, opts.format);
+  const _bind$2 = _M0FP37walkzzz11image_2epro6recipe12step__encode(img, fmt0, opts.quality, opts.max_bytes, steps);
+  let _bind$3;
+  if (_bind$2.$tag === 1) {
+    const _ok = _bind$2;
+    _bind$3 = _ok._0;
+  } else {
+    return _bind$2;
+  }
+  const _bytes = _bind$3._0;
+  const _q = _bind$3._1;
+  return new _M0DTPC16result6ResultGRP37walkzzz11image_2epro6recipe12RecipeResultRP37walkzzz12image_2ecore5types10ImageErrorE2Ok(new _M0TP37walkzzz11image_2epro6recipe12RecipeResult("sanitize", img, _bytes, fmt0, steps, _q, redacted, use_blur, new _M0TPB5ArrayGRP37walkzzz11image_2epro6recipe7CodeHitE([], 0)));
+}
+function _M0FP37walkzzz11image_2epro6recipe14recipe__avatar(data, opts) {
+  const steps = new _M0TPB5ArrayGRP37walkzzz11image_2epro6recipe7StepRecE([], 0);
+  const _bind = _M0FP37walkzzz11image_2epro6recipe12step__decode(data, steps);
+  let img;
+  if (_bind.$tag === 1) {
+    const _ok = _bind;
+    img = _ok._0;
+  } else {
+    return _bind;
+  }
+  const side = img.width < img.height ? img.width : img.height;
+  const ox = (img.width - side | 0) / 2 | 0;
+  const oy = (img.height - side | 0) / 2 | 0;
+  if (side !== img.width || side !== img.height) {
+    let _tmp;
+    let _try_err;
+    _L: {
+      _L$2: {
+        const _bind$2 = _M0FP37walkzzz15image_2eprocess9transform4crop(img, ox, oy, side, side);
+        if (_bind$2.$tag === 1) {
+          const _ok = _bind$2;
+          _tmp = _ok._0;
+        } else {
+          const _err = _bind$2;
+          _try_err = _err._0;
+          break _L$2;
+        }
+        break _L;
+      }
+      return new _M0DTPC16result6ResultGRP37walkzzz11image_2epro6recipe12RecipeResultRP37walkzzz12image_2ecore5types10ImageErrorE3Err(_M0FP37walkzzz12image_2ecore5types24image__error__from__load(_try_err));
+    }
+    img = _tmp;
+    _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(steps, new _M0TP37walkzzz11image_2epro6recipe7StepRec("crop", "center", side, side, -1, _M0FP37walkzzz11image_2epro6recipe7seg__ms()));
+  }
+  const target = opts.longest <= 0 ? 256 : opts.longest;
+  if (target !== side) {
+    let _tmp;
+    let _try_err;
+    _L: {
+      _L$2: {
+        const _bind$2 = _M0FP37walkzzz15image_2eprocess9transform17resize__to__cover(img, target, target);
+        if (_bind$2.$tag === 1) {
+          const _ok = _bind$2;
+          _tmp = _ok._0;
+        } else {
+          const _err = _bind$2;
+          _try_err = _err._0;
+          break _L$2;
+        }
+        break _L;
+      }
+      return new _M0DTPC16result6ResultGRP37walkzzz11image_2epro6recipe12RecipeResultRP37walkzzz12image_2ecore5types10ImageErrorE3Err(_M0FP37walkzzz12image_2ecore5types24image__error__from__load(_try_err));
+    }
+    img = _tmp;
+    _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(steps, new _M0TP37walkzzz11image_2epro6recipe7StepRec("resize", "", target, target, -1, _M0FP37walkzzz11image_2epro6recipe7seg__ms()));
+  }
+  const fmt0 = _M0FP37walkzzz11image_2epro6recipe12pick__format(img, opts.format);
+  const _bind$2 = _M0FP37walkzzz11image_2epro6recipe12step__encode(img, fmt0, opts.quality, opts.max_bytes, steps);
+  let _bind$3;
+  if (_bind$2.$tag === 1) {
+    const _ok = _bind$2;
+    _bind$3 = _ok._0;
+  } else {
+    return _bind$2;
+  }
+  const _bytes = _bind$3._0;
+  const _q = _bind$3._1;
+  return new _M0DTPC16result6ResultGRP37walkzzz11image_2epro6recipe12RecipeResultRP37walkzzz12image_2ecore5types10ImageErrorE2Ok(new _M0TP37walkzzz11image_2epro6recipe12RecipeResult("avatar", img, _bytes, fmt0, steps, _q, 0, false, new _M0TPB5ArrayGRP37walkzzz11image_2epro6recipe7CodeHitE([], 0)));
+}
+function _M0FP37walkzzz11image_2epro6recipe20recipe__code__intake(data, opts) {
+  const steps = new _M0TPB5ArrayGRP37walkzzz11image_2epro6recipe7StepRecE([], 0);
+  const _bind = _M0FP37walkzzz11image_2epro6recipe12step__decode(data, steps);
+  let img;
+  if (_bind.$tag === 1) {
+    const _ok = _bind;
+    img = _ok._0;
+  } else {
+    return _bind;
+  }
+  const _bind$2 = _M0FP37walkzzz11image_2epro6recipe11scan__codes(img);
+  let codes;
+  if (_bind$2.$tag === 1) {
+    const _ok = _bind$2;
+    codes = _ok._0;
+  } else {
+    return _bind$2;
+  }
+  const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+  const _p = "hits=";
+  _string_builder.val = `${_string_builder.val}${_p}`;
+  _M0MPB13StringBuilder13write__objectGiE(_string_builder, codes.len);
+  _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(steps, new _M0TP37walkzzz11image_2epro6recipe7StepRec("scan", _string_builder.val, img.width, img.height, -1, _M0FP37walkzzz11image_2epro6recipe7seg__ms()));
+  return new _M0DTPC16result6ResultGRP37walkzzz11image_2epro6recipe12RecipeResultRP37walkzzz12image_2ecore5types10ImageErrorE2Ok(new _M0TP37walkzzz11image_2epro6recipe12RecipeResult("code-intake", img, data, _M0FP37walkzzz13image_2ecodec3lib14detect__format(data), steps, 0, 0, false, codes));
+}
+function _M0FP37walkzzz11image_2epro6recipe8ds__gray(img, x, y) {
+  const ch = img.channels;
+  const base = Math.imul((Math.imul(y, img.width) | 0) + x | 0, ch) | 0;
+  if (ch === 1) {
+    const _tmp = img.data;
+    return base >>> 0 < _tmp.length ? _tmp[base] : $oob();
+  }
+  const _tmp = img.data;
+  const r = base >>> 0 < _tmp.length ? _tmp[base] : $oob();
+  const _tmp$2 = img.data;
+  const _tmp$3 = base + 1 | 0;
+  const g = _tmp$3 >>> 0 < _tmp$2.length ? _tmp$2[_tmp$3] : $oob();
+  const _tmp$4 = img.data;
+  const _tmp$5 = base + 2 | 0;
+  const b = _tmp$5 >>> 0 < _tmp$4.length ? _tmp$4[_tmp$5] : $oob();
+  return (((Math.imul(r, 77) | 0) + (Math.imul(g, 150) | 0) | 0) + (Math.imul(b, 29) | 0) | 0) / 256 | 0;
+}
+function _M0FP37walkzzz11image_2epro6recipe18count__text__lines(img) {
+  const w = img.width;
+  const h = img.height;
+  if (w <= 0 || h <= 0) {
+    return 0;
+  }
+  const cols = (w + 1 | 0) / 2 | 0;
+  const need = (cols / 4 | 0) > 2 ? cols / 4 | 0 : 2;
+  let lines = 0;
+  let run = 0;
+  let _tmp = 0;
+  while (true) {
+    const y = _tmp;
+    if (y < h) {
+      let ink = 0;
+      let x = 0;
+      while (true) {
+        if (x < w) {
+          if (_M0FP37walkzzz11image_2epro6recipe8ds__gray(img, x, y) < 128) {
+            ink = ink + 1 | 0;
+          }
+          x = x + 2 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      if (ink >= need) {
+        run = run + 1 | 0;
+      } else {
+        if (run >= 3) {
+          lines = lines + 1 | 0;
+        }
+        run = 0;
+      }
+      _tmp = y + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (run >= 3) {
+    lines = lines + 1 | 0;
+  }
+  return lines;
+}
+function _M0FP37walkzzz11image_2epro6recipe17recipe__doc__scan(data, opts) {
+  const steps = new _M0TPB5ArrayGRP37walkzzz11image_2epro6recipe7StepRecE([], 0);
+  const _bind = _M0FP37walkzzz11image_2epro6recipe12step__decode(data, steps);
+  let img;
+  if (_bind.$tag === 1) {
+    const _ok = _bind;
+    img = _ok._0;
+  } else {
+    return _bind;
+  }
+  const before = _M0FP37walkzzz11image_2epro6recipe18count__text__lines(img);
+  let gray;
+  let _try_err;
+  _L: {
+    _L$2: {
+      const _bind$2 = _M0FP37walkzzz15image_2eprocess5color13to__grayscale(img);
+      if (_bind$2.$tag === 1) {
+        const _ok = _bind$2;
+        gray = _ok._0;
+      } else {
+        const _err = _bind$2;
+        _try_err = _err._0;
+        break _L$2;
+      }
+      break _L;
+    }
+    return new _M0DTPC16result6ResultGRP37walkzzz11image_2epro6recipe12RecipeResultRP37walkzzz12image_2ecore5types10ImageErrorE3Err(_M0FP37walkzzz12image_2ecore5types24image__error__from__load(_try_err));
+  }
+  _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(steps, new _M0TP37walkzzz11image_2epro6recipe7StepRec("grayscale", "", gray.width, gray.height, -1, _M0FP37walkzzz11image_2epro6recipe7seg__ms()));
+  let flat;
+  let _try_err$2;
+  _L$2: {
+    _L$3: {
+      const _bind$2 = _M0FP37walkzzz15image_2eprocess5color5clahe(gray, 8, Math.fround(2));
+      if (_bind$2.$tag === 1) {
+        const _ok = _bind$2;
+        flat = _ok._0;
+      } else {
+        const _err = _bind$2;
+        _try_err$2 = _err._0;
+        break _L$3;
+      }
+      break _L$2;
+    }
+    return new _M0DTPC16result6ResultGRP37walkzzz11image_2epro6recipe12RecipeResultRP37walkzzz12image_2ecore5types10ImageErrorE3Err(_M0FP37walkzzz12image_2ecore5types24image__error__from__load(_try_err$2));
+  }
+  _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(steps, new _M0TP37walkzzz11image_2epro6recipe7StepRec("flatten", "clahe tile=8 clip=2", flat.width, flat.height, -1, _M0FP37walkzzz11image_2epro6recipe7seg__ms()));
+  let bin;
+  let _try_err$3;
+  _L$3: {
+    _L$4: {
+      const _bind$2 = _M0FP37walkzzz15image_2eprocess5color29adaptive__threshold__gaussian(flat, 15, 10);
+      if (_bind$2.$tag === 1) {
+        const _ok = _bind$2;
+        bin = _ok._0;
+      } else {
+        const _err = _bind$2;
+        _try_err$3 = _err._0;
+        break _L$4;
+      }
+      break _L$3;
+    }
+    return new _M0DTPC16result6ResultGRP37walkzzz11image_2epro6recipe12RecipeResultRP37walkzzz12image_2ecore5types10ImageErrorE3Err(_M0FP37walkzzz12image_2ecore5types24image__error__from__load(_try_err$3));
+  }
+  _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(steps, new _M0TP37walkzzz11image_2epro6recipe7StepRec("binarize", "gaussian block=15 c=10", bin.width, bin.height, -1, _M0FP37walkzzz11image_2epro6recipe7seg__ms()));
+  const after = _M0FP37walkzzz11image_2epro6recipe18count__text__lines(bin);
+  const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+  const _p = "before=";
+  _string_builder.val = `${_string_builder.val}${_p}`;
+  _M0MPB13StringBuilder13write__objectGiE(_string_builder, before);
+  const _p$2 = " after=";
+  _string_builder.val = `${_string_builder.val}${_p$2}`;
+  _M0MPB13StringBuilder13write__objectGiE(_string_builder, after);
+  _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(steps, new _M0TP37walkzzz11image_2epro6recipe7StepRec("text-lines", _string_builder.val, bin.width, bin.height, -1, _M0FP37walkzzz11image_2epro6recipe7seg__ms()));
+  let cur = bin;
+  const _bind$2 = _M0FP37walkzzz11image_2epro6recipe12fit__longest(cur, opts.longest);
+  const _tw = _bind$2._0;
+  const _th = _bind$2._1;
+  if (_tw !== cur.width || _th !== cur.height) {
+    let _tmp;
+    let _try_err$4;
+    _L$4: {
+      _L$5: {
+        const _bind$3 = _M0FP37walkzzz15image_2eprocess9transform19resize__to__contain(cur, _tw, _th, _M0MPC15array5Array4makeGyE(1, 255));
+        if (_bind$3.$tag === 1) {
+          const _ok = _bind$3;
+          _tmp = _ok._0;
+        } else {
+          const _err = _bind$3;
+          _try_err$4 = _err._0;
+          break _L$5;
+        }
+        break _L$4;
+      }
+      return new _M0DTPC16result6ResultGRP37walkzzz11image_2epro6recipe12RecipeResultRP37walkzzz12image_2ecore5types10ImageErrorE3Err(_M0FP37walkzzz12image_2ecore5types24image__error__from__load(_try_err$4));
+    }
+    cur = _tmp;
+    _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(steps, new _M0TP37walkzzz11image_2epro6recipe7StepRec("resize", "", cur.width, cur.height, -1, _M0FP37walkzzz11image_2epro6recipe7seg__ms()));
+  }
+  const fmt0 = _M0FP37walkzzz11image_2epro6recipe12pick__format(cur, opts.format);
+  const _bind$3 = _M0FP37walkzzz11image_2epro6recipe11encode__fit(cur, fmt0, opts.quality, opts.max_bytes);
+  let _bind$4;
+  if (_bind$3.$tag === 1) {
+    const _ok = _bind$3;
+    _bind$4 = _ok._0;
+  } else {
+    return _bind$3;
+  }
+  const _bytes = _bind$4._0;
+  const _q0 = _bind$4._1;
+  const _string_builder$2 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+  const _p$3 = "quality=";
+  _string_builder$2.val = `${_string_builder$2.val}${_p$3}`;
+  _M0MPB13StringBuilder13write__objectGiE(_string_builder$2, _q0);
+  _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(steps, new _M0TP37walkzzz11image_2epro6recipe7StepRec("encode", _string_builder$2.val, cur.width, cur.height, _bytes.length, _M0FP37walkzzz11image_2epro6recipe7seg__ms()));
+  return new _M0DTPC16result6ResultGRP37walkzzz11image_2epro6recipe12RecipeResultRP37walkzzz12image_2ecore5types10ImageErrorE2Ok(new _M0TP37walkzzz11image_2epro6recipe12RecipeResult("doc-scan", cur, _bytes, fmt0, steps, _q0, 0, false, new _M0TPB5ArrayGRP37walkzzz11image_2epro6recipe7CodeHitE([], 0)));
+}
+function _M0FP37walkzzz11image_2epro6recipe13ew__bg__color(img) {
+  const w = img.width;
+  const h = img.height;
+  const ch = img.channels;
+  const band_x = (w / 20 | 0) > 1 ? w / 20 | 0 : 1;
+  const band_y = (h / 20 | 0) > 1 ? h / 20 | 0 : 1;
+  let sr = 0;
+  let sg = 0;
+  let sb = 0;
+  let n = 0;
+  let _tmp = 0;
+  while (true) {
+    const y = _tmp;
+    if (y < h) {
+      const is_edge_row = y < band_y || y >= (h - band_y | 0);
+      let x = 0;
+      while (true) {
+        if (x < w) {
+          const is_edge_col = x < band_x || x >= (w - band_x | 0);
+          if (is_edge_row || is_edge_col) {
+            const base = Math.imul((Math.imul(y, w) | 0) + x | 0, ch) | 0;
+            if (ch === 1) {
+              const _tmp$2 = img.data;
+              const g = base >>> 0 < _tmp$2.length ? _tmp$2[base] : $oob();
+              sr = sr + g | 0;
+              sg = sg + g | 0;
+              sb = sb + g | 0;
+            } else {
+              const _tmp$2 = sr;
+              const _tmp$3 = img.data;
+              sr = _tmp$2 + (base >>> 0 < _tmp$3.length ? _tmp$3[base] : $oob()) | 0;
+              const _tmp$4 = sg;
+              const _tmp$5 = img.data;
+              const _tmp$6 = base + 1 | 0;
+              sg = _tmp$4 + (_tmp$6 >>> 0 < _tmp$5.length ? _tmp$5[_tmp$6] : $oob()) | 0;
+              const _tmp$7 = sb;
+              const _tmp$8 = img.data;
+              const _tmp$9 = base + 2 | 0;
+              sb = _tmp$7 + (_tmp$9 >>> 0 < _tmp$8.length ? _tmp$8[_tmp$9] : $oob()) | 0;
+            }
+            n = n + 1 | 0;
+          }
+          x = x + 2 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      _tmp = y + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return n === 0 ? _M0FP37walkzzz11image_2epro6recipe13ew__bg__colorN5tupleS7798 : { _0: sr / n | 0, _1: sg / n | 0, _2: sb / n | 0 };
+}
+function _M0FP37walkzzz11image_2epro6recipe11ew__compose(img, mask) {
+  const w = img.width;
+  const h = img.height;
+  const ch = img.channels;
+  const n = Math.imul(w, h) | 0;
+  const out = _M0MPC15array5Array4makeGyE(Math.imul(n, ch) | 0, 255);
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < n) {
+      const _tmp$2 = mask.data;
+      if ((i >>> 0 < _tmp$2.length ? _tmp$2[i] : $oob()) > 0) {
+        const base = Math.imul(i, ch) | 0;
+        let _tmp$3 = 0;
+        while (true) {
+          const c = _tmp$3;
+          if (c < ch) {
+            const _bind = base + c | 0;
+            const _tmp$4 = img.data;
+            const _tmp$5 = base + c | 0;
+            const _bind$2 = _tmp$5 >>> 0 < _tmp$4.length ? _tmp$4[_tmp$5] : $oob();
+            if (_bind < 0 || _bind >= out.len) {
+              $panic();
+            }
+            out.buf[_bind] = _bind$2;
+            _tmp$3 = c + 1 | 0;
+            continue;
+          } else {
+            break;
+          }
+        }
+      }
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0TP37walkzzz12image_2ecore5types5Image(w, h, ch, _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(out.buf, 0, out.len)));
+}
+function _M0FP37walkzzz11image_2epro6recipe11ew__largest(mask) {
+  const _bind = _M0FP37walkzzz15image_2eprocess7segment21connected__components(mask, 8);
+  let _bind$2;
+  if (_bind.$tag === 1) {
+    const _ok = _bind;
+    _bind$2 = _ok._0;
+  } else {
+    return _bind;
+  }
+  const _lab = _bind$2._0;
+  const _comps = _bind$2._1;
+  if (_comps.len === 0) {
+    return new _M0DTPC16result6ResultGURP37walkzzz12image_2ecore5types5ImageiERP37walkzzz12image_2ecore5types9LoadErrorE2Ok({ _0: mask, _1: 0 });
+  }
+  if (0 >= _comps.len) {
+    $panic();
+  }
+  let best = _comps.buf[0];
+  const _bind$3 = _comps.len;
+  const _bind$4 = _comps.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind$3) {
+      const c = _bind$4[_];
+      if (c.area > best.area) {
+        best = c;
+      }
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const n = Math.imul(mask.width, mask.height) | 0;
+  const out = _M0MPC15array5Array4makeGyE(n, 0);
+  let _tmp$2 = 0;
+  while (true) {
+    const i = _tmp$2;
+    if (i < n) {
+      const _bind$5 = _lab.labels;
+      if (i < 0 || i >= _bind$5.len) {
+        $panic();
+      }
+      if (_bind$5.buf[i] === best.label) {
+        if (i < 0 || i >= out.len) {
+          $panic();
+        }
+        out.buf[i] = 255;
+      }
+      _tmp$2 = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0DTPC16result6ResultGURP37walkzzz12image_2ecore5types5ImageiERP37walkzzz12image_2ecore5types9LoadErrorE2Ok({ _0: new _M0TP37walkzzz12image_2ecore5types5Image(mask.width, mask.height, 1, _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(out.buf, 0, out.len))), _1: best.area });
+}
+function _M0FP37walkzzz11image_2epro6recipe8ew__mask(img, bg, tol) {
+  const _br = bg._0;
+  const _bgg = bg._1;
+  const _bb = bg._2;
+  const w = img.width;
+  const h = img.height;
+  const ch = img.channels;
+  const n = Math.imul(w, h) | 0;
+  const out = _M0MPC15array5Array4makeGyE(n, 0);
+  const need = Math.imul(tol, 3) | 0;
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < n) {
+      const base = Math.imul(i, ch) | 0;
+      let r;
+      let g;
+      let b;
+      _L: {
+        if (ch === 1) {
+          const _tmp$2 = img.data;
+          const _tmp$3 = base >>> 0 < _tmp$2.length ? _tmp$2[base] : $oob();
+          const _tmp$4 = img.data;
+          const _tmp$5 = base >>> 0 < _tmp$4.length ? _tmp$4[base] : $oob();
+          const _tmp$6 = img.data;
+          r = _tmp$3;
+          g = _tmp$5;
+          b = base >>> 0 < _tmp$6.length ? _tmp$6[base] : $oob();
+          break _L;
+        } else {
+          const _tmp$2 = img.data;
+          const _tmp$3 = base >>> 0 < _tmp$2.length ? _tmp$2[base] : $oob();
+          const _tmp$4 = img.data;
+          const _tmp$5 = base + 1 | 0;
+          const _tmp$6 = _tmp$5 >>> 0 < _tmp$4.length ? _tmp$4[_tmp$5] : $oob();
+          const _tmp$7 = img.data;
+          const _tmp$8 = base + 2 | 0;
+          r = _tmp$3;
+          g = _tmp$6;
+          b = _tmp$8 >>> 0 < _tmp$7.length ? _tmp$7[_tmp$8] : $oob();
+          break _L;
+        }
+      }
+      const _p = r - _br | 0;
+      const _tmp$2 = _p < 0 ? -_p | 0 : _p;
+      const _p$2 = g - _bgg | 0;
+      const _tmp$3 = _tmp$2 + (_p$2 < 0 ? -_p$2 | 0 : _p$2) | 0;
+      const _p$3 = b - _bb | 0;
+      const d = _tmp$3 + (_p$3 < 0 ? -_p$3 | 0 : _p$3) | 0;
+      if (d > need) {
+        if (i < 0 || i >= out.len) {
+          $panic();
+        }
+        out.buf[i] = 255;
+      }
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0TP37walkzzz12image_2ecore5types5Image(w, h, 1, _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(out.buf, 0, out.len)));
+}
+function _M0FP37walkzzz11image_2epro6recipe15ew__pad__square(img) {
+  const side = img.width >= img.height ? img.width : img.height;
+  if (side === img.width && side === img.height) {
+    return img;
+  }
+  const ch = img.channels;
+  const out = _M0MPC15array5Array4makeGyE(Math.imul(Math.imul(side, side) | 0, ch) | 0, 255);
+  const ox = (side - img.width | 0) / 2 | 0;
+  const oy = (side - img.height | 0) / 2 | 0;
+  const _bind = img.height;
+  let _tmp = 0;
+  while (true) {
+    const y = _tmp;
+    if (y < _bind) {
+      const _bind$2 = img.width;
+      let _tmp$2 = 0;
+      while (true) {
+        const x = _tmp$2;
+        if (x < _bind$2) {
+          const si = Math.imul((Math.imul(y, img.width) | 0) + x | 0, ch) | 0;
+          const di = Math.imul((Math.imul(y + oy | 0, side) | 0) + (x + ox | 0) | 0, ch) | 0;
+          let _tmp$3 = 0;
+          while (true) {
+            const c = _tmp$3;
+            if (c < ch) {
+              const _bind$3 = di + c | 0;
+              const _tmp$4 = img.data;
+              const _tmp$5 = si + c | 0;
+              const _bind$4 = _tmp$5 >>> 0 < _tmp$4.length ? _tmp$4[_tmp$5] : $oob();
+              if (_bind$3 < 0 || _bind$3 >= out.len) {
+                $panic();
+              }
+              out.buf[_bind$3] = _bind$4;
+              _tmp$3 = c + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+          _tmp$2 = x + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      _tmp = y + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0TP37walkzzz12image_2ecore5types5Image(side, side, ch, _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(out.buf, 0, out.len)));
+}
+function _M0FP37walkzzz11image_2epro6recipe19recipe__ecom__white(data, opts) {
+  const steps = new _M0TPB5ArrayGRP37walkzzz11image_2epro6recipe7StepRecE([], 0);
+  const _bind = _M0FP37walkzzz11image_2epro6recipe12step__decode(data, steps);
+  let img;
+  if (_bind.$tag === 1) {
+    const _ok = _bind;
+    img = _ok._0;
+  } else {
+    return _bind;
+  }
+  const tol = opts.block > 0 ? opts.block : 36;
+  const bg = _M0FP37walkzzz11image_2epro6recipe13ew__bg__color(img);
+  const _br = bg._0;
+  const _bgg = bg._1;
+  const _bb = bg._2;
+  const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+  const _p = "rgb=";
+  _string_builder.val = `${_string_builder.val}${_p}`;
+  _M0MPB13StringBuilder13write__objectGiE(_string_builder, _br);
+  const _p$2 = ",";
+  _string_builder.val = `${_string_builder.val}${_p$2}`;
+  _M0MPB13StringBuilder13write__objectGiE(_string_builder, _bgg);
+  const _p$3 = ",";
+  _string_builder.val = `${_string_builder.val}${_p$3}`;
+  _M0MPB13StringBuilder13write__objectGiE(_string_builder, _bb);
+  _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(steps, new _M0TP37walkzzz11image_2epro6recipe7StepRec("bg-estimate", _string_builder.val, img.width, img.height, -1, _M0FP37walkzzz11image_2epro6recipe7seg__ms()));
+  const raw = _M0FP37walkzzz11image_2epro6recipe8ew__mask(img, bg, tol);
+  const _string_builder$2 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+  const _p$4 = "tol=";
+  _string_builder$2.val = `${_string_builder$2.val}${_p$4}`;
+  _M0MPB13StringBuilder13write__objectGiE(_string_builder$2, tol);
+  _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(steps, new _M0TP37walkzzz11image_2epro6recipe7StepRec("mask", _string_builder$2.val, img.width, img.height, -1, _M0FP37walkzzz11image_2epro6recipe7seg__ms()));
+  const closed = _M0FP37walkzzz15image_2eprocess7segment12morph__close(raw);
+  let _bind$2;
+  let _try_err;
+  _L: {
+    _L$2: {
+      const _bind$3 = _M0FP37walkzzz11image_2epro6recipe11ew__largest(closed);
+      if (_bind$3.$tag === 1) {
+        const _ok = _bind$3;
+        _bind$2 = _ok._0;
+      } else {
+        const _err = _bind$3;
+        _try_err = _err._0;
+        break _L$2;
+      }
+      break _L;
+    }
+    return new _M0DTPC16result6ResultGRP37walkzzz11image_2epro6recipe12RecipeResultRP37walkzzz12image_2ecore5types10ImageErrorE3Err(_M0FP37walkzzz12image_2ecore5types24image__error__from__load(_try_err));
+  }
+  const _big = _bind$2._0;
+  const _area = _bind$2._1;
+  const _string_builder$3 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+  const _p$5 = "area=";
+  _string_builder$3.val = `${_string_builder$3.val}${_p$5}`;
+  _M0MPB13StringBuilder13write__objectGiE(_string_builder$3, _area);
+  _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(steps, new _M0TP37walkzzz11image_2epro6recipe7StepRec("largest", _string_builder$3.val, img.width, img.height, -1, _M0FP37walkzzz11image_2epro6recipe7seg__ms()));
+  let out;
+  if (_area > 0) {
+    const shrunk = _M0FP37walkzzz15image_2eprocess7segment5erode(_big);
+    _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(steps, new _M0TP37walkzzz11image_2epro6recipe7StepRec("shrink", "erode 1", img.width, img.height, -1, _M0FP37walkzzz11image_2epro6recipe7seg__ms()));
+    out = _M0FP37walkzzz11image_2epro6recipe11ew__compose(img, shrunk);
+  } else {
+    _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(steps, new _M0TP37walkzzz11image_2epro6recipe7StepRec("compose", "no-foreground", img.width, img.height, -1, _M0FP37walkzzz11image_2epro6recipe7seg__ms()));
+    out = img;
+  }
+  if (_area > 0) {
+    _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(steps, new _M0TP37walkzzz11image_2epro6recipe7StepRec("compose", "white-bg", out.width, out.height, -1, _M0FP37walkzzz11image_2epro6recipe7seg__ms()));
+  }
+  const squared = _M0FP37walkzzz11image_2epro6recipe15ew__pad__square(out);
+  if (squared.width !== out.width || squared.height !== out.height) {
+    const _string_builder$4 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+    const _p$6 = "side=";
+    _string_builder$4.val = `${_string_builder$4.val}${_p$6}`;
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder$4, squared.width);
+    _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(steps, new _M0TP37walkzzz11image_2epro6recipe7StepRec("pad-square", _string_builder$4.val, squared.width, squared.height, -1, _M0FP37walkzzz11image_2epro6recipe7seg__ms()));
+    out = squared;
+  }
+  const _bind$3 = _M0FP37walkzzz11image_2epro6recipe12fit__longest(out, opts.longest);
+  const _tw = _bind$3._0;
+  const _th = _bind$3._1;
+  let cur = out;
+  if (_tw !== cur.width || _th !== cur.height) {
+    let _tmp;
+    let _try_err$2;
+    _L$2: {
+      _L$3: {
+        const _bind$4 = _M0FP37walkzzz15image_2eprocess9transform19resize__to__contain(cur, _tw, _th, _M0MPC15array5Array4makeGyE(cur.channels, 255));
+        if (_bind$4.$tag === 1) {
+          const _ok = _bind$4;
+          _tmp = _ok._0;
+        } else {
+          const _err = _bind$4;
+          _try_err$2 = _err._0;
+          break _L$3;
+        }
+        break _L$2;
+      }
+      return new _M0DTPC16result6ResultGRP37walkzzz11image_2epro6recipe12RecipeResultRP37walkzzz12image_2ecore5types10ImageErrorE3Err(_M0FP37walkzzz12image_2ecore5types24image__error__from__load(_try_err$2));
+    }
+    cur = _tmp;
+    _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(steps, new _M0TP37walkzzz11image_2epro6recipe7StepRec("resize", "", cur.width, cur.height, -1, _M0FP37walkzzz11image_2epro6recipe7seg__ms()));
+  }
+  const fmt0 = _M0FP37walkzzz11image_2epro6recipe12pick__format(cur, opts.format);
+  const _bind$4 = _M0FP37walkzzz11image_2epro6recipe11encode__fit(cur, fmt0, opts.quality, opts.max_bytes);
+  let _bind$5;
+  if (_bind$4.$tag === 1) {
+    const _ok = _bind$4;
+    _bind$5 = _ok._0;
+  } else {
+    return _bind$4;
+  }
+  const _bytes = _bind$5._0;
+  const _q0 = _bind$5._1;
+  const _string_builder$4 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+  const _p$6 = "quality=";
+  _string_builder$4.val = `${_string_builder$4.val}${_p$6}`;
+  _M0MPB13StringBuilder13write__objectGiE(_string_builder$4, _q0);
+  _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(steps, new _M0TP37walkzzz11image_2epro6recipe7StepRec("encode", _string_builder$4.val, cur.width, cur.height, _bytes.length, _M0FP37walkzzz11image_2epro6recipe7seg__ms()));
+  return new _M0DTPC16result6ResultGRP37walkzzz11image_2epro6recipe12RecipeResultRP37walkzzz12image_2ecore5types10ImageErrorE2Ok(new _M0TP37walkzzz11image_2epro6recipe12RecipeResult("ecom-white", cur, _bytes, fmt0, steps, _q0, 0, false, new _M0TPB5ArrayGRP37walkzzz11image_2epro6recipe7CodeHitE([], 0)));
+}
+function _M0FP37walkzzz11image_2epro6recipe11run__recipe(name, data, opts) {
+  _M0FP37walkzzz11image_2epro6recipe14rc__seg__start();
+  switch (name) {
+    case "sanitize": {
+      return _M0FP37walkzzz11image_2epro6recipe16recipe__sanitize(data, opts);
+    }
+    case "thumb": {
+      return _M0FP37walkzzz11image_2epro6recipe13recipe__thumb(data, opts);
+    }
+    case "avatar": {
+      return _M0FP37walkzzz11image_2epro6recipe14recipe__avatar(data, opts);
+    }
+    case "code-intake": {
+      return _M0FP37walkzzz11image_2epro6recipe20recipe__code__intake(data, opts);
+    }
+    case "thumb-batch": {
+      return _M0FP37walkzzz11image_2epro6recipe20recipe__thumb__batch(data, opts);
+    }
+    case "doc-scan": {
+      return _M0FP37walkzzz11image_2epro6recipe17recipe__doc__scan(data, opts);
+    }
+    case "ecom-white": {
+      return _M0FP37walkzzz11image_2epro6recipe19recipe__ecom__white(data, opts);
+    }
+    case "redact-id": {
+      return _M0FP37walkzzz11image_2epro6recipe18recipe__redact__id(data, opts);
+    }
+    default: {
+      let names = "";
+      const all = _M0FP37walkzzz11image_2epro6recipe13recipe__names();
+      const _bind = all.len;
+      let _tmp = 0;
+      while (true) {
+        const i = _tmp;
+        if (i < _bind) {
+          if (i > 0) {
+            names = `${names}, `;
+          }
+          const _tmp$2 = names;
+          if (i < 0 || i >= all.len) {
+            $panic();
+          }
+          names = `${_tmp$2}${all.buf[i]}`;
+          _tmp = i + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+      const _p = "未知 recipe: ";
+      _string_builder.val = `${_string_builder.val}${_p}`;
+      _M0MPB13StringBuilder13write__objectGsE(_string_builder, name);
+      const _p$2 = "（可用: ";
+      _string_builder.val = `${_string_builder.val}${_p$2}`;
+      _M0MPB13StringBuilder13write__objectGsE(_string_builder, names);
+      const _p$3 = "）";
+      _string_builder.val = `${_string_builder.val}${_p$3}`;
+      return new _M0DTPC16result6ResultGRP37walkzzz11image_2epro6recipe12RecipeResultRP37walkzzz12image_2ecore5types10ImageErrorE3Err(new _M0DTPC15error5Error53walkzzz_2fimage_2ecore_2ftypes_2eImageError_2eProcess(3, _string_builder.val));
+    }
+  }
+}
 function _M0FP37walkzzz11image_2embt10playground10hex__value(c) {
   return c >= 48 && c <= 57 ? c - 48 | 0 : c >= 97 && c <= 102 ? (c - 97 | 0) + 10 | 0 : c >= 65 && c <= 70 ? (c - 65 | 0) + 10 | 0 : 0;
 }
@@ -11261,7 +27994,7 @@ function _M0FP37walkzzz11image_2embt10playground14hex__to__bytes(hex) {
   return _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(data.buf, 0, data.len));
 }
 function _M0FP37walkzzz11image_2embt10playground12img__version() {
-  return "0.1.61";
+  return "0.1.62";
 }
 function _M0FP37walkzzz11image_2embt10playground17img__qr__png__hex(text, module_px, quiet_zone) {
   const payload = _M0FPC28encoding4utf814encode_2einner(new _M0TPC16string10StringView(text, 0, text.length), false);
@@ -11697,4 +28430,126 @@ function _M0FP37walkzzz11image_2embt10playground22img__partial__plan__at(max_byt
   }
   return "";
 }
-export { _M0FP37walkzzz11image_2embt10playground12img__version as img_version, _M0FP37walkzzz11image_2embt10playground17img__qr__png__hex as img_qr_png_hex, _M0FP37walkzzz11image_2embt10playground19img__qr__max__bytes as img_qr_max_bytes, _M0FP37walkzzz11image_2embt10playground25img__qr__filter__png__hex as img_qr_filter_png_hex, _M0FP37walkzzz11image_2embt10playground17img__png__summary as img_png_summary, _M0FP37walkzzz11image_2embt10playground18img__partial__demo as img_partial_demo, _M0FP37walkzzz11image_2embt10playground18img__partial__scan as img_partial_scan, _M0FP37walkzzz11image_2embt10playground18img__partial__plan as img_partial_plan, _M0FP37walkzzz11image_2embt10playground11img__budget as img_budget, _M0FP37walkzzz11image_2embt10playground22img__partial__plan__at as img_partial_plan_at }
+function _M0FP37walkzzz11image_2embt10playground16pg__json__escape(s) {
+  const sb = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+  const _bind = _M0MPC16string6String9to__array(s);
+  const _bind$2 = _bind.len;
+  const _bind$3 = _bind.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind$2) {
+      const ch = _bind$3[_];
+      if (ch === 34 || ch === 92) {
+        _M0IPB13StringBuilderPB6Logger11write__char(sb, 92);
+      }
+      _M0IPB13StringBuilderPB6Logger11write__char(sb, ch);
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return sb.val;
+}
+function _M0FP37walkzzz11image_2embt10playground7pg__ms2(v) {
+  const n = _M0MPC16double6Double7to__int(v * 100);
+  const ip = n / 100 | 0;
+  const fp = n % 100 | 0;
+  return `${_M0MPC13int3Int18to__string_2einner(ip, 10)}.${fp < 10 ? "0" : ""}${_M0MPC13int3Int18to__string_2einner(fp, 10)}`;
+}
+function _M0FP37walkzzz11image_2embt10playground15pg__steps__json(steps) {
+  let out = "";
+  const _bind = steps.len;
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < _bind) {
+      if (i < 0 || i >= steps.len) {
+        $panic();
+      }
+      const s = steps.buf[i];
+      if (i > 0) {
+        out = `${out},`;
+      }
+      out = `${out}{\"step\":\"${_M0FP37walkzzz11image_2embt10playground16pg__json__escape(s.name)}\",\"note\":\"${_M0FP37walkzzz11image_2embt10playground16pg__json__escape(s.note)}\",\"width\":${_M0MPC13int3Int18to__string_2einner(s.width, 10)},\"height\":${_M0MPC13int3Int18to__string_2einner(s.height, 10)},\"bytes\":${_M0MPC13int3Int18to__string_2einner(s.bytes, 10)},\"ms\":${_M0FP37walkzzz11image_2embt10playground7pg__ms2(s.ms)}}`;
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return out;
+}
+function _M0FP37walkzzz11image_2embt10playground16img__recipe__run(name, longest, quality, block) {
+  const src = _M0FP37walkzzz13image_2ecodec3lib11encode__png(_M0FP37walkzzz11image_2embt10playground15pg__demo__image());
+  const _tmp = _M0MP37walkzzz11image_2epro6recipe10RecipeOpts3new();
+  const base = new _M0TP37walkzzz11image_2epro6recipe10RecipeOpts(_tmp.format, longest, _tmp.max_bytes, quality, block, _tmp.blur_radius, _tmp.policy, _tmp.regions);
+  const opts = name === "sanitize" ? new _M0TP37walkzzz11image_2epro6recipe10RecipeOpts(base.format, base.longest, base.max_bytes, base.quality, base.block, base.blur_radius, "strict", base.regions) : base;
+  let res;
+  let _try_err;
+  _L: {
+    _L$2: {
+      const _bind = _M0FP37walkzzz11image_2epro6recipe11run__recipe(name, src, opts);
+      if (_bind.$tag === 1) {
+        const _ok = _bind;
+        res = _ok._0;
+      } else {
+        const _err = _bind;
+        _try_err = _err._0;
+        break _L$2;
+      }
+      break _L;
+    }
+    res = undefined;
+  }
+  if (res === undefined) {
+    return "";
+  } else {
+    const _Some = res;
+    const _r = _Some;
+    let info;
+    let _try_err$2;
+    _L$2: {
+      _L$3: {
+        const _bind = _M0FP37walkzzz13image_2ecodec3lib16get__image__info(_r.bytes);
+        if (_bind.$tag === 1) {
+          const _ok = _bind;
+          info = _ok._0;
+        } else {
+          const _err = _bind;
+          _try_err$2 = _err._0;
+          break _L$3;
+        }
+        break _L$2;
+      }
+      info = undefined;
+    }
+    let fmt;
+    if (info === undefined) {
+      fmt = "";
+    } else {
+      const _Some$2 = info;
+      const _i = _Some$2;
+      fmt = _i.format_name;
+    }
+    let total = 0;
+    const _bind = _r.steps;
+    const _bind$2 = _bind.len;
+    const _bind$3 = _bind.buf;
+    let _tmp$2 = 0;
+    while (true) {
+      const _ = _tmp$2;
+      if (_ < _bind$2) {
+        const s = _bind$3[_];
+        total = total + s.ms;
+        _tmp$2 = _ + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    return `{\"ok\":true,\"recipe\":\"${_M0FP37walkzzz11image_2embt10playground16pg__json__escape(_r.recipe)}\",\"w\":${_M0MPC13int3Int18to__string_2einner(_r.image.width, 10)},\"h\":${_M0MPC13int3Int18to__string_2einner(_r.image.height, 10)},\"ch\":${_M0MPC13int3Int18to__string_2einner(_r.image.channels, 10)},\"bytes\":${_M0MPC13int3Int18to__string_2einner(_r.bytes.length, 10)},\"quality\":${_M0MPC13int3Int18to__string_2einner(_r.quality, 10)},\"format\":\"${_M0FP37walkzzz11image_2embt10playground16pg__json__escape(fmt)}\",\"total_ms\":${_M0FP37walkzzz11image_2embt10playground7pg__ms2(total)},\"steps\":[${_M0FP37walkzzz11image_2embt10playground15pg__steps__json(_r.steps)}],\"png\":\"${_M0FP37walkzzz11image_2embt10playground14bytes__to__hex(_M0FP37walkzzz13image_2ecodec3lib11encode__png(_r.image))}\"}`;
+  }
+}
+export { _M0FP37walkzzz11image_2embt10playground12img__version as img_version, _M0FP37walkzzz11image_2embt10playground17img__qr__png__hex as img_qr_png_hex, _M0FP37walkzzz11image_2embt10playground19img__qr__max__bytes as img_qr_max_bytes, _M0FP37walkzzz11image_2embt10playground25img__qr__filter__png__hex as img_qr_filter_png_hex, _M0FP37walkzzz11image_2embt10playground17img__png__summary as img_png_summary, _M0FP37walkzzz11image_2embt10playground18img__partial__demo as img_partial_demo, _M0FP37walkzzz11image_2embt10playground18img__partial__scan as img_partial_scan, _M0FP37walkzzz11image_2embt10playground18img__partial__plan as img_partial_plan, _M0FP37walkzzz11image_2embt10playground11img__budget as img_budget, _M0FP37walkzzz11image_2embt10playground22img__partial__plan__at as img_partial_plan_at, _M0FP37walkzzz11image_2embt10playground16img__recipe__run as img_recipe_run }

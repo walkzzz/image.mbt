@@ -4,6 +4,30 @@
 
 **版本双轨说明**：功能迭代版本（v0.1 → v237.0.0）与 mooncakes 包版本（0.x.y）并行演进；包版本随发布递增，workspace 十一个模块（6 原子子模块 + S16 的 `image.doc/media/commerce/pro` 场景包）版本与依赖钉随主包同步，S17 的两条绑定通道（`npm/package.json`、`bindings/dart/pubspec.yaml`）同号，全部由 `check_version.mjs` 22 项守门。
 
+## [0.1.62] — 2026-12-01
+
+### Added
+- **执行层步骤耗时 `StepRec.ms`（S27 的数据源）**：`image.pro/recipe` 的每步回执多一个 `ms`（Double，墙钟毫秒），
+  由 `@bench.monotonic_clock` 打点（native / wasm-gc / js / wasm 四后端都有值）。30 处 `steps.push` 共用包里一个
+  计时游标 `seg_ms()`，`run_recipe` 入口 `rc_seg_start()` 重置——每处只多写一行 `ms:`，不再手工传时基。
+  计划层 `plan_recipe` 没有真跑，`PlanStep` 不带 `ms`。
+- CLI `imgtool recipe` 回执的 `steps[]` 直接透出 `ms`（按 1 微秒截断，不让 `monotonic_clock` 的 16 位尾巴进日志），
+  `thumb-batch` 的 `items[].steps[]` 同。
+- **Pages 五张 Recipe 卡（S27 出口）**：`playground` 新增导出 `img_recipe_run(name, longest, quality, block)`，
+  内部造 480×300 样图（左上纯色块 + 双向渐变）跑真 Recipe，回 `steps[]` / `total_ms` / 输出 PNG hex。
+  `docs/index.html` 五张卡（`thumb` / `avatar` / `doc-scan` / `ecom-white` / `sanitize`）各带一个滑杆与一条
+  按 `ms` 比例分宽的步骤条——页面自己不计时，读数全来自回执。
+- `scripts/pages/recipe_parity.mbtx`：`moonx` 在 wasm 后端跑同样五条 Recipe，断言每步都有 `ms` 且合计为正，
+  末行 `PASS 5/5`。这是"页面与 CLI 同源"的可复跑证据，不依赖浏览器。
+
+### Fixed
+- `sanitize` 在页面里显式走 `strict` 档：默认 `standard` 在没有 `regions` 时只做重编码，卡片看不出任何效果。
+
+### Verified
+- `check_pages` 70 → 81 项：导出面加 `img_recipe_run`，新增五卡钩子、五条 Recipe 的尺寸语义（thumb 128×80、
+  avatar 160×160、doc-scan 1 通道、ecom-white 方图、sanitize strict 记 `blur=true`）、`total_ms` 与 `Σ steps.ms` 自洽、
+  两次运行的步骤链同名同序。
+- 白盒：recipe 包 2 条（执行层每步 ms、每次运行重置打点），CLI 1 条（回执每步 ms 为数字），playground 4 条。
 ## [0.1.61] — 2026-12-01
 
 ### Added
