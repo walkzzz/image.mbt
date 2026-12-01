@@ -4,6 +4,42 @@
 
 **版本双轨说明**：功能迭代版本（v0.1 → v237.0.0）与 mooncakes 包版本（0.x.y）并行演进；包版本随发布递增，workspace 十一个模块（6 原子子模块 + S16 的 `image.doc/media/commerce/pro` 场景包）版本与依赖钉随主包同步，S17 的两条绑定通道（`npm/package.json`、`bindings/dart/pubspec.yaml`）同号，全部由 `check_version.mjs` 22 项守门。
 
+## [0.1.64] — 2026-12-01
+
+S30：英文 OCR 链路专项（GAP-22）。根因不是距离度量，是两条硬 bug 加一套画错的字库。
+
+### Added
+
+- `image.vision/ocr/glyph_bank.mbt`：0-9 + A-Z 共 36 类各自独立的 5×7 点阵（小写折叠大写），
+  `glyph_rows` / `glyph_known` / `render_glyph` / `glyph_count`。数字 `0` 用带内斜版本，
+  与 `O` 的点阵不再重合。
+- `image.vision/ocr/ocr_prepare.mbt`：`ocr_prepare_ink` 把任意极性输入归一到「墨=亮」，
+  并带二值快路径（中间灰占比 ≤5% 时跳过 `ocr_preprocess`）。
+- `image.vision/ocr/ocr_bench.mbt`：`ocr_letter_bench` / `OcrBenchReport` / `OcrBenchChar` /
+  `OcrConfusion`，216 样本（36 类 × 3 倍率 × 2 退化）、确定性退化链（重采样 0.75 + 3×3 模糊 + ±8 LCG 噪声）。
+- `imgcli`：`imgtool ocrbench [--min F]`；失败不 raise，照常回 `per_char` / `confusion` + `exit_code=1`。
+- `scripts/check_ocr_accuracy.mjs`（`--min` / `--verbose`），接进 `check_release_ready.mjs` 第 18 项。
+- `docs/ocr.md`：口径表、两处 bug 的复盘、圆点渲染的理由、CLI 回执、明确的「不承诺」清单。
+
+### Fixed
+
+- **极性反了**：`segment_by_connected_components` 与 `extract_char_features_english` 都以 `>128` 记墨，
+  而真实图多为白底黑字 → 整片背景被当成一个字、字变成孔洞（实测清晰 `A` 切成 8 段、输出空串）。
+  `recognize_english` 现在先过 `ocr_prepare_ink`。
+- **连通域没有等价标签合并**：`segment_by_connected_components` 只取左/上邻标签而不 union，
+  同一连通字形被切成多段（`2`/`Z`/`N`/`K` 各 6 段，块状字母却没事）——这才是 289/348 的真正根因。
+  第一遍改为并查集 + 路径压缩，统计按根标签聚合。
+- `render_glyph` 改**圆点**渲染（半径 0.9 单元）：5×7 点阵的对角笔画在方块渲染后只有角接触，
+  四邻域会把字形切碎；圆点让对角中心距 `1.414s` 收进半径和 `1.8s`。
+- `complete_char_segmentation` 空图（无墨）返回 `[]`，不再在 `merge_small_segments` 上 `DecodeFailed`。
+- `help` 的子命令清单补上 `quality` / `vision` / `ocrbench`。
+
+### Verified
+
+- native 7,590 · wasm-gc / js / wasm 7,566；`ocrbench` 216/216（clean 1.0 / degraded 1.0）；
+  `check_ocr_accuracy --min 0.85` PASS。
+- 新增白盒：基准结构/确定性（4 条）、极性归一与并查集回归（4 条）、`ocrbench` CLI 回执（2 条）。
+
 ## [0.1.63] — 2026-12-01
 
 ### Added

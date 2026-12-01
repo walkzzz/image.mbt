@@ -271,32 +271,59 @@ pub fn segment_by_connected_components(
   let w = img.width
   let h = img.height
   let data = img.data
-  // 简单连通域标记（两遍扫描的简化版）
+  // 连通域标记 + 并查集（S30 修复）
+  //
+  // 旧版只做「取左邻或上邻的标签」，**不做等价标签合并**：当一个像素同时有左邻与上邻、
+  // 且两者标签不同时，它只认左边，右边那一片从此独立——同一个连通的字形会被切成好几段。
+  // 实测 5×7 字形里带斜笔画的 `2`/`Z`/`N` 被切成 6 段，块状字母 `E`/`F`/`L` 却没事，
+  // 这就是"英文识别只有块状字母能过"的真正原因。
+  let parent : Array[Int32] = Array::make(w * h + 1, 0)
+  let find = fn(start : Int32) -> Int32 {
+    let mut r = start
+    while parent[r] != 0 && parent[r] != r {
+      r = parent[r]
+    }
+    r
+  }
+  let union = fn(a1 : Int32, b1 : Int32) -> Unit {
+    let ra = find(a1)
+    let rb = find(b1)
+    if ra != rb {
+      parent[rb] = ra
+    }
+  }
   let labels : Array[Int32] = Array::make(w * h, 0)
   let mut next_label = 1
-  // 第一遍
+  // 第一遍：扫前景（>128 = 墨），左/上双亲时 union
   for y in 0..<h {
     for x in 0..<w {
       if data[y * w + x].to_int() > 128 {
-        let mut label = 0
-        // 检查左和上
-        if x > 0 && labels[y * w + x - 1] > 0 {
-          label = labels[y * w + x - 1]
+        let mut l = 0
+        if x > 0 {
+          l = labels[y * w + x - 1]
         }
-        if y > 0 && labels[(y - 1) * w + x] > 0 {
-          if label == 0 {
-            label = labels[(y - 1) * w + x]
-          }
+        let mut u = 0
+        if y > 0 {
+          u = labels[(y - 1) * w + x]
         }
-        if label == 0 {
-          label = next_label
+        let label = if l > 0 && u > 0 {
+          union(l, u)
+          l
+        } else if l > 0 {
+          l
+        } else if u > 0 {
+          u
+        } else {
+          let fresh = next_label
           next_label += 1
+          parent[fresh] = fresh
+          fresh
         }
         labels[y * w + x] = label
       }
     }
   }
-  // 第二遍：合并等价标签（简化版，只处理4邻域）
+  // 第二遍：按并查集根统计每个连通域的包围盒与像素面积
   // 计算每个标签的边界框
   let min_x : Array[Int32] = Array::make(next_label, w)
   let max_x : Array[Int32] = Array::make(next_label, 0)
@@ -305,7 +332,7 @@ pub fn segment_by_connected_components(
   let area : Array[Int32] = Array::make(next_label, 0)
   for y in 0..<h {
     for x in 0..<w {
-      let label = labels[y * w + x]
+      let label = find(labels[y * w + x])
       if label > 0 {
         area[label] += 1
         if x < min_x[label] {
@@ -531,6 +558,10 @@ pub fn complete_char_segmentation(
     } else {
       final_segments.push((x, y, sw, sh))
     }
+  }
+  // 空图/纯背景：没有候选就不该进后处理链（旧版会让 merge_small_segments 抛错）
+  if final_segments.length() == 0 {
+    return []
   }
   // 3. 后处理：合并过小的区域
   let merged = merge_small_segments(

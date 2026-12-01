@@ -1111,7 +1111,7 @@ fn budget_gate(
 
 ///|
 /// CLI 版本号（与 `moon.mod` 的 version 由 `scripts/check_version.mjs` 强制对齐）。
-pub let version : String = "0.1.63"
+pub let version : String = "0.1.64"
 
 ///|
 /// `imgtool help` / `--help` / `-h` 打印的人类可读用法（不输出 JSON）。
@@ -1146,6 +1146,7 @@ pub fn help_text() -> String {
   "                               --budget-strict 预算装不下最小帧时不退回 K=1，改为 ok=false + 退出码 2）\n" +
   "  imgtool vision   <in> <out> --op gray|otsu|sauvola|shadow|normalize [--block N] [--kappa F]\n" +
   "  imgtool quality  <ref> <cand> [--min-psnr F] [--min-ssim F] [--max-ratio F] [--window N] [--mem-budget BYTES]\n" +
+  "  imgtool ocrbench [--min F]          # 英文字符识别基准：36 类 × 3 倍率 × 2 退化\n" +
   "  imgtool bench    <in> [--iters N] [--formats png,jpeg,webp] [--quality 1-100]\n" +
   "                             [--width N --height N]\n" +
   "  imgtool help | version\n\n" +
@@ -1170,7 +1171,7 @@ fn usage() -> Out {
     "ok": jbool(false),
     "code": jstr("process/invalid_argument"),
     "message": jstr(
-      "未知子命令。可用: info convert resize crop filter analyze sanitize bench previews help version（decode/encode 为 convert 别名）",
+      "未知子命令。可用: info convert resize crop filter analyze sanitize bench previews quality vision ocrbench help version（decode/encode 为 convert 别名）",
     ),
     "hint": jstr(
       "跑 `imgtool help` 看完整用法；每个子命令都输出单行 JSON；省略 --format 时按输出扩展名推断",
@@ -1201,6 +1202,7 @@ pub fn dispatch(args : Array[String]) -> Out raise @types.ImageError {
     "previews" => cmd_previews(flags)
     "quality" => cmd_quality(flags)
     "vision" => cmd_vision(flags)
+    "ocrbench" => cmd_ocrbench(flags)
     "recipe" => cmd_recipe(flags)
     "recipes" => cmd_recipes(flags)
     _ => usage()

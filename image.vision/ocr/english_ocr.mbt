@@ -36,349 +36,103 @@ pub fn english_ocr_default_config() -> EnglishOcrConfig {
 }
 
 ///|
-/// 生成英文字符模板（0-9, A-Z）
-/// 不区分大小写时只生成大写
+/// 生成英文字符模板（0-9, A-Z / 可选 a-z）。
+///
+/// 模板不是手画形状，而是从内建 5×7 字库（`glyph_bank.mbt`）**用与样本同一条链路渲染**：
+/// 渲染 → 裁到墨迹包围盒 → 缩放到 `target_size` → 取 `grid×grid` 密度。
+/// 每个字符给 `scales` 里的每个整数倍各出一份模板（默认 3/4/5），匹配时取最小距离，
+/// 用来吸收"同一字符被渲染成不同像素密度"时的取整抖动。
 pub fn generate_english_templates(
   case_sensitive~ : Bool = false,
+  target_size~ : Int32 = 32,
+  grid_size~ : Int32 = 8,
+  scales~ : Array[Int32] = [3, 4, 5],
 ) -> Array[(String, Array[Double])] {
   let templates : Array[(String, Array[Double])] = []
+  let push_char = (label : String, ch : Char) => {
+    for scale in scales {
+      match glyph_template_features(ch, scale, target_size, grid_size) {
+        Some(features) => templates.push((label, features))
+        None => ()
+      }
+    }
+  }
   // 数字 0-9
   for digit in 0..<10 {
-    let template = generate_char_template_simple(digit.to_string())
-    templates.push((digit.to_string(), template))
+    match (48 + digit).to_char() {
+      Some(ch) => push_char(ch.to_string(), ch)
+      None => ()
+    }
   }
   // 大写字母 A-Z
   for code in 65..<91 {
-    let char = code.to_char().map(c => c.to_string()).unwrap_or("")
-    let template = generate_char_template_simple(char)
-    templates.push((char, template))
+    match code.to_char() {
+      Some(ch) => push_char(ch.to_string(), ch)
+      None => ()
+    }
   }
-  // 如果区分大小写，添加小写字母
+  // 区分大小写时补小写（字库折叠到大写，但标签要保留小写）
   if case_sensitive {
     for code in 97..<123 {
-      let char = code.to_char().map(c => c.to_string()).unwrap_or("")
-      let template = generate_char_template_simple(char)
-      templates.push((char, template))
+      match code.to_char() {
+        Some(ch) => push_char(ch.to_string(), ch)
+        None => ()
+      }
     }
   }
   templates
 }
 
 ///|
-/// 生成简单字符模板（基于5x7点阵字体）
-fn generate_char_template_simple(char : String) -> Array[Double] {
-  let size = 8
-  let features : Array[Double] = Array::make(size * size, 0.0)
-  // 简化的字符模式（基于常见字符形状）
-  match char {
-    "0" | "O" | "o" => {
-      // 圆形：四周有像素，中间空
-      set_char_pixels(features, size, 1, 0, 6, 1) // 上
-      set_char_pixels(features, size, 0, 1, 1, 6) // 左
-      set_char_pixels(features, size, 7, 1, 1, 6) // 右
-      set_char_pixels(features, size, 1, 7, 6, 1) // 下
+/// 墨迹包围盒（白底 255 / 黑字 <= 128）。
+fn glyph_ink_box(img : @types.Image) -> (Int32, Int32, Int32, Int32) {
+  let w = img.width
+  let h = img.height
+  let mut min_x = w
+  let mut min_y = h
+  let mut max_x = -1
+  let mut max_y = -1
+  for y in 0..<h {
+    for x in 0..<w {
+      if img.data[y * w + x].to_int() > 128 {
+        if x < min_x {
+          min_x = x
+        }
+        if y < min_y {
+          min_y = y
+        }
+        if x > max_x {
+          max_x = x
+        }
+        if y > max_y {
+          max_y = y
+        }
+      }
     }
-    "1" | "I" | "l" =>
-      // 竖线
-      set_char_pixels(features, size, 3, 0, 2, 8) // 中竖
-    "2" | "Z" | "z" => {
-      // Z形：上、对角、下
-      set_char_pixels(features, size, 1, 0, 6, 1) // 上
-      set_char_pixels(features, size, 5, 1, 1, 1)
-      set_char_pixels(features, size, 4, 2, 1, 1)
-      set_char_pixels(features, size, 3, 3, 1, 1)
-      set_char_pixels(features, size, 2, 4, 1, 1)
-      set_char_pixels(features, size, 1, 5, 1, 1)
-      set_char_pixels(features, size, 1, 7, 6, 1) // 下
-    }
-    "3" => {
-      // 3形：上、中、下、右
-      set_char_pixels(features, size, 1, 0, 6, 1) // 上
-      set_char_pixels(features, size, 1, 3, 6, 1) // 中
-      set_char_pixels(features, size, 1, 7, 6, 1) // 下
-      set_char_pixels(features, size, 6, 0, 1, 8) // 右
-    }
-    "4" | "A" => {
-      // A形：倒V + 横
-      set_char_pixels(features, size, 1, 0, 1, 4) // 左上
-      set_char_pixels(features, size, 6, 0, 1, 4) // 右上
-      set_char_pixels(features, size, 2, 1, 1, 1)
-      set_char_pixels(features, size, 5, 1, 1, 1)
-      set_char_pixels(features, size, 3, 2, 2, 1) // 顶
-      set_char_pixels(features, size, 1, 4, 6, 1) // 中横
-    }
-    "5" | "S" | "s" => {
-      // S形：上、左、中、右、下
-      set_char_pixels(features, size, 1, 0, 6, 1) // 上
-      set_char_pixels(features, size, 0, 0, 1, 4) // 左上
-      set_char_pixels(features, size, 1, 3, 6, 1) // 中
-      set_char_pixels(features, size, 7, 4, 1, 4) // 右下
-      set_char_pixels(features, size, 1, 7, 6, 1) // 下
-    }
-    "6" | "b" => {
-      // b形：左竖 + 上右 + 下圆
-      set_char_pixels(features, size, 0, 0, 1, 8) // 左
-      set_char_pixels(features, size, 1, 0, 6, 1) // 上
-      set_char_pixels(features, size, 6, 0, 1, 4) // 右上
-      set_char_pixels(features, size, 1, 3, 6, 1) // 中
-      set_char_pixels(features, size, 6, 4, 1, 4) // 右下
-      set_char_pixels(features, size, 1, 7, 6, 1) // 下
-    }
-    "7" | "T" | "t" => {
-      // T形：上横 + 中竖
-      set_char_pixels(features, size, 0, 0, 8, 1) // 上
-      set_char_pixels(features, size, 3, 1, 2, 7) // 中竖
-    }
-    "8" | "B" => {
-      // B形：左竖 + 双圆
-      set_char_pixels(features, size, 0, 0, 1, 8) // 左
-      set_char_pixels(features, size, 1, 0, 6, 1) // 上
-      set_char_pixels(features, size, 6, 0, 1, 4) // 右上
-      set_char_pixels(features, size, 1, 3, 6, 1) // 中
-      set_char_pixels(features, size, 6, 4, 1, 4) // 右下
-      set_char_pixels(features, size, 1, 7, 6, 1) // 下
-    }
-    "9" | "g" | "q" => {
-      // g形：上圆 + 下左 + 尾
-      set_char_pixels(features, size, 1, 0, 6, 1) // 上
-      set_char_pixels(features, size, 0, 0, 1, 4) // 左上
-      set_char_pixels(features, size, 6, 0, 1, 4) // 右上
-      set_char_pixels(features, size, 1, 3, 6, 1) // 中
-      set_char_pixels(features, size, 0, 4, 1, 4) // 左下
-      set_char_pixels(features, size, 1, 7, 6, 1) // 下
-      set_char_pixels(features, size, 6, 6, 1, 2) // 尾
-    }
-    "C" | "c" | "(" => {
-      // C形：上、左、下
-      set_char_pixels(features, size, 1, 0, 6, 1) // 上
-      set_char_pixels(features, size, 0, 1, 1, 6) // 左
-      set_char_pixels(features, size, 1, 7, 6, 1) // 下
-    }
-    "D" | "d" => {
-      // D形：左竖 + 右弧
-      set_char_pixels(features, size, 0, 0, 1, 8) // 左
-      set_char_pixels(features, size, 1, 0, 5, 1) // 上
-      set_char_pixels(features, size, 6, 1, 1, 6) // 右
-      set_char_pixels(features, size, 1, 7, 5, 1) // 下
-    }
-    "E" => {
-      // E形：左竖 + 三横
-      set_char_pixels(features, size, 0, 0, 1, 8) // 左
-      set_char_pixels(features, size, 1, 0, 7, 1) // 上
-      set_char_pixels(features, size, 1, 3, 5, 1) // 中
-      set_char_pixels(features, size, 1, 7, 7, 1) // 下
-    }
-    "F" | "f" => {
-      // F形：左竖 + 上中横
-      set_char_pixels(features, size, 0, 0, 1, 8) // 左
-      set_char_pixels(features, size, 1, 0, 7, 1) // 上
-      set_char_pixels(features, size, 1, 3, 5, 1) // 中
-    }
-    "G" => {
-      // G形：C + 中右
-      set_char_pixels(features, size, 1, 0, 6, 1) // 上
-      set_char_pixels(features, size, 0, 1, 1, 6) // 左
-      set_char_pixels(features, size, 1, 7, 6, 1) // 下
-      set_char_pixels(features, size, 6, 4, 1, 3) // 右中
-      set_char_pixels(features, size, 4, 4, 3, 1) // 中横
-    }
-    "H" | "h" => {
-      // H形：双竖 + 中横
-      set_char_pixels(features, size, 0, 0, 1, 8) // 左
-      set_char_pixels(features, size, 7, 0, 1, 8) // 右
-      set_char_pixels(features, size, 1, 3, 6, 1) // 中
-    }
-    "J" | "j" => {
-      // J形：右竖 + 下左
-      set_char_pixels(features, size, 7, 0, 1, 7) // 右
-      set_char_pixels(features, size, 1, 7, 6, 1) // 下
-      set_char_pixels(features, size, 0, 5, 1, 3) // 左下
-    }
-    "K" | "k" => {
-      // K形：左竖 + 对角
-      set_char_pixels(features, size, 0, 0, 1, 8) // 左
-      set_char_pixels(features, size, 6, 0, 1, 1)
-      set_char_pixels(features, size, 5, 1, 1, 1)
-      set_char_pixels(features, size, 4, 2, 1, 1)
-      set_char_pixels(features, size, 3, 3, 1, 1)
-      set_char_pixels(features, size, 4, 4, 1, 1)
-      set_char_pixels(features, size, 5, 5, 1, 1)
-      set_char_pixels(features, size, 6, 6, 1, 2)
-    }
-    "L" => {
-      // L形：左竖 + 下横
-      set_char_pixels(features, size, 0, 0, 1, 8) // 左
-      set_char_pixels(features, size, 0, 7, 8, 1) // 下
-    }
-    "M" | "m" => {
-      // M形：双竖 + V
-      set_char_pixels(features, size, 0, 0, 1, 8) // 左
-      set_char_pixels(features, size, 7, 0, 1, 8) // 右
-      set_char_pixels(features, size, 1, 0, 1, 3)
-      set_char_pixels(features, size, 6, 0, 1, 3)
-      set_char_pixels(features, size, 2, 1, 1, 2)
-      set_char_pixels(features, size, 5, 1, 1, 2)
-      set_char_pixels(features, size, 3, 3, 2, 2) // 中
-    }
-    "N" | "n" => {
-      // N形：双竖 + 对角
-      set_char_pixels(features, size, 0, 0, 1, 8) // 左
-      set_char_pixels(features, size, 7, 0, 1, 8) // 右
-      set_char_pixels(features, size, 6, 1, 1, 1)
-      set_char_pixels(features, size, 5, 2, 1, 1)
-      set_char_pixels(features, size, 4, 3, 1, 1)
-      set_char_pixels(features, size, 3, 4, 1, 1)
-      set_char_pixels(features, size, 2, 5, 1, 1)
-      set_char_pixels(features, size, 1, 6, 1, 1)
-    }
-    "P" | "p" => {
-      // P形：左竖 + 上右
-      set_char_pixels(features, size, 0, 0, 1, 8) // 左
-      set_char_pixels(features, size, 1, 0, 6, 1) // 上
-      set_char_pixels(features, size, 6, 0, 1, 4) // 右上
-      set_char_pixels(features, size, 1, 3, 6, 1) // 中
-    }
-    "Q" => {
-      // Q形：O + 尾
-      set_char_pixels(features, size, 1, 0, 6, 1) // 上
-      set_char_pixels(features, size, 0, 1, 1, 6) // 左
-      set_char_pixels(features, size, 7, 1, 1, 6) // 右
-      set_char_pixels(features, size, 1, 7, 6, 1) // 下
-      set_char_pixels(features, size, 5, 6, 1, 1)
-      set_char_pixels(features, size, 6, 7, 1, 1)
-    }
-    "R" | "r" => {
-      // R形：P + 右下对角
-      set_char_pixels(features, size, 0, 0, 1, 8) // 左
-      set_char_pixels(features, size, 1, 0, 6, 1) // 上
-      set_char_pixels(features, size, 6, 0, 1, 4) // 右上
-      set_char_pixels(features, size, 1, 3, 6, 1) // 中
-      set_char_pixels(features, size, 5, 4, 1, 1)
-      set_char_pixels(features, size, 4, 5, 1, 1)
-      set_char_pixels(features, size, 3, 6, 1, 1)
-      set_char_pixels(features, size, 2, 7, 1, 1)
-    }
-    "U" | "u" => {
-      // U形：双竖 + 下
-      set_char_pixels(features, size, 0, 0, 1, 7) // 左
-      set_char_pixels(features, size, 7, 0, 1, 7) // 右
-      set_char_pixels(features, size, 1, 7, 6, 1) // 下
-    }
-    "V" | "v" => {
-      // V形：倒V
-      set_char_pixels(features, size, 0, 0, 1, 4)
-      set_char_pixels(features, size, 7, 0, 1, 4)
-      set_char_pixels(features, size, 1, 4, 1, 2)
-      set_char_pixels(features, size, 6, 4, 1, 2)
-      set_char_pixels(features, size, 2, 6, 1, 1)
-      set_char_pixels(features, size, 5, 6, 1, 1)
-      set_char_pixels(features, size, 3, 7, 2, 1) // 底
-    }
-    "W" | "w" => {
-      // W形：双V
-      set_char_pixels(features, size, 0, 0, 1, 5)
-      set_char_pixels(features, size, 7, 0, 1, 5)
-      set_char_pixels(features, size, 1, 5, 1, 2)
-      set_char_pixels(features, size, 6, 5, 1, 2)
-      set_char_pixels(features, size, 2, 7, 1, 1)
-      set_char_pixels(features, size, 5, 7, 1, 1)
-      set_char_pixels(features, size, 3, 5, 2, 2) // 中
-    }
-    "X" | "x" => {
-      // X形：双对角
-      set_char_pixels(features, size, 0, 0, 1, 1)
-      set_char_pixels(features, size, 7, 0, 1, 1)
-      set_char_pixels(features, size, 1, 1, 1, 1)
-      set_char_pixels(features, size, 6, 1, 1, 1)
-      set_char_pixels(features, size, 2, 2, 1, 1)
-      set_char_pixels(features, size, 5, 2, 1, 1)
-      set_char_pixels(features, size, 3, 3, 2, 2) // 中
-      set_char_pixels(features, size, 2, 5, 1, 1)
-      set_char_pixels(features, size, 5, 5, 1, 1)
-      set_char_pixels(features, size, 1, 6, 1, 1)
-      set_char_pixels(features, size, 6, 6, 1, 1)
-      set_char_pixels(features, size, 0, 7, 1, 1)
-      set_char_pixels(features, size, 7, 7, 1, 1)
-    }
-    "Y" | "y" => {
-      // Y形：上双竖 + 下中竖
-      set_char_pixels(features, size, 0, 0, 1, 4)
-      set_char_pixels(features, size, 7, 0, 1, 4)
-      set_char_pixels(features, size, 1, 1, 1, 2)
-      set_char_pixels(features, size, 6, 1, 1, 2)
-      set_char_pixels(features, size, 2, 3, 1, 1)
-      set_char_pixels(features, size, 5, 3, 1, 1)
-      set_char_pixels(features, size, 3, 4, 2, 4) // 中竖
-    }
-    "+" | "=" | "-" => {
-      // 加号/等号/横
-      set_char_pixels(features, size, 3, 0, 2, 8) // 竖
-      set_char_pixels(features, size, 0, 3, 8, 2) // 横
-    }
-    "." | "," =>
-      // 点/逗号
-      set_char_pixels(features, size, 3, 6, 2, 2)
-    ":" | ";" => {
-      // 冒号/分号
-      set_char_pixels(features, size, 3, 2, 2, 2)
-      set_char_pixels(features, size, 3, 5, 2, 2)
-    }
-    "!" => {
-      // 感叹号
-      set_char_pixels(features, size, 3, 0, 2, 5)
-      set_char_pixels(features, size, 3, 7, 2, 1)
-    }
-    "?" => {
-      // 问号
-      set_char_pixels(features, size, 1, 0, 6, 1) // 上
-      set_char_pixels(features, size, 6, 0, 1, 3) // 右上
-      set_char_pixels(features, size, 3, 3, 2, 2) // 中
-      set_char_pixels(features, size, 3, 6, 2, 2) // 点
-    }
-    "/" => {
-      // 斜杠
-      set_char_pixels(features, size, 6, 0, 1, 1)
-      set_char_pixels(features, size, 5, 1, 1, 1)
-      set_char_pixels(features, size, 4, 2, 1, 1)
-      set_char_pixels(features, size, 3, 3, 1, 1)
-      set_char_pixels(features, size, 2, 4, 1, 1)
-      set_char_pixels(features, size, 1, 5, 1, 1)
-      set_char_pixels(features, size, 0, 6, 1, 2)
-    }
-    "\\" => {
-      // 反斜杠
-      set_char_pixels(features, size, 0, 0, 1, 2)
-      set_char_pixels(features, size, 1, 2, 1, 1)
-      set_char_pixels(features, size, 2, 3, 1, 1)
-      set_char_pixels(features, size, 3, 4, 1, 1)
-      set_char_pixels(features, size, 4, 5, 1, 1)
-      set_char_pixels(features, size, 5, 6, 1, 1)
-      set_char_pixels(features, size, 6, 7, 1, 1)
-    }
-    _ =>
-      // 默认：中心点
-      set_char_pixels(features, size, 3, 3, 2, 2)
   }
-  features
+  if max_x < 0 || max_y < 0 {
+    return (0, 0, w, h)
+  }
+  (min_x, min_y, max_x - min_x + 1, max_y - min_y + 1)
 }
 
 ///|
-/// 设置字符模板像素
-fn set_char_pixels(
-  features : Array[Double],
-  size : Int32,
-  x : Int32,
-  y : Int32,
-  width : Int32,
-  height : Int32,
-) -> Unit {
-  for r in 0..<height {
-    for c in 0..<width {
-      let px = x + c
-      let py = y + r
-      if px < size && py < size {
-        features[py * size + px] = 1.0
-      }
+/// 单个字符在给定渲染倍率下的模板特征。
+///
+/// 与 `recognize_english` 的样本路径逐段对齐：同一渲染器 → 同一 bbox 裁剪 →
+/// 同一 `extract_char_region_english` 缩放 → 同一 `extract_char_features_english` 密度。
+fn glyph_template_features(
+  ch : Char,
+  scale : Int32,
+  target_size : Int32,
+  grid_size : Int32,
+) -> Array[Double]? {
+  match render_glyph(ch, scale~, margin=4) {
+    None => None
+    Some(img) => {
+      let (bx, by, bw, bh) = glyph_ink_box(img)
+      let norm = extract_char_region_english(img, bx, by, bw, bh, target_size)
+      Some(extract_char_features_english(norm, grid_size))
     }
   }
 }
@@ -431,7 +185,8 @@ pub fn recognize_english(
     )
   }
   // 1. 预处理
-  let preprocessed = ocr_preprocess(img)
+  // 极性归一 + 二值快路径：整链前景约定是「墨=亮」，输入可能是白底黑字
+  let preprocessed = ocr_prepare_ink(img)
   // 2. 字符分割
   let char_regions = complete_char_segmentation(
     preprocessed,
@@ -439,7 +194,10 @@ pub fn recognize_english(
     max_char_width=cfg.max_char_width,
   )
   // 3. 生成模板
-  let templates = generate_english_templates(case_sensitive=cfg.case_sensitive)
+  let templates = generate_english_templates(
+    case_sensitive=cfg.case_sensitive,
+    target_size=cfg.target_size,
+  )
   // 4. 对每个字符进行识别
   let char_results : Array[OcrCharResult] = []
   let mut text = ""

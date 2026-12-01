@@ -1,7 +1,7 @@
 # API 索引（自动生成）
 
 > 由 `node scripts/gen_api_index.mjs` 从各包 `pkg.generated.mbti` 生成，请勿手工编辑。
-> 生成日期口径：每次运行覆盖；当前共 **84** 个包、**5935** 个 `pub fn`、**736** 个公开类型/trait。
+> 生成日期口径：每次运行覆盖；当前共 **84** 个包、**5942** 个 `pub fn`、**739** 个公开类型/trait。
 > 详细用法见各包 `.mbti` 与 [api_reference.md](api_reference.md)（后者为历史快照，以本索引与 `.mbti` 为准）。
 
 | 包 | pub fn | 公开类型/trait |
@@ -79,7 +79,7 @@
 | `image.vision/fieldimg` | 53 | 3 |
 | `image.vision/imgir` | 53 | 3 |
 | `image.vision/intelligent_vision` | 51 | 14 |
-| `image.vision/ocr` | 732 | 142 |
+| `image.vision/ocr` | 739 | 145 |
 | `image.vision/pose_estimation` | 41 | 10 |
 | `image.vision/scene_understanding` | 38 | 10 |
 | `image.vision/slam` | 33 | 8 |
@@ -90,4 +90,4 @@
 | `mp4` | 2 | 4 |
 | `playground` | 11 | 0 |
 | `wasm` | 3 | 0 |
-| **合计** | **5935** | **736** |
+| **合计** | **5942** | **739** |

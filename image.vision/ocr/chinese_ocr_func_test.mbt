@@ -344,13 +344,13 @@ test "english_ocr_default_config: returns expected defaults" {
 ///|
 test "generate_english_templates: case insensitive" {
   let templates = @ocr.generate_english_templates()
-  assert_eq(templates.length(), 36)
+  assert_eq(templates.length(), 108)
 }
 
 ///|
 test "generate_english_templates: case sensitive" {
   let templates = @ocr.generate_english_templates(case_sensitive=true)
-  assert_eq(templates.length(), 62)
+  assert_eq(templates.length(), 186)
 }
 
 ///|
@@ -362,15 +362,16 @@ test "generate_english_templates: template has features" {
 ///|
 test "generate_english_templates: contains digits" {
   let templates = @ocr.generate_english_templates()
+  // 每个字符 3 个倍率变体，标签按字符顺序排：0 在 [0..3)、9 在 [27..30)
   assert_eq(templates[0].0, "0")
-  assert_eq(templates[9].0, "9")
+  assert_eq(templates[27].0, "9")
 }
 
 ///|
 test "generate_english_templates: contains uppercase" {
   let templates = @ocr.generate_english_templates()
-  assert_eq(templates[10].0, "A")
-  assert_eq(templates[35].0, "Z")
+  assert_eq(templates[30].0, "A")
+  assert_eq(templates[105].0, "Z")
 }
 
 // ========== recognize_english 错误路径 ==========

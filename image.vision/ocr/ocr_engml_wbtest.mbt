@@ -70,7 +70,7 @@ test "em: 英文字符区域与特征" {
 ///|
 test "em: 英文模板匹配与距离" {
   let ts = generate_english_templates(case_sensitive=true)
-  assert_true(ts.length() == 10 + 26 + 26)
+  assert_true(ts.length() == (10 + 26 + 26) * 3)
   // 与 "A" 模板完全一致 → 命中 "A"，距离 0 → 置信度 1.0
   let mut a_idx = -1
   for i in 0..<ts.length() {

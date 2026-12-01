@@ -10,7 +10,7 @@ moon build --release cmd/imgtool
 # 产物：_build/native/release/build/walkzzz/image.mbt/cmd/imgtool/imgtool.exe
 ```
 
-## 11 个子命令
+## 12 个子命令
 
 | 子命令 | 作用 | 关键参数 |
 |---|---|---|
@@ -25,6 +25,9 @@ moon build --release cmd/imgtool
 | `previews` | progressive JPEG 逐扫描帧落成 `scan_01.png`…（末帧即完整解码），可早停、可合成循环 GIF、可半扫描暂停出图（单档 / 五档扫掠 / 按扫描号停 / 按体积预算反解） | `--every` `--first` `--anim` `--frame-ms` `--partial-percent` `--partial-sweep` `--partial-scan` `--partial-plan` `--max-bytes` `--budget` `--budget-strict` |
 | `recipe` | 一次调用完成一件业务事（Recipe 层：`sanitize` / `thumb` / `avatar` / `code-intake` / `thumb-batch` / `doc-scan` / `ecom-white` / `redact-id`），回执含逐步 `steps[]` 与 `codes[]` | `<name>` `[in...]` `[out]` `--out-dir` `--suffix` `--dry-run` `--longest` `--max-bytes` `--quality` `--policy` `--block` `--region` `--preview` |
 | `recipes` | 列出已注册 Recipe（给 agent 发现能力用，不需要输入文件） | 无 |
+| `quality` | 两张已编码图的质量口径（PSNR / 窗口 SSIM / 体积比） | `<ref> <cand>` `--min-psnr` `--min-ssim` `--max-ratio` `--window` |
+| `vision` | 灰度 / Otsu / Sauvola / 阴影移除 / 归一化 | `<in> <out>` `--op` `--block` `--kappa` |
+| `ocrbench` | 英文识别基准：36 类 × 3 倍率 × 2 退化 | `--min`（默认 0.85，不达标 exit_code=1） |
 
 通用：`--format`（省略时按输出扩展名推断，再无则 PNG）、`--quality 1-100`、`--mem-budget`、`--max-pixels`。
 

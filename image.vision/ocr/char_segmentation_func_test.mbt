@@ -446,14 +446,15 @@ test "complete_char_segmentation: data mismatch raises" {
 // ========== complete_char_segmentation 功能路径 ==========
 
 ///|
-test "complete_char_segmentation: all white raises (no segments to merge)" {
-  try {
-    let _ = @ocr.complete_char_segmentation(cs_make_img(32, 16, 0))
-    assert_true(false)
-  } catch {
-    @types.LoadError::DecodeFailed(_) => assert_true(true)
-    _ => assert_true(false)
+test "complete_char_segmentation: all white returns empty" {
+  // 全 0（无墨）不构成分割失败，返回空数组即可：调用方拿 0 个字符比拿异常更好用
+  let segments = @ocr.complete_char_segmentation(cs_make_img(32, 16, 0)) catch {
+    _ => {
+      assert_true(false)
+      []
+    }
   }
+  assert_eq(segments.length(), 0)
 }
 
 ///|

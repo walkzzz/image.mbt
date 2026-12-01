@@ -140,7 +140,7 @@
 | Sprint | 交付 | 验收 |
 |---|---|---|
 | S29 ✅ | 质量口径：PSNR / 窗口 SSIM / 体积比三件，`photo` 与 `vision` 各挂 3 条 golden | 每个指标有复现命令与阈值；退化 >阈值 的用例进 CI |
-| S30 | OCR 模板匹配专项（GAP-22，289/348 未提升） | 真实字形样本下字符准确率 ≥85%，或明确写下限并降到"不承诺" |
+| S30 ✅ | OCR 模板匹配专项（GAP-22）：修极性、修连通域、换内建 5×7 字库，落 `imgtool ocrbench` 与准确率门禁 | 216 样本（36 类 × 3 倍率 × 2 退化）全对；下限 0.85 进 CI；口径与「不承诺」部分写进 `docs/ocr.md` |
 | S31 | 形态学任意核（GAP-4）+ TIFF Huffman 块 | 5×5 / 7×7 核与参考实现逐字节一致；Huffman 块样本可解 |
 | S32 | CMYK/YCCK + 算术编码（F-02）**前置：授权样本** | 无样本则只做 4 分量拒绝语义加固（报 `decode/unsupported_format` 不再误判） |
 | S33 | 取消与超时（GAP-31）：分块循环插入让出点，`max_ms` 真中断 | 20000² 图 `max_ms=200` 在 ≤400ms 内返回 `budget/timeout` |
@@ -158,6 +158,25 @@
 - golden：`scripts/quality/golden.json` 6 条（photo 3 / vision 3），`scripts/check_quality_golden.mjs` 判退化
   （psnr ≤0.5 dB、ssim ≤0.01、ratio ≤1.05 倍），`--update` 重采基线；接进 `check_release_ready.mjs` 第 17 项。
 - 复现命令与阈值表进 `docs/quality.md`（README zh/en 文档表已链入）。
+
+**S30 落地（0.1.64）**
+
+- 根因不是距离度量，是链路错：①**极性反了**——`segment_by_connected_components` 与
+  `extract_char_features_english` 都以 `>128` 记墨，而真实图多为白底黑字，于是整片背景被当成字、
+  字变成孔洞（实测清晰 `A` 被切成 8 段、输出空串）；②**连通域没有等价标签合并**——只取左/上邻标签、
+  不做 union，带斜笔画的 `2`/`Z`/`N` 被切成 6 段，块状字母却没事，这才是 289/348 卡住的真因。
+- 库层：`ocr_prepare_ink` 做极性归一（少数派当墨）+ 二值快路径（中间灰占比 ≤5% 时跳过
+  `ocr_preprocess`，否则 `document_enhance`/`deskew`/`sauvola` 会把干净图削掉一半）；
+  `segment_by_connected_components` 第一遍加并查集；`complete_char_segmentation` 空图返回 `[]` 不再抛错。
+- 字库：新增 `glyph_bank.mbt`（0-9 + A-Z 各自独立 5×7 点阵，数字 `0` 用带内斜版本与 `O` 区分）；
+  `render_glyph` 用**圆点**渲染（半径 0.9 单元）让对角笔画真正连通；`generate_english_templates`
+  改为按字库渲染，每字符每倍率一份（36×3 / 62×3）。
+- 基准：`ocr_letter_bench` 216 样本（36 类 × 3 倍率 × 2 退化，退化 = 重采样 0.75 + 3×3 模糊 + ±8 噪声，
+  确定性 LCG），判对条件是「只切出一个字符且等于标签」。0.1.64 上 `216/216`。
+- CLI / 门禁：`imgtool ocrbench [--min]`（失败不 raise，照常回 `per_char`/`confusion` +
+  `exit_code=1`）；`scripts/check_ocr_accuracy.mjs --min 0.85` 进 `check_release_ready.mjs` 第 18 项。
+- 口径与不承诺项（真实照片字体/透视/粘连、小写字形库、中文链）写进 `docs/ocr.md`。
+
 
 ## 5. 阶段 C：工程化与外延（S35–S40，约 30 人日）
 

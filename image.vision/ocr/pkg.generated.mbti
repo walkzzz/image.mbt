@@ -370,7 +370,7 @@ pub fn generate_docker_compose(DockerConfig) -> String
 
 pub fn generate_dockerfile(DockerConfig) -> String
 
-pub fn generate_english_templates(case_sensitive? : Bool) -> Array[(String, Array[Double])]
+pub fn generate_english_templates(case_sensitive? : Bool, target_size? : Int32, grid_size? : Int32, scales? : Array[Int32]) -> Array[(String, Array[Double])]
 
 pub fn generate_enhanced_chinese_templates(char_set_size? : Int32) -> Array[(String, Array[Double])]
 
@@ -399,6 +399,12 @@ pub fn generate_training_progress_report(TrainingState, TrainingConfig) -> Strin
 pub fn generate_training_report(Array[DLTrainingHistory], DLCnnModelConfig) -> String
 
 pub fn get_elements_in_reading_order(DocumentStructure) -> Array[DocumentElement]
+
+pub fn glyph_count() -> Int32
+
+pub fn glyph_known(Char) -> Bool
+
+pub fn glyph_rows(Char) -> Array[Int32]?
 
 pub fn grid_features(@types.Image, grid_rows? : Int32, grid_cols? : Int32) -> GridFeatures raise @types.LoadError
 
@@ -488,9 +494,15 @@ pub fn normalize_punctuation(String, Array[String]) -> String
 
 pub fn ocr_accuracy_enhanced_default_config() -> OcrAccuracyEnhancedConfig
 
+pub fn ocr_bench_labels() -> Array[Char]
+
+pub fn ocr_letter_bench() -> OcrBenchReport raise @types.LoadError
+
 pub fn ocr_pipeline_stats(@types.Image) -> (Int32, Int32, Double) raise @types.LoadError
 
 pub fn ocr_postprocess(OcrResult, config? : PostProcessConfig, dictionary? : Dictionary, ngram_model? : NgramModel) -> OcrResult raise @types.LoadError
+
+pub fn ocr_prepare_ink(@types.Image) -> @types.Image raise @types.LoadError
 
 pub fn ocr_preprocess(@types.Image, binarization_method? : String) -> @types.Image raise @types.LoadError
 
@@ -547,6 +559,8 @@ pub fn record_training_metrics(TrainingState, TrainingMetrics) -> TrainingState
 pub fn relu(Double) -> Double
 
 pub fn relu_backward(Array[Double], Array[Double]) -> Array[Double]
+
+pub fn render_glyph(Char, scale? : Int32, margin? : Int32) -> @types.Image?
 
 pub fn resize_image_for_cnn(@types.Image, Int32, Int32) -> Array[Double] raise @types.LoadError
 
@@ -2039,6 +2053,22 @@ pub fn OcrAccuracyEnhancedConfig::equal(Self, Self) -> Bool
 pub fn OcrAccuracyEnhancedConfig::not_equal(Self, Self) -> Bool
 pub fn OcrAccuracyEnhancedConfig::to_repr(Self) -> @debug.Repr
 
+pub(all) struct OcrBenchChar {
+  label : String
+  hits : Int32
+  total : Int32
+}
+
+pub(all) struct OcrBenchReport {
+  cases : Int32
+  hits : Int32
+  accuracy : Double
+  clean_accuracy : Double
+  degraded_accuracy : Double
+  per_char : Array[OcrBenchChar]
+  confusion : Array[OcrConfusion]
+}
+
 #derive(Eq, @debug.Debug)
 pub(all) struct OcrCharResult {
   char : String
@@ -2051,6 +2081,12 @@ pub(all) struct OcrCharResult {
 pub fn OcrCharResult::equal(Self, Self) -> Bool
 pub fn OcrCharResult::not_equal(Self, Self) -> Bool
 pub fn OcrCharResult::to_repr(Self) -> @debug.Repr
+
+pub(all) struct OcrConfusion {
+  expect : String
+  got : String
+  count : Int32
+}
 
 #derive(Eq, @debug.Debug)
 pub(all) struct OcrConnectedComponent {

@@ -1,17 +1,16 @@
 // 覆盖率测试：英文 OCR 符号模板与距离度量
 
 ///|
-test "eng: 标点/符号模板均非空" {
-  let symbols : Array[String] = [
-    "+", "=", "-", ".", ",", ":", ";", "!", "?", "/", "\\", "~",
+test "eng: 库外符号不再造模板" {
+  let symbols : Array[Char] = [
+    '+', '=', '-', '.', ',', ':', ';', '!', '?', '/', '~',
   ]
-  for s in symbols {
-    let f = generate_char_template_simple(s)
-    let mut sum = 0.0
-    for v in f {
-      sum += v
+  for ch in symbols {
+    assert_true(!glyph_known(ch))
+    match render_glyph(ch, scale=2, margin=2) {
+      Some(_) => assert_true(false)
+      None => assert_true(true)
     }
-    assert_true(sum > 0.0)
   }
 }
 

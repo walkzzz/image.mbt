@@ -1,44 +1,126 @@
-// 白盒覆盖率：英文字符模板生成与像素填充
+// S30 白盒：内建 5×7 字库、渲染器、模板集合。
+//
+// 这里的核心断言是「36 类两两点阵不同」——旧实现里 `0/O`、`1/I`、`2/Z`、`4/A`、`5/S`
+// 共用同一形状，天生不可区分；字库改独立之后这条才立得住。
 
 ///|
-test "eot: 像素块填充" {
-  let size = 8
-  let f : Array[Double] = Array::make(size * size, 0.0)
-  set_char_pixels(f, size, 1, 1, 2, 2)
-  assert_true(f[1 * size + 1] == 1.0)
-  assert_true(f[2 * size + 2] == 1.0)
-  assert_true(f[0] == 0.0)
-  // 越界填充不 panic
-  set_char_pixels(f, size, 7, 7, 4, 4)
-  assert_true(f[7 * size + 7] == 1.0)
+fn eot_key(rows : Array[Int32]) -> String {
+  let mut k = ""
+  for r in rows {
+    k = k + r.to_string() + ";"
+  }
+  k
 }
 
 ///|
-test "eot: 常见字符模板非空" {
-  let t0 = generate_char_template_simple("0")
-  assert_true(t0.length() == 64)
-  let mut sum = 0.0
-  for v in t0 {
-    sum += v
+test "eot: 字库 36 类全部有独立点阵" {
+  assert_true(glyph_count() == 36)
+  let seen : Map[String, Bool] = Map([])
+  let mut n = 0
+  for code in 48..<58 {
+    match code.to_char() {
+      Some(ch) =>
+        match glyph_rows(ch) {
+          Some(rows) => {
+            seen[eot_key(rows)] = true
+            n += 1
+          }
+          None => assert_true(false)
+        }
+      None => assert_true(false)
+    }
   }
-  assert_true(sum > 0.0)
-  let ta = generate_char_template_simple("A")
-  let mut sum_a = 0.0
-  for v in ta {
-    sum_a += v
+  for code in 65..<91 {
+    match code.to_char() {
+      Some(ch) =>
+        match glyph_rows(ch) {
+          Some(rows) => {
+            seen[eot_key(rows)] = true
+            n += 1
+          }
+          None => assert_true(false)
+        }
+      None => assert_true(false)
+    }
   }
-  assert_true(sum_a > 0.0)
-  let tl = generate_char_template_simple("l")
-  let mut sum_l = 0.0
-  for v in tl {
-    sum_l += v
+  assert_true(n == 36)
+  assert_true(seen.length() == 36)
+  // 点阵形状是 5 bit，越界 bit 会露馅
+  match glyph_rows('A') {
+    Some(rows) => {
+      assert_true(rows.length() == 7)
+      for r in rows {
+        assert_true(r >= 0 && r < 32)
+      }
+    }
+    None => assert_true(false)
   }
-  assert_true(sum_l > 0.0)
-  // 未知字符走「中心点」默认模板
-  let tx = generate_char_template_simple("Ω")
-  let mut sum_x = 0.0
-  for v in tx {
-    sum_x += v
+  // 小写折叠到大写：'a' 与 'A' 同一份点阵
+  match (glyph_rows('a'), glyph_rows('A')) {
+    (Some(a), Some(u)) => assert_true(eot_key(a) == eot_key(u))
+    _ => assert_true(false)
   }
-  assert_true(sum_x > 0.0)
+  // 库外字符拒绝建模板
+  assert_true(!glyph_known('Ω'))
+  assert_true(!glyph_known(' '))
+  assert_true(glyph_known('z'))
+}
+
+///|
+test "eot: render_glyph 的尺寸与墨迹包围盒" {
+  match render_glyph('A', scale=3, margin=4) {
+    Some(img) => {
+      // (5 + 2*4) * 3 = 39 宽，(7 + 2*4) * 3 = 45 高
+      assert_true(img.width == 39)
+      assert_true(img.height == 45)
+      assert_true(img.channels == 1)
+      let (bx, by, bw, bh) = glyph_ink_box(img)
+      // 圆点渲染（半径 0.9 单元）比实心方块多探出 0.4*s：左/上边界从 12 进到 11，
+      // 宽高从 15×21 扩到 17×23（小字号下仍远小于 39×45 的画布）
+      assert_true(bx == 11 && by == 11)
+      assert_true(bw == 17 && bh == 23)
+    }
+    None => assert_true(false)
+  }
+  // 库外字符不给图
+  match render_glyph('~', scale=2, margin=0) {
+    Some(_) => assert_true(false)
+    None => assert_true(true)
+  }
+}
+
+///|
+test "eot: 模板集合覆盖 36 类 × 3 倍率" {
+  let tmpl = generate_english_templates()
+  assert_true(tmpl.length() == 108)
+  let labels : Map[String, Bool] = Map([])
+  for t in tmpl {
+    let (label, features) = t
+    labels[label] = true
+    assert_true(features.length() == 64)
+    let mut sum = 0.0
+    for v in features {
+      sum += v
+    }
+    assert_true(sum > 0.0)
+  }
+  assert_true(labels.length() == 36)
+  // 区分大小写时小写各占一个标签（字库仍折叠到大写）
+  let cs = generate_english_templates(case_sensitive=true)
+  assert_true(cs.length() == 186)
+}
+
+///|
+test "eot: 不同字符的模板特征互不相同" {
+  let tmpl = generate_english_templates(scales=[4])
+  let uniq : Map[String, Bool] = Map([])
+  for t in tmpl {
+    let (_label, f) = t
+    let mut k = ""
+    for v in f {
+      k = k + v.to_string() + ","
+    }
+    uniq[k] = true
+  }
+  assert_true(uniq.length() == 36)
 }

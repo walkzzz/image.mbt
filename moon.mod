@@ -1,6 +1,6 @@
 name = "walkzzz/image.mbt"
 
-version = "0.1.63"
+version = "0.1.64"
 
 license = "MIT"
 
@@ -29,12 +29,12 @@ preferred_target = "native"
 readme = "README.md"
 
 import {
-  "walkzzz/image.core@0.1.63",
-  "walkzzz/image.codec@0.1.63",
-  "walkzzz/image.process@0.1.63",
-  "walkzzz/image.photography@0.1.63",
-  "walkzzz/image.vision@0.1.63",
-  "walkzzz/image.domain@0.1.63",
-  "walkzzz/image.pro@0.1.63",
+  "walkzzz/image.core@0.1.64",
+  "walkzzz/image.codec@0.1.64",
+  "walkzzz/image.process@0.1.64",
+  "walkzzz/image.photography@0.1.64",
+  "walkzzz/image.vision@0.1.64",
+  "walkzzz/image.domain@0.1.64",
+  "walkzzz/image.pro@0.1.64",
   "moonbitlang/x@0.5.9",
 }

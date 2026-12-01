@@ -426,7 +426,7 @@ pub fn generate_docker_compose(@ocr.DockerConfig) -> String
 
 pub fn generate_dockerfile(@ocr.DockerConfig) -> String
 
-pub fn generate_english_templates(case_sensitive? : Bool) -> Array[(String, Array[Double])]
+pub fn generate_english_templates(case_sensitive? : Bool, target_size? : Int32, grid_size? : Int32, scales? : Array[Int32]) -> Array[(String, Array[Double])]
 
 pub fn generate_enhanced_chinese_templates(char_set_size? : Int32) -> Array[(String, Array[Double])]
 
@@ -455,6 +455,12 @@ pub fn generate_training_progress_report(@ocr.TrainingState, @ocr.TrainingConfig
 pub fn generate_training_report(Array[@ocr.DLTrainingHistory], @ocr.DLCnnModelConfig) -> String
 
 pub fn get_elements_in_reading_order(@ocr.DocumentStructure) -> Array[@ocr.DocumentElement]
+
+pub fn glyph_count() -> Int32
+
+pub fn glyph_known(Char) -> Bool
+
+pub fn glyph_rows(Char) -> Array[Int32]?
 
 pub fn grid_features(@types.Image, grid_rows? : Int32, grid_cols? : Int32) -> @ocr.GridFeatures raise @types.LoadError
 
@@ -552,9 +558,15 @@ pub fn normalize_punctuation(String, Array[String]) -> String
 
 pub fn ocr_accuracy_enhanced_default_config() -> @ocr.OcrAccuracyEnhancedConfig
 
+pub fn ocr_bench_labels() -> Array[Char]
+
+pub fn ocr_letter_bench() -> @ocr.OcrBenchReport raise @types.LoadError
+
 pub fn ocr_pipeline_stats(@types.Image) -> (Int32, Int32, Double) raise @types.LoadError
 
 pub fn ocr_postprocess(@ocr.OcrResult, config? : @ocr.PostProcessConfig, dictionary? : @ocr.Dictionary, ngram_model? : @ocr.NgramModel) -> @ocr.OcrResult raise @types.LoadError
+
+pub fn ocr_prepare_ink(@types.Image) -> @types.Image raise @types.LoadError
 
 pub fn ocr_preprocess(@types.Image, binarization_method? : String) -> @types.Image raise @types.LoadError
 
@@ -619,6 +631,8 @@ pub fn reed_solomon_decode(Array[Int32], Int32) -> (Array[Int32], Int32)
 pub fn relu(Double) -> Double
 
 pub fn relu_backward(Array[Double], Array[Double]) -> Array[Double]
+
+pub fn render_glyph(Char, scale? : Int32, margin? : Int32) -> @types.Image?
 
 pub fn resize_image_for_cnn(@types.Image, Int32, Int32) -> Array[Double] raise @types.LoadError
 
@@ -925,7 +939,13 @@ pub using @ocr {type OCRPageResult}
 
 pub using @ocr {type OcrAccuracyEnhancedConfig}
 
+pub using @ocr {type OcrBenchChar}
+
+pub using @ocr {type OcrBenchReport}
+
 pub using @ocr {type OcrCharResult}
+
+pub using @ocr {type OcrConfusion}
 
 pub using @ocr {type OcrConnectedComponent}
 

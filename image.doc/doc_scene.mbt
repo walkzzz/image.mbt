@@ -305,7 +305,16 @@ pub using @ocr {type OCRPageResult}
 pub using @ocr {type OcrAccuracyEnhancedConfig}
 
 ///|
+pub using @ocr {type OcrBenchChar}
+
+///|
+pub using @ocr {type OcrBenchReport}
+
+///|
 pub using @ocr {type OcrCharResult}
+
+///|
+pub using @ocr {type OcrConfusion}
 
 ///|
 pub using @ocr {type OcrConnectedComponent}
@@ -627,6 +636,9 @@ pub using @ocr {
   generate_training_progress_report,
   generate_training_report,
   get_elements_in_reading_order,
+  glyph_count,
+  glyph_known,
+  glyph_rows,
   grid_features,
   handwriting_feature_similarity,
   handwriting_ocr_default_config,
@@ -671,8 +683,11 @@ pub using @ocr {
   normalize_image,
   normalize_punctuation,
   ocr_accuracy_enhanced_default_config,
+  ocr_bench_labels,
+  ocr_letter_bench,
   ocr_pipeline_stats,
   ocr_postprocess,
+  ocr_prepare_ink,
   ocr_preprocess,
   ocr_result_to_hocr,
   ocr_result_to_json,
@@ -698,6 +713,7 @@ pub using @ocr {
   record_training_metrics,
   relu,
   relu_backward,
+  render_glyph,
   resize_image_for_cnn,
   robustness_report_to_string,
   rotate_document,
