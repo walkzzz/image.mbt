@@ -144,7 +144,7 @@
 | S31 ✅ | 形态学任意核（GAP-4）+ TIFF Huffman 块 | 5×5 / 7×7 核与参考实现逐字节一致（6/6）；CCITT G3 四个正向样本逐字节 0 差异 + G4 明确拒绝 |
 | S32 | CMYK/YCCK + 算术编码（F-02）**前置：授权样本** | 无样本则只做 4 分量拒绝语义加固（报 `decode/unsupported_format` 不再误判） |
 | S33 ✅ | 取消与超时（GAP-31）：分块循环插入让出点，`max_ms` 真中断 | 6000² 图 `max_ms=200` 在 300ms 内返回 `budget/limit_time`（20 亿像素的 20000² 图不做样本，理由见 `docs/timeout.md`） |
-| S34 | 外部可复算基准：bench 结果入 JSON + 方差带 | 任何人 `moon bench` 复跑落在带宽内；带宽外自动附环境指纹 |
+| S34 ✅ | 外部可复算基准：bench 结果入 JSON + 方差带 | `node scripts/check_bench.mjs` 9 项 p50 落在 2× 带宽内（比值判，跨机器可用）；超带自动打印环境指纹 diff（`moon bench` 走的是官方 harness，本仓统一用 `imgtool bench` 的进程内计时，理由见 `docs/bench_recompute.md`） |
 
 **S29 落地（0.1.63）**
 
@@ -206,6 +206,17 @@
 - `imgtool` 新增全局 `--max-ms N`（`<=0` 不限时，默认 10000），help 与预算段同步。
 - 门禁 `scripts/check_timeout.mjs`（5 条：不限时成功 / 200ms 命中且 ≤400ms / 50ms 命中 /
   小图不误杀 / 默认预算成功）接进 `check_release_ready`，成为第 21 项。
+
+**S34 落地（0.1.67）**
+
+- `benchmarks/bench_baseline.json`（`bench@1`）：9 项 p10/p50/p90 + 带宽 + 采集时的环境指纹。
+- `scripts/bench_cases.mjs`：基准项定义与采集逻辑的唯一来源，`gen` 与 `check` 共用，
+  杜绝「基线里有、校验时不跑」的错位。
+- `scripts/gen_bench_baseline.mjs` 采集（9 轮 × 3 iters），`scripts/check_bench.mjs` 校验
+  （5 轮取 p50，比值判 `measured/baseline ∈ [0.5, 2.0]`）。
+- 超带时自动打印逐字段环境指纹 diff（os / arch / cpu / cores / mem / node / moon / target /
+  binary_bytes），一眼分出「回归」还是「换机器」。
+- 门禁 `check_bench.mjs` 接进 `check_release_ready`，成为第 22 项。
 
 ## 5. 阶段 C：工程化与外延（S35–S40，约 30 人日）
 

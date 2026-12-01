@@ -6,8 +6,8 @@
 
 [![MoonBit](https://img.shields.io/badge/MoonBit-0.1.20260819-6E40C9?logo=data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgMCAyMCAyMCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIxMCIgY3k9IjEwIiByPSI4IiBmaWxsPSIjNkU0MEM5Ii8+PC9zdmc+)](https://www.moonbitlang.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Version](https://img.shields.io/badge/version-0.1.66-orange)]()
-[![mooncakes.io](https://img.shields.io/badge/mooncakes-0.1.66-orange?style=flat-square)](https://mooncakes.io/package/walkzzz/image.mbt)
+[![Version](https://img.shields.io/badge/version-0.1.67-orange)]()
+[![mooncakes.io](https://img.shields.io/badge/mooncakes-0.1.67-orange?style=flat-square)](https://mooncakes.io/package/walkzzz/image.mbt)
 [![CI](https://github.com/walkzzz/image.mbt/actions/workflows/ci.yml/badge.svg)](https://github.com/walkzzz/image.mbt/actions/workflows/ci.yml)
 [![Pages](https://github.com/walkzzz/image.mbt/actions/workflows/pages.yml/badge.svg)](https://walkzzz.github.io/image.mbt/)
 
@@ -371,6 +371,7 @@ CLI 12 个子命令（`info / convert / resize / crop / filter / analyze / sanit
 | [docs/tiff_ccitt_summary.md](docs/tiff_ccitt_summary.md) | TIFF CCITT（Compression=2/3）：码表来源、极性/行对齐两坑、逐字节验收、G4 边界 |
 | [docs/morphology.md](docs/morphology.md) | 形态学任意核：结构元素、clamp-to-edge 边界、6 组逐字节验收、CLI 用法 |
 | [docs/timeout.md](docs/timeout.md) | 取消与超时：`Deadline` 与让出点位置、`--max-ms` 验收、不承诺清单 |
+| [docs/bench_recompute.md](docs/bench_recompute.md) | 可复算基准（`bench@1`）：9 项 p10/p50/p90、2× 带宽比值判、环境指纹 diff |
 
 ### Node / npm：三行调用
 

@@ -1,0 +1,110 @@
+{
+  "schema": "bench@1",
+  "version": "0.1.67",
+  "band_ratio": 2,
+  "iters": 3,
+  "rounds": 9,
+  "fingerprint": {
+    "os": "win32",
+    "arch": "x64",
+    "cpu": "11th Gen Intel(R) Core(TM) i5-11400F @ 2.60GHz",
+    "cores": 12,
+    "total_mem_gb": 31.8,
+    "node": "v22.23.2",
+    "moon": "moon 0.1.20261126 (ccd306a 2026-11-26)",
+    "target": "native-release",
+    "binary_bytes": 923648
+  },
+  "cases": {
+    "decode_png_grad_640x400": {
+      "sample": "g02_png_rgb_grad_640x400.png",
+      "metric": "decode",
+      "format": null,
+      "us": {
+        "p10": 8629.37,
+        "p50": 9089.03,
+        "p90": 9953.01
+      }
+    },
+    "decode_png_noise_256x256": {
+      "sample": "g05_png_noise_256x256.png",
+      "metric": "decode",
+      "format": null,
+      "us": {
+        "p10": 17321.34,
+        "p50": 17759.03,
+        "p90": 18106.97
+      }
+    },
+    "decode_jpeg_photo_1280x720": {
+      "sample": "g07_jpeg_photo_1280x720.jpg",
+      "metric": "decode",
+      "format": null,
+      "us": {
+        "p10": 97691.09,
+        "p50": 99693.63,
+        "p90": 103675.15
+      }
+    },
+    "decode_webp_lossless_1024x576": {
+      "sample": "g15_webp_lossless_1024x576.webp",
+      "metric": "decode",
+      "format": null,
+      "us": {
+        "p10": 11214.35,
+        "p50": 11408.3,
+        "p90": 11874.52
+      }
+    },
+    "encode_png_grad_640x400": {
+      "sample": "g02_png_rgb_grad_640x400.png",
+      "metric": "encode",
+      "format": "png",
+      "us": {
+        "p10": 27191.53,
+        "p50": 28046.4,
+        "p90": 29859.27
+      }
+    },
+    "encode_jpeg_grad_640x400": {
+      "sample": "g02_png_rgb_grad_640x400.png",
+      "metric": "encode",
+      "format": "jpeg",
+      "us": {
+        "p10": 21580.97,
+        "p50": 22677.5,
+        "p90": 23376.31
+      }
+    },
+    "encode_webp_grad_640x400": {
+      "sample": "g02_png_rgb_grad_640x400.png",
+      "metric": "encode",
+      "format": "webp",
+      "us": {
+        "p10": 108714.11,
+        "p50": 109376.3,
+        "p90": 115606.31
+      }
+    },
+    "resize_640x400_to_1280x800": {
+      "sample": "g02_png_rgb_grad_640x400.png",
+      "metric": "resize",
+      "format": null,
+      "us": {
+        "p10": 20085.94,
+        "p50": 20315.47,
+        "p90": 23052.64
+      }
+    },
+    "resize_512x512_to_128x128": {
+      "sample": "g03_png_rgba_alpha_512x512.png",
+      "metric": "resize",
+      "format": null,
+      "us": {
+        "p10": 418.85,
+        "p50": 449.37,
+        "p90": 539.52
+      }
+    }
+  }
+}

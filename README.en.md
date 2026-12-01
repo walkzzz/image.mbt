@@ -6,8 +6,8 @@
 
 [![MoonBit](https://img.shields.io/badge/MoonBit-0.1.20260819-6E40C9?logo=data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgMCAyMCAyMCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIxMCIgY3k9IjEwIiByPSI4IiBmaWxsPSIjNkU0MEM5Ii8+PC9zdmc+)](https://www.moonbitlang.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Version](https://img.shields.io/badge/version-0.1.66-orange)]()
-[![mooncakes.io](https://img.shields.io/badge/mooncakes-0.1.66-orange?style=flat-square)](https://mooncakes.io/package/walkzzz/image.mbt)
+[![Version](https://img.shields.io/badge/version-0.1.67-orange)]()
+[![mooncakes.io](https://img.shields.io/badge/mooncakes-0.1.67-orange?style=flat-square)](https://mooncakes.io/package/walkzzz/image.mbt)
 [![CI](https://github.com/walkzzz/image.mbt/actions/workflows/ci.yml/badge.svg)](https://github.com/walkzzz/image.mbt/actions/workflows/ci.yml)
 [![Pages](https://github.com/walkzzz/image.mbt/actions/workflows/pages.yml/badge.svg)](https://walkzzz.github.io/image.mbt/)
 
@@ -40,6 +40,7 @@ This project participates in the **2026 MoonBit Domestic Open Source Ecosystem C
 | [docs/tiff_ccitt_summary.md](docs/tiff_ccitt_summary.md) | TIFF CCITT (Compression=2/3): tables, polarity/row-alignment pitfalls, byte-exact acceptance |
 | [docs/morphology.md](docs/morphology.md) | Arbitrary-kernel morphology: structuring elements, clamp-to-edge, 6 byte-exact cases |
 | [docs/timeout.md](docs/timeout.md) | Cancel / timeout: `Deadline` yield points, `--max-ms` acceptance, non-promises |
+| [docs/bench_recompute.md](docs/bench_recompute.md) | Recomputable bench (`bench@1`): 9 cases p10/p50/p90, 2x ratio band, fingerprint diff |
 
 ---
 

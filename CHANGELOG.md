@@ -4,6 +4,27 @@
 
 **版本双轨说明**：功能迭代版本（v0.1 → v237.0.0）与 mooncakes 包版本（0.x.y）并行演进；包版本随发布递增，workspace 十一个模块（6 原子子模块 + S16 的 `image.doc/media/commerce/pro` 场景包）版本与依赖钉随主包同步，S17 的两条绑定通道（`npm/package.json`、`bindings/dart/pubspec.yaml`）同号，全部由 `check_version.mjs` 22 项守门。
 
+## [0.1.67] — 2026-12-01
+
+S34：外部可复算基准（`bench@1`）。
+
+### Added
+
+- `benchmarks/bench_baseline.json`：9 项基准（PNG/JPEG/WebP 解码、PNG/JPEG/WebP 编码、
+  上采样/下采样）的 p10/p50/p90、「2× 带宽」与采集时的环境指纹。
+- `scripts/bench_cases.mjs`：基准项定义与采集逻辑的唯一来源，`gen` 与 `check` 共用。
+- `scripts/gen_bench_baseline.mjs`（9 轮 × 3 iters 采集）与 `scripts/check_bench.mjs`
+  （5 轮取 p50，比值判 `measured/baseline ∈ [0.5, 2.0]`）。
+- 超带时自动打印环境指纹逐字段 diff（os / arch / cpu / cores / mem / node / moon / target /
+  binary_bytes），一眼分出「回归」还是「换机器」。
+- `docs/bench_recompute.md`：为什么比值判、基准项清单、当前实测表、不承诺。
+- `check_bench.mjs` 接进 `check_release_ready`，成为第 22 项。
+
+### Verified
+
+- 本机复跑 9/9 项在 2× 带宽内（最大偏差 `decode_jpeg_photo_1280x720` 1.179×），
+  `=== bench check: PASS · 9/9 项在 2× 带宽内（100%） ===`。
+
 ## [0.1.66] — 2026-12-01
 
 S33：取消与超时的真中断（GAP-31 收口）。`max_ms` 不再「跑完再看耗时」。
