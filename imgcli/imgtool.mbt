@@ -1111,7 +1111,7 @@ fn budget_gate(
 
 ///|
 /// CLI 版本号（与 `moon.mod` 的 version 由 `scripts/check_version.mjs` 强制对齐）。
-pub let version : String = "0.1.62"
+pub let version : String = "0.1.63"
 
 ///|
 /// `imgtool help` / `--help` / `-h` 打印的人类可读用法（不输出 JSON）。
@@ -1144,6 +1144,8 @@ pub fn help_text() -> String {
   "                                 顶层 budget.scan_no 就是装得下的最深档；连最浅档都装不下即 budget/unsatisfiable + 退出码 2，\n" +
   "                                 与 --budget 同时给会被拒（两种单位描同一条轴），\n" +
   "                               --budget-strict 预算装不下最小帧时不退回 K=1，改为 ok=false + 退出码 2）\n" +
+  "  imgtool vision   <in> <out> --op gray|otsu|sauvola|shadow|normalize [--block N] [--kappa F]\n" +
+  "  imgtool quality  <ref> <cand> [--min-psnr F] [--min-ssim F] [--max-ratio F] [--window N] [--mem-budget BYTES]\n" +
   "  imgtool bench    <in> [--iters N] [--formats png,jpeg,webp] [--quality 1-100]\n" +
   "                             [--width N --height N]\n" +
   "  imgtool help | version\n\n" +
@@ -1197,6 +1199,8 @@ pub fn dispatch(args : Array[String]) -> Out raise @types.ImageError {
     "sanitize" => cmd_sanitize(flags)
     "bench" => cmd_bench(flags)
     "previews" => cmd_previews(flags)
+    "quality" => cmd_quality(flags)
+    "vision" => cmd_vision(flags)
     "recipe" => cmd_recipe(flags)
     "recipes" => cmd_recipes(flags)
     _ => usage()

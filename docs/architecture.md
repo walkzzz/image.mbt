@@ -1,6 +1,6 @@
 ﻿# image.mbt 架构文档
 
-> 版本 0.1.62（执行层 `StepRec.ms`：每步墙钟毫秒由库里打点、CLI 回执与 Pages 读同一字段；Pages 五张 Recipe 卡，`moonx` 在 wasm 后端复核同源）| 5,923 公开函数 + 734 公开类型（.mbti 口径，83 包）| 7,560 测试 × 4 目标 (native/wasm-gc/js/wasm)；playground 另有 4 个示例函数，含则 5,868 fn / 83 包
+> 版本 0.1.63（质量口径三件：PSNR / 窗口 SSIM / 体积比由 `image.photography/quality` 统一给出，`imgtool quality` 与 6 条 golden 读同一份阈值）| 5,935 公开函数 + 736 公开类型（.mbti 口径，83 包）| 7,575 测试 × 4 目标 (native/wasm-gc/js/wasm)；playground 另有 4 个示例函数，含则 5,880 fn / 83 包
 
 ## 概述
 

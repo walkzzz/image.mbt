@@ -4,6 +4,35 @@
 
 **版本双轨说明**：功能迭代版本（v0.1 → v237.0.0）与 mooncakes 包版本（0.x.y）并行演进；包版本随发布递增，workspace 十一个模块（6 原子子模块 + S16 的 `image.doc/media/commerce/pro` 场景包）版本与依赖钉随主包同步，S17 的两条绑定通道（`npm/package.json`、`bindings/dart/pubspec.yaml`）同号，全部由 `check_version.mjs` 22 项守门。
 
+## [0.1.63] — 2026-12-01
+
+### Added
+- **质量口径三件（S29）**：`image.photography/quality` 新增 `quality_report.mbt`——
+  `QualityThreshold`（`min_psnr` / `min_ssim` / `max_volume_ratio`，默认 30 dB / 0.95 / 1.0）、
+  `QualityReport`（PSNR / 全局 SSIM / 窗口 SSIM / MSE / MAE / 参考与候选字节 / 体积比 / `pass` / `failed`）、
+  `compute_volume_ratio` / `compute_ssim_windowed` / `evaluate_quality` / `quality_verdict` /
+  `quality_report_to_string`（一行定宽，SSIM 与体积比 4 位小数）。
+- **窗口 SSIM 的记账语义**：按 `window×window` 不重叠块逐块算、再取块均值。实测 64×64 里坏掉 16×16 一块时，
+  全局版 SSIM 塌到 `1e-3` 量级（坏块把整图均值/方差一起拖走），窗口版只让 4/64 块降分 → 判定用窗口版，全局版留作对照。
+- **CLI `imgtool quality <ref> <cand>`**：一次给三件指标 + 判定 + 违例项 + `line`；阈值可由
+  `--min-psnr` / `--min-ssim` / `--max-ratio` 覆盖，`--window` 默认 8。数字截到 1e-3，不把浮点尾巴写进日志。
+- **CLI `imgtool vision <in> <out> --op gray|otsu|sauvola|shadow|normalize`**：三通道先转灰度再分发，
+  五个 op 全部复用 `image.vision/ocr` 与 `image.process/color`（CLI 不重写算法）。加这条是为了让 vision 管道
+  也能被 `imgtool quality` 同一口径点评。
+- **6 条质量 golden（photo 3 + vision 3）**：`scripts/quality/golden.json` 存基线，
+  `scripts/check_quality_golden.mjs` 判"退化"而不是"与原图比 PSNR"（灰度化/二值化本来就会大幅改像素）——
+  `psnr` 掉 ≤0.5 dB、窗口 SSIM 掉 ≤0.01、体积比 ≤1.05 倍，超出即红；`--update` 重采基线（必须人工 review）。
+  已接入 `check_release_ready.mjs`（第 17 项）。
+- `docs/quality.md`：口径定义、默认阈值、CLI 复现命令、6 条 golden 表、vision 侧入口。README zh/en 文档表已链入。
+
+### Fixed
+- `sync_pages` 的覆盖率口径行与 README 对齐：页面从 `40,800/45,266` 改为 `40,804/45,270`（上版只改了 README 与 coverage.json）。
+- `scripts/cli_smoke.mjs` 的 `convert --best --max-bytes 超限` 断言同步到退出码 2：`budget/*` 不可满足按既有约定走 2，与普通失败（1）区分（此断言此前一直是红的）。
+
+### Verified
+- native **7,575**（+15：quality 包 9 条白盒 + imgcli 5 条 + 既有 1）；wasm-gc / js / wasm 各 **7,557**（差 18 条 native-only IO 用例）。
+- 覆盖率重算并保持 ≥90%；`moon check --target all --deny-warn` 零警告；`check_quality_golden` `PASS 6/6`。
+
 ## [0.1.62] — 2026-12-01
 
 ### Added

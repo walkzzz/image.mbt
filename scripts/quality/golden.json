@@ -1,0 +1,153 @@
+{
+  "note": "S29 质量口径基线：photo 侧与 vision 侧各 3 条。改基线要跑 node scripts/check_quality_golden.mjs --update 并人工 review 差异。",
+  "sample": "docs/og-cover.png",
+  "tolerance": {
+    "psnr_drop": 0.5,
+    "ssim_drop": 0.01,
+    "ratio_grow": 1.05
+  },
+  "cases": [
+    {
+      "id": "photo-jpeg-q90",
+      "side": "photo",
+      "about": "PNG → JPEG 质量 90（同尺寸重编码，验高质量档的失真下限）",
+      "steps": [
+        {
+          "cmd": "convert",
+          "args": [
+            "{in}",
+            "{out}",
+            "--format",
+            "jpeg",
+            "--quality",
+            "90"
+          ]
+        }
+      ],
+      "out": "photo-jpeg-q90.jpg",
+      "baseline": {
+        "psnr": 40.764,
+        "ssim": 0.997,
+        "ratio": 1.151
+      }
+    },
+    {
+      "id": "photo-jpeg-q60",
+      "side": "photo",
+      "about": "PNG → JPEG 质量 60（体积明显变小，验『变小但不出圈』）",
+      "steps": [
+        {
+          "cmd": "convert",
+          "args": [
+            "{in}",
+            "{out}",
+            "--format",
+            "jpeg",
+            "--quality",
+            "60"
+          ]
+        }
+      ],
+      "out": "photo-jpeg-q60.jpg",
+      "baseline": {
+        "psnr": 33.829,
+        "ssim": 0.994,
+        "ratio": 0.628
+      }
+    },
+    {
+      "id": "photo-gaussian-r1",
+      "side": "photo",
+      "about": "高斯模糊 r=1（同尺寸轻度平滑，验低频退化的可接受区间）",
+      "steps": [
+        {
+          "cmd": "filter",
+          "args": [
+            "{in}",
+            "{out}",
+            "--op",
+            "gaussian",
+            "--radius",
+            "1"
+          ]
+        }
+      ],
+      "out": "photo-gaussian-r1.png",
+      "baseline": {
+        "psnr": 33.46,
+        "ssim": 0.986,
+        "ratio": 1.768
+      }
+    },
+    {
+      "id": "vision-gray",
+      "side": "vision",
+      "about": "灰度化（三通道 → 单通道，视觉侧全部管道的入口）",
+      "steps": [
+        {
+          "cmd": "vision",
+          "args": [
+            "{in}",
+            "{out}",
+            "--op",
+            "gray"
+          ]
+        }
+      ],
+      "out": "vision-gray.png",
+      "baseline": {
+        "psnr": 28.433,
+        "ssim": 0.939,
+        "ratio": 0.483
+      }
+    },
+    {
+      "id": "vision-otsu",
+      "side": "vision",
+      "about": "Otsu 全局二值化（文档取字的前置；指标只做回归，不与原图比 PSNR 语义）",
+      "steps": [
+        {
+          "cmd": "vision",
+          "args": [
+            "{in}",
+            "{out}",
+            "--op",
+            "otsu"
+          ]
+        }
+      ],
+      "out": "vision-otsu.png",
+      "baseline": {
+        "psnr": 21.017,
+        "ssim": 0.235,
+        "ratio": 0.135
+      }
+    },
+    {
+      "id": "vision-sauvola",
+      "side": "vision",
+      "about": "Sauvola 局部二值化（窗口 15 / kappa 0.5，验局部阈值不抖）",
+      "steps": [
+        {
+          "cmd": "vision",
+          "args": [
+            "{in}",
+            "{out}",
+            "--op",
+            "sauvola",
+            "--block",
+            "15",
+            "--kappa",
+            "0.5"
+          ]
+        }
+      ],
+      "out": "vision-sauvola.png",
+      "baseline": {
+        "psnr": 1.738,
+        "ssim": 0.261,
+        "ratio": 0.181
+      }
+    }
+  ]
+}

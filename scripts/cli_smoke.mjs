@@ -106,7 +106,8 @@ check("convert --best", () => {
 });
 check("convert --best --max-bytes 超限", () => {
   const r = run(["convert", sample, path.join(tmp, "limit.bin"), "--best", "--max-bytes", "1"]);
-  expect(r.status === 1, "应失败退出");
+  // 预算类不可满足（budget/*）按既有约定走退出码 2，与普通失败（1）区分
+  expect(r.status === 2, "应失败退出");
   expect(r.json.code === "budget/limit_bytes", `code=${r.json.code}`);
   return r.json.code;
 });

@@ -19,7 +19,19 @@ pub fn compute_quality_metrics(@types.Image, @types.Image) -> QualityMetrics
 
 pub fn compute_ssim(@types.Image, @types.Image) -> Double
 
+pub fn compute_ssim_windowed(@types.Image, @types.Image, Int32) -> Double
+
+pub fn compute_volume_ratio(Int32, Int32) -> Double
+
+pub fn default_quality_threshold() -> QualityThreshold
+
+pub fn evaluate_quality(@types.Image, @types.Image, Int32, Int32, QualityThreshold, Int32) -> QualityReport
+
 pub fn images_equal(@types.Image, @types.Image) -> Bool
+
+pub fn quality_report_to_string(QualityReport) -> String
+
+pub fn quality_verdict(QualityReport) -> String
 
 // Errors
 
@@ -34,6 +46,26 @@ pub(all) struct QualityMetrics {
 pub fn QualityMetrics::equal(Self, Self) -> Bool
 pub fn QualityMetrics::not_equal(Self, Self) -> Bool
 pub fn QualityMetrics::to_repr(Self) -> @debug.Repr
+
+pub(all) struct QualityReport {
+  psnr : Double
+  ssim : Double
+  ssim_windowed : Double
+  mse : Double
+  mae : Double
+  reference_bytes : Int32
+  candidate_bytes : Int32
+  volume_ratio : Double
+  pass : Bool
+  failed : Array[String]
+}
+pub impl @debug.Debug for QualityReport
+
+pub(all) struct QualityThreshold {
+  min_psnr : Double
+  min_ssim : Double
+  max_volume_ratio : Double
+}
 
 // Type aliases
 

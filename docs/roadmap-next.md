@@ -139,12 +139,25 @@
 
 | Sprint | 交付 | 验收 |
 |---|---|---|
-| S29 | 质量口径：PSNR / SSIM / 体积比三件，`photo` 与 `vision` 各挂 3 条 golden | 每个指标有复现命令与阈值；退化 >阈值 的用例进 CI |
+| S29 ✅ | 质量口径：PSNR / 窗口 SSIM / 体积比三件，`photo` 与 `vision` 各挂 3 条 golden | 每个指标有复现命令与阈值；退化 >阈值 的用例进 CI |
 | S30 | OCR 模板匹配专项（GAP-22，289/348 未提升） | 真实字形样本下字符准确率 ≥85%，或明确写下限并降到"不承诺" |
 | S31 | 形态学任意核（GAP-4）+ TIFF Huffman 块 | 5×5 / 7×7 核与参考实现逐字节一致；Huffman 块样本可解 |
 | S32 | CMYK/YCCK + 算术编码（F-02）**前置：授权样本** | 无样本则只做 4 分量拒绝语义加固（报 `decode/unsupported_format` 不再误判） |
 | S33 | 取消与超时（GAP-31）：分块循环插入让出点，`max_ms` 真中断 | 20000² 图 `max_ms=200` 在 ≤400ms 内返回 `budget/timeout` |
 | S34 | 外部可复算基准：bench 结果入 JSON + 方差带 | 任何人 `moon bench` 复跑落在带宽内；带宽外自动附环境指纹 |
+
+**S29 落地（0.1.63）**
+
+- 库层：`image.photography/quality/quality_report.mbt` 给 `QualityThreshold` / `QualityReport` /
+  `compute_volume_ratio` / `compute_ssim_windowed` / `evaluate_quality` / `quality_verdict` /
+  `quality_report_to_string`。默认阈值 30 dB / 0.95 / 1.0（体积比上限 1.0 表示“不许变大”）。
+- 窗口 SSIM 的记账语义已实测校正：全局版遇局部塌陷会塌到 `1e-3` 量级（坏块拖走整图均值/方差），
+  窗口版只让受影响块降分 → **判定用窗口版**，全局版留作对照（写进库注释与白盒断言，不是口径口号）。
+- CLI：`imgtool quality <ref> <cand>`（阈值可覆盖，数字截 1e-3）+ `imgtool vision <in> <out> --op ...`
+  （vision 侧管道首次进 CLI，五个 op 全复用 `image.vision/ocr`）。
+- golden：`scripts/quality/golden.json` 6 条（photo 3 / vision 3），`scripts/check_quality_golden.mjs` 判退化
+  （psnr ≤0.5 dB、ssim ≤0.01、ratio ≤1.05 倍），`--update` 重采基线；接进 `check_release_ready.mjs` 第 17 项。
+- 复现命令与阈值表进 `docs/quality.md`（README zh/en 文档表已链入）。
 
 ## 5. 阶段 C：工程化与外延（S35–S40，约 30 人日）
 

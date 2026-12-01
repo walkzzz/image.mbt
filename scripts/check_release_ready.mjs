@@ -35,6 +35,7 @@ const steps = [
   { id: 'capabilities', what: '能力矩阵无漂移', cmd: ['node', 'scripts/gen_capabilities.mjs', '--check'], slow: false },
   { id: 'scenes', what: '4 个场景入口无漂移', cmd: ['node', 'scripts/gen_scenes.mjs', '--check'], slow: false },
   { id: 'recipes', what: 'Recipe 索引页与注册表双向一致', cmd: ['node', 'scripts/check_recipes.mjs'], slow: false },
+    { id: 'quality_golden', what: '质量口径 golden（photo 3 + vision 3）', cmd: ['node', 'scripts/check_quality_golden.mjs'], slow: false },
   { id: 'imports', what: 'moon.pkg 零冗余导入', cmd: ['node', 'scripts/check_pkg_imports.mjs'], slow: false },
   { id: 'deprecations', what: '弃用清单 ⇄ 代码一致', cmd: ['node', 'scripts/check_deprecations.mjs', '--json'], slow: false },
   { id: 'links', what: '相对链接 / README 文档表 / 子模块 README', cmd: ['node', 'scripts/check_links.mjs', '--json'], slow: false },

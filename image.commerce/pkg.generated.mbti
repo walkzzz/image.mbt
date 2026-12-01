@@ -100,6 +100,10 @@ pub fn compute_quality_metrics(@types.Image, @types.Image) -> @quality.QualityMe
 
 pub fn compute_ssim(@types.Image, @types.Image) -> Double
 
+pub fn compute_ssim_windowed(@types.Image, @types.Image, Int32) -> Double
+
+pub fn compute_volume_ratio(Int32, Int32) -> Double
+
 pub fn create_default_denoise_config() -> @enhance.DenoiseConfig
 
 pub fn create_rect_mask(Int32, Int32, Int32, Int32, Int32, Int32) -> @types.Image raise @types.LoadError
@@ -129,6 +133,8 @@ pub fn decode_qrcode(@types.Image, config? : @barcode.BarcodeConfig) -> @barcode
 pub fn decode_qrcode_full(@types.Image) -> @barcode.QrDecodeResult? raise @types.LoadError
 
 pub fn decode_upca(@types.Image) -> @barcode.BarcodeResult? raise @types.LoadError
+
+pub fn default_quality_threshold() -> @quality.QualityThreshold
 
 pub fn dehaze(@types.Image, patch_size? : Int32, omega? : Float, t0? : Float) -> @types.Image raise @types.LoadError
 
@@ -195,6 +201,8 @@ pub fn enhance_image_advanced(@types.Image, @enhance.EnhancementAlgorithm) -> @e
 pub fn estimate_atmospheric_light(@types.Image, @types.Image, top_percent? : Int32) -> Array[Int32] raise @types.LoadError
 
 pub fn estimate_transmission(@types.Image, Array[Int32], omega? : Double, patch_size? : Int32) -> @types.Image raise @types.LoadError
+
+pub fn evaluate_quality(@types.Image, @types.Image, Int32, Int32, @quality.QualityThreshold, Int32) -> @quality.QualityReport
 
 pub fn extract_text_watermark(@types.Image, Int32, key? : Int32) -> String
 
@@ -331,6 +339,10 @@ pub fn pyr_up(@types.Image) -> @types.Image raise @types.LoadError
 pub fn pyr_up_16(@types.Image16) -> @types.Image16 raise @types.LoadError
 
 pub fn pyr_up_f(@types.ImageF) -> @types.ImageF raise @types.LoadError
+
+pub fn quality_report_to_string(@quality.QualityReport) -> String
+
+pub fn quality_verdict(@quality.QualityReport) -> String
 
 pub fn reed_solomon_decode(Array[Int32], Int32) -> (Array[Int32], Int32)
 
@@ -548,6 +560,10 @@ pub using @barcode {type QrDecodeResult}
 pub using @barcode {type QrFinderPattern}
 
 pub using @quality {type QualityMetrics}
+
+pub using @quality {type QualityReport}
+
+pub using @quality {type QualityThreshold}
 
 pub using @watermark {type WatermarkConfig}
 

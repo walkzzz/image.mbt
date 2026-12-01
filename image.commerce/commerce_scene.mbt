@@ -325,6 +325,12 @@ pub using @watermark {
 pub using @quality {type QualityMetrics}
 
 ///|
+pub using @quality {type QualityReport}
+
+///|
+pub using @quality {type QualityThreshold}
+
+///|
 pub using @quality {
   compute_diff_image,
   compute_mae,
@@ -332,7 +338,13 @@ pub using @quality {
   compute_psnr,
   compute_quality_metrics,
   compute_ssim,
+  compute_ssim_windowed,
+  compute_volume_ratio,
+  default_quality_threshold,
+  evaluate_quality,
   images_equal,
+  quality_report_to_string,
+  quality_verdict,
 }
 
 // 冲突清单：无（场景内符号名互不重叠）
