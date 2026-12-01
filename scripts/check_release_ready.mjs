@@ -37,6 +37,8 @@ const steps = [
   { id: 'recipes', what: 'Recipe 索引页与注册表双向一致', cmd: ['node', 'scripts/check_recipes.mjs'], slow: false },
     { id: 'quality_golden', what: '质量口径 golden（photo 3 + vision 3）', cmd: ['node', 'scripts/check_quality_golden.mjs'], slow: false },
   { id: 'ocr_accuracy', what: '英文识别准确率（36 类 × 3 倍率 × 2 退化）', cmd: ['node', 'scripts/check_ocr_accuracy.mjs', '--min', '0.85'], slow: false },
+  { id: 'ccitt_samples', what: 'CCITT G3 逐字节（4 正向 + 1 负向）', cmd: ['node', 'scripts/check_ccitt_samples.mjs'], slow: false },
+  { id: 'morph_golden', what: '形态学 5×5 / 7×7 核逐字节', cmd: ['node', 'scripts/check_morph_golden.mjs'], slow: false },
   { id: 'imports', what: 'moon.pkg 零冗余导入', cmd: ['node', 'scripts/check_pkg_imports.mjs'], slow: false },
   { id: 'deprecations', what: '弃用清单 ⇄ 代码一致', cmd: ['node', 'scripts/check_deprecations.mjs', '--json'], slow: false },
   { id: 'links', what: '相对链接 / README 文档表 / 子模块 README', cmd: ['node', 'scripts/check_links.mjs', '--json'], slow: false },

@@ -18,7 +18,7 @@ moon build --release cmd/imgtool
 | `convert` | 任意可写格式互转（`decode`/`encode` 为别名） | `--format` `--quality` `--best` `--max-bytes` `--jpeg-progressive` `--jpeg-progressive-420` `--jpeg-progressive-10scan` |
 | `resize` | 等比覆盖 / 包含缩放 | `--width` `--height` `--mode cover\|contain` `--max-bytes` |
 | `crop` | 裁剪，越界直接拒绝 | `--x` `--y` `--width` `--height` `--max-bytes` |
-| `filter` | 六种滤波/锐化/去噪 | `--op` `--radius` `--sigma` `--amount` `--ksize` `--sigma-color` `--patch` `--search` `--h` `--max-bytes` |
+| `filter` | 六种滤波/锐化/去噪 + 四种形态学 | `--op` `--radius` `--sigma` `--amount` `--ksize` `--sigma-color` `--patch` `--search` `--h` `--max-bytes` |
 | `analyze` | 尺寸/通道/均值/极值/标准差 | `<in>` |
 | `sanitize` | 三档脱敏（剥元数据/区域打码/整图模糊） | `--policy` `--regions` `--block` `--blur` `--max-bytes` |
 | `bench` | decode / encode / resize 的每轮均值（微秒） | `--iters` `--formats` `--width` `--height` |
@@ -213,6 +213,10 @@ imgtool convert photo.jpg out.webp --best --dry-run
 | `median` | `median_blur` | `--ksize`（默认 3，必须 ≥3 且为奇数） |
 | `bilateral` | `bilateral_filter` | `--radius`、`--sigma`、`--sigma-color`（默认 30） |
 | `nlm` / `denoise` | `nlm_denoise` | `--patch`（3）、`--search`（7）、`--h`（10） |
+| `erode` / `min` | `erode_custom`（矩形核） | `--ksize`（默认 3，≥3 且为奇数） |
+| `dilate` / `max` | `dilate_custom`（矩形核） | `--ksize`（同上） |
+| `open` | `morph_open_custom` | `--ksize`（同上） |
+| `close` | `morph_close_custom` | `--ksize`（同上） |
 
 ## `bench`
 

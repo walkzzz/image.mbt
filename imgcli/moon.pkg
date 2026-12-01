@@ -5,6 +5,7 @@ import {
   "walkzzz/image.codec/codec",
   "walkzzz/image.process/transform",
   "walkzzz/image.process/filter",
+  "walkzzz/image.process/segment",
   "walkzzz/image.process/color",
   "walkzzz/image.photography/quality",
   "walkzzz/image.vision/ocr",

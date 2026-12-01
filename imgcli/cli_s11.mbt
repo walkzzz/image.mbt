@@ -338,6 +338,10 @@ pub fn normalize_filter_op(s : String) -> String? {
     "median" => Some("median")
     "bilateral" => Some("bilateral")
     "nlm" | "denoise" => Some("nlm")
+    "erode" | "min" => Some("erode")
+    "dilate" | "max" => Some("dilate")
+    "open" => Some("open")
+    "close" => Some("close")
     _ => None
   }
 }
@@ -363,6 +367,12 @@ fn apply_filter(
   }
   try {
     match op {
+      // 形态学：核边长即 --ksize（矩形核），边界按 clamp-to-edge 复制
+      "erode" => @segment.erode_custom(img, @segment.se_rect(ksize, ksize))
+      "dilate" => @segment.dilate_custom(img, @segment.se_rect(ksize, ksize))
+      "open" => @segment.morph_open_custom(img, @segment.se_rect(ksize, ksize))
+      "close" =>
+        @segment.morph_close_custom(img, @segment.se_rect(ksize, ksize))
       "box" => @filter.box_blur(img, radius)
       "gaussian" => @filter.gaussian_blur(img, radius, sigma_eff)
       "sharpen" => @filter.sharpen(img, amount)
@@ -387,7 +397,7 @@ fn cmd_filter(flags : Flags) -> Out raise @types.ImageError {
     None =>
       raise @types.ImageError::Process(
         @types.ErrorCode::InvalidArgument,
-        "未知 --op: \{raw_op}（可用 box/gaussian/sharpen/median/bilateral/nlm）",
+        "未知 --op: \{raw_op}（可用 box/gaussian/sharpen/median/bilateral/nlm/erode/dilate/open/close）",
       )
   }
   let input = src_bytes(src)
@@ -402,10 +412,14 @@ fn cmd_filter(flags : Flags) -> Out raise @types.ImageError {
   let sigma = flags.float("sigma", 0.0F)
   let amount = flags.float("amount", 1.0F)
   let ksize = flags.int("ksize", 3)
-  if op == "median" && (ksize < 3 || ksize % 2 == 0) {
+  let is_morph = op == "erode" ||
+    op == "dilate" ||
+    op == "open" ||
+    op == "close"
+  if (op == "median" || is_morph) && (ksize < 3 || ksize % 2 == 0) {
     raise @types.ImageError::Process(
       @types.ErrorCode::InvalidArgument,
-      "median 的 --ksize 必须是 >=3 的奇数（收到 \{ksize}）",
+      "median / 形态学的 --ksize 必须是 >=3 的奇数（收到 \{ksize}）",
     )
   }
   let sigma_color = flags.float("sigma-color", 30.0F)
@@ -428,6 +442,7 @@ fn cmd_filter(flags : Flags) -> Out raise @types.ImageError {
     "src": jstr(src),
     "dst": jstr(dst),
     "op": jstr(op),
+    "ksize": jnum(ksize),
     "radius": jnum(radius),
     "width": jnum(out.width),
     "height": jnum(out.height),

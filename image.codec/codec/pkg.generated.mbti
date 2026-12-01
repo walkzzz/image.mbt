@@ -236,6 +236,12 @@ pub fn qoi_info_extended(Bytes) -> QoiInfoExtended raise @types.LoadError
 
 pub fn tga_info_extended(Bytes) -> TgaInfoExtended raise @types.LoadError
 
+pub fn tiff_ccitt1d_bits(Bytes, Int32, Int32, has_eol? : Bool) -> Array[Bool] raise @types.LoadError
+
+pub fn tiff_ccitt1d_decode(Bytes, Int32, Int32, has_eol? : Bool, white_is_zero? : Bool) -> @types.Image raise @types.LoadError
+
+pub fn tiff_ccitt1d_encode(Array[Array[Bool]], Int32) -> Bytes raise @types.LoadError
+
 pub fn tiff_deflate_decode(Bytes) -> Array[Byte] raise @types.LoadError
 
 pub fn tiff_info_extended(Bytes) -> TiffInfoExtended raise @types.LoadError

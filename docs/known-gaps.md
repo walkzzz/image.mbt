@@ -1,7 +1,7 @@
 ﻿# 已知边界与缺口（真话台账）
 
 > 维护者人工维护的诚实台账。README 只描述能力；本文件描述边界与未完成项。
-> 当前口径（2026-12-01）：版本 0.1.64 · 7,590 测试 × 4 目标 · 83 包 · 覆盖率 90.06% · prove 8 goals。
+> 当前口径（2026-12-01）：版本 0.1.65 · 7,602 测试 × 4 目标 · 83 包 · 覆盖率 90.02% · prove 8 goals。
 
 ## 功能边界
 
@@ -10,7 +10,7 @@
 | GAP-1 | ~~JPEG progressive 解码未实现~~ **已闭环（2026-11-27）**：SOF2 多扫描累积（DC 首扫/DC 细化/AC 首扫/AC 细化、跨扫描 DHT 重定义快照、交错与非交错块网格、EOB run）全通；4 份 Pillow 样本（48×32/32×24/96×72/160×120）逐块系数与同图案 baseline 解码一致，灰度像素差 ≤1 LSB，彩色输出与 baseline 解码逐字节相同 | 格式矩阵 | 剩余边界：4 分量（CMYK）与 arithmetic coding 不支持；progressive 下的 DRI 无样本验证 |
 | GAP-2 | AVIF / HEIF / JPEG-XL 仅基础解码，无编码 | 格式矩阵 | 编码面明确不做（JPEG-XL 全特性不做） |
 | GAP-3 | 流式解码为「全量解码后逐行分发」，非增量 | lib 流式 API | **progressive JPEG 已可半扫描暂停（0.1.37）**：`jpeg_progressive_partial_open/feed/advance/image` 把步长从扫描压到 MCU——单位开始前快照 reader/DC 预测/EOBRUN/系数块旧值，读到可见窗口末尾就整体回滚并 `stuck=true`，续喂字节后从同一位置继续（测试：分三段喂入终态与整解逐字节一致）。0.1.36 的 `JpegProgStream` 仍提供「整条扫描」粒度 + `--first` 早停（640×400 实测 171 ms vs 903 ms，省 81%）。边界是「不跨扫描自动推进」：`advance` 一次只推进当前扫描，扫描完成后由调用方再调一次；通用 `decode_stream*` 仍是全量后逐行分发 |
-| GAP-4 | PSD 无编码；TIFF Huffman 块不支持；形态学固定 3×3 核 | codec / process | 已在 README 与 docs/notes 标注 |
+| GAP-4 | PSD 无编码（保留）；~~TIFF Huffman 块不支持~~ **已闭环（2026-12-01 / 0.1.65）**；~~形态学固定 3×3 核~~ **已闭环（2026-12-01 / 0.1.65，复查发现本已支持任意核，属文档过时）** | codec / process | CCITT 只做 1D（Compression=2 / 3，T4Options bit0=0），G4 仍明确拒绝；形态学验收 6/6 核逐字节一致，见 docs/tiff_ccitt_summary.md、docs/morphology.md |
 | GAP-5 | `ImageF` 受 `MAX_TOTAL_PIXELS = 5e8` 约束（峰值内存约 12 GB） | core/types | 解码器入口 `check_dims` 守卫 |
 | GAP-6 | ~~`detect_format` 仅识别 9 种 magic~~ **已闭环（2026-11-26）**：TIFF/ICO/CUR/ICNS/APNG 早有分支，TGA 补入末位头部字段判定（`is_tga_format` 覆盖 1/2/3/9/10/11 类型与 8/15/16/24/32 bpp） | codec/lib | S20 基准集暴露后修复，`g11_tga24` 已可 `imgtool convert` 直通 |
 | GAP-7 | 未实现 GPU / CUDA、音视频流编解码（H.264/音频） | 范围外 | 明确不做 |
@@ -76,6 +76,7 @@
 | GAP-56 | ~~progressive 编码只到"能看"的最简形态~~ **已闭环（2026-11-27，0.1.28）** | `encode_jpeg_progressive` / `encode_jpeg_progressive_420` 现在 = **8 条扫描**（DC 首扫 `Al=1` → 3×AC 首扫 `Al=1` → DC 细化 → 3×AC 细化，完整 successive approximation）+ **EOBRUN 合并**（整块全零累计，上限 1023 块）+ **按频次自建霍夫曼表**（libjpeg `jpeg_gen_optimal_table` 移植，首扫/细化各两张，DHT 共 6 张），采样支持 4:4:4 与 4:2:0（色度 2×2 盒式平均）。体积实测：1280×720 Q55 79,638 → 4:4:4 75,268 B（−5.5%）/ 4:2:0 **51,837 B（−34.9%）**；128×128 渐变 Q80 3,120 → 2,440 / **1,540 B（−50.6%）**。4:4:4 两级补齐后量化系数与 baseline 完全相同（逐像素 max |Δ|=0），4:2:0 与 libjpeg 4:2:0 解码 mean 差 0.68；自身解码/Pillow 均通过，DHT 六张表 Kraft ≤ 1（黑盒测试）。**0.1.31 补齐**：扫描脚本可配置 + spectral selection 分段——`encode_jpeg_progressive_420_scripted(img, quality, script)` 按 `JpegProgScan` 数组逐条发射，内置 `jpeg_progressive_script_libjpeg()`（10 段，对齐 libjpeg `jpeg_simple_progression()`：Y 的 `Ss=1..5` / `Ss=6..63` 分段 + `Ah=2` 三级细化）与 `jpeg_progressive_script_eight()`（等价 8 段）；实测 10 段不更省（720p Q55 +2.0%、Q80 +0.1%、128×128 Q80 +8.4%），故默认仍 8 段。**0.1.32 补齐三角滤波上采样**：`codec/jpeg_upsample.mbt` 复刻 `h2v2_fancy_upsample`/`h2v1_fancy_upsample`，对 Pillow 解码逐像素差 mean 7.66/max 103 → **mean 0.48/max 1**；≤ 200 万像素上限不变 | F-01 条目全部关闭，只剩可选的"按内容自适配脚本" |
 
 | GAP-57 | ~~`decode_ean13_from_binary` 只认 1px 模块~~ **已闭环（2026-11-30，0.1.55）** | 旧起始符检测直接找相邻像素 `1,0,1`；模块宽 ≥2px 时该序列在像素层不存在（每模块是 `11`/`00`，跨模块最多 `110`/`011`），而 `estimate_module_width` 在检测之后才估宽，于是放大图（真实拍照常态）恒返回 `None`；`barcode` 原有 `assert_true(results.length() >= 0)` 恒真断言把问题盖到 0.1.54 | ✅ 改为 `start_guard_candidates`：黑/白/黑三段游程等宽（容差 ±50% + 1px）→ `mw = round((b1+b2+b3)/3)`，按 `k × mw ± half` 取样；左侧静区用 `quiet_left_of` 向左数白游程（`x=0` 起码视为图外为白）。回归：`wb_render_ean13` 的 2/3/4 倍模块往返全解出 `5901234123457`（conf 0.95），`code-intake` 的 226×60（mw=2、静区 11 模块）图 clinch 命中；那条恒真断言改为「非标准条纹 → 0 命中」负向断言 |
+| GAP-58 | **TIFF FillOrder=2 未处理（2026-12-01 新增）** | 本实现按 MSB-first 读位；FillOrder=2 的文件每字节位序反转，会解出错位的黑块 | CCITT（Compression=2/3）样本全为默认 FillOrder=1，四正向样本 0 差异（scripts/check_ccitt_samples.mjs） | 在 ccitt_bits 前置一次按字节位反转即可闭合；暂无真实 FillOrder=2 样本，故不做无样本的想当然实现 |
 
 ## 测试口径
 

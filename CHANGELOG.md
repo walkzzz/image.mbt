@@ -4,6 +4,44 @@
 
 **版本双轨说明**：功能迭代版本（v0.1 → v237.0.0）与 mooncakes 包版本（0.x.y）并行演进；包版本随发布递增，workspace 十一个模块（6 原子子模块 + S16 的 `image.doc/media/commerce/pro` 场景包）版本与依赖钉随主包同步，S17 的两条绑定通道（`npm/package.json`、`bindings/dart/pubspec.yaml`）同号，全部由 `check_version.mjs` 22 项守门。
 
+## [0.1.65] — 2026-12-01
+
+S31：TIFF CCITT 一维传真压缩 + 形态学任意核验收（GAP-4 收口）。
+
+### Added
+
+- `image.codec/codec/tiff_ccitt_tables.mbt`：RFC 804（CCITT T.4）Table 1a/1b/2a/2b/3 的完整码表，
+  195 条 `[run, code, bit_length]`，由 `scripts/proto/gen_ccitt_table.py` 生成（不手抄）。
+- `image.codec/codec/tiff_ccitt.mbt`：1D Huffman 解码（`ccitt_decode_strip` / `ccitt_decode_row` /
+  `ccitt_skip_eol`）、编码（`tiff_ccitt1d_encode`）、对外入口 `tiff_ccitt1d_decode` / `tiff_ccitt1d_bits`。
+- `decode_tiff_pure` 支持 `Compression=2`（CCITT 1D）与 `Compression=3`（Group 3，1D 行）：
+  1-bit、单通道、逐 strip 解码，`Photometric` 决定灰度方向。
+- `imgtool filter` 新增 `--op erode|dilate|open|close`，核边长取 `--ksize`（≥3 的奇数，矩形核）。
+- `scripts/check_ccitt_samples.mjs`（4 个正向样本逐字节 + G4 负向）与
+  `scripts/check_morph_golden.mjs`（6 组核逐字节），接进 `check_release_ready` 第 19、20 项。
+- `benchmarks/golden/g27..g31` 五个 TIFF 传真样本与 `benchmarks/golden/ccitt/*.raw` 参考位图；
+  `benchmarks/golden/morph/*.pgm` 六份形态学参考件。
+- `docs/tiff_ccitt_summary.md`、`docs/morphology.md`。
+
+### Fixed
+
+- **CCITT 极性**：传真编码器按样本位值出码（白游程 = 位 0、黑游程 = 位 1），必须再由
+  `Photometric` 决定亮度方向。第一版固定成「黑 = 0」，Pillow 样本解出来与参考严格互补（8192 像素错 3269）。
+- **G3 行对齐**：实测 libtiff 的 G3 行数据**不**字节对齐（EOL 紧贴末位，下一行接着 EOL 的 `1` 写），
+  按「每行从字节边界开始」强制对齐会逐行累积错位；Compression=2 反之必须按行对齐。两条路径分开处理。
+- `moon check` 层面：`while true` 里全 return 会被要求 `nobreak`，改用带上界的 `for` 循环；
+  空的 `None => { }` 分支会被推断成 `Map`，写成 `None => ()`。
+- `docs/known-gaps.md`：GAP-4 的「形态学固定 3×3 核」复查为文档过时（`erode_custom` 本就支持任意核）；
+  新增 GAP-58（`FillOrder=2` 未处理）。
+
+### Verified
+
+- CCITT：`g27/g28/g29/g31` 四个正向样本与 Pillow 解码逐字节 0 差异（8192 / 19200 / 27648 / 3072 字节），
+  `g30`（G4）明确报错且信息点明 CCITT。
+- 形态学：`erode5/erode7/dilate5/dilate7/open5/close5` 六组与 Pillow `MinFilter/MaxFilter` 逐字节 0 差异。
+- 新增 12 条白盒测试（往返、makeup、扩展 makeup、1×1、非法尺寸、行宽不匹配、Compression=2 成品解码、
+  8-bit 拒绝、G3 2D 拒绝、G4 拒绝、photometric 双向映射、多 strip 拼接）。
+
 ## [0.1.64] — 2026-12-01
 
 S30：英文 OCR 链路专项（GAP-22）。根因不是距离度量，是两条硬 bug 加一套画错的字库。
@@ -36,7 +74,7 @@ S30：英文 OCR 链路专项（GAP-22）。根因不是距离度量，是两条
 
 ### Verified
 
-- native 7,590 · wasm-gc / js / wasm 7,566；`ocrbench` 216/216（clean 1.0 / degraded 1.0）；
+- native 7,600 · wasm-gc / js / wasm 7,566；`ocrbench` 216/216（clean 1.0 / degraded 1.0）；
   `check_ocr_accuracy --min 0.85` PASS。
 - 新增白盒：基准结构/确定性（4 条）、极性归一与并查集回归（4 条）、`ocrbench` CLI 回执（2 条）。
 

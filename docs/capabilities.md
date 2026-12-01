@@ -25,7 +25,7 @@
 | **PNM** | ✅ | ✅ | PPM / PGM |
 | **QOI** | ✅ | ✅ | Quite OK Image |
 | **WebP** | ✅ | ✅ | VP8L 无损编解码：palette / predictor / subtract-green / LZ77；lossy 路径已弃用 |
-| **TIFF** | ✅ | ✅ | 无压缩 / LZW / PackBits |
+| **TIFF** | ✅ | ✅ | 无压缩 / CCITT 1D / Group 3 / LZW / PackBits / Deflate |
 | **ICO** | ✅ | ✅ | 单尺寸 / 多尺寸 |
 | **CUR** | ✅ | ✅ | Windows 光标 |
 | **ICNS** | ✅ | ✅ | macOS 图标 |
@@ -66,16 +66,16 @@
 
 | 模块 | 包数 | pub fn | 公开类型/trait |
 |---|---:|---:|---:|
-| `(root)` | 16 | 2061 | 5 |
+| `(root)` | 16 | 2071 | 5 |
 | `image.core` | 4 | 152 | 15 |
-| `image.codec` | 7 | 264 | 47 |
+| `image.codec` | 7 | 267 | 47 |
 | `image.process` | 11 | 521 | 71 |
 | `image.photography` | 12 | 414 | 86 |
 | `image.vision` | 13 | 1514 | 285 |
 | `image.domain` | 17 | 992 | 222 |
 | `cmd` | 2 | 0 | 0 |
 | `image.pro` | 1 | 13 | 8 |
-| **合计** | **83** | **5931** | **739** |
+| **合计** | **83** | **5944** | **739** |
 
 统计口径：包 = 含 `pkg.generated.mbti` 的目录（排除 `examples` / `playground` / `scripts`）；
 `pub fn` 只计顶层函数；公开类型 = `pub`/`pub(all)` 的 `struct|enum|type` + `pub trait`。

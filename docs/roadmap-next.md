@@ -141,7 +141,7 @@
 |---|---|---|
 | S29 ✅ | 质量口径：PSNR / 窗口 SSIM / 体积比三件，`photo` 与 `vision` 各挂 3 条 golden | 每个指标有复现命令与阈值；退化 >阈值 的用例进 CI |
 | S30 ✅ | OCR 模板匹配专项（GAP-22）：修极性、修连通域、换内建 5×7 字库，落 `imgtool ocrbench` 与准确率门禁 | 216 样本（36 类 × 3 倍率 × 2 退化）全对；下限 0.85 进 CI；口径与「不承诺」部分写进 `docs/ocr.md` |
-| S31 | 形态学任意核（GAP-4）+ TIFF Huffman 块 | 5×5 / 7×7 核与参考实现逐字节一致；Huffman 块样本可解 |
+| S31 ✅ | 形态学任意核（GAP-4）+ TIFF Huffman 块 | 5×5 / 7×7 核与参考实现逐字节一致（6/6）；CCITT G3 四个正向样本逐字节 0 差异 + G4 明确拒绝 |
 | S32 | CMYK/YCCK + 算术编码（F-02）**前置：授权样本** | 无样本则只做 4 分量拒绝语义加固（报 `decode/unsupported_format` 不再误判） |
 | S33 | 取消与超时（GAP-31）：分块循环插入让出点，`max_ms` 真中断 | 20000² 图 `max_ms=200` 在 ≤400ms 内返回 `budget/timeout` |
 | S34 | 外部可复算基准：bench 结果入 JSON + 方差带 | 任何人 `moon bench` 复跑落在带宽内；带宽外自动附环境指纹 |
@@ -177,6 +177,23 @@
   `exit_code=1`）；`scripts/check_ocr_accuracy.mjs --min 0.85` 进 `check_release_ready.mjs` 第 18 项。
 - 口径与不承诺项（真实照片字体/透视/粘连、小写字形库、中文链）写进 `docs/ocr.md`。
 
+
+**S31 落地（0.1.65）**
+
+- `image.codec/codec/tiff_ccitt_tables.mbt` 由 `scripts/proto/gen_ccitt_table.py` 从 RFC 804 的
+  Table 1a/1b/2a/2b/3 直接生成，195 条 `[run, code, len]`，黑白 makeup 分表。
+- 新建 `tiff_ccitt.mbt`：`ccitt_bits` / `ccitt_read_code` / `ccitt_read_run` / `ccitt_decode_row` /
+  `ccitt_skip_eol` / `ccitt_decode_strip` / `ccitt_emit_run` / `tiff_ccitt1d_encode` /
+  `tiff_ccitt1d_decode` / `tiff_ccitt1d_bits`。
+- `decode_tiff_pure` 在 8-bit 门槛**之前**插入 Compression=2/3 分支：1-bit 单通道、strip 逐段解、
+  `Photometric` 决定极性；压缩白名单文案更新为「无压缩 (1)、CCITT 1D (2)、Group 3 (3)、LZW (5)、
+  PackBits (32773)、Deflate (8)」。
+- 两个硬坑（详见 `docs/tiff_ccitt_summary.md`）：极性不能固定成「黑=0」（要按 Photometric）；
+  G3 的行数据**不**字节对齐，EOL 紧贴末位，只有 Compression=2 才按行对齐。
+- 形态学复查：`erode_custom` / `dilate_custom` 本就支持任意核（GAP-4 那半是文档过时），
+  补的是 `imgtool filter --op erode|dilate|open|close --ksize N` 与逐字节验收。
+- 门禁：`scripts/check_ccitt_samples.mjs`（4 正向 + 1 负向）、`scripts/check_morph_golden.mjs`
+  （6 组核）接进 `check_release_ready`，成为第 19、20 项。
 
 ## 5. 阶段 C：工程化与外延（S35–S40，约 30 人日）
 

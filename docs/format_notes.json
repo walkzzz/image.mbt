@@ -42,8 +42,8 @@
       "en": "VP8L lossless encode + decode: palette / predictor / subtract-green / LZ77; lossy path deprecated"
     },
     "Tiff": {
-      "zh": "无压缩 / LZW / PackBits",
-      "en": "uncompressed / LZW / PackBits"
+      "zh": "无压缩 / CCITT 1D / Group 3 / LZW / PackBits / Deflate",
+      "en": "uncompressed / CCITT 1D / Group 3 / LZW / PackBits / Deflate"
     },
     "Ico": {
       "zh": "单尺寸 / 多尺寸",

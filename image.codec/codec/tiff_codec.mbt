@@ -427,13 +427,83 @@ pub fn decode_tiff_pure(data : Bytes) -> @types.Image raise @types.LoadError {
     Some(arr) => arr
     None => []
   }
+  // CCITT 1D（Compression=2 / 3）：1-bit、单通道，必须在 8-bit 门槛之前单独分支
+  if compression == 2 || compression == 3 {
+    if samples_per_pixel != 1 {
+      raise @types.LoadError::DecodeFailed("TIFF CCITT 仅支持单通道")
+    }
+    if bits_per_sample.length() != 1 || bits_per_sample[0] != 1 {
+      raise @types.LoadError::DecodeFailed("TIFF CCITT 需要 1-bit 样本")
+    }
+    let t4_options = match tiff_get_value(entries, ctx, 292) {
+      Some(o) => o
+      None => 0
+    }
+    // T4Options bit0 置位 = 混合 2D 行，本实现只做 1D
+    if compression == 3 && (t4_options & 1) != 0 {
+      raise @types.LoadError::DecodeFailed(
+        "TIFF Group 3 的 2D 行（T4Options bit0）不支持",
+      )
+    }
+    if width <= 0 || height <= 0 {
+      raise @types.LoadError::DecodeFailed("TIFF 尺寸无效")
+    }
+    @types.check_dims(width, height, 1)
+    let has_eol = compression == 3
+    let _ = photometric
+    let pixels : Array[Byte] = Array::make(width * height, b'\xFF')
+    let mut row : Int32 = 0
+    let mut si : Int32 = 0
+    while si < strip_offsets.length() && row < height {
+      let off = strip_offsets[si]
+      let cnt = if si < strip_byte_counts.length() {
+        strip_byte_counts[si]
+      } else {
+        len - off
+      }
+      let rows_in_strip = if row + rows_per_strip > height {
+        height - row
+      } else {
+        rows_per_strip
+      }
+      let tmp : Array[Byte] = []
+      let mut i = off
+      let end = off + cnt
+      while i < end && i < len {
+        tmp.push(ctx.data[i])
+        i += 1
+      }
+      let bits = ccitt_decode_strip(
+        Bytes::from_array(tmp),
+        width,
+        rows_in_strip,
+        has_eol,
+      )
+      // 传真编码器按「样本位值」出码：白游程 = 位 0、黑游程 = 位 1；
+      // 再由 Photometric 决定位值到亮度的方向（1 = BlackIsZero 时 0 是黑）
+      let white_is_zero = photometric == 0
+      for k in 0..<(width * rows_in_strip) {
+        let is_black = bits[k]
+        let v = if is_black == white_is_zero { b'\x00' } else { b'\xFF' }
+        pixels[row * width + k] = v
+      }
+      row += rows_in_strip
+      si += 1
+    }
+    return @types.Image::{
+      width,
+      height,
+      channels: 1,
+      data: Bytes::from_array(pixels),
+    }
+  }
   // 支持无压缩、LZW、PackBits 和 Deflate 压缩
   if compression != 1 &&
     compression != 5 &&
     compression != 32773 &&
     compression != 8 {
     raise @types.LoadError::DecodeFailed(
-      "TIFF 仅支持无压缩 (Compression=1)、LZW (5)、PackBits (32773) 和 Deflate (8)",
+      "TIFF 仅支持无压缩 (1)、CCITT 1D (2)、Group 3 (3)、LZW (5)、PackBits (32773) 和 Deflate (8)",
     )
   }
   // 仅支持 8-bit

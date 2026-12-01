@@ -1,0 +1,76 @@
+# TIFF CCITT 一维传真压缩（Compression=2 / 3）
+
+> 落地版本 0.1.65（S31）。此前 TIFF 解码只认 无压缩(1) / LZW(5) / PackBits(32773) / Deflate(8)，
+> 传真件（黑白扫描、传真存档）一律打回。现在补上 1D Huffman 路径。
+
+## 支持的组合
+
+| Compression | 名称 | 行结构 | 状态 |
+|---|---|---|---|
+| 2 | CCITT 1D（modified Huffman RLE） | 每行字节对齐，无 EOL | 支持 |
+| 3 | CCITT Group 3 | 每行带 EOL `000000000001`，只做 1D 行 | 支持（T4Options bit0 = 0） |
+| 4 | CCITT Group 4（T.6） | 二维双向编码 | **不支持**，明确报错 |
+
+硬约束：`BitsPerSample = 1`、`SamplesPerPixel = 1`。8-bit 的 TIFF 打开 CCITT 压缩会直接报
+「TIFF CCITT 需要 1-bit 样本」，不会当灰度硬解。`T4Options` bit0 置位（混合 2D 行）同样直接报错——
+这里面没有"猜着解"的分支。
+
+## 码表来源
+
+`image.codec/codec/tiff_ccitt_tables.mbt` 由 `scripts/proto/gen_ccitt_table.py` 从
+RFC 804（= CCITT T.4 草案）Table 1a / 1b / 2a / 2b / 3 直接生成，格式 `[run, code, bit_length]`。
+脚本随仓库提交，改码表就改脚本再重生成，别手抄。
+
+两个容易踩的点：
+
+1. **白的 makeup 与黑的 makeup 是两张表**。白 64 = `11011`(5 位)，黑 64 = `0000001111`(10 位)。
+   合并成一张表的话，白的 `11011` 会被黑的终止码 `11`(run 2) 截胡，整条流从这个码开始错位。
+2. **扩展 makeup（1792–2560）黑白共用**，只在超宽扫描线（>1728 pels）出现。
+
+## 两个实测踩到的坑
+
+**极性不能拍脑袋定成「黑 = 0」。** 传真编码器按*样本位值*出码：白游程 = 位 0、黑游程 = 位 1；
+而 TIFF 的 `Photometric` 决定位值到亮度的方向。`Photometric=1`（BlackIsZero）下位 0 是黑，
+于是"传真白"在成图上反而是黑。第一版固定成"黑 = 0"时，Pillow 生成的样本解出来与参考严格互补
+（8192 个像素错 3269 个），换 `white_is_zero` 参与映射后 0 差异。
+
+**G3 的行不字节对齐。** 实测 libtiff 生成的 G3：EOL 紧贴最后一位之后，下一行数据接在 EOL 的 `1` 后面
+（128×64 样本里第二行从第 108 位开始，不是 112 位）。第一版按"每行从字节边界开始"强制对齐，
+逐行累积错位，第 1 行起全错。现在 G3 路径只做"行前跳 EOL"，EOL 前的那串 0 天然把某些编码器补的
+对齐位一起吃掉了；Compression=2 反过来——没有 EOL 可跳，必须显式按字节对齐。
+
+## 验收口径
+
+`scripts/check_ccitt_samples.mjs`（接在 `check_release_ready` 里）：
+
+| 样本 | 尺寸 | 说明 |
+|---|---|---|
+| `g27_tiff_ccitt_g3_128x64.tiff` | 128×64 | 基础 |
+| `g28_tiff_ccitt_g3_200x96.tiff` | 200×96 | 非 8 倍数宽，行跨字节 |
+| `g29_tiff_ccitt_g3_1728x16.tiff` | 1728×16 | 标准最长 makeup |
+| `g31_tiff_ccitt_g3_64x48.tiff` | 64×48 | 窄图 |
+| `g30_tiff_ccitt_g4_128x64.tiff` | 128×64 | 负向：G4 必须报错且信息点明 CCITT |
+
+参考位图由 Pillow（libtiff）解出后存 `benchmarks/golden/ccitt/*.raw`（每像素 1 字节 0/255），
+比法是逐字节、零容差。四个正向样本当前全 0 差异。
+
+## CLI
+
+不需要新子命令，`convert` 直接吃：
+
+```text
+imgtool convert scan.tiff out.png
+imgtool info scan.tiff          # 会显示 tiff / compression=3
+```
+
+`imgtool filter` 新增四个形态学算子（见 `docs/morphology.md`），与传真件常一起用：
+先 `--op close --ksize 3` 补断笔，再走 OCR。
+
+## 不承诺
+
+- G4（Compression=4）不解，也不做降级猜测。
+- G3 的 2D 行（T4Options bit0）不解。
+- `FillOrder=2`（位序反转）不处理：本实现按 MSB-first 读位，遇 FillOrder=2 的文件会解错。
+  这一条在 `docs/known-gaps.md` 里单独记着。
+- 编码只做 1D、无 EOL 的 `tiff_ccitt1d_encode`（对应 Compression=2 的 strip 内容），
+  不生成 G3 容器。

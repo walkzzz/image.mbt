@@ -1111,7 +1111,7 @@ fn budget_gate(
 
 ///|
 /// CLI 版本号（与 `moon.mod` 的 version 由 `scripts/check_version.mjs` 强制对齐）。
-pub let version : String = "0.1.64"
+pub let version : String = "0.1.65"
 
 ///|
 /// `imgtool help` / `--help` / `-h` 打印的人类可读用法（不输出 JSON）。
@@ -1123,7 +1123,7 @@ pub fn help_text() -> String {
   "                             [--best] [--max-bytes N] [--max-bytes-solve] [--jpeg-progressive] [--jpeg-progressive-420] [--jpeg-progressive-10scan] [--dry-run]\n" +
   "  imgtool resize   <in> <out> --width N --height N [--mode cover|contain] [--format ...] [--max-bytes N] [--dry-run]\n" +
   "  imgtool crop     <in> <out> --x N --y N --width N --height N [--format ...] [--max-bytes N] [--dry-run]\n" +
-  "  imgtool filter   <in> <out> --op box|gaussian|sharpen|median|bilateral|nlm\n" +
+  "  imgtool filter   <in> <out> --op box|gaussian|sharpen|median|bilateral|nlm|erode|dilate|open|close [--ksize N]\n" +
   "                             [--radius N] [--sigma F] [--amount F] [--ksize N]\n" +
   "                             [--sigma-color F] [--patch N] [--search N] [--h N]\n" +
   "                             [--format ...] [--quality 1-100] [--max-bytes N] [--dry-run]\n" +
