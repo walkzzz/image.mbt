@@ -4,6 +4,46 @@
 
 **版本双轨说明**：功能迭代版本（v0.1 → v237.0.0）与 mooncakes 包版本（0.x.y）并行演进；包版本随发布递增，workspace 十一个模块（6 原子子模块 + S16 的 `image.doc/media/commerce/pro` 场景包）版本与依赖钉随主包同步，S17 的两条绑定通道（`npm/package.json`、`bindings/dart/pubspec.yaml`）同号，全部由 `check_version.mjs` 22 项守门。
 
+## [0.1.69] — 2026-12-01
+
+S35 落地：`imgtool serve` 真的能起服务了（4 条路由 + Recipe 执行链）。
+
+### Added
+
+- `imgcli/serve_run.mbt`（native only）：`async/http` 的
+  `Server::run_forever(handler, max_connections=max_conn)`，每个连接一个任务、单线程并发；
+  同步入口用 `@async.run_async_main` 驱动，`imgtool` 其余子命令仍是纯同步路径。
+- 4 条路由落地：`GET /healthz`（版本 / uptime / max_conn）、`GET /version`、
+  `GET /recipes`（与 CLI 注册表同源，8 条）、`POST /recipe/:name`（请求体进、字节出，经
+  `@recipe.run_recipe(name, bytes, opts)`，服务端不落盘）。
+- `POST /recipe/:name` 的 query 与 CLI flags 同名同义：`format` / `quality` / `max-bytes` / `longest` /
+  `dry-run`；`?format=json` 或 `Accept: application/json` 回元信息（含逐步 `steps[]`）。
+- `scripts/check_serve.mjs`：34 项端到端门禁（起真进程、发真请求）—— 4 路由各一次正向、并发 4 条同时
+  在飞全 200、405 / 404 / 400（空体与坏图）/ 413（小预算服务）各一次反向，另验 `X-Img-Ms` 三位小数与
+  `Content-Length` 一致性。接进 `check_release_ready`，成为第 24 项。
+- `--quiet`：关掉逐请求日志。
+
+### Changed
+
+- `--plan` 的 `implemented` 由 `false` 改为 `true`；新增 `missing` 字段写明尚未接线的能力。
+- `scripts/check_serve_contract.mjs` 不再断言「未实现」，改为断言 `implemented=true` 且 `missing` 非空；
+  端到端交给 `check_serve.mjs`，两份门禁分工不重叠。
+- **监听层为可测性做了两次拆分**：`serve_run` 拆出 `serve_bind` / `serve_loop` / `listen_json`，决策与 IO 分离；
+  `serve_handle` 里的 `--max-ms` 降级抽成纯函数 `build_reply`。此前整块监听代码在覆盖率里是 0，会把总覆盖率
+  从 90.02% 拖到 89.9%；拆完 `imgcli/serve_run_wbtest.mbt` 能直接断言 405 / 404 / 413 / 422 与坏地址分支，
+  不必为了测一个状态码去起真 socket。
+- `playground/playground_wbtest.mbt`：Pages 演示层（QR / 半扫描 / 停点代价表 / Recipe 预览）之前 124 行零覆盖，
+  现补 4 组白盒测试。这些函数就是 `docs/index.html` 真正在调的同一批导出，不是替代实现。
+
+### 口径
+
+- **`--max-ms` 是事后判定，不是真中断**：Recipe 链路没有 `Deadline` 参数（CLI 侧只有 PNG / PNM 解码接了），
+  所以服务端在结果出来时判「超了没有」，超了把这次成功降级成 `422 budget/limit_time`。这条降级同时写进
+  `--plan` 的 `missing` 与 `docs/serve_contract.md` §8，不靠口头说明。
+- 就绪判定用 `GET /healthz` 探活，不用 stdout 日志：native 进程的 stdout 是块缓冲，日志成批到达会把门禁
+  变成偶发失败（第一版就是这么挂的）。
+- 仍不承诺：TLS、鉴权、请求队列（满载即不 accept，交给内核 backlog）。
+
 ## [0.1.68] — 2026-12-01
 
 S35 命令面：`imgtool serve` 冻结为 `serve@1`（监听未实现，契约先立）。

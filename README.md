@@ -6,14 +6,14 @@
 
 [![MoonBit](https://img.shields.io/badge/MoonBit-0.1.20260819-6E40C9?logo=data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgMCAyMCAyMCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIxMCIgY3k9IjEwIiByPSI4IiBmaWxsPSIjNkU0MEM5Ii8+PC9zdmc+)](https://www.moonbitlang.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Version](https://img.shields.io/badge/version-0.1.68-orange)]()
-[![mooncakes.io](https://img.shields.io/badge/mooncakes-0.1.68-orange?style=flat-square)](https://mooncakes.io/package/walkzzz/image.mbt)
+[![Version](https://img.shields.io/badge/version-0.1.69-orange)]()
+[![mooncakes.io](https://img.shields.io/badge/mooncakes-0.1.69-orange?style=flat-square)](https://mooncakes.io/package/walkzzz/image.mbt)
 [![CI](https://github.com/walkzzz/image.mbt/actions/workflows/ci.yml/badge.svg)](https://github.com/walkzzz/image.mbt/actions/workflows/ci.yml)
 [![Pages](https://github.com/walkzzz/image.mbt/actions/workflows/pages.yml/badge.svg)](https://walkzzz.github.io/image.mbt/)
 
-[![Tests](https://img.shields.io/badge/tests-7_624×4-4CAF50?style=flat-square)]()
+[![Tests](https://img.shields.io/badge/tests-7_645×4-4CAF50?style=flat-square)]()
 [![Proved](https://img.shields.io/badge/formal__proof-8%20goals-6E40C9?style=flat-square)]()
-[![Coverage](https://img.shields.io/badge/coverage-90.02%25-4CAF50?style=flat-square)]()
+[![Coverage](https://img.shields.io/badge/coverage-90.15%25-4CAF50?style=flat-square)]()
 [![Targets](https://img.shields.io/badge/targets-native%20%7C%20wasm--gc%20%7C%20js%20%7C%20wasm-2196F3?style=flat-square)]()
 [![Formats](https://img.shields.io/badge/formats-18-FF9800?style=flat-square)]()
 [![Packages](https://img.shields.io/badge/packages-83-9C27B0?style=flat-square)]()
@@ -76,7 +76,7 @@
 
 ### 🟢 四目标原生
 
-native / wasm-gc / js / wasm 共用同一代码库，**无条件编译**。7,624 测试 × 4 目标全绿。形式化验证 8 goals proved（另有 8 条预留谓词，SMT 超时与前端限制清单见 core/safe_math）。
+native / wasm-gc / js / wasm 共用同一代码库，**无条件编译**。7,645 测试 × 4 目标（native 7,645 / wasm-gc·js·wasm 各 7,596）全绿。形式化验证 8 goals proved（另有 8 条预留谓词，SMT 超时与前端限制清单见 core/safe_math）。
 
 </td>
 </tr>
@@ -548,10 +548,10 @@ OCR 全链路 · 人脸识别 · 姿态估计 · SLAM · 视频处理 · 场景�
 
 | 目标 | 后端 | 测试 | 状态 |
 |:----:|:----:|-----:|:----:|
-| **native** | 纯 MoonBit | 7,624 | ✅ |
-| **wasm-gc** | 纯 MoonBit | 7,624 | ✅ |
-| **js** | 纯 MoonBit | 7,624 | ✅ |
-| **wasm** | 纯 MoonBit | 7,624 | ✅ |
+| **native** | 纯 MoonBit | 7,645 | ✅ |
+| **wasm-gc** | 纯 MoonBit | 7,596（非 native） | ✅ |
+| **js** | 纯 MoonBit | 7,596（非 native） | ✅ |
+| **wasm** | 纯 MoonBit | 7,596（非 native） | ✅ |
 
 > 同一代码库，**无条件编译**，四目标共用所有源码。
 
@@ -581,7 +581,7 @@ OCR 全链路 · 人脸识别 · 姿态估计 · SLAM · 视频处理 · 场景�
 | 文档 | 说明 |
 |------|------|
 | [docs/architecture.md](docs/architecture.md) | 架构图、模块依赖、设计决策 |
-| [docs/api_index.md](docs/api_index.md) | **API 索引（自动生成，84 包 / 5,974 fn，含 playground）** |
+| [docs/api_index.md](docs/api_index.md) | **API 索引（自动生成，84 包 / 5,975 fn，含 playground）** |
 | [docs/capabilities.md](docs/capabilities.md) | **能力矩阵（自动生成：`ImageFormat` × 编解码 × 模块 API 面，B10 门禁）** |
 | [docs/benchmarks.md](docs/benchmarks.md) | **公开基准集：26 张 golden + 8 个畸形样本，sha256 封签（S20）** |
 | [docs/scenes.md](docs/scenes.md) | **场景入口：4 个入口（doc/media/commerce/pro）+ 模块 7→11 + 发布链 11 环（S16）** |
@@ -620,7 +620,8 @@ OCR 全链路 · 人脸识别 · 姿态估计 · SLAM · 视频处理 · 场景�
 # 编译检查（四目标）
 moon check && moon check --target wasm-gc && moon check --target js && moon check --target wasm
 
-# 运行测试（7,624 × 4 目标）
+# 运行测试（7,645 × 4 目标）
+# 其中 native 7,645，wasm-gc / js / wasm 各 7,596
 moon test --target native
 moon test --target wasm-gc
 moon test --target js

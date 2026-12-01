@@ -28,7 +28,7 @@ moon build --release cmd/imgtool
 | `quality` | 两张已编码图的质量口径（PSNR / 窗口 SSIM / 体积比） | `<ref> <cand>` `--min-psnr` `--min-ssim` `--max-ratio` `--window` |
 | `vision` | 灰度 / Otsu / Sauvola / 阴影移除 / 归一化 | `<in> <out>` `--op` `--block` `--kappa` |
 | `ocrbench` | 英文识别基准：36 类 × 3 倍率 × 2 退化 | `--min`（默认 0.85，不达标 exit_code=1） |
-| `serve` | HTTP 命令面契约 `serve@1`：4 条路由 / 6 个 query 参数 / 8 个状态码 / 3 条退出码；**本版只实现 `--plan`**，监听待落地 | `--plan` `--addr` `--port` `--max-conn` |
+| `serve` | HTTP 服务 `serve@1`（native）：`GET /healthz` `/version` `/recipes`、`POST /recipe/:name`，请求体进字节出；`--max-ms` 为事后判定 | `--plan` `--addr` `--port` `--max-conn` `--mem-budget` `--max-ms` `--quiet` |
 
 通用：`--format`（省略时按输出扩展名推断，再无则 PNG）、`--quality 1-100`、`--mem-budget`、`--max-pixels`、`--max-ms`。
 

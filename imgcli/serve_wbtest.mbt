@@ -53,8 +53,8 @@ test "serve::plan_json_shape" {
     _ => fail("schema 缺失")
   }
   match plan.get("implemented") {
-    Some(@json.Json::False) => ()
-    _ => fail("当前必须显式 implemented=false")
+    Some(@json.Json::True) => ()
+    _ => fail("监听已实现，必须有 implemented=true")
   }
   match plan.get("routes") {
     Some(@json.Json::Object(routes)) => inspect(routes.length(), content="4")
@@ -78,16 +78,12 @@ test "serve::plan_is_one_line_json" {
 }
 
 ///|
-test "serve::not_implemented_is_explicit" {
-  // 不带 --plan 时不能返回 ok=true：监听未实现，必须让调用方看得见
-  let out = cmd_serve(parse_flags([]))
-  match out.get("ok") {
-    Some(@json.Json::False) => ()
-    _ => fail("未实现时必须 ok=false")
-  }
-  match out.get("code") {
-    Some(@json.Json::String(c)) => inspect(c, content="serve/not_implemented")
-    _ => fail("缺 code")
+test "serve::plan_lists_missing" {
+  // 监听已实现，但逐请求 max_ms 尚未接线：missing 必须非空，别让调用方以为全齐了
+  let plan = serve_plan_json()
+  match plan.get("missing") {
+    Some(@json.Json::String(m)) => inspect(m.length() > 0, content="true")
+    _ => fail("missing 必须是非空字符串")
   }
 }
 

@@ -218,7 +218,24 @@
   binary_bytes），一眼分出「回归」还是「换机器」。
 - 门禁 `check_bench.mjs` 接进 `check_release_ready`，成为第 22 项。
 
-**S35 命令面落地（0.1.68，监听仍待实现）**
+**S35 落地（0.1.69）**
+
+- `imgcli/serve_run.mbt`（native only）：`async/http` 的 `Server::run_forever(handler, max_connections=max_conn)`，
+  4 条路由 + `@recipe.run_recipe(name, bytes, opts)` 直接复用 Recipe 执行链（请求体进、字节出，不落盘）。
+- 同步入口用 `@async.run_async_main` 驱动，`imgtool` 其余子命令仍是纯同步路径。
+- `--max-ms` 只做**事后判定**：Recipe 链路没有 `Deadline` 参数，超时把成功降级成 `422 budget/limit_time`；
+  这条降级写进 `--plan` 的 `missing` 字段，不靠文档口口相传。
+- `scripts/check_serve.mjs`：34 项端到端（起真进程、发真请求），含并发 4 同时在飞、小预算服务回 413、
+  坏图回 `decode/*`。就绪判定用 `/healthz` 探活而非 stdout —— native stdout 块缓冲，拿日志当信号会偶发失败。
+- 两个实测坑：`Addr::parse("127.0.0.1:8730")` 可用（第一版失败是字符串插值写坏成了字面 `{port}`）；
+  `RecipeOpts` 字段不可变，只能用 `{ ..opts, field: v }` 结构更新逐项叠加。
+- **覆盖率保卫战**：监听代码整体不可测会把总覆盖率从 90.02% 拉到 89.9%（下穿门禁）。两步解决——
+  `serve_run` 拆成 `serve_bind` / `serve_loop` / `listen_json`（决策与 IO 分离），`serve_handle` 的 `--max-ms`
+  降级抽成纯函数 `build_reply`；同时给 `playground/playground.mbt`（Pages 演示层，此前 124 行零覆盖）补了
+  4 组白盒测试。结果是 41,578 / 46,122 = 90.15%，且新增断言测的都是真实路径。
+- 口径数字：native 7,645 / wasm-gc·js·wasm 各 7,596；`release-ready` 24 项（新增第 24 `serve` 端到端）。
+
+**S35 命令面落地（0.1.68）**
 
 - 契约冻结为 `serve@1`：[docs/serve_contract.md](serve_contract.md) 写人读版，
   `imgtool serve --plan` 输出机器读版，两者是同一张表的两个视图。
@@ -237,7 +254,7 @@
 
 | Sprint | 交付 | 验收 |
 |---|---|---|
-| S35 🚧 | HTTP 服务（`POST /recipe/:name`，单图 → 单图/JSON） | 命令面已冻结为 `serve@1`（4 路由 / 6 参数 / 8 状态码 / 3 退出码，`--plan` ⇄ 文档由门禁锁死）；监听与 Recipe 接线待落地，验收口径不变：并发 4 时峰值内存 ≤ 预算×4；错误码与 CLI 同族 |
+| S35 ✅ | HTTP 服务（`POST /recipe/:name`，单图 → 单图/JSON） | `serve@1` 已落地（0.1.69）：4 路由全通、并发 4 全 200、413/405/404/400 各一次反向（`scripts/check_serve.mjs` 34 项）；`--max-ms` 为事后判定（Recipe 链路无 `Deadline`），已在 `--plan` 的 `missing` 字段写明 |
 | S36 | wasm ABI 指针保活表（F-07） | 两段式调用（alloc → 延时写 → convert）产物一致；无 GC 后悬垂 |
 | S37 | VP8 lossy 决策（GAP-25/27，4–6 周） | **单独立项**：先出"能否只做 token partition 最小合法"的可行性结论，再决定要不要投入 |
 | S38 | 文档容器只读（PDF 页 → Image，不做编辑） | 10 页以内 PDF 每页可出图；不做版面解析，避免与 `image.doc` 定位冲突 |

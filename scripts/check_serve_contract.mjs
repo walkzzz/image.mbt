@@ -15,7 +15,7 @@ function ok(cond, what, detail = '') {
 }
 
 function run(args) {
-  const r = spawnSync(bin, args, { encoding: 'utf8', cwd: ROOT });
+  const r = spawnSync(bin, args, { encoding: 'utf8', cwd: ROOT, timeout: 20000 });
   return { code: r.status, stdout: (r.stdout || '').trim(), stderr: (r.stderr || '').trim() };
 }
 
@@ -66,8 +66,9 @@ if (plan) {
   ok(plan.headers['X-Img-Ms'], 'X-Img-Ms 存在');
   ok(plan.headers['Retry-After'], 'Retry-After 仅 503');
 
-  // 8. 阶段状态是显式的：落地段实现后这条会失败，提醒同步改本脚本与文档
-  ok(plan.implemented === false, '当前显式标记 implemented=false');
+  // 8. 阶段状态是显式的：实现后必须标 true，并写清还没接的东西
+  ok(plan.implemented === true, '显式标记 implemented=true');
+  ok(typeof plan.missing === 'string' && plan.missing.length > 0, 'missing 字段写明尚未接的能力');
 
   // 9. 文档覆盖：每个路由字符串与每个状态码都要在 docs/serve_contract.md 出现
   const doc = readFileSync('docs/serve_contract.md', 'utf8');
@@ -76,26 +77,13 @@ if (plan) {
   for (const s of wantStatus) ok(doc.includes('`' + s + '`'), `文档提到状态码 ${s}`);
   ok(doc.includes('serve@1'), '文档title含契约版本');
   ok(doc.includes('--plan'), '文档提到 --plan');
-  ok(doc.includes('serve/not_implemented'), '文档写到未实现码');
+  ok(!doc.includes('serve/not_implemented'), '文档不再写未实现码');
+  ok(doc.includes('budget/limit_time'), '文档写到超时降级码');
 }
 
-// 10. 非 plan 调用：不假装起服务，回稳定码 + exit 1
-const notImpl = run(['serve']);
-if (notImpl.code === 0) {
-  fails.push('serve 无 --plan 时不应返回成功退出码');
-} else {
-  ok(notImpl.code === 1, 'serve 未实现时退出码 1', `实际 ${notImpl.code}`);
-  let body = null;
-  try {
-    body = JSON.parse(notImpl.stdout.split('\n').pop());
-  } catch {}
-  ok(body !== null, '未实现时输出仍是 JSON');
-  if (body) {
-    ok(body.ok === false, '未实现时 ok=false');
-    ok(body.code === 'serve/not_implemented', '码为 serve/not_implemented', String(body.code));
-    ok(typeof body.hint === 'string' && body.hint.includes('--plan'), 'hint 指向 --plan');
-  }
-}
+// 10. 契约层不再断言「未实现」：监听已经实现（`scripts/check_serve.mjs` 做端到端）。
+//     这里只保留一条静态事实：`--plan` 是纯查询，不发请求、不起服务。
+ok(plan && plan.implemented === true, '契约层标记 implemented=true（端到端由 check_serve.mjs 守）');
 
 // 11. 参数范围校验先于"未实现"：越界必须报 invalid_argument
 for (const [args, what] of [

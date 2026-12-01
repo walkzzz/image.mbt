@@ -11,6 +11,10 @@ pub const SERVE_DEFAULT_ADDR : String = "127.0.0.1"
 
 pub const SERVE_DEFAULT_MAX_CONN : Int32 = 4
 
+pub const SERVE_DEFAULT_MAX_MS : Int32 = 10000
+
+pub const SERVE_DEFAULT_MEM_BUDGET : Int32 = 268435456
+
 pub const SERVE_DEFAULT_PORT : Int32 = 8730
 
 pub const SERVE_SCHEMA : String = "serve@1"
@@ -70,6 +74,8 @@ pub fn serve_query_params() -> Array[(String, String)]
 pub fn serve_route_names() -> Array[String]
 
 pub fn serve_routes() -> Array[ServeRoute]
+
+pub fn serve_run(String, Int32, Int32, Int32, Int32, Bool) -> Unit
 
 pub fn serve_status_map() -> Array[(Int32, String)]
 

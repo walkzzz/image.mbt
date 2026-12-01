@@ -18,6 +18,10 @@ import {
 #cfg(target="native")
 import {
   "moonbitlang/x/fs",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/http",
+  "moonbitlang/core/async/socket",
+  "moonbitlang/core/encoding/utf8",
 }
 
 options(

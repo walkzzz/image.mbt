@@ -25,6 +25,14 @@ pub const SERVE_DEFAULT_PORT : Int32 = 8730
 pub const SERVE_DEFAULT_MAX_CONN : Int32 = 4
 
 ///|
+/// 默认单请求内存预算：256 MiB，同时是请求体上限。
+pub const SERVE_DEFAULT_MEM_BUDGET : Int32 = 268435456
+
+///|
+/// 默认单请求软截止：10 秒（当前 Recipe 链路尚未接线，见 plan 的 `missing` 字段）。
+pub const SERVE_DEFAULT_MAX_MS : Int32 = 10000
+
+///|
 /// 单条路由的描述。
 pub(all) struct ServeRoute {
   verb : String
@@ -174,10 +182,11 @@ pub fn serve_plan_json() -> Out {
     "status_map": @json.Json::object(status),
     "headers": @json.Json::object(headers),
     "exit_codes": @json.Json::object(exits),
-    "implemented": jbool(false),
-    "next": jstr(
-      "S35 落地段：接 async/http Server + Recipe 执行链；本版只冻结命令面",
+    "implemented": jbool(true),
+    "missing": jstr(
+      "逐请求 max_ms 未接线：Recipe 链路没有 Deadline 参数（CLI 侧 PNG/PNM 解码已接）",
     ),
+    "next": jstr("S36：wasm ABI 指针保活表（F-07）"),
   }
 }
 
