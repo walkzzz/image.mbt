@@ -263,8 +263,16 @@ fn cmd_pdf(flags : Flags) -> Out raise @types.ImageError {
       m
     }
   }
-  let imgs = @codec.pdf_page_images_limited(input, max) catch {
+  // 先走页树（M2）：页归属与页内「最大图」都对；拿不到页树再退回按对象顺序。
+  let by_tree = @codec.pdf_page_images_by_tree(input, max) catch {
     e => raise @types.image_error_from_load(e)
+  }
+  let imgs = if by_tree.length() > 0 {
+    by_tree
+  } else {
+    @codec.pdf_page_images_limited(input, max) catch {
+      e => raise @types.image_error_from_load(e)
+    }
   }
   let mut files = ""
   let mut exported = 0
@@ -1171,7 +1179,7 @@ fn budget_gate(
 
 ///|
 /// CLI 版本号（与 `moon.mod` 的 version 由 `scripts/check_version.mjs` 强制对齐）。
-pub let version : String = "0.1.72"
+pub let version : String = "0.1.73"
 
 ///|
 /// `imgtool help` / `--help` / `-h` 打印的人类可读用法（不输出 JSON）。

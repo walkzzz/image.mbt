@@ -28,8 +28,8 @@ let n = @codec.pdf_page_count(bytes)                // /Type /Page 计数
 | 层 | 做法 | 代价 |
 |---|---|---|
 | 对象层 | 全文扫描 `N G obj … endobj`，**不解析 xref** | 坏 xref / xref stream / 增量更新都能打开；超大文件偏慢，靠页数上限兜底 |
-| 页树 | 统计 `/Type /Page`（M2 才走 `/Pages` + `/Kids`） | 扫描件够用 |
-| 图像 | 按对象出现顺序取 `/Subtype /Image` 的流 | 扫描件一页一张图；图文混排可能错位 |
+| 页树 | `Catalog → /Pages → /Kids` 递归（深度 16、页数 64 上限） | 页号即真实页序；拿不到页树退回扫 `/Type /Page` |
+| 图像 | 每页从 `/Resources /XObject` 取面积最大的 `/Subtype /Image` | 页内嵌小图标时不会抢正文；无页树时退回对象顺序 |
 | 滤镜 | 无、`/FlateDecode`（含 `Predictor 10–15` 的 PNG 反滤波）、`/DCTDecode` | 复用 `zlib_inflate` 与 `decode_jpeg_pure` |
 | 色彩空间 | `DeviceGray`(1) / `DeviceRGB`(3) / `DeviceCMYK`(4→3) | CMYK 用 `(255−c)(255−k)/255` 近似 |
 | 位深 | 只接 8 位分量 | 1/2/4 位与 16 位明确拒绝 |
@@ -41,7 +41,7 @@ let n = @codec.pdf_page_count(bytes)                // /Type /Page 计数
 
 ## 已知边界
 
-- **图文混排错位**：图像按对象顺序编号，不按页归属。要精确定位得走页树 `/Resources /XObject`（M2）。
+- **图文混排**：M2 已走页树精确归属；仍不支持一页多图叠加（只取面积最大那张）。
 - **加密 PDF**：`/Encrypt` 未处理，流数据会以乱码长度失败，报 `DecodeFailed`。
 - **超大文件**：全文扫描是 O(n)，100 MB 级别的文件建议先 `qpdf --qdf` 线性化。
 
@@ -52,8 +52,8 @@ let n = @codec.pdf_page_count(bytes)                // /Type /Page 计数
 - e2e：自造 `_build/pdf_e2e.pdf`（无滤镜）与 `_build/pdf_e2e_flate.pdf`（Flate + predictor）
   经 `imgtool pdf` 各导出 `page-1.png`，再 `imgtool info` 复核 4×4。
 
-## M2 计划
+## M2 已落地（0.1.73）
 
 1. 页树解析（`/Pages` → `/Kids` → `/Page`）+ `/Resources /XObject` 精确归属。
-2. 多图页按面积取最大，`/SMask` 合成 alpha。
-3. `Predictor 2–9`（TIFF 预测器）与 1/2/4 位分量展开。
+2. 多图页按面积取最大（`/SMask` 合成 alpha 仍未做）。
+3. 待做：`Predictor 2–9`（TIFF 预测器）、1/2/4 位分量展开、加密 PDF。

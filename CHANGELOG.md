@@ -4,6 +4,17 @@
 
 **版本双轨说明**：功能迭代版本（v0.1 → v237.0.0）与 mooncakes 包版本（0.x.y）并行演进；包版本随发布递增，workspace 十一个模块（6 原子子模块 + S16 的 `image.doc/media/commerce/pro` 场景包）版本与依赖钉随主包同步，S17 的两条绑定通道（`npm/package.json`、`bindings/dart/pubspec.yaml`）同号，全部由 `check_version.mjs` 22 项守门。
 
+## [0.1.73] — 2026-12-02
+
+S38 M2：PDF 页树与页内图像精确归属。
+
+### Added
+
+- `pdf_page_ids`：`Catalog → /Pages → /Kids` 递归（深度上限 16、页数上限 64），拿不到页树退回按对象顺序扫 `/Type /Page`。
+- `pdf_page_image_of` + `pub fn pdf_page_images_by_tree`：每页从 `/Resources /XObject` 取面积最大的图像，`page` 即真实页序，不再依赖对象出现顺序。
+- `imgtool pdf` 改为优先走页树，结果为空再回落 M1 的对象顺序路径。
+- 白盒新增 2 项：两页 `/Kids` 顺序 + 页内 2×2 与 1×1 取大；无 Catalog 时页树为空且旧路径仍能出图。
+
 ## [0.1.72] — 2026-12-02
 
 S38 第一里程碑：PDF 只读容器落地（扫描件页图 → PNG），不做编辑、不做版面解析。

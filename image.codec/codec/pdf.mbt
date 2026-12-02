@@ -706,10 +706,79 @@ fn pdf_decode_image(
 }
 
 ///|
-/// 页对象个数（`/Type /Page`）。M1 只做粗估：扫描件 PDF 一般一页一个 Page 对象。
-pub fn pdf_page_count(data : Bytes) -> Int32 {
-  let (objs, order) = pdf_scan_objects(data)
-  let mut count = 0
+fn pdf_lookup(objs : Map[Int32, PdfObj], o : PdfObj) -> PdfObj {
+  match o {
+    PdfRef(id) =>
+      match objs.get(id) {
+        Some(x) => x
+        None => PdfNull
+      }
+    _ => o
+  }
+}
+
+///|
+/// 走 `/Pages` → `/Kids` 递归收集页对象号（M2）。深度上限 16，防坏文件成环。
+fn pdf_walk_pages(
+  objs : Map[Int32, PdfObj],
+  id : Int32,
+  depth : Int32,
+  acc : Array[Int32],
+) -> Unit {
+  if depth > 16 || acc.length() > 64 {
+    return
+  }
+  let node = match objs.get(id) {
+    Some(o) => o
+    None => return
+  }
+  let d = pdf_dict_of(node)
+  if pdf_dict_name(d, "Type") == "Page" {
+    acc.push(id)
+    return
+  }
+  match d.get("Kids") {
+    Some(PdfArr(kids)) =>
+      for k in kids {
+        match k {
+          PdfRef(kid) => pdf_walk_pages(objs, kid, depth + 1, acc)
+          _ => ()
+        }
+      }
+    _ => ()
+  }
+}
+
+///|
+/// 页对象号列表：优先页树（Catalog → Pages → Kids），拿不到才退回按对象顺序扫 `/Type /Page`。
+fn pdf_page_ids(
+  objs : Map[Int32, PdfObj],
+  order : Array[Int32],
+) -> Array[Int32] {
+  let mut catalog_id = 0
+  for id in order {
+    match objs.get(id) {
+      Some(o) =>
+        if pdf_dict_name(pdf_dict_of(o), "Type") == "Catalog" {
+          catalog_id = id
+        }
+      None => ()
+    }
+  }
+  let acc : Array[Int32] = []
+  if catalog_id != 0 {
+    match objs.get(catalog_id) {
+      Some(c) =>
+        match pdf_dict_of(c).get("Pages") {
+          Some(PdfRef(pid)) => pdf_walk_pages(objs, pid, 0, acc)
+          _ => ()
+        }
+      None => ()
+    }
+  }
+  if acc.length() > 0 {
+    return acc
+  }
   let seen : Array[Int32] = []
   for id in order {
     if seen.contains(id) {
@@ -719,12 +788,79 @@ pub fn pdf_page_count(data : Bytes) -> Int32 {
     match objs.get(id) {
       Some(o) =>
         if pdf_dict_name(pdf_dict_of(o), "Type") == "Page" {
-          count = count + 1
+          acc.push(id)
         }
       None => ()
     }
   }
-  count
+  acc
+}
+
+///|
+/// 页对象个数。有页树时按 `/Kids` 计，否则退回扫 `/Type /Page`。
+pub fn pdf_page_count(data : Bytes) -> Int32 {
+  let (objs, order) = pdf_scan_objects(data)
+  pdf_page_ids(objs, order).length()
+}
+
+///|
+/// 一页里面积最大的图像 XObject（M2：走 `/Resources /XObject` 精确归属）。
+fn pdf_page_image_of(
+  objs : Map[Int32, PdfObj],
+  page_id : Int32,
+  page_no : Int32,
+) -> PdfPageImage? raise @types.LoadError {
+  let page = pdf_dict_of(pdf_lookup(objs, PdfRef(page_id)))
+  let res = match page.get("Resources") {
+    Some(r) => pdf_dict_of(pdf_lookup(objs, r))
+    None => Map([])
+  }
+  let xo = match res.get("XObject") {
+    Some(x) => pdf_dict_of(pdf_lookup(objs, x))
+    None => Map([])
+  }
+  let mut best : PdfObj = PdfNull
+  let mut best_area = 0
+  for (_, v) in xo {
+    let o = pdf_lookup(objs, v)
+    if pdf_is_image_stream(o) {
+      let d = pdf_dict_of(o)
+      let area = pdf_dict_int(d, "Width") * pdf_dict_int(d, "Height")
+      if area > best_area {
+        best_area = area
+        best = o
+      }
+    }
+  }
+  match best {
+    PdfStream(_, _) => Some(pdf_decode_image(best, page_no))
+    _ => None
+  }
+}
+
+///|
+/// 按页树顺序出图（M2）：每页取 `/Resources /XObject` 里面积最大的图像。
+/// 拿不到页树时返回空数组，调用方可以退回 `pdf_page_images`。
+pub fn pdf_page_images_by_tree(
+  data : Bytes,
+  max_pages : Int32,
+) -> Array[PdfPageImage] raise @types.LoadError {
+  let (objs, order) = pdf_scan_objects(data)
+  let ids = pdf_page_ids(objs, order)
+  let limit = if max_pages <= 0 { 10 } else { max_pages }
+  let out : Array[PdfPageImage] = []
+  let mut n = 0
+  for pid in ids {
+    if n >= limit {
+      break
+    }
+    n = n + 1
+    match pdf_page_image_of(objs, pid, n) {
+      Some(im) => out.push(im)
+      None => ()
+    }
+  }
+  out
 }
 
 ///|

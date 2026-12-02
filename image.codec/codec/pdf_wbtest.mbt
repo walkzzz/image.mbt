@@ -376,3 +376,68 @@ test "pdf/limited: 非正上限回落到 10" {
   }
   assert_eq(imgs.length(), 1)
 }
+
+///|
+fn pdf_t_join(parts : Array[Bytes]) -> Bytes {
+  let out : Array[Byte] = []
+  for part in parts {
+    for i in 0..<part.length() {
+      out.push(part[i])
+    }
+  }
+  Bytes::from_array(out)
+}
+
+///|
+test "pdf/m2: 页树顺序 + 页内取最大图" {
+  let p4 : Array[Byte] = [b'\x10', b'\x20', b'\x30', b'\x40']
+  let p6 : Array[Byte] = [
+    b'\x01', b'\x02', b'\x03', b'\x04', b'\x05', b'\x06', b'\x07', b'\x08', b'\x09',
+  ]
+  let p7 : Array[Byte] = [b'\xaa']
+  let doc = pdf_t_join([
+    pdf_t_utf8(
+      "%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [3 0 R 5 0 R] /Count 2 >>\nendobj\n3 0 obj\n<< /Type /Page /Parent 2 0 R /Resources << /XObject << /Im1 4 0 R /Im2 7 0 R >> >> >>\nendobj\n4 0 obj\n<< /Type /XObject /Subtype /Image /Width 2 /Height 2 /ColorSpace /DeviceGray /BitsPerComponent 8 /Length 4 >>\nstream\n",
+    ),
+    Bytes::from_array(p4),
+    pdf_t_utf8(
+      "\nendstream\nendobj\n5 0 obj\n<< /Type /Page /Parent 2 0 R /Resources << /XObject << /Im3 6 0 R >> >> >>\nendobj\n6 0 obj\n<< /Type /XObject /Subtype /Image /Width 3 /Height 3 /ColorSpace /DeviceGray /BitsPerComponent 8 /Length 9 >>\nstream\n",
+    ),
+    Bytes::from_array(p6),
+    pdf_t_utf8(
+      "\nendstream\nendobj\n7 0 obj\n<< /Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceGray /BitsPerComponent 8 /Length 1 >>\nstream\n",
+    ),
+    Bytes::from_array(p7),
+    pdf_t_utf8("\nendstream\nendobj\n%%EOF\n"),
+  ])
+  assert_eq(pdf_page_count(doc), 2)
+  assert_eq(pdf_image_count(doc), 3)
+  let imgs = pdf_page_images_by_tree(doc, 10) catch {
+    e => abort("tree decode failed: \{e}")
+  }
+  assert_eq(imgs.length(), 2)
+  assert_eq(imgs[0].page, 1)
+  assert_eq(imgs[0].width, 2)
+  assert_eq(imgs[0].height, 2)
+  assert_eq(imgs[1].page, 2)
+  assert_eq(imgs[1].width, 3)
+  assert_eq(imgs[1].height, 3)
+}
+
+///|
+test "pdf/m2: 没有 Catalog 时页树为空、可回退" {
+  let payload : Array[Byte] = [b'\x10', b'\x20', b'\x30', b'\x40']
+  let doc = pdf_t_doc(
+    "/Width 2 /Height 2 /ColorSpace /DeviceGray /BitsPerComponent 8 /Length 4",
+    Bytes::from_array(payload),
+  )
+  let imgs = pdf_page_images_by_tree(doc, 10) catch {
+    e => abort("tree fallback failed: \{e}")
+  }
+  assert_eq(imgs.length(), 0)
+  // 老路径仍能出图
+  let old = pdf_page_images(doc) catch {
+    e => abort("legacy path failed: \{e}")
+  }
+  assert_eq(old.length(), 1)
+}

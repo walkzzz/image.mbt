@@ -477,6 +477,8 @@ pub fn pdf_page_count(Bytes) -> Int32
 
 pub fn pdf_page_images(Bytes) -> Array[@codec.PdfPageImage] raise @types.LoadError
 
+pub fn pdf_page_images_by_tree(Bytes, Int32) -> Array[@codec.PdfPageImage] raise @types.LoadError
+
 pub fn pdf_page_images_limited(Bytes, Int32) -> Array[@codec.PdfPageImage] raise @types.LoadError
 
 pub fn pipeline_add(@pipeline.Pipeline, @pipeline.Operation) -> @pipeline.Pipeline

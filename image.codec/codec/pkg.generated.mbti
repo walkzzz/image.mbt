@@ -232,6 +232,8 @@ pub fn pdf_page_count(Bytes) -> Int32
 
 pub fn pdf_page_images(Bytes) -> Array[PdfPageImage] raise @types.LoadError
 
+pub fn pdf_page_images_by_tree(Bytes, Int32) -> Array[PdfPageImage] raise @types.LoadError
+
 pub fn pdf_page_images_limited(Bytes, Int32) -> Array[PdfPageImage] raise @types.LoadError
 
 pub fn png_info_extended(Bytes) -> PngInfoExtended raise @types.LoadError
