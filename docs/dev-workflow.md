@@ -124,3 +124,9 @@ node scripts/check_coverage.mjs _build\coverage-summary.txt
   再交付。
 - 代码类：确认 `release-ready` 25 项全过、四目标测试数字互相对得上、CHANGELOG 有对应条目。
 - 每轮结束固定记录四项口径：native / wasm / wasm-gc+js / 覆盖率，写进 AGENTS 与 known-gaps 头部。
+
+## 10. 验证工具的自我验证
+
+- **白盒通过 ≠ 真实样本通过**。0.1.74 的 TIFF `Predictor 2` 在白盒里用的是手搓 zlib stored 块，真机 e2e 必须用 `python zlib.compress` 产的 deflate 流再跑一遍 `imgtool pdf`。
+- **核对面时要先核对核对工具**。本轮用自写 Python 解析导出 PNG 判像素，因漏了 Average/Paeth 两种 PNG 行滤波，把正确结果误判成"第二行没反差分"。写像素级校验时 5 种行滤波（0 None / 1 Sub / 2 Up / 3 Average / 4 Paeth）必须全实现，否则错在测量而不是被测对象。
+- 结论口径：像素级断言优先用「解码后逐字节比对 + 期望值写在注释里」，不要靠肉眼看图。
