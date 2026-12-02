@@ -1406,3 +1406,106 @@ test "pdf/ccitt/g4/real-32x8-pillow" {
     fail("32x8 真实 G4 流解码不一致")
   }
 }
+
+///|
+test "pdf/runlength/literal-and-eod" {
+  // 长度字节 0x02 → 复制其后 3 字节；0x80 → EOD
+  let dec = pdf_runlength_decode(b"\x02ABC\x80")
+  if dec != b"ABC" {
+    fail("literal run 解码不一致")
+  }
+}
+
+///|
+test "pdf/runlength/repeat-run" {
+  // 0xFF → 257-255 = 2 次重复 0x41
+  let dec = pdf_runlength_decode(b"\xFFA\x80")
+  if dec != b"AA" {
+    fail("repeat run 解码不一致")
+  }
+}
+
+///|
+test "pdf/runlength/no-eod" {
+  // 缺 EOD 时读到流末尾即停
+  let dec = pdf_runlength_decode(b"\x00Z")
+  if dec != b"Z" {
+    fail("无 EOD 时未正确截到流尾")
+  }
+}
+
+///|
+test "pdf/runlength/truncated-literal" {
+  // 声明 5 字节但只有 2 字节，只输出可用的部分
+  let dec = pdf_runlength_decode(b"\x04AB")
+  if dec != b"AB" {
+    fail("截断 literal 处理错误")
+  }
+}
+
+///|
+test "pdf/runlength/repeat-at-tail" {
+  // 重复码后没有数据字节：跳过，不崩溃
+  let dec = pdf_runlength_decode(b"\xFF")
+  if dec != b"" {
+    fail("重复码缺数据字节时应输出空")
+  }
+}
+
+///|
+test "pdf/runlength/image-1x1" {
+  // 1×1 灰度像素 0xC8，整幅仅两个字节
+  let doc = pdf_t_doc(
+    "/Width 1 /Height 1 /BitsPerComponent 8 /ColorSpace /DeviceGray " +
+    "/Filter /RunLengthDecode /Length 2",
+    b"\x00\xC8",
+  )
+  let imgs = pdf_page_images(doc)
+  if imgs.length() != 1 {
+    fail("RLE 图像未解出")
+  }
+  let im = imgs[0]
+  if im.width != 1 || im.height != 1 || im.channels != 1 {
+    fail("RLE 图像尺寸/通道不符")
+  }
+  if im.data != b"\xC8" {
+    fail("RLE 图像像素值不符")
+  }
+}
+
+///|
+test "pdf/runlength/image-4x2-uniform" {
+  // 4×2 全白（0xFF）：两行各用一个重复码
+  let doc = pdf_t_doc(
+    "/Width 4 /Height 2 /BitsPerComponent 8 /ColorSpace /DeviceGray " +
+    "/Filter [/RunLengthDecode] /Length 4",
+    b"\xFD\xFF\xFD\xFF",
+  )
+  let imgs = pdf_page_images(doc)
+  if imgs.length() != 1 {
+    fail("RLE 4x2 未解出")
+  }
+  let im = imgs[0]
+  if im.data != b"\xFF\xFF\xFF\xFF\xFF\xFF\xFF\xFF" {
+    fail("RLE 4x2 像素不符")
+  }
+}
+
+///|
+test "pdf/runlength/chain-with-flate" {
+  // 滤镜链 [Flate, RunLength]：stream 里是 zlib(压缩) 包着的 RLE 段
+  let rle = b"\x02ABC\x80"
+  let packed = pdf_t_zlib_stored(rle)
+  let doc = pdf_t_doc(
+    "/Width 3 /Height 1 /BitsPerComponent 8 /ColorSpace /DeviceGray " +
+    "/Filter [/FlateDecode /RunLengthDecode] /Length \{packed.length()}",
+    packed,
+  )
+  let imgs = pdf_page_images(doc)
+  if imgs.length() != 1 {
+    fail("滤镜链未解出图像")
+  }
+  if imgs[0].data != b"ABC" {
+    fail("滤镜链字节不符")
+  }
+}

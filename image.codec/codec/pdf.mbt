@@ -731,6 +731,42 @@ fn pdf_asciihex_decode(raw : Bytes) -> Bytes {
 }
 
 ///|
+/// `/RunLengthDecode`（PDF 7.4.5）：长度字节 0–127 → 其后 L+1 个字节原样复制；
+/// 128 → 结束；129–255 → 紧随的 1 个字节重复 257-L 次。
+fn pdf_runlength_decode(raw : Bytes) -> Bytes {
+  let out : Array[Byte] = []
+  let n = raw.length()
+  let mut i = 0
+  while i < n {
+    let l = raw[i].to_int()
+    if l == 128 {
+      break
+    }
+    if l < 128 {
+      let cnt = l + 1
+      let mut k = 0
+      while k < cnt && i + 1 + k < n {
+        out.push(raw[i + 1 + k])
+        k = k + 1
+      }
+      i = i + 1 + cnt
+    } else {
+      let cnt = 257 - l
+      if i + 1 < n {
+        let b = raw[i + 1]
+        let mut k = 0
+        while k < cnt {
+          out.push(b)
+          k = k + 1
+        }
+      }
+      i = i + 2
+    }
+  }
+  Bytes::from_array(out)
+}
+
+///|
 /// TIFF 预测器（`/Predictor 2`）：每个样本减去同行前一颜色分量。只做 8 位。
 fn pdf_tiff_unpredict(
   raw : Bytes,
@@ -822,6 +858,8 @@ fn pdf_stencil_alpha(o : PdfObj, w : Int32, h : Int32) -> Bytes? {
       payload = pdf_asciihex_decode(payload)
     } else if f == "ASCII85Decode" || f == "A85" {
       payload = pdf_ascii85_decode(payload)
+    } else if f == "RunLengthDecode" || f == "RL" {
+      payload = pdf_runlength_decode(payload)
     } else if f == "" {
       ()
     } else {
@@ -1320,6 +1358,8 @@ fn pdf_decode_image(
       payload = pdf_lzw_decode(payload, if early >= 0 { early } else { 1 })
     } else if f == "ASCIIHexDecode" || f == "AHx" {
       payload = pdf_asciihex_decode(payload)
+    } else if f == "RunLengthDecode" || f == "RL" {
+      payload = pdf_runlength_decode(payload)
     } else if f == "CCITTFaxDecode" || f == "CCF" {
       let ck = pdf_dict_int(parms, "K")
       if ck > 0 {
@@ -1341,7 +1381,7 @@ fn pdf_decode_image(
       ()
     } else {
       raise @types.LoadError::UnsupportedFormat(
-        "PDF：不支持的图像滤镜 /\{f}（支持 无 / Flate / LZW / ASCII85 / ASCIIHex / DCT / CCITT）",
+        "PDF：不支持的图像滤镜 /\{f}（支持 无 / Flate / LZW / ASCII85 / ASCIIHex / RunLength / DCT / CCITT）",
       )
     }
   }

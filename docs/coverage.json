@@ -1,7 +1,7 @@
 {
-  "covered": 42678,
-  "total": 47414,
+  "covered": 42695,
+  "total": 47433,
   "percent": 90.01,
   "threshold": 90,
-  "note": "0.1.79"
+  "note": "0.1.80"
 }

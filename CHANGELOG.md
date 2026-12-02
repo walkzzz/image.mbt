@@ -4,6 +4,12 @@
 
 **版本双轨说明**：功能迭代版本（v0.1 → v237.0.0）与 mooncakes 包版本（0.x.y）并行演进；包版本随发布递增，workspace 十一个模块（6 原子子模块 + S16 的 `image.doc/media/commerce/pro` 场景包）版本与依赖钉随主包同步，S17 的两条绑定通道（`npm/package.json`、`bindings/dart/pubspec.yaml`）同号，全部由 `check_version.mjs` 22 项守门。
 
+## [0.1.80]
+
+- PDF：`/RunLengthDecode` 落地（长度字节 literal / EOD / repeat 三段语义，三条截断边界按规范收口）。
+- PDF：RLE 同时接入主图解码与 stencil 蒙版两条滤镜链，可与 Flate 组合成链。
+- 测试：pdf 白盒 +8（literal+EOD、repeat、无 EOD、截断 literal、尾随重复码、1×1 图像、4×2 全白、Flate 链式）。
+
 ## [0.1.79]
 
 - PDF：`/CCITTFaxDecode` 支持 G4（`/K -1`）与 G3 一维（`/K 0`），含 `/Columns` `/Rows` `/BlackIs1` 三个参数。

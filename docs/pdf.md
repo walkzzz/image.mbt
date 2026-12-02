@@ -30,7 +30,7 @@ let n = @codec.pdf_page_count(bytes)                // /Type /Page 计数
 | 对象层 | 全文扫描 `N G obj … endobj`，**不解析 xref** | 坏 xref / xref stream / 增量更新都能打开；超大文件偏慢，靠页数上限兜底 |
 | 页树 | `Catalog → /Pages → /Kids` 递归（深度 16、页数 64 上限） | 页号即真实页序；拿不到页树退回扫 `/Type /Page` |
 | 图像 | 每页从 `/Resources /XObject` 取面积最大的 `/Subtype /Image` | 页内嵌小图标时不会抢正文；无页树时退回对象顺序 |
-| 滤镜 | 无、`/FlateDecode`（`Predictor 10–15` PNG 反滤波、`Predictor 2` TIFF 差分）、`/LZWDecode`（含 `/EarlyChange`）、`/DCTDecode`、`/ASCII85Decode`、`/ASCIIHexDecode`、`/CCITTFaxDecode`（G3 一维 / G4 二维），支持 `/Filter` 数组链式 | 复用 `zlib_inflate` 与 `decode_jpeg_pure` |
+| 滤镜 | 无、`/FlateDecode`（`Predictor 10–15` PNG 反滤波、`Predictor 2` TIFF 差分）、`/LZWDecode`（含 `/EarlyChange`）、`/DCTDecode`、`/ASCII85Decode`、`/ASCIIHexDecode`、`/RunLengthDecode`、`/CCITTFaxDecode`（G3 一维 / G4 二维），支持 `/Filter` 数组链式 | 复用 `zlib_inflate` 与 `decode_jpeg_pure` |
 | 色彩空间 | `DeviceGray`(1) / `DeviceRGB`(3) / `DeviceCMYK`(4→3) | CMYK 用 `(255−c)(255−k)/255` 近似 |
 | 位深 | 1/2/4/8/16 位分量；CCITT 固定 1 位 | 低于 8 位按 `255/(2^n-1)` 展开；16 位取大端高字节 |
 | 蒙版 | `/SMask` 灰度软蒙版、`/Mask` 颜色键、`/Mask` 指向 1 位 stencil 图 | 单页单主图单 mask；颜色键只处理灰度与 RGB |
@@ -40,7 +40,7 @@ let n = @codec.pdf_page_count(bytes)                // /Type /Page 计数
 
 ## 明确不做
 
-`/JPXDecode`、`/CCITTFaxDecode`、16 位以上的分量、
+`/JPXDecode`、`/JBIG2Decode`、16 位以上的分量、
 文本与矢量渲染。这些会以 `UnsupportedFormat` / `DecodeFailed` 抛出，不会静默给错图。
 
 ## 已知边界
@@ -55,6 +55,17 @@ let n = @codec.pdf_page_count(bytes)                // /Type /Page 计数
   `DCTDecode` 直通 JPEG、`/JPXDecode` 拒绝、图像计数与上限截断。
 - e2e：自造 `_build/pdf_e2e.pdf`（无滤镜）与 `_build/pdf_e2e_flate.pdf`（Flate + predictor）
   经 `imgtool pdf` 各导出 `page-1.png`，再 `imgtool info` 复核 4×4。
+
+## M9 已落地（0.1.80）
+
+1. `/RunLengthDecode`：长度字节 0–127 → 其后 `L+1` 字节原样输出；`128` → 结束；`129–255` → 紧随的
+   1 个字节重复 `257-L` 次。三条边界都按规范收口：缺 `128` 时读到流尾即停、literal 段被截断时只输出
+   实际存在的字节、重复码后面没有数据字节时跳过不崩。
+2. 接入两处滤镜链：主图解码 `pdf_decode_image` 与 stencil 蒙版 `pdf_stencil_alpha`；与
+   `/FlateDecode` 组合时可作为链的任意一环（测试覆盖 `[Flate, RunLength]`）。
+3. 白盒 8 项：literal+EOD、repeat run、无 EOD、截断 literal、尾随重复码、1×1 图像、4×2 全白、
+   与 Flate 链式。
+4. 待做：加密 PDF、`/JPXDecode`、`/JBIG2Decode`、white-point（`/Decode` 非 0–1 区间）。
 
 ## M8 已落地（0.1.79）
 
