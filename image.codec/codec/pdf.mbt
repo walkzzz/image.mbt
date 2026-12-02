@@ -572,6 +572,90 @@ fn pdf_png_unpredict(
 }
 
 ///|
+/// base85 五元组 → 4 字节。`keep` 是尾部允许输出的字节数。
+fn pdf_a85_emit(grp : Array[Int64], keep : Int32, out : Array[Byte]) -> Unit {
+  let v : Int64 = (((grp[0] * 85 + grp[1]) * 85 + grp[2]) * 85 + grp[3]) * 85 +
+    grp[4]
+  let mut k = 0
+  if k < keep {
+    out.push(((v >> 24) & 255).to_int().to_byte())
+    k = k + 1
+  }
+  if k < keep {
+    out.push(((v >> 16) & 255).to_int().to_byte())
+    k = k + 1
+  }
+  if k < keep {
+    out.push(((v >> 8) & 255).to_int().to_byte())
+    k = k + 1
+  }
+  if k < keep {
+    out.push((v & 255).to_int().to_byte())
+    k = k + 1
+  }
+  ignore(k)
+}
+
+///|
+/// `/ASCII85Decode`：`z` 代表四个零字节，尾部不足五元组时补 `u`。
+fn pdf_ascii85_decode(raw : Bytes) -> Bytes {
+  let out : Array[Byte] = []
+  let grp : Array[Int64] = []
+  let pad : Int64 = 84
+  for i in 0..<raw.length() {
+    let c = raw[i].to_int()
+    if c == 122 {
+      if grp.length() == 0 {
+        out.push(b'\x00')
+        out.push(b'\x00')
+        out.push(b'\x00')
+        out.push(b'\x00')
+      }
+    } else if c >= 33 && c <= 117 {
+      grp.push((c - 33).to_int64())
+      if grp.length() == 5 {
+        pdf_a85_emit(grp, 4, out)
+        grp.clear()
+      }
+    }
+  }
+  if grp.length() > 0 {
+    let have = grp.length()
+    for _ in 0..<(5 - have) {
+      grp.push(pad)
+    }
+    pdf_a85_emit(grp, have - 1, out)
+  }
+  Bytes::from_array(out)
+}
+
+///|
+/// `/ASCIIHexDecode`：十六进制对，遇 `>` 结束，奇数位末字节补 0。
+fn pdf_asciihex_decode(raw : Bytes) -> Bytes {
+  let out : Array[Byte] = []
+  let mut hi = -1
+  for i in 0..<raw.length() {
+    let c = raw[i].to_int()
+    if c == 62 {
+      break
+    }
+    let v = pdf_hex_val(c)
+    if v >= 0 {
+      if hi < 0 {
+        hi = v
+      } else {
+        out.push(((hi * 16 + v) & 255).to_byte())
+        hi = -1
+      }
+    }
+  }
+  if hi >= 0 {
+    out.push((hi * 16).to_byte())
+  }
+  Bytes::from_array(out)
+}
+
+///|
 /// TIFF 预测器（`/Predictor 2`）：每个样本减去同行前一颜色分量。只做 8 位。
 fn pdf_tiff_unpredict(
   raw : Bytes,
@@ -665,7 +749,7 @@ fn pdf_decode_image_masked(
   o : PdfObj,
   page : Int32,
 ) -> PdfPageImage raise @types.LoadError {
-  let im = pdf_decode_image(o, page)
+  let im = pdf_decode_image(objs, o, page)
   let d = pdf_dict_of(o)
   let mask_obj = match d.get("SMask") {
     Some(PdfRef(mid)) => pdf_lookup(objs, PdfRef(mid))
@@ -674,7 +758,7 @@ fn pdf_decode_image_masked(
   }
   match mask_obj {
     PdfStream(_, _) => {
-      let mask = pdf_decode_image(mask_obj, page) catch { _ => return im }
+      let mask = pdf_decode_image(objs, mask_obj, page) catch { _ => return im }
       if mask.channels != 1 {
         return im
       }
@@ -746,6 +830,141 @@ fn pdf_first_name_of(arr : Array[PdfObj]) -> String {
 }
 
 ///|
+fn pdf_dbl_of(o : PdfObj) -> Double {
+  match o {
+    PdfNum(v) => v
+    _ => 0.0
+  }
+}
+
+///|
+/// `/Filter` 允许是单个名字或数组；数组表示链式滤镜（如 `[/ASCII85Decode /FlateDecode]`）。
+fn pdf_filter_names(d : Map[String, PdfObj]) -> Array[String] {
+  let out : Array[String] = []
+  match d.get("Filter") {
+    Some(PdfName(s)) => out.push(s)
+    Some(PdfStr(s)) => out.push(pdf_ascii(s))
+    Some(PdfArr(a)) =>
+      for item in a {
+        match item {
+          PdfName(s) => out.push(s)
+          PdfStr(s) => out.push(pdf_ascii(s))
+          _ => ()
+        }
+      }
+    _ => ()
+  }
+  out
+}
+
+///|
+/// 第 `idx` 个滤镜的 `/DecodeParms`：单字典对应唯一滤镜，数组按下标取。
+fn pdf_parms_at(d : Map[String, PdfObj], idx : Int32) -> Map[String, PdfObj] {
+  match d.get("DecodeParms") {
+    Some(PdfDict(m)) => if idx == 0 { m } else { Map([]) }
+    Some(PdfArr(a)) =>
+      if idx >= 0 && idx < a.length() {
+        pdf_dict_of(a[idx])
+      } else {
+        Map([])
+      }
+    _ => Map([])
+  }
+}
+
+///|
+/// `/Decode` 数组：`[1 0]`（或每通道一对）表示反向映射，按通道取反。
+fn pdf_apply_decode(px : Bytes, ch : Int32, d : Map[String, PdfObj]) -> Bytes {
+  let arr : Array[PdfObj] = match d.get("Decode") {
+    Some(PdfArr(a)) => a
+    _ => []
+  }
+  if arr.length() < ch * 2 || ch <= 0 {
+    return px
+  }
+  let out : Array[Byte] = []
+  let n = px.length() / ch
+  for i in 0..<n {
+    for c in 0..<ch {
+      let v = px[i * ch + c].to_int()
+      let lo = pdf_dbl_of(arr[c * 2])
+      let hi = pdf_dbl_of(arr[c * 2 + 1])
+      out.push((if hi < lo { 255 - v } else { v }).to_byte())
+    }
+  }
+  Bytes::from_array(out)
+}
+
+///|
+/// `/Indexed` 调色板：索引字节经查找表换成 RGB。底色彩空间支持灰度与 RGB。
+fn pdf_indexed_image(
+  objs : Map[Int32, PdfObj],
+  d : Map[String, PdfObj],
+  idx : Bytes,
+  w : Int32,
+  h : Int32,
+  page : Int32,
+) -> PdfPageImage raise @types.LoadError {
+  let cs : Array[PdfObj] = match d.get("ColorSpace") {
+    Some(PdfArr(a)) => a
+    _ => []
+  }
+  if cs.length() < 4 {
+    raise @types.LoadError::UnsupportedFormat(
+      "PDF：/Indexed 色彩空间缺少查找表",
+    )
+  }
+  let base = pdf_first_name_of([cs[1]])
+  let base_ch = if base == "DeviceGray" || base == "CalGray" {
+    1
+  } else if base == "DeviceRGB" {
+    3
+  } else {
+    raise @types.LoadError::UnsupportedFormat(
+      "PDF：/Indexed 只支持 DeviceGray / DeviceRGB 底（收到 /\{base}）",
+    )
+  }
+  let lookup : Bytes = match cs[3] {
+    PdfStr(s) => s
+    PdfStream(_, s) => s
+    _ =>
+      match pdf_lookup(objs, cs[3]) {
+        PdfStr(s) => s
+        PdfStream(_, s) => s
+        _ => Bytes::make(0, b'\x00')
+      }
+  }
+  let out : Array[Byte] = []
+  let n = w * h
+  for i in 0..<n {
+    let k = if i < idx.length() { idx[i].to_int() } else { 0 }
+    let off = k * base_ch
+    if base_ch == 1 {
+      let g = if off < lookup.length() { lookup[off].to_int() } else { 0 }
+      out.push(g.to_byte())
+      out.push(g.to_byte())
+      out.push(g.to_byte())
+    } else {
+      let r = if off < lookup.length() { lookup[off].to_int() } else { 0 }
+      let gg = if off + 1 < lookup.length() {
+        lookup[off + 1].to_int()
+      } else {
+        0
+      }
+      let b = if off + 2 < lookup.length() {
+        lookup[off + 2].to_int()
+      } else {
+        0
+      }
+      out.push(r.to_byte())
+      out.push(gg.to_byte())
+      out.push(b.to_byte())
+    }
+  }
+  { page, width: w, height: h, channels: 3, data: Bytes::from_array(out), }
+}
+
+///|
 fn pdf_stream_payload(o : PdfObj) -> Bytes {
   match o {
     PdfStream(_, data) => data
@@ -764,6 +983,7 @@ fn pdf_is_image_stream(o : PdfObj) -> Bool {
 ///|
 /// 把一张图像 XObject 解成 `PdfPageImage`。`page` 由调用方按出现顺序给。
 fn pdf_decode_image(
+  objs : Map[Int32, PdfObj],
   o : PdfObj,
   page : Int32,
 ) -> PdfPageImage raise @types.LoadError {
@@ -782,57 +1002,82 @@ fn pdf_decode_image(
       "PDF：只支持 1/2/4/8 位分量（收到 \{bpc}）",
     )
   }
-  let cs = pdf_dict_name(d, "ColorSpace")
-  let channel_count = pdf_color_channels(cs)
-  let filter = pdf_dict_name(d, "Filter")
-  let raw0 = pdf_stream_payload(o)
-  let raw = if filter == "FlateDecode" || filter == "Fl" {
-    @util.zlib_inflate(raw0)
-  } else if filter == "DCTDecode" || filter == "DCT" {
-    let img = decode_jpeg_pure(raw0)
-    return {
-      page,
-      width: img.width,
-      height: img.height,
-      channels: img.channels,
-      data: img.data,
-    }
-  } else if filter == "" {
-    raw0
-  } else {
-    raise @types.LoadError::UnsupportedFormat(
-      "PDF：不支持的图像滤镜 /\{filter}（支持 无 / FlateDecode / DCTDecode）",
-    )
+  let cs_obj = d.get("ColorSpace")
+  let mut is_indexed = false
+  let mut channel_count = 3
+  match cs_obj {
+    Some(PdfArr(a)) =>
+      if pdf_first_name_of(a) == "Indexed" {
+        is_indexed = true
+        channel_count = 1
+      } else {
+        channel_count = pdf_color_channels(pdf_first_name_of(a))
+      }
+    Some(PdfName(s)) =>
+      if s == "Indexed" {
+        is_indexed = true
+        channel_count = 1
+      } else {
+        channel_count = pdf_color_channels(s)
+      }
+    _ => ()
   }
-  let unpredicted = if filter == "FlateDecode" || filter == "Fl" {
-    let dp = match d.get("DecodeParms") {
-      Some(PdfDict(m)) => m
-      _ => Map([])
-    }
-    let predictor = pdf_dict_int(dp, "Predictor")
-    let cols0 = pdf_dict_int(dp, "Columns")
-    let cols = if cols0 > 0 { cols0 } else { w }
-    if predictor >= 10 {
-      pdf_png_unpredict(raw, cols, channel_count, bpc)
-    } else if predictor == 2 {
-      pdf_tiff_unpredict(raw, cols, channel_count, bpc)
+  let filters = pdf_filter_names(d)
+  let mut payload = pdf_stream_payload(o)
+  let mut dct : @types.Image? = None
+  for i in 0..<filters.length() {
+    let f = filters[i]
+    let parms = pdf_parms_at(d, i)
+    if f == "FlateDecode" || f == "Fl" {
+      payload = @util.zlib_inflate(payload)
+      let pred = pdf_dict_int(parms, "Predictor")
+      let cols0 = pdf_dict_int(parms, "Columns")
+      let cols = if cols0 > 0 { cols0 } else { w }
+      if pred >= 10 {
+        payload = pdf_png_unpredict(payload, cols, channel_count, bpc)
+      } else if pred == 2 {
+        payload = pdf_tiff_unpredict(payload, cols, channel_count, bpc)
+      }
+    } else if f == "ASCII85Decode" || f == "A85" {
+      payload = pdf_ascii85_decode(payload)
+    } else if f == "ASCIIHexDecode" || f == "AHx" {
+      payload = pdf_asciihex_decode(payload)
+    } else if f == "DCTDecode" || f == "DCT" {
+      dct = Some(decode_jpeg_pure(payload))
+    } else if f == "" {
+      ()
     } else {
-      raw
+      raise @types.LoadError::UnsupportedFormat(
+        "PDF：不支持的图像滤镜 /\{f}（支持 无 / Flate / ASCII85 / ASCIIHex / DCT）",
+      )
     }
-  } else {
-    raw
+  }
+  match dct {
+    Some(img) =>
+      return {
+        page,
+        width: img.width,
+        height: img.height,
+        channels: img.channels,
+        data: img.data,
+      }
+    None => ()
   }
   // 1/2/4 位分量展开成 8 位（PDF 规范：样本乘以 255/(2^bpc-1)）。
   let expanded = if bpc < 8 {
-    pdf_expand_bits(unpredicted, w, h, channel_count, bpc)
+    pdf_expand_bits(payload, w, h, channel_count, bpc)
   } else {
-    unpredicted
+    payload
   }
+  if is_indexed {
+    return pdf_indexed_image(objs, d, expanded, w, h, page)
+  }
+  let decoded = pdf_apply_decode(expanded, channel_count, d)
   let ch = if channel_count == 4 { 3 } else { channel_count }
   let pixels = if channel_count == 4 {
-    pdf_cmyk_to_rgb(expanded)
+    pdf_cmyk_to_rgb(decoded)
   } else {
-    expanded
+    decoded
   }
   let need = w * h * ch
   if pixels.length() < need {
@@ -1047,7 +1292,7 @@ pub fn pdf_page_images_limited(
     match objs.get(id) {
       Some(o) =>
         if pdf_is_image_stream(o) {
-          out.push(pdf_decode_image(o, out.length() + 1))
+          out.push(pdf_decode_image(objs, o, out.length() + 1))
         }
       None => ()
     }

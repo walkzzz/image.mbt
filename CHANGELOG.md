@@ -4,6 +4,14 @@
 
 **版本双轨说明**：功能迭代版本（v0.1 → v237.0.0）与 mooncakes 包版本（0.x.y）并行演进；包版本随发布递增，workspace 十一个模块（6 原子子模块 + S16 的 `image.doc/media/commerce/pro` 场景包）版本与依赖钉随主包同步，S17 的两条绑定通道（`npm/package.json`、`bindings/dart/pubspec.yaml`）同号，全部由 `check_version.mjs` 22 项守门。
 
+## [0.1.75]
+
+- PDF：`/Filter` 支持数组（链式滤镜），新增 `/ASCII85Decode`、`/ASCIIHexDecode`，`DCTDecode` 可在链尾。
+- PDF：新增 `/Indexed` 调色板解码（查找表可内联或间接引用），`/Decode` 反向映射按通道取反。
+- CLI：`imgtool pdf` 新增 `--page N` 单页导出。
+- 内部：`pdf_decode_image` 增加对象表参数，供调色板间接引用解析。
+- 测试：pdf 白盒 +4（ascii85/asciihex、Indexed 端到端、Decode 反相、ASCIIHex+Flate 链式）。
+
 ## [0.1.74]
 
 - PDF：`Predictor 2`（TIFF 水平差分）接入 `/FlateDecode` 解码链，`pdf_tiff_unpredict` 按颜色分量还原。

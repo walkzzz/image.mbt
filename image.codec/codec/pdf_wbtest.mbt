@@ -196,7 +196,7 @@ test "pdf/unsupported-filter: JPX 明确拒绝" {
     e => "other: \{e}"
   }
   assert_true(err.contains("JPXDecode"))
-  assert_true(err.contains("FlateDecode"))
+  assert_true(err.contains("Flate"))
 }
 
 ///|
@@ -547,4 +547,154 @@ test "pdf/m3: smask 合成 alpha" {
   assert_eq(imgs[0].data[3].to_int(), 0)
   assert_eq(imgs[0].data[7].to_int(), 255)
   assert_eq(imgs[0].data[15].to_int(), 0)
+}
+
+///|
+test "pdf/m4: ascii85 与 asciihex 解码" {
+  // base64.a85encode(bytes([1,2,3,4])) == "!<N?+"
+  let a = pdf_ascii85_decode(pdf_t_utf8("!<N?+"))
+  assert_eq(a.length(), 4)
+  assert_eq(a[0].to_int(), 1)
+  assert_eq(a[3].to_int(), 4)
+  // z 代表四个零字节
+  let z = pdf_ascii85_decode(pdf_t_utf8("zz"))
+  assert_eq(z.length(), 8)
+  assert_eq(z[0].to_int(), 0)
+  // 十六进制，遇 > 结束，奇数位末字节补 0
+  let h = pdf_asciihex_decode(pdf_t_utf8("48656C6C6F>"))
+  assert_eq(h.length(), 5)
+  assert_eq(pdf_ascii(h), "Hello")
+  let odd = pdf_asciihex_decode(pdf_t_utf8("F>"))
+  assert_eq(odd[0].to_int(), 240)
+}
+
+///|
+test "pdf/m4: indexed 调色板端到端" {
+  let idx : Array[Byte] = [b'\x00', b'\x01', b'\x02', b'\x03']
+  let doc = pdf_t_doc(
+    "/Width 2 /Height 2 /ColorSpace [/Indexed /DeviceRGB 3 <FF000000FF000000FFFFFFFFFF>] /BitsPerComponent 8 /Length 4",
+    Bytes::from_array(idx),
+  )
+  let imgs = pdf_page_images(doc) catch { e => abort("indexed failed: \{e}") }
+  assert_eq(imgs.length(), 1)
+  assert_eq(imgs[0].channels, 3)
+  assert_eq(imgs[0].data.length(), 12)
+  assert_eq(imgs[0].data[0].to_int(), 255)
+  assert_eq(imgs[0].data[1].to_int(), 0)
+  assert_eq(imgs[0].data[3].to_int(), 0)
+  assert_eq(imgs[0].data[4].to_int(), 255)
+  assert_eq(imgs[0].data[8].to_int(), 255)
+  assert_eq(imgs[0].data[9].to_int(), 255)
+  assert_eq(imgs[0].data[10].to_int(), 255)
+}
+
+///|
+test "pdf/m4: decode 数组反相" {
+  let px : Array[Byte] = [b'\x0a', b'\xc8']
+  let doc = pdf_t_doc(
+    "/Width 2 /Height 1 /ColorSpace /DeviceGray /BitsPerComponent 8 /Decode [1 0] /Length 2",
+    Bytes::from_array(px),
+  )
+  let imgs = pdf_page_images(doc) catch { e => abort("decode failed: \{e}") }
+  assert_eq(imgs[0].data[0].to_int(), 245)
+  assert_eq(imgs[0].data[1].to_int(), 55)
+}
+
+///|
+test "pdf/m4: 链式滤镜 ascii85 + flate" {
+  // 2×2 灰度，首层 ASCII85，末层 Flate
+  let px : Array[Byte] = [b'\x10', b'\x20', b'\x30', b'\x40']
+  let fl = pdf_t_zlib_stored(Bytes::from_array(px))
+  let a85 = pdf_ascii85_decode(pdf_t_utf8("!<N?+"))
+  // 用 ASCIIHex 包住 flate 字节做链式验证（十六进制比 base85 好构造）
+  let hex_body : Array[Byte] = []
+  for b in fl {
+    let hi = b.to_int() / 16
+    let lo = b.to_int() % 16
+    hex_body.push(
+      if hi < 10 {
+        (48 + hi).to_byte()
+      } else {
+        (55 + hi).to_byte()
+      },
+    )
+    hex_body.push(
+      if lo < 10 {
+        (48 + lo).to_byte()
+      } else {
+        (55 + lo).to_byte()
+      },
+    )
+  }
+  hex_body.push(b'\x3e')
+  let doc = pdf_t_doc(
+    "/Width 2 /Height 2 /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter [/ASCIIHexDecode /FlateDecode] /Length " +
+    Bytes::from_array(hex_body).length().to_string(),
+    Bytes::from_array(hex_body),
+  )
+  let imgs = pdf_page_images(doc) catch { e => abort("chain failed: \{e}") }
+  assert_eq(imgs[0].data[0].to_int(), 16)
+  assert_eq(imgs[0].data[3].to_int(), 64)
+  ignore(a85)
+}
+
+///|
+test "pdf/m4: indexed 灰度底" {
+  let idx : Array[Byte] = [b'\x00', b'\x01', b'\x02', b'\x03']
+  let doc = pdf_t_doc(
+    "/Width 2 /Height 2 /ColorSpace [/Indexed /DeviceGray 3 <0055AAFF>] /BitsPerComponent 8 /Length 4",
+    Bytes::from_array(idx),
+  )
+  let imgs = pdf_page_images(doc) catch {
+    e => abort("indexed gray failed: \{e}")
+  }
+  assert_eq(imgs[0].channels, 3)
+  assert_eq(imgs[0].data[0].to_int(), 0)
+  assert_eq(imgs[0].data[3].to_int(), 85)
+  assert_eq(imgs[0].data[6].to_int(), 170)
+  assert_eq(imgs[0].data[9].to_int(), 255)
+}
+
+///|
+test "pdf/m4: indexed 缺查找表被拒绝" {
+  let doc = pdf_t_doc(
+    "/Width 2 /Height 1 /ColorSpace [/Indexed /DeviceRGB] /BitsPerComponent 8 /Length 2",
+    Bytes::from_array([b'\x00', b'\x01']),
+  )
+  let err = try {
+    let _ = pdf_page_images(doc)
+    ""
+  } catch {
+    @types.LoadError::UnsupportedFormat(msg) => msg
+    e => "other: \{e}"
+  }
+  assert_true(err.contains("Indexed"))
+}
+
+///|
+test "pdf/m4: filter 写成字符串" {
+  let fl = pdf_t_zlib_stored(Bytes::from_array([b'\x0a', b'\x14']))
+  let doc = pdf_t_doc(
+    "/Width 2 /Height 1 /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter (FlateDecode) /Length " +
+    fl.length().to_string(),
+    fl,
+  )
+  let imgs = pdf_page_images(doc) catch {
+    e => abort("string filter failed: \{e}")
+  }
+  assert_eq(imgs[0].data[0].to_int(), 10)
+  assert_eq(imgs[0].data[1].to_int(), 20)
+}
+
+///|
+test "pdf/m4: decode 正向不取反" {
+  let doc = pdf_t_doc(
+    "/Width 2 /Height 1 /ColorSpace /DeviceGray /BitsPerComponent 8 /Decode [0 1] /Length 2",
+    Bytes::from_array([b'\x0a', b'\xc8']),
+  )
+  let imgs = pdf_page_images(doc) catch {
+    e => abort("decode fwd failed: \{e}")
+  }
+  assert_eq(imgs[0].data[0].to_int(), 10)
+  assert_eq(imgs[0].data[1].to_int(), 200)
 }

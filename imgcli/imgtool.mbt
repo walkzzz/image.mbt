@@ -244,7 +244,7 @@ fn result(pairs : Out) -> Out {
 ///|
 /// `pdf` — 把扫描件 PDF 里每页的图像导成 PNG（S38 / M1）。
 ///
-/// `imgtool pdf in.pdf out_dir`：落盘 `out_dir/page-1.png`…；省掉 out_dir 只回报统计。
+/// `imgtool pdf in.pdf out_dir [--max-pages N] [--page N]`：落盘 `out_dir/page-1.png`…；省掉 out_dir 只回报统计。
 /// `--max-pages` 默认 10，超过的部分不读。
 fn cmd_pdf(flags : Flags) -> Out raise @types.ImageError {
   let src = flags.positional[0]
@@ -279,7 +279,12 @@ fn cmd_pdf(flags : Flags) -> Out raise @types.ImageError {
   if out_dir != "" {
     ensure_dir(out_dir)
   }
+  // `--page N` 只导出第 N 页（1 起）；不给则导出全部。
+  let only = flags.int("page", 0)
   for im in imgs {
+    if only > 0 && im.page != only {
+      continue
+    }
     if out_dir != "" {
       let img : @types.Image = {
         width: im.width,
@@ -1179,7 +1184,7 @@ fn budget_gate(
 
 ///|
 /// CLI 版本号（与 `moon.mod` 的 version 由 `scripts/check_version.mjs` 强制对齐）。
-pub let version : String = "0.1.74"
+pub let version : String = "0.1.75"
 
 ///|
 /// `imgtool help` / `--help` / `-h` 打印的人类可读用法（不输出 JSON）。
