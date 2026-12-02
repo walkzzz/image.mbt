@@ -40,13 +40,15 @@ let n = @codec.pdf_page_count(bytes)                // /Type /Page 计数
 
 ## 明确不做
 
-`/JPXDecode`、`/JBIG2Decode`、16 位以上的分量、
+`/JPXDecode`、`/JBIG2Decode`、AES-256（`/V 5`，`/R 5`–`/R 6`）、16 位以上的分量、
 文本与矢量渲染。这些会以 `UnsupportedFormat` / `DecodeFailed` 抛出，不会静默给错图。
 
 ## 已知边界
 
 - **图文混排**：M2 已走页树精确归属；仍不支持一页多图叠加（只取面积最大那张）。
-- **加密 PDF**：`/Encrypt` 未处理，流数据会以乱码长度失败，报 `DecodeFailed`。
+- **加密 PDF**：支持 Standard security handler 的空用户口令路径，密钥长度 40 / 128 位，算法为 RC4 与
+  AES-128（`/V 2`、`/V 4` + `/CFM /AESV2`）。AES-256（`/V 5`）与非 Standard handler 会直接抛
+  `UnsupportedFormat`，不再把解密失败当解码失败。非空用户口令暂不支持。
 - **超大文件**：全文扫描是 O(n)，100 MB 级别的文件建议先 `qpdf --qdf` 线性化。
 
 ## 验收
@@ -55,6 +57,19 @@ let n = @codec.pdf_page_count(bytes)                // /Type /Page 计数
   `DCTDecode` 直通 JPEG、`/JPXDecode` 拒绝、图像计数与上限截断。
 - e2e：自造 `_build/pdf_e2e.pdf`（无滤镜）与 `_build/pdf_e2e_flate.pdf`（Flate + predictor）
   经 `imgtool pdf` 各导出 `page-1.png`，再 `imgtool info` 复核 4×4。
+
+## M10 已落地（0.1.81）
+
+1. **加密 PDF（Standard security handler）**：按 Algorithm 2 从填充口令、`/O`、`/P`、`/ID[0]` 派生文件密钥，
+   `R >= 3` 再补 50 轮 MD5；对象密钥按 Algorithm 1 用「文件密钥 + 对象号 + 代次」派生，AES 场合再把
+   `sAlT` 拼接后交付一次 MD5，取前 16 字节。空用户口令是主路径，40 / 128 位 RC4 与 AES-128 均通过真实
+   样本端到端比对；AES 密文按 16 字节块解开后剥掉 PKCS#5 填充。
+2. **`/Decode` 通用区间映射**：不再只认 `[1 0]` 反相，按 `(v/255 - lo)/(hi - lo) * 255` 做线性映射并夹取，
+   `[1 0]` 自动退化为反相、`[0 0.5]` 表示白点压缩、`lo == hi` 时退化为原值避免除零。
+3. **`/ColorSpace` 间接引用**：支持 `7 0 R`、`[/ICCBased 6 0 R]`（读流字典 `/N`）、`/Indexed`、
+   `/CalGray` / `/CalRGB` / `/Lab`。此前只要 ColorSpace 是间接引用就直接判「图像数据不足」。
+4. **加密失败的显式化**：扫描对象后若判定为「加密但打不开」，直接抛 `UnsupportedFormat`，避免把噪声
+   当像素画出来；`pdf_page_count` / `pdf_image_count` 这类不抛错入口统一降级为 0。
 
 ## M9 已落地（0.1.80）
 

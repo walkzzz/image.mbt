@@ -429,7 +429,9 @@ fn pdf_find_endstream(data : Bytes, from : Int32) -> Int32 {
 
 ///|
 /// 全文扫描对象：每次命中 `obj` 关键字后往前取 `数字 数字 obj`。
-fn pdf_scan_objects(data : Bytes) -> (Map[Int32, PdfObj], Array[Int32]) {
+fn pdf_scan_objects(
+  data : Bytes,
+) -> (Map[Int32, PdfObj], Array[Int32]) raise @types.LoadError {
   let n = data.length()
   let objs : Map[Int32, PdfObj] = Map([])
   let order : Array[Int32] = []
@@ -499,6 +501,13 @@ fn pdf_scan_objects(data : Bytes) -> (Map[Int32, PdfObj], Array[Int32]) {
       }
       None => pos = pos + 3
     }
+  }
+  // 有 /Encrypt 时先按 Standard handler 解密全部流（空用户密码路径）。
+  // 返回值 2 表示「加密了但本轮打不开」，宁可显式报错也不输出解码后的噪声。
+  if pdf_apply_encryption(objs, data) == 2 {
+    raise @types.LoadError::UnsupportedFormat(
+      "PDF：文件已加密但加密方式不受支持（仅支持 Standard handler 的 RC4 40/128 与 AES-128）",
+    )
   }
   (objs, order)
 }
@@ -1160,7 +1169,25 @@ fn pdf_parms_at(d : Map[String, PdfObj], idx : Int32) -> Map[String, PdfObj] {
 }
 
 ///|
-/// `/Decode` 数组：`[1 0]`（或每通道一对）表示反向映射，按通道取反。
+/// `/Decode` 的单通道映射：把样本值 `v`（0–255）按 `[lo, hi]` 线性映射回 0–255。
+/// `[1 0]` 得到反相，`[0 1]` 原样，`[0 0.5]` 表示白点压缩（负数区间也能正确夹取）。
+fn pdf_decode_map(v : Int32, lo : Double, hi : Double) -> Byte {
+  let span = hi - lo
+  if span == 0.0 {
+    return v.to_byte()
+  }
+  let mut o = (v.to_double() / 255.0 - lo) / span * 255.0
+  if o < 0.0 {
+    o = 0.0
+  }
+  if o > 255.0 {
+    o = 255.0
+  }
+  (o + 0.5).to_int().to_byte()
+}
+
+///|
+/// `/Decode` 数组：每通道一对 `[lo hi]`，缺省时原样返回。
 fn pdf_apply_decode(px : Bytes, ch : Int32, d : Map[String, PdfObj]) -> Bytes {
   let arr : Array[PdfObj] = match d.get("Decode") {
     Some(PdfArr(a)) => a
@@ -1176,7 +1203,7 @@ fn pdf_apply_decode(px : Bytes, ch : Int32, d : Map[String, PdfObj]) -> Bytes {
       let v = px[i * ch + c].to_int()
       let lo = pdf_dbl_of(arr[c * 2])
       let hi = pdf_dbl_of(arr[c * 2 + 1])
-      out.push((if hi < lo { 255 - v } else { v }).to_byte())
+      out.push(pdf_decode_map(v, lo, hi))
     }
   }
   Bytes::from_array(out)
@@ -1319,20 +1346,11 @@ fn pdf_decode_image(
   let mut is_indexed = false
   let mut channel_count = 3
   match cs_obj {
-    Some(PdfArr(a)) =>
-      if pdf_first_name_of(a) == "Indexed" {
-        is_indexed = true
-        channel_count = 1
-      } else {
-        channel_count = pdf_color_channels(pdf_first_name_of(a))
-      }
-    Some(PdfName(s)) =>
-      if s == "Indexed" {
-        is_indexed = true
-        channel_count = 1
-      } else {
-        channel_count = pdf_color_channels(s)
-      }
+    Some(o) => {
+      let (ch, idx) = pdf_cs_channels(objs, o, 0)
+      channel_count = ch
+      is_indexed = idx
+    }
     _ => ()
   }
   let filters = pdf_filter_names(d)
@@ -1438,6 +1456,46 @@ fn pdf_lookup(objs : Map[Int32, PdfObj], o : PdfObj) -> PdfObj {
         None => PdfNull
       }
     _ => o
+  }
+}
+
+///|
+/// 解析 `/ColorSpace` 的实际通道数：支持名字、`/ICCBased`（读流字典的 `/N`）、
+/// `/Indexed`、`/CalGray` / `/CalRGB`，以及间接引用（真实 PDF 基本都是 `7 0 R`）。
+fn pdf_cs_channels(
+  objs : Map[Int32, PdfObj],
+  o : PdfObj,
+  depth : Int32,
+) -> (Int32, Bool) {
+  if depth > 4 {
+    return (3, false)
+  }
+  match o {
+    PdfRef(_) => pdf_cs_channels(objs, pdf_lookup(objs, o), depth + 1)
+    PdfName(s) => (pdf_color_channels(s), s == "Indexed")
+    PdfStream(d, _) => {
+      let n = pdf_dict_int(d, "N")
+      (if n > 0 { n } else { 3 }, false)
+    }
+    PdfArr(a) => {
+      let head = pdf_first_name_of(a)
+      if head == "Indexed" || head == "I" {
+        (1, true)
+      } else if head == "ICCBased" {
+        if a.length() >= 2 {
+          pdf_cs_channels(objs, a[1], depth + 1)
+        } else {
+          (3, false)
+        }
+      } else if head == "CalGray" {
+        (1, false)
+      } else if head == "CalRGB" || head == "Lab" {
+        (3, false)
+      } else {
+        (pdf_color_channels(head), false)
+      }
+    }
+    _ => (3, false)
   }
 }
 
@@ -1608,7 +1666,7 @@ fn pdf_page_ids(
 ///|
 /// 页对象个数。有页树时按 `/Kids` 计，否则退回扫 `/Type /Page`。
 pub fn pdf_page_count(data : Bytes) -> Int32 {
-  let (objs, order) = pdf_scan_objects(data)
+  let (objs, order) = pdf_scan_objects(data) catch { _ => return 0 }
   pdf_page_ids(objs, order).length()
 }
 
@@ -1750,7 +1808,7 @@ pub fn pdf_page_images_by_tree(
 ///|
 /// 图像 XObject 的个数（按对象出现顺序计），给调用方判断是否值得解。
 pub fn pdf_image_count(data : Bytes) -> Int32 {
-  let (objs, order) = pdf_scan_objects(data)
+  let (objs, order) = pdf_scan_objects(data) catch { _ => return 0 }
   let mut count = 0
   for id in order {
     match objs.get(id) {

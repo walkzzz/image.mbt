@@ -4,6 +4,14 @@
 
 **版本双轨说明**：功能迭代版本（v0.1 → v237.0.0）与 mooncakes 包版本（0.x.y）并行演进；包版本随发布递增，workspace 十一个模块（6 原子子模块 + S16 的 `image.doc/media/commerce/pro` 场景包）版本与依赖钉随主包同步，S17 的两条绑定通道（`npm/package.json`、`bindings/dart/pubspec.yaml`）同号，全部由 `check_version.mjs` 22 项守门。
 
+## [0.1.81]
+
+- PDF：Standard security handler 落地，支持空口令的 RC4 40/128 与 AES-128，对象级解密跑通真实样本。
+- PDF：`/Decode` 改为通用区间映射，反相、白点压缩、零跨度三种形态统一走同一条公式。
+- PDF：补上 `/ColorSpace` 间接引用（`/ICCBased` 流字典 `/N`、`/Indexed`、`/CalRGB` 等）。
+- PDF：加密但算法不支持时抛 `UnsupportedFormat`，不再输出解码噪声。
+- 测试：pdf 白盒 +7（MD5 / RC4 向量、AES-CBC NIST 向量、AES-128 文件密钥与对象密钥、白点映射、V5 拒绝、明文直通）。
+
 ## [0.1.80]
 
 - PDF：`/RunLengthDecode` 落地（长度字节 literal / EOD / repeat 三段语义，三条截断边界按规范收口）。
