@@ -130,3 +130,12 @@ node scripts/check_coverage.mjs _build\coverage-summary.txt
 - **白盒通过 ≠ 真实样本通过**。0.1.74 的 TIFF `Predictor 2` 在白盒里用的是手搓 zlib stored 块，真机 e2e 必须用 `python zlib.compress` 产的 deflate 流再跑一遍 `imgtool pdf`。
 - **核对面时要先核对核对工具**。本轮用自写 Python 解析导出 PNG 判像素，因漏了 Average/Paeth 两种 PNG 行滤波，把正确结果误判成"第二行没反差分"。写像素级校验时 5 种行滤波（0 None / 1 Sub / 2 Up / 3 Average / 4 Paeth）必须全实现，否则错在测量而不是被测对象。
 - 结论口径：像素级断言优先用「解码后逐字节比对 + 期望值写在注释里」，不要靠肉眼看图。
+
+### 10.6 自造 PDF helper 也要与真样本对齐
+
+M6 新增 `/Mask` 指向 1 位 stencil 图的测试时，用自造 helper 走 `/FlateDecode` 得到 alpha 全 0，而同结构的 python `zlib.compress` 真样本经 `imgtool pdf` 导出 alpha 正确。结论不能只记在脑子里：**同一分支必须「白盒 helper + 真样本」各跑一遍**，任一侧结果可疑先换真样本对照，再决定信谁。
+
+另两条本轮实测：
+
+1. `moon check --deny-warn` 对同名测试只报 `Warning (duplicate_test)` 附行号，不报具体名字，一次改一处、改完重跑，不要一次猜多处。
+2. 覆盖率追加测试的收益要按「新增可执行行」估：M6 新增约 100 行把 90.01% 拉到 89.97%，补 9 条测试（rotate 270 / rotate 非法角度 / 16 位 RGB / stencil 位深超限 / 缺尺寸 / ASCIIHex / ASCII85 / 未知滤镜 / rotate 180 RGB）才回到 90.02%。
