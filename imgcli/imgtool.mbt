@@ -242,6 +242,59 @@ fn result(pairs : Out) -> Out {
 }
 
 ///|
+/// `pdf` — 把扫描件 PDF 里每页的图像导成 PNG（S38 / M1）。
+///
+/// `imgtool pdf in.pdf out_dir`：落盘 `out_dir/page-1.png`…；省掉 out_dir 只回报统计。
+/// `--max-pages` 默认 10，超过的部分不读。
+fn cmd_pdf(flags : Flags) -> Out raise @types.ImageError {
+  let src = flags.positional[0]
+  let out_dir = if flags.positional.length() > 1 {
+    flags.positional[1]
+  } else {
+    ""
+  }
+  let input = read_bytes(src)
+  let pages = @codec.pdf_page_count(input)
+  let max = {
+    let m = flags.int("max-pages", 10)
+    if m <= 0 {
+      10
+    } else {
+      m
+    }
+  }
+  let imgs = @codec.pdf_page_images_limited(input, max) catch {
+    e => raise @types.image_error_from_load(e)
+  }
+  let mut files = ""
+  let mut exported = 0
+  if out_dir != "" {
+    ensure_dir(out_dir)
+  }
+  for im in imgs {
+    if out_dir != "" {
+      let img : @types.Image = {
+        width: im.width,
+        height: im.height,
+        channels: im.channels,
+        data: im.data,
+      }
+      let name = "page-\{im.page}.png"
+      write_bytes("\{out_dir}/\{name}", @codec.encode_png_pure(img))
+      files = if files == "" { name } else { "\{files},\{name}" }
+      exported = exported + 1
+    }
+  }
+  result({
+    "src": jstr(src),
+    "pdf_pages": jnum(pages),
+    "images": jnum(imgs.length()),
+    "exported": jnum(exported),
+    "files": jstr(files),
+  })
+}
+
+///|
 /// `info` — 只读头部，不整图解码，超大图也能秒回；`-` 读 stdin。
 fn cmd_info(flags : Flags) -> Out raise @types.ImageError {
   let path = flags.positional[0]
@@ -1118,7 +1171,7 @@ fn budget_gate(
 
 ///|
 /// CLI 版本号（与 `moon.mod` 的 version 由 `scripts/check_version.mjs` 强制对齐）。
-pub let version : String = "0.1.71"
+pub let version : String = "0.1.72"
 
 ///|
 /// `imgtool help` / `--help` / `-h` 打印的人类可读用法（不输出 JSON）。
@@ -1181,7 +1234,7 @@ fn usage() -> Out {
     "ok": jbool(false),
     "code": jstr("process/invalid_argument"),
     "message": jstr(
-      "未知子命令。可用: info convert resize crop filter analyze sanitize bench previews quality vision ocrbench recipes recipe serve help version（decode/encode 为 convert 别名）",
+      "未知子命令。可用: info convert resize crop pdf filter analyze sanitize bench previews quality vision ocrbench recipes recipe serve help version（decode/encode 为 convert 别名）",
     ),
     "hint": jstr(
       "跑 `imgtool help` 看完整用法；每个子命令都输出单行 JSON；省略 --format 时按输出扩展名推断",
@@ -1205,6 +1258,7 @@ pub fn dispatch(args : Array[String]) -> Out raise @types.ImageError {
     "convert" | "decode" | "encode" => cmd_convert(flags)
     "resize" => cmd_resize(flags)
     "crop" => cmd_crop(flags)
+    "pdf" => cmd_pdf(flags)
     "filter" => cmd_filter(flags)
     "analyze" => cmd_analyze(flags)
     "sanitize" => cmd_sanitize(flags)

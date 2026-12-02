@@ -1,0 +1,126 @@
+# 开发流程与质量门禁（image.mbt）
+
+这份文档写「怎么在这个仓库里安全地改一行代码并发出去」，以及一路上踩过的坑。
+每条门禁都是可以被机器复跑的脚本，不是口号。
+
+## 1. 一轮迭代的固定顺序
+
+```
+改代码 → 单包快测 → 全门禁 → 补覆盖率 → bump → 生成物重算 → 发版 11 环 → 推 GitHub → 核对远端
+```
+
+顺序不能乱：
+
+1. **代码**：先让 `moon check --target native --deny-warn` 归零。`--deny-warn` 是硬门槛，
+   警告即失败；新增枚举构造器、未读字段、废弃 API 都会在这里被拦下。
+2. **单包快测**：`moon test -p walkzzz/image.codec/codec --target native`，几十秒拿到反馈。
+   `-p` 偶发报「build plan / 找不到路径」，改跑全工程 `moon check` 绕过。
+3. **四目标测试**：native / wasm / wasm-gc / js 各跑一遍，数字必须四份都对得上。
+4. **覆盖率**：单独跑，见第 4 节——**绝不能在它跑的时候同时跑别的 moon 命令**。
+5. **bump + 生成物**：版本号、能力表、场景清单、recipes、pages 一起重算。
+6. **发版**：11 环，每环必须 `moon update` 再 `moon publish`。
+7. **推送**：ssh，然后核对 `HEAD` 与远端 `refs/heads/main` 一致。
+
+## 2. 门禁清单（都在 `scripts/`）
+
+| 脚本 | 管什么 | 失败时怎么办 |
+|---|---|---|
+| `check_docs.mjs`（B1–B14） | 版本/测试数/覆盖率三处口径一致、能力表真值、场景入口真值、文档表完整、无 NUL 控制字符 | 跑 `gen_capabilities` / `gen_scenes` 重生成；手改数字要同步 AGENTS、known-gaps 头、README badge |
+| `check_version.mjs`（22 项） | 33 个文件的版本号与依赖钉同号 | `bump_version.mjs --to X` |
+| `check_pkg_imports.mjs` | `moon.pkg` 无冗余 import | 删掉不用的 import |
+| `check_links.mjs` | 所有 md 相对链接可达、docs 都在 README 表里 | 补表行或修链接 |
+| `check_recipes.mjs` | recipes 文档与实现一致 | `gen_recipes.mjs` |
+| `check_quality_golden.mjs` / `check_ocr_accuracy.mjs` / `check_ccitt_samples.mjs` / `check_morph_golden.mjs` | 质量与编解码 golden | 只在**确实**改算法时更新 golden，并在 CHANGELOG 说明 |
+| `check_timeout.mjs` / `check_serve.mjs` / `check_serve_contract.mjs` | 超时让出点、HTTP 命令面契约 | 契约改动要同步 `docs/cli.md` |
+| `check_wasm_abi.mjs`（38 项） | wasm 字节 ABI：同步/两段式逐字节一致、200 轮压力、句柄 300 轮压力 | ABI 改动必须加白盒断言 `abi_pin_count` |
+| `check_benchmarks.mjs` / `check_bench.mjs` | 基准不回退 | 回退先查明原因，别直接改基线 |
+| `check_release_ready.mjs`（25 项） | 上面所有东西的总闸 | 逐项修，不要跳过 |
+| `sync_pages.mjs`（12 槽位） | `docs/index.html`、playground、recipes 里的版本/测试数/覆盖率 | bump 后必跑 |
+| `check_coverage.mjs` | 覆盖率阈值 | 见第 4 节 |
+
+`release-ready` 一次约 250–310 秒，它是唯一「一票通过」的入口，发版前必跑。
+
+## 3. 版本与发布
+
+- 版本真值只有一处：`imgcli/imgtool.mbt` 顶部的 `pub let version : String`，
+  其余 33 处由 `bump_version.mjs` 派生。
+- 发版脚本：`powershell -NoProfile -ExecutionPolicy Bypass -File scripts\publish.ps1`。
+  幂等：已发布的环自动 skipped，中断后直接重跑。
+- **11 环每一环都要先 `moon update` 再 `moon publish`**，漏了会拿到旧依赖。
+- 推 GitHub 只走 ssh：`git push git@github.com:walkzzz/image.mbt.git HEAD:main`。
+  https 通道会卡死；PowerShell 会把 stderr 渲染成 `NativeCommandError`，但 push 可能已经成功——
+  所以必须用 `git ls-remote` 核对，不要看退出码。
+- 发版后去 registry 页面确认 11 个包都是新版本，再关任务。
+
+## 4. 覆盖率流程（约 13 分钟）
+
+```powershell
+Remove-Item _build\moonbit_coverage_*.txt -ErrorAction SilentlyContinue
+moon test --enable-coverage --target native --no-parallelize
+moon coverage report -f summary > _build\coverage-summary.txt
+node scripts/check_coverage.mjs _build\coverage-summary.txt
+```
+
+三条硬经验：
+
+1. **跑覆盖率期间不要跑任何其它 `moon` 命令**。普通 `moon test` 会清掉 coverage 数据，
+   并且会锁住 `_build\...\*.exe`，导致 `LNK1104: 无法打开文件`。
+   并行跑的后果是覆盖率数字掉到 39%，看起来像「覆盖率崩了」，实际是数据被冲掉。
+2. 覆盖率有结构性天花板：`wasm/abi.mbt`、`wasm/api.mbt`、`all/all.mbt`、各 `cmd/main.mbt`、
+   `benchmarks/gen` 在 native 口径恒为 0。90% 是实际可达的上限，不是随便设的。
+3. 补覆盖率要**补真测试**，不是改分母。口径调整必须先在 `docs/known-gaps.md` 写清理由。
+
+## 5. 文档一致性：生成物不能手改
+
+| 文件 | 生成脚本 | 手改后果 |
+|---|---|---|
+| README 能力表（AUTO 区块） | `gen_capabilities.mjs` | `check_docs` B10「能力表漂移」 |
+| `docs/scenes.json` + `*_scene.mbt` | `gen_scenes.mjs` | B11「场景入口漂移」 |
+| `docs/recipes.md` | `gen_recipes.mjs` | bump 后 recipes 仍写旧版本 |
+| `docs/index.html` 12 槽位 | `sync_pages.mjs` | 页面数字与 badge 不一致 |
+| `docs/api_index.md` | `gen_api_index.mjs` | pub API 清单过期 |
+
+新增 pub API 会同时改 `pkg.generated.mbti`、能力表的 pub_fn 计数、api_index，
+所以这三处要一起重生成，否则 B10/B11 会连环失败。
+
+## 6. MoonBit 语法与推断的坑（都被真实踩过）
+
+- **枚举构造器在包内全局唯一**。`Null` / `Str` / `Name` / `Stream` 这种名字会和其它模块的
+  构造器撞车，编译器不会只在定义处报错，而是污染别处的类型推断（出现过 261 个无关错误）。
+  统一加前缀（`PdfNull` / `PdfStr` …）。
+- `||` / `&&` **不能放行首**，要么写在一行，要么在行尾断行。
+- 浮点字面量默认是 `Double`；写 `Float` 会类型不匹配。
+- `Bytes[a:b]` 返回 **`BytesView`**，喂给要 `Bytes` 的函数前要 `.to_owned()`。
+- `Map::new()` 已废弃，用 `Map([])`。
+- `Int` 没有 `to_int32()`，`Double` 也没有；但 **`Int` → `Int32` 的赋值是隐式可用的**
+  （`Image::{ width: im.width }` 直接过），所以别自作聪明去调转换方法。
+- `for i in 0..<n` 里不用 `i` 会报 unused，写 `for _ in 0..<n`。
+- 结构体字段只在构造时用、从不读取，会报 `unused_field`（`--deny-warn` 下即失败），
+  要么真读它，要么删掉这个字段。
+
+## 7. Windows / PowerShell 的坑
+
+- **`python -c` 内联写中文或带引号的代码必炸**。一律写成 `_build\xxx.py` 再执行。
+- **`Out-File -Encoding utf8` 会带 BOM**，moon 会报 `Lexing error at 0..3`。
+  写源码统一用 Python `io.open(..., newline="\n")`。
+- `moon check` 的输出走 stderr，PowerShell 会当成错误抛；用 `2>&1 | Out-File` 收集后再筛选。
+- C 盘容易满（出现过 0 空闲）。清 `%LOCALAPPDATA%\Temp`；`TEMP` 指到 `E:\Temp\System`。
+
+## 8. 判断与验证的经验
+
+- **不要信 `_build` 里的旧二进制**。`imgtool.exe` 可能是上一版编出来的，会给出已经过时的结论。
+  统一用 `moon run cmd/imgtool -- <cmd>`。
+- **`info` 不等于解码**。`info` 只读头部，`convert` 才真解码；验证「能不能解码」必须走 convert。
+- **拒绝也要给出处**。做不到的能力（如 VP8 lossy）要写清楚为什么、样本实测数据、可选路线，
+  再以 `UnsupportedFormat` + 文档指针的方式抛出，而不是静默给错图。
+- **`/Length` 不可信时按结构兜底**。PDF 流缺失 `/Length` 时要靠 `endstream` 定位，
+  切出来的数据可能多带一个换行，最后按 `w*h*ch` 截齐。
+- **先立证据再下结论**。VP8 那次是先跑 30 样本探针（`scripts/proto/vp8_lossy_probe.py`），
+  拿到「30/30 解码但 0/30 像素一致」才决定拒绝；没有实测数据就不改能力表。
+
+## 9. 交付前自检
+
+- 产物类（文档 / 表格 / 幻灯片 / 图片）先用 `artifact-preview` 或 `verifier-hub` 过一遍，
+  再交付。
+- 代码类：确认 `release-ready` 25 项全过、四目标测试数字互相对得上、CHANGELOG 有对应条目。
+- 每轮结束固定记录四项口径：native / wasm / wasm-gc+js / 覆盖率，写进 AGENTS 与 known-gaps 头部。

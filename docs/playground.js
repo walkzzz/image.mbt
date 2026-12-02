@@ -853,6 +853,36 @@ function _M0TPB5ArrayGUiiiEE(param0, param1) {
   this.buf = param0;
   this.len = param1;
 }
+function _M0DTPC16result6ResultGRP37walkzzz13image_2ecodec5codec11JpegProgCtxRP37walkzzz12image_2ecore5types9LoadErrorE3Err(param0) {
+  this._0 = param0;
+}
+_M0DTPC16result6ResultGRP37walkzzz13image_2ecodec5codec11JpegProgCtxRP37walkzzz12image_2ecore5types9LoadErrorE3Err.prototype.$tag = 0;
+function _M0DTPC16result6ResultGRP37walkzzz13image_2ecodec5codec11JpegProgCtxRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(param0) {
+  this._0 = param0;
+}
+_M0DTPC16result6ResultGRP37walkzzz13image_2ecodec5codec11JpegProgCtxRP37walkzzz12image_2ecore5types9LoadErrorE2Ok.prototype.$tag = 1;
+function _M0TP37walkzzz13image_2ecodec5codec11JpegProgCtx(param0, param1, param2, param3, param4, param5, param6, param7) {
+  this.coefs = param0;
+  this.bw = param1;
+  this.bh = param2;
+  this.stride_x = param3;
+  this.mcus_x = param4;
+  this.mcus_y = param5;
+  this.max_h = param6;
+  this.max_v = param7;
+}
+function _M0TP37walkzzz13image_2ecodec5codec13JpegBitReader(param0, param1, param2, param3, param4, param5) {
+  this.data = param0;
+  this.len = param1;
+  this.pos = param2;
+  this.bit_buf = param3;
+  this.bit_cnt = param4;
+  this.suspended = param5;
+}
+function _M0TPB5ArrayGRPC13ref3RefGiEE(param0, param1) {
+  this.buf = param0;
+  this.len = param1;
+}
 function _M0TP37walkzzz13image_2ecodec5codec16JpegHuffmanTable(param0, param1, param2, param3) {
   this.maxcode = param0;
   this.mincode = param1;
@@ -905,36 +935,6 @@ function _M0TP37walkzzz13image_2ecodec5codec10JpegHeader(param0, param1, param2,
   this.entropy_start = param14;
   this.progressive = param15;
   this.scans = param16;
-}
-function _M0DTPC16result6ResultGRP37walkzzz13image_2ecodec5codec11JpegProgCtxRP37walkzzz12image_2ecore5types9LoadErrorE3Err(param0) {
-  this._0 = param0;
-}
-_M0DTPC16result6ResultGRP37walkzzz13image_2ecodec5codec11JpegProgCtxRP37walkzzz12image_2ecore5types9LoadErrorE3Err.prototype.$tag = 0;
-function _M0DTPC16result6ResultGRP37walkzzz13image_2ecodec5codec11JpegProgCtxRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(param0) {
-  this._0 = param0;
-}
-_M0DTPC16result6ResultGRP37walkzzz13image_2ecodec5codec11JpegProgCtxRP37walkzzz12image_2ecore5types9LoadErrorE2Ok.prototype.$tag = 1;
-function _M0TP37walkzzz13image_2ecodec5codec11JpegProgCtx(param0, param1, param2, param3, param4, param5, param6, param7) {
-  this.coefs = param0;
-  this.bw = param1;
-  this.bh = param2;
-  this.stride_x = param3;
-  this.mcus_x = param4;
-  this.mcus_y = param5;
-  this.max_h = param6;
-  this.max_v = param7;
-}
-function _M0TP37walkzzz13image_2ecodec5codec13JpegBitReader(param0, param1, param2, param3, param4, param5) {
-  this.data = param0;
-  this.len = param1;
-  this.pos = param2;
-  this.bit_buf = param3;
-  this.bit_cnt = param4;
-  this.suspended = param5;
-}
-function _M0TPB5ArrayGRPC13ref3RefGiEE(param0, param1) {
-  this.buf = param0;
-  this.len = param1;
 }
 function _M0TP37walkzzz13image_2ecodec5codec18JpegHuffmanEncoder(param0, param1) {
   this.codes = param0;
@@ -1401,7 +1401,7 @@ var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6646 = { _
 var _M0FP37walkzzz12image_2ecore5types11clamp__byte = _M0FP37walkzzz12image_2ecore10safe__math11clamp__byte;
 var _M0FP37walkzzz12image_2ecore5types12clamp__coord = _M0FP37walkzzz12image_2ecore10safe__math12clamp__coord;
 var _M0FPC14math12trig__reduceN13two__over__piS1427 = [0, 683565275, -1819212470, 2131351028, 2102212464, 920167782, 1326507024, 0];
-var _M0FP37walkzzz13image_2ecodec5codec35jpeg__progressive__partial__advanceN6constrS5105 = new _M0DTPB6ResultGbRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(true);
+var _M0FP37walkzzz13image_2ecodec5codec35jpeg__progressive__partial__advanceN6constrS5225 = new _M0DTPB6ResultGbRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(true);
 var _M0MPC16string10StringView4findN6constrS860 = 0;
 var _M0FP37walkzzz12image_2ecore5types24image__error__from__loadN6recordS1511 = new _M0TPC16string10StringView("budget/limit_time", 0, 17);
 var _M0FP37walkzzz12image_2ecore5types24image__error__from__loadN6recordS1512 = new _M0TPC16string10StringView("limit_time", 0, 10);
@@ -14476,939 +14476,6 @@ function _M0FP37walkzzz13image_2ecodec5codec17decode__png__pure(data, req_channe
   }
   return _M0FP37walkzzz13image_2ecodec5codec25decode__png__pure_2einner(data, req_channels, deadline);
 }
-function _M0FP37walkzzz13image_2ecodec5codec14jpegxl__decode(data) {
-  if (!_M0FP37walkzzz13image_2ecodec5codec18is__jpegxl__format(data)) {
-    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error62walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eUnsupportedFormat("Not a JPEG-XL file"));
-  }
-  return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error62walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eUnsupportedFormat("JPEG-XL decode not yet implemented (JPEG-XL decoder required)"));
-}
-function _M0FP37walkzzz13image_2ecodec5codec12jpeg__colsum(plane, stride, near_row, far_row, c) {
-  const _bind = (Math.imul(near_row, stride) | 0) + c | 0;
-  if (_bind < 0 || _bind >= plane.len) {
-    $panic();
-  }
-  const _tmp = Math.imul(plane.buf[_bind], 3) | 0;
-  const _bind$2 = (Math.imul(far_row, stride) | 0) + c | 0;
-  if (_bind$2 < 0 || _bind$2 >= plane.len) {
-    $panic();
-  }
-  return _tmp + plane.buf[_bind$2] | 0;
-}
-function _M0FP37walkzzz13image_2ecodec5codec17jpeg__fancy__h2v1(plane, stride, dw, dh) {
-  const uw = Math.imul(dw, 2) | 0;
-  const out = _M0MPC15array5Array4makeGiE(Math.imul(uw, dh) | 0, 0);
-  let _tmp = 0;
-  while (true) {
-    const y = _tmp;
-    if (y < dh) {
-      let _tmp$2 = 0;
-      while (true) {
-        const x = _tmp$2;
-        if (x < uw) {
-          const cx = x >> 1;
-          const _bind = (Math.imul(y, stride) | 0) + cx | 0;
-          if (_bind < 0 || _bind >= plane.len) {
-            $panic();
-          }
-          const near = plane.buf[_bind];
-          let neighbor;
-          if ((x & 1) === 0) {
-            const _tmp$3 = Math.imul(y, stride) | 0;
-            const _p = cx - 1 | 0;
-            const _p$2 = dw - 1 | 0;
-            const _bind$2 = _tmp$3 + (_p < 0 ? 0 : _p > _p$2 ? _p$2 : _p) | 0;
-            if (_bind$2 < 0 || _bind$2 >= plane.len) {
-              $panic();
-            }
-            neighbor = plane.buf[_bind$2];
-          } else {
-            const _tmp$3 = Math.imul(y, stride) | 0;
-            const _p = cx + 1 | 0;
-            const _p$2 = dw - 1 | 0;
-            const _bind$2 = _tmp$3 + (_p < 0 ? 0 : _p > _p$2 ? _p$2 : _p) | 0;
-            if (_bind$2 < 0 || _bind$2 >= plane.len) {
-              $panic();
-            }
-            neighbor = plane.buf[_bind$2];
-          }
-          const _bind$2 = (Math.imul(y, uw) | 0) + x | 0;
-          const _bind$3 = (x & 1) === 0 ? ((Math.imul(near, 3) | 0) + neighbor | 0) + 2 >> 2 : ((Math.imul(near, 3) | 0) + neighbor | 0) + 1 >> 2;
-          if (_bind$2 < 0 || _bind$2 >= out.len) {
-            $panic();
-          }
-          out.buf[_bind$2] = _bind$3;
-          _tmp$2 = x + 1 | 0;
-          continue;
-        } else {
-          break;
-        }
-      }
-      _tmp = y + 1 | 0;
-      continue;
-    } else {
-      break;
-    }
-  }
-  return { _0: out, _1: uw, _2: dh };
-}
-function _M0FP37walkzzz13image_2ecodec5codec17jpeg__fancy__h2v2(plane, stride, dw, dh) {
-  const uw = Math.imul(dw, 2) | 0;
-  const uh = Math.imul(dh, 2) | 0;
-  const out = _M0MPC15array5Array4makeGiE(Math.imul(uw, uh) | 0, 0);
-  let _tmp = 0;
-  while (true) {
-    const y = _tmp;
-    if (y < uh) {
-      const cy = y >> 1;
-      let far;
-      if ((y & 1) === 0) {
-        const _p = cy - 1 | 0;
-        const _p$2 = dh - 1 | 0;
-        far = _p < 0 ? 0 : _p > _p$2 ? _p$2 : _p;
-      } else {
-        const _p = cy + 1 | 0;
-        const _p$2 = dh - 1 | 0;
-        far = _p < 0 ? 0 : _p > _p$2 ? _p$2 : _p;
-      }
-      let _tmp$2 = 0;
-      while (true) {
-        const x = _tmp$2;
-        if (x < uw) {
-          const cx = x >> 1;
-          const this_sum = _M0FP37walkzzz13image_2ecodec5codec12jpeg__colsum(plane, stride, cy, far, cx);
-          let neighbor_sum;
-          if ((x & 1) === 0) {
-            const _p = cx - 1 | 0;
-            const _p$2 = dw - 1 | 0;
-            neighbor_sum = _M0FP37walkzzz13image_2ecodec5codec12jpeg__colsum(plane, stride, cy, far, _p < 0 ? 0 : _p > _p$2 ? _p$2 : _p);
-          } else {
-            const _p = cx + 1 | 0;
-            const _p$2 = dw - 1 | 0;
-            neighbor_sum = _M0FP37walkzzz13image_2ecodec5codec12jpeg__colsum(plane, stride, cy, far, _p < 0 ? 0 : _p > _p$2 ? _p$2 : _p);
-          }
-          const _bind = (Math.imul(y, uw) | 0) + x | 0;
-          const _bind$2 = (x & 1) === 0 ? ((Math.imul(this_sum, 3) | 0) + neighbor_sum | 0) + 8 >> 4 : ((Math.imul(this_sum, 3) | 0) + neighbor_sum | 0) + 7 >> 4;
-          if (_bind < 0 || _bind >= out.len) {
-            $panic();
-          }
-          out.buf[_bind] = _bind$2;
-          _tmp$2 = x + 1 | 0;
-          continue;
-        } else {
-          break;
-        }
-      }
-      _tmp = y + 1 | 0;
-      continue;
-    } else {
-      break;
-    }
-  }
-  return { _0: out, _1: uw, _2: uh };
-}
-function _M0FP37walkzzz13image_2ecodec5codec21jpeg__upsample__plane(plane, stride, dw, dh, scale_h, scale_v) {
-  if (scale_h === 2 && scale_v === 2) {
-    const _bind = _M0FP37walkzzz13image_2ecodec5codec17jpeg__fancy__h2v2(plane, stride, dw, dh);
-    const _up = _bind._0;
-    const _uw = _bind._1;
-    const _uh = _bind._2;
-    return { _0: _up, _1: _uw, _2: _uh, _3: true };
-  } else {
-    if (scale_h === 2 && scale_v === 1) {
-      const _bind = _M0FP37walkzzz13image_2ecodec5codec17jpeg__fancy__h2v1(plane, stride, dw, dh);
-      const _up = _bind._0;
-      const _uw = _bind._1;
-      const _uh = _bind._2;
-      return { _0: _up, _1: _uw, _2: _uh, _3: true };
-    } else {
-      return { _0: plane, _1: stride, _2: dh, _3: false };
-    }
-  }
-}
-function _M0FP37walkzzz13image_2ecodec5codec18jpeg__plane__pixel(planes, plane_w, plane_h, on_luma_grid, ci, ox, oy, hi, vi, max_h, max_v) {
-  if (ci < 0 || ci >= plane_w.len) {
-    $panic();
-  }
-  const pw = plane_w.buf[ci];
-  if (ci < 0 || ci >= plane_h.len) {
-    $panic();
-  }
-  const ph = plane_h.buf[ci];
-  if (ci < 0 || ci >= on_luma_grid.len) {
-    $panic();
-  }
-  if (on_luma_grid.buf[ci]) {
-    if (ci < 0 || ci >= planes.len) {
-      $panic();
-    }
-    const _bind = planes.buf[ci];
-    const _p = ph - 1 | 0;
-    const _tmp = Math.imul(oy < 0 ? 0 : oy > _p ? _p : oy, pw) | 0;
-    const _p$2 = pw - 1 | 0;
-    const _bind$2 = _tmp + (ox < 0 ? 0 : ox > _p$2 ? _p$2 : ox) | 0;
-    if (_bind$2 < 0 || _bind$2 >= _bind.len) {
-      $panic();
-    }
-    return _bind.buf[_bind$2];
-  } else {
-    const _p = (Math.imul(ox, hi) | 0) / max_h | 0;
-    const _p$2 = pw - 1 | 0;
-    const sx = _p < 0 ? 0 : _p > _p$2 ? _p$2 : _p;
-    const _p$3 = (Math.imul(oy, vi) | 0) / max_v | 0;
-    const _p$4 = ph - 1 | 0;
-    const sy = _p$3 < 0 ? 0 : _p$3 > _p$4 ? _p$4 : _p$3;
-    if (ci < 0 || ci >= planes.len) {
-      $panic();
-    }
-    const _bind = planes.buf[ci];
-    const _bind$2 = (Math.imul(sy, pw) | 0) + sx | 0;
-    if (_bind$2 < 0 || _bind$2 >= _bind.len) {
-      $panic();
-    }
-    return _bind.buf[_bind$2];
-  }
-}
-function _M0FP37walkzzz13image_2ecodec5codec14ycbcr__to__rgb(y, cb, cr) {
-  const cbf = cb - 128 | 0;
-  const crf = cr - 128 | 0;
-  const r = y + (Math.imul(91881, crf) >> 16) | 0;
-  const g = y - ((Math.imul(22554, cbf) | 0) + (Math.imul(46802, crf) | 0) >> 16) | 0;
-  const b = y + (Math.imul(116130, cbf) >> 16) | 0;
-  return { _0: _M0MPC13int3Int5clamp(r, 0, 255), _1: _M0MPC13int3Int5clamp(g, 0, 255), _2: _M0MPC13int3Int5clamp(b, 0, 255) };
-}
-function _M0FP37walkzzz13image_2ecodec5codec21jpeg__planes__to__rgb(header, planes, plane_w, max_h, max_v) {
-  const width = header.width;
-  const height = header.height;
-  const nc = header.num_components;
-  const out = _M0MPC15array5Array4makeGyE(Math.imul(Math.imul(width, height) | 0, 3) | 0, 0);
-  const s_planes = new _M0TPB5ArrayGRPB5ArrayGiEE([], 0);
-  const s_w = _M0MPC15array5Array4makeGiE(4, 0);
-  const s_h = _M0MPC15array5Array4makeGiE(4, 0);
-  const on_grid = _M0MPC15array5Array4makeGbE(4, false);
-  let _tmp = 0;
-  while (true) {
-    const ci = _tmp;
-    if (ci < nc) {
-      const _bind = header.component_h;
-      if (ci < 0 || ci >= _bind.len) {
-        $panic();
-      }
-      const hi = _bind.buf[ci];
-      const _bind$2 = header.component_v;
-      if (ci < 0 || ci >= _bind$2.len) {
-        $panic();
-      }
-      const vi = _bind$2.buf[ci];
-      const dw = (((Math.imul(width, hi) | 0) + max_h | 0) - 1 | 0) / max_h | 0;
-      const dh = (((Math.imul(height, vi) | 0) + max_v | 0) - 1 | 0) / max_v | 0;
-      if (ci < 0 || ci >= planes.len) {
-        $panic();
-      }
-      const _tmp$2 = planes.buf[ci];
-      if (ci < 0 || ci >= plane_w.len) {
-        $panic();
-      }
-      const _bind$3 = _M0FP37walkzzz13image_2ecodec5codec21jpeg__upsample__plane(_tmp$2, plane_w.buf[ci], dw, dh, max_h / hi | 0, max_v / vi | 0);
-      const _p = _bind$3._0;
-      const _pw = _bind$3._1;
-      const _ph = _bind$3._2;
-      const _up = _bind$3._3;
-      _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(s_planes, _p);
-      if (ci < 0 || ci >= s_w.len) {
-        $panic();
-      }
-      s_w.buf[ci] = _pw;
-      if (ci < 0 || ci >= s_h.len) {
-        $panic();
-      }
-      s_h.buf[ci] = _ph;
-      if (ci < 0 || ci >= on_grid.len) {
-        $panic();
-      }
-      on_grid.buf[ci] = _up;
-      _tmp = ci + 1 | 0;
-      continue;
-    } else {
-      break;
-    }
-  }
-  const _bind = header.component_h;
-  if (0 >= _bind.len) {
-    $panic();
-  }
-  const h0 = _bind.buf[0];
-  const _bind$2 = header.component_v;
-  if (0 >= _bind$2.len) {
-    $panic();
-  }
-  const v0 = _bind$2.buf[0];
-  let _tmp$2 = 0;
-  while (true) {
-    const oy = _tmp$2;
-    if (oy < height) {
-      let _tmp$3 = 0;
-      while (true) {
-        const ox = _tmp$3;
-        if (ox < width) {
-          const oidx = Math.imul((Math.imul(oy, width) | 0) + ox | 0, 3) | 0;
-          if (nc === 1) {
-            const v = _M0FP37walkzzz13image_2ecodec5codec18jpeg__plane__pixel(s_planes, s_w, s_h, on_grid, 0, ox, oy, h0, v0, max_h, max_v);
-            const vb = v & 255;
-            if (oidx < 0 || oidx >= out.len) {
-              $panic();
-            }
-            out.buf[oidx] = vb;
-            const _bind$3 = oidx + 1 | 0;
-            if (_bind$3 < 0 || _bind$3 >= out.len) {
-              $panic();
-            }
-            out.buf[_bind$3] = vb;
-            const _bind$4 = oidx + 2 | 0;
-            if (_bind$4 < 0 || _bind$4 >= out.len) {
-              $panic();
-            }
-            out.buf[_bind$4] = vb;
-          } else {
-            const yv = _M0FP37walkzzz13image_2ecodec5codec18jpeg__plane__pixel(s_planes, s_w, s_h, on_grid, 0, ox, oy, h0, v0, max_h, max_v);
-            const _bind$3 = header.component_h;
-            if (1 >= _bind$3.len) {
-              $panic();
-            }
-            const _tmp$4 = _bind$3.buf[1];
-            const _bind$4 = header.component_v;
-            if (1 >= _bind$4.len) {
-              $panic();
-            }
-            const cb = _M0FP37walkzzz13image_2ecodec5codec18jpeg__plane__pixel(s_planes, s_w, s_h, on_grid, 1, ox, oy, _tmp$4, _bind$4.buf[1], max_h, max_v);
-            const _bind$5 = header.component_h;
-            if (2 >= _bind$5.len) {
-              $panic();
-            }
-            const _tmp$5 = _bind$5.buf[2];
-            const _bind$6 = header.component_v;
-            if (2 >= _bind$6.len) {
-              $panic();
-            }
-            const cr = _M0FP37walkzzz13image_2ecodec5codec18jpeg__plane__pixel(s_planes, s_w, s_h, on_grid, 2, ox, oy, _tmp$5, _bind$6.buf[2], max_h, max_v);
-            const _bind$7 = _M0FP37walkzzz13image_2ecodec5codec14ycbcr__to__rgb(yv, cb, cr);
-            const _r = _bind$7._0;
-            const _g = _bind$7._1;
-            const _b = _bind$7._2;
-            const _bind$8 = _r & 255;
-            if (oidx < 0 || oidx >= out.len) {
-              $panic();
-            }
-            out.buf[oidx] = _bind$8;
-            const _bind$9 = oidx + 1 | 0;
-            const _bind$10 = _g & 255;
-            if (_bind$9 < 0 || _bind$9 >= out.len) {
-              $panic();
-            }
-            out.buf[_bind$9] = _bind$10;
-            const _bind$11 = oidx + 2 | 0;
-            const _bind$12 = _b & 255;
-            if (_bind$11 < 0 || _bind$11 >= out.len) {
-              $panic();
-            }
-            out.buf[_bind$11] = _bind$12;
-          }
-          _tmp$3 = ox + 1 | 0;
-          continue;
-        } else {
-          break;
-        }
-      }
-      _tmp$2 = oy + 1 | 0;
-      continue;
-    } else {
-      break;
-    }
-  }
-  return new _M0TP37walkzzz12image_2ecore5types5Image(width, height, 3, _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(out.buf, 0, out.len)));
-}
-function _M0FP37walkzzz13image_2ecodec5codec20build__jpeg__huffman(counts, values) {
-  const maxcode = _M0MPC15array5Array4makeGiE(17, -1);
-  const mincode = _M0MPC15array5Array4makeGiE(17, 0);
-  const valptr = _M0MPC15array5Array4makeGiE(17, 0);
-  let code = 0;
-  let k = 0;
-  let _tmp = 1;
-  let _tmp$2 = true;
-  while (true) {
-    const l = _tmp;
-    const _more = _tmp$2;
-    if (_more) {
-      const _bind = k;
-      if (l < 0 || l >= valptr.len) {
-        $panic();
-      }
-      valptr.buf[l] = _bind;
-      const _bind$2 = code;
-      if (l < 0 || l >= mincode.len) {
-        $panic();
-      }
-      mincode.buf[l] = _bind$2;
-      const _tmp$3 = code;
-      const _bind$3 = l - 1 | 0;
-      if (_bind$3 < 0 || _bind$3 >= counts.len) {
-        $panic();
-      }
-      code = _tmp$3 + counts.buf[_bind$3] | 0;
-      const _bind$4 = l - 1 | 0;
-      if (_bind$4 < 0 || _bind$4 >= counts.len) {
-        $panic();
-      }
-      if (counts.buf[_bind$4] > 0) {
-        const _bind$5 = code - 1 | 0;
-        if (l < 0 || l >= maxcode.len) {
-          $panic();
-        }
-        maxcode.buf[l] = _bind$5;
-      }
-      const _tmp$4 = k;
-      const _bind$5 = l - 1 | 0;
-      if (_bind$5 < 0 || _bind$5 >= counts.len) {
-        $panic();
-      }
-      k = _tmp$4 + counts.buf[_bind$5] | 0;
-      code = code << 1;
-      _tmp = l + 1 | 0;
-      _tmp$2 = l < 16;
-      continue;
-    } else {
-      break;
-    }
-  }
-  return new _M0TP37walkzzz13image_2ecodec5codec16JpegHuffmanTable(maxcode, mincode, valptr, values);
-}
-function _M0FP37walkzzz13image_2ecodec5codec21empty__huffman__table() {
-  return new _M0TP37walkzzz13image_2ecodec5codec16JpegHuffmanTable(_M0MPC15array5Array4makeGiE(17, -1), _M0MPC15array5Array4makeGiE(17, 0), _M0MPC15array5Array4makeGiE(17, 0), new _M0TPB5ArrayGiE([], 0));
-}
-function _M0FP37walkzzz13image_2ecodec5codec31jpeg__skip__entropy__to__marker(data, from) {
-  const len = data.length;
-  let p = from;
-  while (true) {
-    if (p < (len - 1 | 0)) {
-      const _tmp = p;
-      if ((_tmp >>> 0 < data.length ? data[_tmp] : $oob()) === 255) {
-        const _tmp$2 = p + 1 | 0;
-        const m = _tmp$2 >>> 0 < data.length ? data[_tmp$2] : $oob();
-        if (m !== 0 && !(m >= 208 && m <= 215)) {
-          return p;
-        }
-        p = p + 2 | 0;
-        continue;
-      }
-      p = p + 1 | 0;
-      continue;
-    } else {
-      break;
-    }
-  }
-  return len;
-}
-function _M0FP37walkzzz13image_2ecodec5codec6zigzag() {
-  return new _M0TPB5ArrayGiE([0, 1, 8, 16, 9, 2, 3, 10, 17, 24, 32, 25, 18, 11, 4, 5, 12, 19, 26, 33, 40, 48, 41, 34, 27, 20, 13, 6, 7, 14, 21, 28, 35, 42, 49, 56, 57, 50, 43, 36, 29, 22, 15, 23, 30, 37, 44, 51, 58, 59, 52, 45, 38, 31, 39, 46, 53, 60, 61, 54, 47, 55, 62, 63], 64);
-}
-function _M0FP37walkzzz13image_2ecodec5codec19jpeg__parse__header(data) {
-  const len = data.length;
-  if (len < 2 || ((0 >>> 0 < data.length ? data[0] : $oob()) !== 255 || (1 >>> 0 < data.length ? data[1] : $oob()) !== 216)) {
-    return new _M0DTPC16result6ResultGRP37walkzzz13image_2ecodec5codec10JpegHeaderRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("JPEG SOI marker 错误"));
-  }
-  let pos = 2;
-  let width = 0;
-  let height = 0;
-  const quant_tables = new _M0TPB5ArrayGRPB5ArrayGiEE([], 0);
-  let _tmp = 0;
-  while (true) {
-    const _ = _tmp;
-    if (_ < 4) {
-      _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(quant_tables, _M0MPC15array5Array4makeGiE(64, 0));
-      _tmp = _ + 1 | 0;
-      continue;
-    } else {
-      break;
-    }
-  }
-  const huff_dc = new _M0TPB5ArrayGRP37walkzzz13image_2ecodec5codec16JpegHuffmanTableE([], 0);
-  const huff_ac = new _M0TPB5ArrayGRP37walkzzz13image_2ecodec5codec16JpegHuffmanTableE([], 0);
-  let _tmp$2 = 0;
-  while (true) {
-    const _ = _tmp$2;
-    if (_ < 4) {
-      _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(huff_dc, _M0FP37walkzzz13image_2ecodec5codec21empty__huffman__table());
-      _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(huff_ac, _M0FP37walkzzz13image_2ecodec5codec21empty__huffman__table());
-      _tmp$2 = _ + 1 | 0;
-      continue;
-    } else {
-      break;
-    }
-  }
-  let num_components = 3;
-  const component_ids = _M0MPC15array5Array4makeGiE(4, 0);
-  const component_h = _M0MPC15array5Array4makeGiE(4, 1);
-  const component_v = _M0MPC15array5Array4makeGiE(4, 1);
-  const component_qt = _M0MPC15array5Array4makeGiE(4, 0);
-  let restart_interval = 0;
-  const scan_comp_idx = _M0MPC15array5Array4makeGiE(4, 0);
-  const scan_dc_table = _M0MPC15array5Array4makeGiE(4, 0);
-  const scan_ac_table = _M0MPC15array5Array4makeGiE(4, 0);
-  let scan_ns = 0;
-  let entropy_start = 0;
-  let progressive = false;
-  const scans = new _M0TPB5ArrayGRP37walkzzz13image_2ecodec5codec12JpegScanSpecE([], 0);
-  const zz = _M0FP37walkzzz13image_2ecodec5codec6zigzag();
-  _L: while (true) {
-    if (pos < len) {
-      const _tmp$3 = pos;
-      if ((_tmp$3 >>> 0 < data.length ? data[_tmp$3] : $oob()) !== 255) {
-        pos = pos + 1 | 0;
-        continue;
-      }
-      const _tmp$4 = pos + 1 | 0;
-      const marker = _tmp$4 >>> 0 < data.length ? data[_tmp$4] : $oob();
-      pos = pos + 2 | 0;
-      switch (marker) {
-        case 192: {
-          if ((pos + 9 | 0) > len) {
-            return new _M0DTPC16result6ResultGRP37walkzzz13image_2ecodec5codec10JpegHeaderRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("JPEG SOF0 过短"));
-          }
-          const _tmp$5 = pos + 2 | 0;
-          _tmp$5 >>> 0 < data.length ? data[_tmp$5] : $oob();
-          const _tmp$6 = pos + 3 | 0;
-          const _tmp$7 = Math.imul(_tmp$6 >>> 0 < data.length ? data[_tmp$6] : $oob(), 256) | 0;
-          const _tmp$8 = pos + 4 | 0;
-          height = _tmp$7 + (_tmp$8 >>> 0 < data.length ? data[_tmp$8] : $oob()) | 0;
-          const _tmp$9 = pos + 5 | 0;
-          const _tmp$10 = Math.imul(_tmp$9 >>> 0 < data.length ? data[_tmp$9] : $oob(), 256) | 0;
-          const _tmp$11 = pos + 6 | 0;
-          width = _tmp$10 + (_tmp$11 >>> 0 < data.length ? data[_tmp$11] : $oob()) | 0;
-          const _tmp$12 = pos + 7 | 0;
-          num_components = _tmp$12 >>> 0 < data.length ? data[_tmp$12] : $oob();
-          pos = pos + 8 | 0;
-          const _bind = num_components;
-          let _tmp$13 = 0;
-          while (true) {
-            const i = _tmp$13;
-            if (i < _bind) {
-              if ((pos + 3 | 0) > len) {
-                return new _M0DTPC16result6ResultGRP37walkzzz13image_2ecodec5codec10JpegHeaderRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("JPEG SOF0 component 过短"));
-              }
-              const _tmp$14 = pos;
-              const _bind$2 = _tmp$14 >>> 0 < data.length ? data[_tmp$14] : $oob();
-              if (i < 0 || i >= component_ids.len) {
-                $panic();
-              }
-              component_ids.buf[i] = _bind$2;
-              const _tmp$15 = pos + 1 | 0;
-              const hv = _tmp$15 >>> 0 < data.length ? data[_tmp$15] : $oob();
-              const _bind$3 = hv >> 4 & 15;
-              if (i < 0 || i >= component_h.len) {
-                $panic();
-              }
-              component_h.buf[i] = _bind$3;
-              const _bind$4 = hv & 15;
-              if (i < 0 || i >= component_v.len) {
-                $panic();
-              }
-              component_v.buf[i] = _bind$4;
-              const _tmp$16 = pos + 2 | 0;
-              const _bind$5 = _tmp$16 >>> 0 < data.length ? data[_tmp$16] : $oob();
-              if (i < 0 || i >= component_qt.len) {
-                $panic();
-              }
-              component_qt.buf[i] = _bind$5;
-              pos = pos + 3 | 0;
-              _tmp$13 = i + 1 | 0;
-              continue;
-            } else {
-              break;
-            }
-          }
-          break;
-        }
-        case 194: {
-          if ((pos + 9 | 0) > len) {
-            return new _M0DTPC16result6ResultGRP37walkzzz13image_2ecodec5codec10JpegHeaderRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("JPEG SOF2 过短"));
-          }
-          const _tmp$14 = pos + 2 | 0;
-          _tmp$14 >>> 0 < data.length ? data[_tmp$14] : $oob();
-          const _tmp$15 = pos + 3 | 0;
-          const _tmp$16 = Math.imul(_tmp$15 >>> 0 < data.length ? data[_tmp$15] : $oob(), 256) | 0;
-          const _tmp$17 = pos + 4 | 0;
-          height = _tmp$16 + (_tmp$17 >>> 0 < data.length ? data[_tmp$17] : $oob()) | 0;
-          const _tmp$18 = pos + 5 | 0;
-          const _tmp$19 = Math.imul(_tmp$18 >>> 0 < data.length ? data[_tmp$18] : $oob(), 256) | 0;
-          const _tmp$20 = pos + 6 | 0;
-          width = _tmp$19 + (_tmp$20 >>> 0 < data.length ? data[_tmp$20] : $oob()) | 0;
-          const _tmp$21 = pos + 7 | 0;
-          num_components = _tmp$21 >>> 0 < data.length ? data[_tmp$21] : $oob();
-          if (num_components < 1 || num_components > 4) {
-            return new _M0DTPC16result6ResultGRP37walkzzz13image_2ecodec5codec10JpegHeaderRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("JPEG SOF2 分量数越界"));
-          }
-          pos = pos + 8 | 0;
-          progressive = true;
-          const _bind$2 = num_components;
-          let _tmp$22 = 0;
-          while (true) {
-            const i = _tmp$22;
-            if (i < _bind$2) {
-              if ((pos + 3 | 0) > len) {
-                return new _M0DTPC16result6ResultGRP37walkzzz13image_2ecodec5codec10JpegHeaderRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("JPEG SOF2 component 过短"));
-              }
-              const _tmp$23 = pos;
-              const _bind$3 = _tmp$23 >>> 0 < data.length ? data[_tmp$23] : $oob();
-              if (i < 0 || i >= component_ids.len) {
-                $panic();
-              }
-              component_ids.buf[i] = _bind$3;
-              const _tmp$24 = pos + 1 | 0;
-              const hv = _tmp$24 >>> 0 < data.length ? data[_tmp$24] : $oob();
-              const _bind$4 = hv >> 4 & 15;
-              if (i < 0 || i >= component_h.len) {
-                $panic();
-              }
-              component_h.buf[i] = _bind$4;
-              const _bind$5 = hv & 15;
-              if (i < 0 || i >= component_v.len) {
-                $panic();
-              }
-              component_v.buf[i] = _bind$5;
-              const _tmp$25 = pos + 2 | 0;
-              const _bind$6 = _tmp$25 >>> 0 < data.length ? data[_tmp$25] : $oob();
-              if (i < 0 || i >= component_qt.len) {
-                $panic();
-              }
-              component_qt.buf[i] = _bind$6;
-              pos = pos + 3 | 0;
-              _tmp$22 = i + 1 | 0;
-              continue;
-            } else {
-              break;
-            }
-          }
-          break;
-        }
-        case 219: {
-          const _tmp$23 = pos;
-          const _tmp$24 = Math.imul(_tmp$23 >>> 0 < data.length ? data[_tmp$23] : $oob(), 256) | 0;
-          const _tmp$25 = pos + 1 | 0;
-          const seg_len = _tmp$24 + (_tmp$25 >>> 0 < data.length ? data[_tmp$25] : $oob()) | 0;
-          const seg_end = pos + seg_len | 0;
-          pos = pos + 2 | 0;
-          while (true) {
-            if (pos < seg_end) {
-              const _tmp$26 = pos;
-              const pq = _tmp$26 >>> 0 < data.length ? data[_tmp$26] : $oob();
-              const precision = pq >> 4;
-              const tq = pq & 15;
-              pos = pos + 1 | 0;
-              const step = precision === 0 ? 1 : 2;
-              if (tq < 4) {
-                let _tmp$27 = 0;
-                while (true) {
-                  const i = _tmp$27;
-                  if (i < 64) {
-                    let v;
-                    if (precision === 0) {
-                      const _tmp$28 = pos;
-                      v = _tmp$28 >>> 0 < data.length ? data[_tmp$28] : $oob();
-                    } else {
-                      const _tmp$28 = pos;
-                      const _tmp$29 = Math.imul(_tmp$28 >>> 0 < data.length ? data[_tmp$28] : $oob(), 256) | 0;
-                      const _tmp$30 = pos + 1 | 0;
-                      v = _tmp$29 + (_tmp$30 >>> 0 < data.length ? data[_tmp$30] : $oob()) | 0;
-                    }
-                    if (tq < 0 || tq >= quant_tables.len) {
-                      $panic();
-                    }
-                    const _bind$3 = quant_tables.buf[tq];
-                    if (i < 0 || i >= zz.len) {
-                      $panic();
-                    }
-                    const _bind$4 = zz.buf[i];
-                    if (_bind$4 < 0 || _bind$4 >= _bind$3.len) {
-                      $panic();
-                    }
-                    _bind$3.buf[_bind$4] = v;
-                    pos = pos + step | 0;
-                    _tmp$27 = i + 1 | 0;
-                    continue;
-                  } else {
-                    break;
-                  }
-                }
-              } else {
-                pos = pos + (Math.imul(64, step) | 0) | 0;
-              }
-              continue;
-            } else {
-              break;
-            }
-          }
-          break;
-        }
-        case 196: {
-          const _tmp$26 = pos;
-          const _tmp$27 = Math.imul(_tmp$26 >>> 0 < data.length ? data[_tmp$26] : $oob(), 256) | 0;
-          const _tmp$28 = pos + 1 | 0;
-          const seg_len$2 = _tmp$27 + (_tmp$28 >>> 0 < data.length ? data[_tmp$28] : $oob()) | 0;
-          const seg_end$2 = pos + seg_len$2 | 0;
-          pos = pos + 2 | 0;
-          while (true) {
-            if (pos < seg_end$2) {
-              const _tmp$29 = pos;
-              const tc_th = _tmp$29 >>> 0 < data.length ? data[_tmp$29] : $oob();
-              const tc = tc_th >> 4 & 15;
-              const th = tc_th & 15;
-              pos = pos + 1 | 0;
-              const counts = _M0MPC15array5Array4makeGiE(16, 0);
-              let _tmp$30 = 0;
-              while (true) {
-                const i = _tmp$30;
-                if (i < 16) {
-                  const _tmp$31 = pos + i | 0;
-                  const _bind$3 = _tmp$31 >>> 0 < data.length ? data[_tmp$31] : $oob();
-                  if (i < 0 || i >= counts.len) {
-                    $panic();
-                  }
-                  counts.buf[i] = _bind$3;
-                  _tmp$30 = i + 1 | 0;
-                  continue;
-                } else {
-                  break;
-                }
-              }
-              pos = pos + 16 | 0;
-              let s = 0;
-              const _bind$3 = counts.len;
-              const _bind$4 = counts.buf;
-              let _tmp$31 = 0;
-              while (true) {
-                const _ = _tmp$31;
-                if (_ < _bind$3) {
-                  const c = _bind$4[_];
-                  s = s + c | 0;
-                  _tmp$31 = _ + 1 | 0;
-                  continue;
-                } else {
-                  break;
-                }
-              }
-              const total = s;
-              const values = _M0MPC15array5Array4makeGiE(total, 0);
-              let _tmp$32 = 0;
-              while (true) {
-                const i = _tmp$32;
-                if (i < total) {
-                  const _tmp$33 = pos + i | 0;
-                  const _bind$5 = _tmp$33 >>> 0 < data.length ? data[_tmp$33] : $oob();
-                  if (i < 0 || i >= values.len) {
-                    $panic();
-                  }
-                  values.buf[i] = _bind$5;
-                  _tmp$32 = i + 1 | 0;
-                  continue;
-                } else {
-                  break;
-                }
-              }
-              pos = pos + total | 0;
-              if (th < 4) {
-                const table = _M0FP37walkzzz13image_2ecodec5codec20build__jpeg__huffman(counts, values);
-                if (tc === 0) {
-                  if (th < 0 || th >= huff_dc.len) {
-                    $panic();
-                  }
-                  huff_dc.buf[th] = table;
-                } else {
-                  if (th < 0 || th >= huff_ac.len) {
-                    $panic();
-                  }
-                  huff_ac.buf[th] = table;
-                }
-              }
-              continue;
-            } else {
-              break;
-            }
-          }
-          break;
-        }
-        case 221: {
-          const _tmp$29 = pos;
-          const _tmp$30 = Math.imul(_tmp$29 >>> 0 < data.length ? data[_tmp$29] : $oob(), 256) | 0;
-          const _tmp$31 = pos + 1 | 0;
-          const seg_len$3 = _tmp$30 + (_tmp$31 >>> 0 < data.length ? data[_tmp$31] : $oob()) | 0;
-          const _tmp$32 = pos + 2 | 0;
-          const _tmp$33 = Math.imul(_tmp$32 >>> 0 < data.length ? data[_tmp$32] : $oob(), 256) | 0;
-          const _tmp$34 = pos + 3 | 0;
-          restart_interval = _tmp$33 + (_tmp$34 >>> 0 < data.length ? data[_tmp$34] : $oob()) | 0;
-          pos = pos + seg_len$3 | 0;
-          break;
-        }
-        case 218: {
-          const _tmp$35 = pos;
-          const _tmp$36 = Math.imul(_tmp$35 >>> 0 < data.length ? data[_tmp$35] : $oob(), 256) | 0;
-          const _tmp$37 = pos + 1 | 0;
-          const seg_len$4 = _tmp$36 + (_tmp$37 >>> 0 < data.length ? data[_tmp$37] : $oob()) | 0;
-          const _tmp$38 = pos + 2 | 0;
-          scan_ns = _tmp$38 >>> 0 < data.length ? data[_tmp$38] : $oob();
-          const scomp = _M0MPC15array5Array4makeGiE(4, 0);
-          const sdc = _M0MPC15array5Array4makeGiE(4, 0);
-          const sac = _M0MPC15array5Array4makeGiE(4, 0);
-          const sdc_tab = new _M0TPB5ArrayGRP37walkzzz13image_2ecodec5codec16JpegHuffmanTableE([], 0);
-          const sac_tab = new _M0TPB5ArrayGRP37walkzzz13image_2ecodec5codec16JpegHuffmanTableE([], 0);
-          let _tmp$39 = 0;
-          while (true) {
-            const _ = _tmp$39;
-            if (_ < 4) {
-              _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(sdc_tab, _M0FP37walkzzz13image_2ecodec5codec21empty__huffman__table());
-              _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(sac_tab, _M0FP37walkzzz13image_2ecodec5codec21empty__huffman__table());
-              _tmp$39 = _ + 1 | 0;
-              continue;
-            } else {
-              break;
-            }
-          }
-          let p = pos + 3 | 0;
-          const _bind$3 = scan_ns;
-          let _tmp$40 = 0;
-          while (true) {
-            const i = _tmp$40;
-            if (i < _bind$3) {
-              const _tmp$41 = p;
-              const cs = _tmp$41 >>> 0 < data.length ? data[_tmp$41] : $oob();
-              const _tmp$42 = p + 1 | 0;
-              const td_ta = _tmp$42 >>> 0 < data.length ? data[_tmp$42] : $oob();
-              let cidx = 0;
-              const _bind$4 = num_components;
-              let _tmp$43 = 0;
-              while (true) {
-                const j = _tmp$43;
-                if (j < _bind$4) {
-                  if (j < 0 || j >= component_ids.len) {
-                    $panic();
-                  }
-                  if (component_ids.buf[j] === cs) {
-                    cidx = j;
-                    break;
-                  }
-                  _tmp$43 = j + 1 | 0;
-                  continue;
-                } else {
-                  break;
-                }
-              }
-              const _bind$5 = cidx;
-              if (i < 0 || i >= scan_comp_idx.len) {
-                $panic();
-              }
-              scan_comp_idx.buf[i] = _bind$5;
-              const _bind$6 = td_ta >> 4 & 15;
-              if (i < 0 || i >= scan_dc_table.len) {
-                $panic();
-              }
-              scan_dc_table.buf[i] = _bind$6;
-              const _bind$7 = td_ta & 15;
-              if (i < 0 || i >= scan_ac_table.len) {
-                $panic();
-              }
-              scan_ac_table.buf[i] = _bind$7;
-              const _bind$8 = cidx;
-              if (i < 0 || i >= scomp.len) {
-                $panic();
-              }
-              scomp.buf[i] = _bind$8;
-              const _bind$9 = td_ta >> 4 & 15;
-              if (i < 0 || i >= sdc.len) {
-                $panic();
-              }
-              sdc.buf[i] = _bind$9;
-              const _bind$10 = td_ta & 15;
-              if (i < 0 || i >= sac.len) {
-                $panic();
-              }
-              sac.buf[i] = _bind$10;
-              if (progressive) {
-                if (i < 0 || i >= sdc.len) {
-                  $panic();
-                }
-                const td = sdc.buf[i];
-                if (i < 0 || i >= sac.len) {
-                  $panic();
-                }
-                const ta = sac.buf[i];
-                if (td < 0 || td >= huff_dc.len) {
-                  $panic();
-                }
-                const _bind$11 = huff_dc.buf[td];
-                if (i < 0 || i >= sdc_tab.len) {
-                  $panic();
-                }
-                sdc_tab.buf[i] = _bind$11;
-                if (ta < 0 || ta >= huff_ac.len) {
-                  $panic();
-                }
-                const _bind$12 = huff_ac.buf[ta];
-                if (i < 0 || i >= sac_tab.len) {
-                  $panic();
-                }
-                sac_tab.buf[i] = _bind$12;
-              }
-              p = p + 2 | 0;
-              _tmp$40 = i + 1 | 0;
-              continue;
-            } else {
-              break;
-            }
-          }
-          pos = pos + seg_len$4 | 0;
-          entropy_start = pos;
-          if (progressive) {
-            const tail = pos - 3 | 0;
-            const ss = tail >= 0 && tail < len ? (tail >>> 0 < data.length ? data[tail] : $oob()) : 0;
-            let se;
-            if ((tail + 1 | 0) >= 0 && (tail + 1 | 0) < len) {
-              const _tmp$41 = tail + 1 | 0;
-              se = _tmp$41 >>> 0 < data.length ? data[_tmp$41] : $oob();
-            } else {
-              se = 0;
-            }
-            let ahal;
-            if ((tail + 2 | 0) >= 0 && (tail + 2 | 0) < len) {
-              const _tmp$41 = tail + 2 | 0;
-              ahal = _tmp$41 >>> 0 < data.length ? data[_tmp$41] : $oob();
-            } else {
-              ahal = 0;
-            }
-            const e_end = _M0FP37walkzzz13image_2ecodec5codec31jpeg__skip__entropy__to__marker(data, entropy_start);
-            _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(scans, new _M0TP37walkzzz13image_2ecodec5codec12JpegScanSpec(scan_ns, scomp, sdc_tab, sac_tab, ss, se, ahal >> 4 & 15, ahal & 15, entropy_start, e_end));
-            pos = e_end;
-            continue _L;
-          }
-          break _L;
-        }
-        case 217: {
-          break _L;
-        }
-        default: {
-          if ((pos + 2 | 0) <= len) {
-            const _tmp$41 = pos;
-            const _tmp$42 = Math.imul(_tmp$41 >>> 0 < data.length ? data[_tmp$41] : $oob(), 256) | 0;
-            const _tmp$43 = pos + 1 | 0;
-            const seg_len$5 = _tmp$42 + (_tmp$43 >>> 0 < data.length ? data[_tmp$43] : $oob()) | 0;
-            pos = pos + seg_len$5 | 0;
-          }
-        }
-      }
-      continue;
-    } else {
-      break;
-    }
-  }
-  return new _M0DTPC16result6ResultGRP37walkzzz13image_2ecodec5codec10JpegHeaderRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(new _M0TP37walkzzz13image_2ecodec5codec10JpegHeader(width, height, num_components, quant_tables, huff_dc, huff_ac, component_h, component_v, component_qt, restart_interval, scan_comp_idx, scan_dc_table, scan_ac_table, scan_ns, entropy_start, progressive, scans));
-}
 function _M0FP37walkzzz13image_2ecodec5codec22jpeg__progressive__ctx(header) {
   const width = header.width;
   const height = header.height;
@@ -15641,6 +14708,350 @@ function _M0FP37walkzzz13image_2ecodec5codec16idct__cos__table() {
     }
   }
   return table;
+}
+function _M0FP37walkzzz13image_2ecodec5codec18jpeg__plane__pixel(planes, plane_w, plane_h, on_luma_grid, ci, ox, oy, hi, vi, max_h, max_v) {
+  if (ci < 0 || ci >= plane_w.len) {
+    $panic();
+  }
+  const pw = plane_w.buf[ci];
+  if (ci < 0 || ci >= plane_h.len) {
+    $panic();
+  }
+  const ph = plane_h.buf[ci];
+  if (ci < 0 || ci >= on_luma_grid.len) {
+    $panic();
+  }
+  if (on_luma_grid.buf[ci]) {
+    if (ci < 0 || ci >= planes.len) {
+      $panic();
+    }
+    const _bind = planes.buf[ci];
+    const _p = ph - 1 | 0;
+    const _tmp = Math.imul(oy < 0 ? 0 : oy > _p ? _p : oy, pw) | 0;
+    const _p$2 = pw - 1 | 0;
+    const _bind$2 = _tmp + (ox < 0 ? 0 : ox > _p$2 ? _p$2 : ox) | 0;
+    if (_bind$2 < 0 || _bind$2 >= _bind.len) {
+      $panic();
+    }
+    return _bind.buf[_bind$2];
+  } else {
+    const _p = (Math.imul(ox, hi) | 0) / max_h | 0;
+    const _p$2 = pw - 1 | 0;
+    const sx = _p < 0 ? 0 : _p > _p$2 ? _p$2 : _p;
+    const _p$3 = (Math.imul(oy, vi) | 0) / max_v | 0;
+    const _p$4 = ph - 1 | 0;
+    const sy = _p$3 < 0 ? 0 : _p$3 > _p$4 ? _p$4 : _p$3;
+    if (ci < 0 || ci >= planes.len) {
+      $panic();
+    }
+    const _bind = planes.buf[ci];
+    const _bind$2 = (Math.imul(sy, pw) | 0) + sx | 0;
+    if (_bind$2 < 0 || _bind$2 >= _bind.len) {
+      $panic();
+    }
+    return _bind.buf[_bind$2];
+  }
+}
+function _M0FP37walkzzz13image_2ecodec5codec17jpeg__fancy__h2v1(plane, stride, dw, dh) {
+  const uw = Math.imul(dw, 2) | 0;
+  const out = _M0MPC15array5Array4makeGiE(Math.imul(uw, dh) | 0, 0);
+  let _tmp = 0;
+  while (true) {
+    const y = _tmp;
+    if (y < dh) {
+      let _tmp$2 = 0;
+      while (true) {
+        const x = _tmp$2;
+        if (x < uw) {
+          const cx = x >> 1;
+          const _bind = (Math.imul(y, stride) | 0) + cx | 0;
+          if (_bind < 0 || _bind >= plane.len) {
+            $panic();
+          }
+          const near = plane.buf[_bind];
+          let neighbor;
+          if ((x & 1) === 0) {
+            const _tmp$3 = Math.imul(y, stride) | 0;
+            const _p = cx - 1 | 0;
+            const _p$2 = dw - 1 | 0;
+            const _bind$2 = _tmp$3 + (_p < 0 ? 0 : _p > _p$2 ? _p$2 : _p) | 0;
+            if (_bind$2 < 0 || _bind$2 >= plane.len) {
+              $panic();
+            }
+            neighbor = plane.buf[_bind$2];
+          } else {
+            const _tmp$3 = Math.imul(y, stride) | 0;
+            const _p = cx + 1 | 0;
+            const _p$2 = dw - 1 | 0;
+            const _bind$2 = _tmp$3 + (_p < 0 ? 0 : _p > _p$2 ? _p$2 : _p) | 0;
+            if (_bind$2 < 0 || _bind$2 >= plane.len) {
+              $panic();
+            }
+            neighbor = plane.buf[_bind$2];
+          }
+          const _bind$2 = (Math.imul(y, uw) | 0) + x | 0;
+          const _bind$3 = (x & 1) === 0 ? ((Math.imul(near, 3) | 0) + neighbor | 0) + 2 >> 2 : ((Math.imul(near, 3) | 0) + neighbor | 0) + 1 >> 2;
+          if (_bind$2 < 0 || _bind$2 >= out.len) {
+            $panic();
+          }
+          out.buf[_bind$2] = _bind$3;
+          _tmp$2 = x + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      _tmp = y + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return { _0: out, _1: uw, _2: dh };
+}
+function _M0FP37walkzzz13image_2ecodec5codec12jpeg__colsum(plane, stride, near_row, far_row, c) {
+  const _bind = (Math.imul(near_row, stride) | 0) + c | 0;
+  if (_bind < 0 || _bind >= plane.len) {
+    $panic();
+  }
+  const _tmp = Math.imul(plane.buf[_bind], 3) | 0;
+  const _bind$2 = (Math.imul(far_row, stride) | 0) + c | 0;
+  if (_bind$2 < 0 || _bind$2 >= plane.len) {
+    $panic();
+  }
+  return _tmp + plane.buf[_bind$2] | 0;
+}
+function _M0FP37walkzzz13image_2ecodec5codec17jpeg__fancy__h2v2(plane, stride, dw, dh) {
+  const uw = Math.imul(dw, 2) | 0;
+  const uh = Math.imul(dh, 2) | 0;
+  const out = _M0MPC15array5Array4makeGiE(Math.imul(uw, uh) | 0, 0);
+  let _tmp = 0;
+  while (true) {
+    const y = _tmp;
+    if (y < uh) {
+      const cy = y >> 1;
+      let far;
+      if ((y & 1) === 0) {
+        const _p = cy - 1 | 0;
+        const _p$2 = dh - 1 | 0;
+        far = _p < 0 ? 0 : _p > _p$2 ? _p$2 : _p;
+      } else {
+        const _p = cy + 1 | 0;
+        const _p$2 = dh - 1 | 0;
+        far = _p < 0 ? 0 : _p > _p$2 ? _p$2 : _p;
+      }
+      let _tmp$2 = 0;
+      while (true) {
+        const x = _tmp$2;
+        if (x < uw) {
+          const cx = x >> 1;
+          const this_sum = _M0FP37walkzzz13image_2ecodec5codec12jpeg__colsum(plane, stride, cy, far, cx);
+          let neighbor_sum;
+          if ((x & 1) === 0) {
+            const _p = cx - 1 | 0;
+            const _p$2 = dw - 1 | 0;
+            neighbor_sum = _M0FP37walkzzz13image_2ecodec5codec12jpeg__colsum(plane, stride, cy, far, _p < 0 ? 0 : _p > _p$2 ? _p$2 : _p);
+          } else {
+            const _p = cx + 1 | 0;
+            const _p$2 = dw - 1 | 0;
+            neighbor_sum = _M0FP37walkzzz13image_2ecodec5codec12jpeg__colsum(plane, stride, cy, far, _p < 0 ? 0 : _p > _p$2 ? _p$2 : _p);
+          }
+          const _bind = (Math.imul(y, uw) | 0) + x | 0;
+          const _bind$2 = (x & 1) === 0 ? ((Math.imul(this_sum, 3) | 0) + neighbor_sum | 0) + 8 >> 4 : ((Math.imul(this_sum, 3) | 0) + neighbor_sum | 0) + 7 >> 4;
+          if (_bind < 0 || _bind >= out.len) {
+            $panic();
+          }
+          out.buf[_bind] = _bind$2;
+          _tmp$2 = x + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      _tmp = y + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return { _0: out, _1: uw, _2: uh };
+}
+function _M0FP37walkzzz13image_2ecodec5codec21jpeg__upsample__plane(plane, stride, dw, dh, scale_h, scale_v) {
+  if (scale_h === 2 && scale_v === 2) {
+    const _bind = _M0FP37walkzzz13image_2ecodec5codec17jpeg__fancy__h2v2(plane, stride, dw, dh);
+    const _up = _bind._0;
+    const _uw = _bind._1;
+    const _uh = _bind._2;
+    return { _0: _up, _1: _uw, _2: _uh, _3: true };
+  } else {
+    if (scale_h === 2 && scale_v === 1) {
+      const _bind = _M0FP37walkzzz13image_2ecodec5codec17jpeg__fancy__h2v1(plane, stride, dw, dh);
+      const _up = _bind._0;
+      const _uw = _bind._1;
+      const _uh = _bind._2;
+      return { _0: _up, _1: _uw, _2: _uh, _3: true };
+    } else {
+      return { _0: plane, _1: stride, _2: dh, _3: false };
+    }
+  }
+}
+function _M0FP37walkzzz13image_2ecodec5codec14ycbcr__to__rgb(y, cb, cr) {
+  const cbf = cb - 128 | 0;
+  const crf = cr - 128 | 0;
+  const r = y + (Math.imul(91881, crf) >> 16) | 0;
+  const g = y - ((Math.imul(22554, cbf) | 0) + (Math.imul(46802, crf) | 0) >> 16) | 0;
+  const b = y + (Math.imul(116130, cbf) >> 16) | 0;
+  return { _0: _M0MPC13int3Int5clamp(r, 0, 255), _1: _M0MPC13int3Int5clamp(g, 0, 255), _2: _M0MPC13int3Int5clamp(b, 0, 255) };
+}
+function _M0FP37walkzzz13image_2ecodec5codec21jpeg__planes__to__rgb(header, planes, plane_w, max_h, max_v) {
+  const width = header.width;
+  const height = header.height;
+  const nc = header.num_components;
+  const out = _M0MPC15array5Array4makeGyE(Math.imul(Math.imul(width, height) | 0, 3) | 0, 0);
+  const s_planes = new _M0TPB5ArrayGRPB5ArrayGiEE([], 0);
+  const s_w = _M0MPC15array5Array4makeGiE(4, 0);
+  const s_h = _M0MPC15array5Array4makeGiE(4, 0);
+  const on_grid = _M0MPC15array5Array4makeGbE(4, false);
+  let _tmp = 0;
+  while (true) {
+    const ci = _tmp;
+    if (ci < nc) {
+      const _bind = header.component_h;
+      if (ci < 0 || ci >= _bind.len) {
+        $panic();
+      }
+      const hi = _bind.buf[ci];
+      const _bind$2 = header.component_v;
+      if (ci < 0 || ci >= _bind$2.len) {
+        $panic();
+      }
+      const vi = _bind$2.buf[ci];
+      const dw = (((Math.imul(width, hi) | 0) + max_h | 0) - 1 | 0) / max_h | 0;
+      const dh = (((Math.imul(height, vi) | 0) + max_v | 0) - 1 | 0) / max_v | 0;
+      if (ci < 0 || ci >= planes.len) {
+        $panic();
+      }
+      const _tmp$2 = planes.buf[ci];
+      if (ci < 0 || ci >= plane_w.len) {
+        $panic();
+      }
+      const _bind$3 = _M0FP37walkzzz13image_2ecodec5codec21jpeg__upsample__plane(_tmp$2, plane_w.buf[ci], dw, dh, max_h / hi | 0, max_v / vi | 0);
+      const _p = _bind$3._0;
+      const _pw = _bind$3._1;
+      const _ph = _bind$3._2;
+      const _up = _bind$3._3;
+      _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(s_planes, _p);
+      if (ci < 0 || ci >= s_w.len) {
+        $panic();
+      }
+      s_w.buf[ci] = _pw;
+      if (ci < 0 || ci >= s_h.len) {
+        $panic();
+      }
+      s_h.buf[ci] = _ph;
+      if (ci < 0 || ci >= on_grid.len) {
+        $panic();
+      }
+      on_grid.buf[ci] = _up;
+      _tmp = ci + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const _bind = header.component_h;
+  if (0 >= _bind.len) {
+    $panic();
+  }
+  const h0 = _bind.buf[0];
+  const _bind$2 = header.component_v;
+  if (0 >= _bind$2.len) {
+    $panic();
+  }
+  const v0 = _bind$2.buf[0];
+  let _tmp$2 = 0;
+  while (true) {
+    const oy = _tmp$2;
+    if (oy < height) {
+      let _tmp$3 = 0;
+      while (true) {
+        const ox = _tmp$3;
+        if (ox < width) {
+          const oidx = Math.imul((Math.imul(oy, width) | 0) + ox | 0, 3) | 0;
+          if (nc === 1) {
+            const v = _M0FP37walkzzz13image_2ecodec5codec18jpeg__plane__pixel(s_planes, s_w, s_h, on_grid, 0, ox, oy, h0, v0, max_h, max_v);
+            const vb = v & 255;
+            if (oidx < 0 || oidx >= out.len) {
+              $panic();
+            }
+            out.buf[oidx] = vb;
+            const _bind$3 = oidx + 1 | 0;
+            if (_bind$3 < 0 || _bind$3 >= out.len) {
+              $panic();
+            }
+            out.buf[_bind$3] = vb;
+            const _bind$4 = oidx + 2 | 0;
+            if (_bind$4 < 0 || _bind$4 >= out.len) {
+              $panic();
+            }
+            out.buf[_bind$4] = vb;
+          } else {
+            const yv = _M0FP37walkzzz13image_2ecodec5codec18jpeg__plane__pixel(s_planes, s_w, s_h, on_grid, 0, ox, oy, h0, v0, max_h, max_v);
+            const _bind$3 = header.component_h;
+            if (1 >= _bind$3.len) {
+              $panic();
+            }
+            const _tmp$4 = _bind$3.buf[1];
+            const _bind$4 = header.component_v;
+            if (1 >= _bind$4.len) {
+              $panic();
+            }
+            const cb = _M0FP37walkzzz13image_2ecodec5codec18jpeg__plane__pixel(s_planes, s_w, s_h, on_grid, 1, ox, oy, _tmp$4, _bind$4.buf[1], max_h, max_v);
+            const _bind$5 = header.component_h;
+            if (2 >= _bind$5.len) {
+              $panic();
+            }
+            const _tmp$5 = _bind$5.buf[2];
+            const _bind$6 = header.component_v;
+            if (2 >= _bind$6.len) {
+              $panic();
+            }
+            const cr = _M0FP37walkzzz13image_2ecodec5codec18jpeg__plane__pixel(s_planes, s_w, s_h, on_grid, 2, ox, oy, _tmp$5, _bind$6.buf[2], max_h, max_v);
+            const _bind$7 = _M0FP37walkzzz13image_2ecodec5codec14ycbcr__to__rgb(yv, cb, cr);
+            const _r = _bind$7._0;
+            const _g = _bind$7._1;
+            const _b = _bind$7._2;
+            const _bind$8 = _r & 255;
+            if (oidx < 0 || oidx >= out.len) {
+              $panic();
+            }
+            out.buf[oidx] = _bind$8;
+            const _bind$9 = oidx + 1 | 0;
+            const _bind$10 = _g & 255;
+            if (_bind$9 < 0 || _bind$9 >= out.len) {
+              $panic();
+            }
+            out.buf[_bind$9] = _bind$10;
+            const _bind$11 = oidx + 2 | 0;
+            const _bind$12 = _b & 255;
+            if (_bind$11 < 0 || _bind$11 >= out.len) {
+              $panic();
+            }
+            out.buf[_bind$11] = _bind$12;
+          }
+          _tmp$3 = ox + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      _tmp$2 = oy + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0TP37walkzzz12image_2ecore5types5Image(width, height, 3, _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(out.buf, 0, out.len)));
 }
 function _M0FP37walkzzz13image_2ecodec5codec25jpeg__progressive__output(header, coefs, bw, bh, stride_x, max_h, max_v) {
   const nc = header.num_components;
@@ -16239,6 +15650,9 @@ function _M0FP37walkzzz13image_2ecodec5codec23jpeg__skip__to__restart(r) {
     }
   }
 }
+function _M0FP37walkzzz13image_2ecodec5codec6zigzag() {
+  return new _M0TPB5ArrayGiE([0, 1, 8, 16, 9, 2, 3, 10, 17, 24, 32, 25, 18, 11, 4, 5, 12, 19, 26, 33, 40, 48, 41, 34, 27, 20, 13, 6, 7, 14, 21, 28, 35, 42, 49, 56, 57, 50, 43, 36, 29, 22, 15, 23, 30, 37, 44, 51, 58, 59, 52, 45, 38, 31, 39, 46, 53, 60, 61, 54, 47, 55, 62, 63], 64);
+}
 function _M0FP37walkzzz13image_2ecodec5codec23jpeg__progressive__scan(header, data, scan, coefs, bw, bh, stride_x, mcus_x, mcus_y) {
   const reader = new _M0TP37walkzzz13image_2ecodec5codec13JpegBitReader(data, scan.entropy_end, scan.entropy_start, 0, 0, false);
   const zz = _M0FP37walkzzz13image_2ecodec5codec6zigzag();
@@ -16434,6 +15848,1049 @@ function _M0FP37walkzzz13image_2ecodec5codec23jpeg__progressive__scan(header, da
     }
   }
   return new _M0DTPC16result6ResultGuRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(undefined);
+}
+function _M0FP37walkzzz13image_2ecodec5codec25jpeg__decode__progressive(header, data) {
+  const _bind = _M0FP37walkzzz13image_2ecodec5codec22jpeg__progressive__ctx(header);
+  let ctx;
+  if (_bind.$tag === 1) {
+    const _ok = _bind;
+    ctx = _ok._0;
+  } else {
+    return _bind;
+  }
+  const _bind$2 = header.scans;
+  const _bind$3 = _bind$2.len;
+  const _bind$4 = _bind$2.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind$3) {
+      const scan = _bind$4[_];
+      const _bind$5 = _M0FP37walkzzz13image_2ecodec5codec23jpeg__progressive__scan(header, data, scan, ctx.coefs, ctx.bw, ctx.bh, ctx.stride_x, ctx.mcus_x, ctx.mcus_y);
+      if (_bind$5.$tag === 1) {
+        const _ok = _bind$5;
+        _ok._0;
+      } else {
+        return _bind$5;
+      }
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(_M0FP37walkzzz13image_2ecodec5codec25jpeg__progressive__render(header, ctx));
+}
+function _M0FP37walkzzz13image_2ecodec5codec19jpeg__decode__block(r, dc_table, ac_table, quant, prev_dc, zz, block) {
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < 64) {
+      if (i < 0 || i >= block.len) {
+        $panic();
+      }
+      block.buf[i] = 0;
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const _bind = _M0FP37walkzzz13image_2ecodec5codec21jpeg__decode__huffman(r, dc_table);
+  let s;
+  if (_bind.$tag === 1) {
+    const _ok = _bind;
+    s = _ok._0;
+  } else {
+    return _bind;
+  }
+  let diff;
+  if (s === 0) {
+    diff = 0;
+  } else {
+    const _bind$2 = _M0FP37walkzzz13image_2ecodec5codec16jpeg__read__bits(r, s);
+    let bits;
+    if (_bind$2.$tag === 1) {
+      const _ok = _bind$2;
+      bits = _ok._0;
+    } else {
+      return _bind$2;
+    }
+    diff = _M0FP37walkzzz13image_2ecodec5codec12jpeg__extend(bits, s);
+  }
+  const _bind$2 = prev_dc.val + diff | 0;
+  if (0 >= block.len) {
+    $panic();
+  }
+  block.buf[0] = _bind$2;
+  if (0 >= block.len) {
+    $panic();
+  }
+  prev_dc.val = block.buf[0];
+  let k = 1;
+  while (true) {
+    if (k < 64) {
+      const _bind$3 = _M0FP37walkzzz13image_2ecodec5codec21jpeg__decode__huffman(r, ac_table);
+      let rs;
+      if (_bind$3.$tag === 1) {
+        const _ok = _bind$3;
+        rs = _ok._0;
+      } else {
+        return _bind$3;
+      }
+      const run = rs >> 4 & 15;
+      const size = rs & 15;
+      if (size === 0) {
+        if (run === 15) {
+          k = k + 16 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      k = k + run | 0;
+      if (k >= 64) {
+        break;
+      }
+      const _bind$4 = _M0FP37walkzzz13image_2ecodec5codec16jpeg__read__bits(r, size);
+      let bits;
+      if (_bind$4.$tag === 1) {
+        const _ok = _bind$4;
+        bits = _ok._0;
+      } else {
+        return _bind$4;
+      }
+      const _bind$5 = k;
+      if (_bind$5 < 0 || _bind$5 >= zz.len) {
+        $panic();
+      }
+      const _bind$6 = zz.buf[_bind$5];
+      const _bind$7 = _M0FP37walkzzz13image_2ecodec5codec12jpeg__extend(bits, size);
+      if (_bind$6 < 0 || _bind$6 >= block.len) {
+        $panic();
+      }
+      block.buf[_bind$6] = _bind$7;
+      k = k + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  let _tmp$2 = 0;
+  while (true) {
+    const i = _tmp$2;
+    if (i < 64) {
+      if (i < 0 || i >= block.len) {
+        $panic();
+      }
+      const _tmp$3 = block.buf[i];
+      if (i < 0 || i >= quant.len) {
+        $panic();
+      }
+      const _bind$3 = Math.imul(_tmp$3, quant.buf[i]) | 0;
+      if (i < 0 || i >= block.len) {
+        $panic();
+      }
+      block.buf[i] = _bind$3;
+      _tmp$2 = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0DTPC16result6ResultGuRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(undefined);
+}
+function _M0FP37walkzzz13image_2ecodec5codec18jpeg__decode__scan(header, data) {
+  const width = header.width;
+  const height = header.height;
+  const num_components = header.num_components;
+  const zz = _M0FP37walkzzz13image_2ecodec5codec6zigzag();
+  const reader = new _M0TP37walkzzz13image_2ecodec5codec13JpegBitReader(data, data.length, header.entropy_start, 0, 0, false);
+  let max_h = 1;
+  let max_v = 1;
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < num_components) {
+      const _bind = header.component_h;
+      if (i < 0 || i >= _bind.len) {
+        $panic();
+      }
+      if (_bind.buf[i] > max_h) {
+        const _bind$2 = header.component_h;
+        if (i < 0 || i >= _bind$2.len) {
+          $panic();
+        }
+        max_h = _bind$2.buf[i];
+      }
+      const _bind$2 = header.component_v;
+      if (i < 0 || i >= _bind$2.len) {
+        $panic();
+      }
+      if (_bind$2.buf[i] > max_v) {
+        const _bind$3 = header.component_v;
+        if (i < 0 || i >= _bind$3.len) {
+          $panic();
+        }
+        max_v = _bind$3.buf[i];
+      }
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const mcu_width = Math.imul(max_h, 8) | 0;
+  const mcu_height = Math.imul(max_v, 8) | 0;
+  const mcus_x = ((width + mcu_width | 0) - 1 | 0) / mcu_width | 0;
+  const mcus_y = ((height + mcu_height | 0) - 1 | 0) / mcu_height | 0;
+  const dc_pred = new _M0TPB5ArrayGRPC13ref3RefGiEE([], 0);
+  let _tmp$2 = 0;
+  while (true) {
+    const _ = _tmp$2;
+    if (_ < num_components) {
+      _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(dc_pred, _M0MPC13ref3Ref3RefGiE(0));
+      _tmp$2 = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  let mcu_count = 0;
+  const cos_t = _M0FP37walkzzz13image_2ecodec5codec16idct__cos__table();
+  const tmpf = _M0MPC15array5Array4makeGfE(64, Math.fround(0));
+  const block = _M0MPC15array5Array4makeGiE(64, 0);
+  const spatial = _M0MPC15array5Array4makeGiE(64, 0);
+  const plane_stride = _M0MPC15array5Array4makeGiE(num_components, 0);
+  const comp_data = new _M0TPB5ArrayGRPB5ArrayGiEE([], 0);
+  let _tmp$3 = 0;
+  while (true) {
+    const i = _tmp$3;
+    if (i < num_components) {
+      const _bind = header.component_h;
+      if (i < 0 || i >= _bind.len) {
+        $panic();
+      }
+      const hi = _bind.buf[i];
+      const _bind$2 = header.component_v;
+      if (i < 0 || i >= _bind$2.len) {
+        $panic();
+      }
+      const vi = _bind$2.buf[i];
+      const dw = (((Math.imul(width, hi) | 0) + max_h | 0) - 1 | 0) / max_h | 0;
+      const dh = (((Math.imul(height, vi) | 0) + max_v | 0) - 1 | 0) / max_v | 0;
+      const stride = Math.imul((dw + 7 | 0) / 8 | 0, 8) | 0;
+      const ph = Math.imul((dh + 7 | 0) / 8 | 0, 8) | 0;
+      if (i < 0 || i >= plane_stride.len) {
+        $panic();
+      }
+      plane_stride.buf[i] = stride;
+      _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(comp_data, _M0MPC15array5Array4makeGiE(Math.imul(stride, ph) | 0, 0));
+      _tmp$3 = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  let _tmp$4 = 0;
+  while (true) {
+    const _my = _tmp$4;
+    if (_my < mcus_y) {
+      let _tmp$5 = 0;
+      while (true) {
+        const _mx = _tmp$5;
+        if (_mx < mcus_x) {
+          if (header.restart_interval > 0 && (mcu_count > 0 && (mcu_count % header.restart_interval | 0) === 0)) {
+            let _tmp$6 = 0;
+            while (true) {
+              const i = _tmp$6;
+              if (i < num_components) {
+                if (i < 0 || i >= dc_pred.len) {
+                  $panic();
+                }
+                dc_pred.buf[i].val = 0;
+                _tmp$6 = i + 1 | 0;
+                continue;
+              } else {
+                break;
+              }
+            }
+            reader.bit_cnt = 0;
+            while (true) {
+              if (reader.pos < (reader.len - 1 | 0)) {
+                let _tmp$7;
+                const _tmp$8 = reader.data;
+                const _tmp$9 = reader.pos;
+                if ((_tmp$9 >>> 0 < _tmp$8.length ? _tmp$8[_tmp$9] : $oob()) === 255) {
+                  let _tmp$10;
+                  const _tmp$11 = reader.data;
+                  const _tmp$12 = reader.pos + 1 | 0;
+                  if ((_tmp$12 >>> 0 < _tmp$11.length ? _tmp$11[_tmp$12] : $oob()) >= 208) {
+                    const _tmp$13 = reader.data;
+                    const _tmp$14 = reader.pos + 1 | 0;
+                    _tmp$10 = (_tmp$14 >>> 0 < _tmp$13.length ? _tmp$13[_tmp$14] : $oob()) <= 215;
+                  } else {
+                    _tmp$10 = false;
+                  }
+                  _tmp$7 = _tmp$10;
+                } else {
+                  _tmp$7 = false;
+                }
+                if (_tmp$7) {
+                  reader.pos = reader.pos + 2 | 0;
+                  break;
+                }
+                reader.pos = reader.pos + 1 | 0;
+                continue;
+              } else {
+                break;
+              }
+            }
+          }
+          const _bind = header.scan_ns;
+          let _tmp$6 = 0;
+          while (true) {
+            const si = _tmp$6;
+            if (si < _bind) {
+              const _bind$2 = header.scan_comp_idx;
+              if (si < 0 || si >= _bind$2.len) {
+                $panic();
+              }
+              const ci = _bind$2.buf[si];
+              const _bind$3 = header.component_h;
+              if (ci < 0 || ci >= _bind$3.len) {
+                $panic();
+              }
+              const hi = _bind$3.buf[ci];
+              const _bind$4 = header.component_v;
+              if (ci < 0 || ci >= _bind$4.len) {
+                $panic();
+              }
+              const vi = _bind$4.buf[ci];
+              const nblocks = Math.imul(hi, vi) | 0;
+              const _bind$5 = header.huff_dc;
+              const _bind$6 = header.scan_dc_table;
+              if (si < 0 || si >= _bind$6.len) {
+                $panic();
+              }
+              const _bind$7 = _bind$6.buf[si];
+              if (_bind$7 < 0 || _bind$7 >= _bind$5.len) {
+                $panic();
+              }
+              const dc_tab = _bind$5.buf[_bind$7];
+              const _bind$8 = header.huff_ac;
+              const _bind$9 = header.scan_ac_table;
+              if (si < 0 || si >= _bind$9.len) {
+                $panic();
+              }
+              const _bind$10 = _bind$9.buf[si];
+              if (_bind$10 < 0 || _bind$10 >= _bind$8.len) {
+                $panic();
+              }
+              const ac_tab = _bind$8.buf[_bind$10];
+              const _bind$11 = header.quant_tables;
+              const _bind$12 = header.component_qt;
+              if (ci < 0 || ci >= _bind$12.len) {
+                $panic();
+              }
+              const _bind$13 = _bind$12.buf[ci];
+              if (_bind$13 < 0 || _bind$13 >= _bind$11.len) {
+                $panic();
+              }
+              const qt = _bind$11.buf[_bind$13];
+              let _tmp$7 = 0;
+              while (true) {
+                const bi = _tmp$7;
+                if (bi < nblocks) {
+                  if (ci < 0 || ci >= dc_pred.len) {
+                    $panic();
+                  }
+                  const _bind$14 = _M0FP37walkzzz13image_2ecodec5codec19jpeg__decode__block(reader, dc_tab, ac_tab, qt, dc_pred.buf[ci], zz, block);
+                  if (_bind$14.$tag === 1) {
+                    const _ok = _bind$14;
+                    _ok._0;
+                  } else {
+                    return _bind$14;
+                  }
+                  _M0FP37walkzzz13image_2ecodec5codec9idct__8x8(block, cos_t, tmpf, spatial);
+                  const bx = (Math.imul(_mx, hi) | 0) + (bi % hi | 0) | 0;
+                  const by = (Math.imul(_my, vi) | 0) + (bi / hi | 0) | 0;
+                  if (ci < 0 || ci >= plane_stride.len) {
+                    $panic();
+                  }
+                  const stride = plane_stride.buf[ci];
+                  if (ci < 0 || ci >= comp_data.len) {
+                    $panic();
+                  }
+                  const plane = comp_data.buf[ci];
+                  const plane_len = plane.len;
+                  let _tmp$8 = 0;
+                  while (true) {
+                    const py = _tmp$8;
+                    if (py < 8) {
+                      let _tmp$9 = 0;
+                      while (true) {
+                        const px = _tmp$9;
+                        if (px < 8) {
+                          const gx = (Math.imul(bx, 8) | 0) + px | 0;
+                          const gy = (Math.imul(by, 8) | 0) + py | 0;
+                          const idx = (Math.imul(gy, stride) | 0) + gx | 0;
+                          if (idx >= 0 && idx < plane_len) {
+                            const _bind$15 = (Math.imul(py, 8) | 0) + px | 0;
+                            if (_bind$15 < 0 || _bind$15 >= spatial.len) {
+                              $panic();
+                            }
+                            const _bind$16 = spatial.buf[_bind$15];
+                            if (idx < 0 || idx >= plane.len) {
+                              $panic();
+                            }
+                            plane.buf[idx] = _bind$16;
+                          }
+                          _tmp$9 = px + 1 | 0;
+                          continue;
+                        } else {
+                          break;
+                        }
+                      }
+                      _tmp$8 = py + 1 | 0;
+                      continue;
+                    } else {
+                      break;
+                    }
+                  }
+                  _tmp$7 = bi + 1 | 0;
+                  continue;
+                } else {
+                  break;
+                }
+              }
+              _tmp$6 = si + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+          mcu_count = mcu_count + 1 | 0;
+          _tmp$5 = _mx + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      _tmp$4 = _my + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(_M0FP37walkzzz13image_2ecodec5codec21jpeg__planes__to__rgb(header, comp_data, plane_stride, max_h, max_v));
+}
+function _M0FP37walkzzz13image_2ecodec5codec20build__jpeg__huffman(counts, values) {
+  const maxcode = _M0MPC15array5Array4makeGiE(17, -1);
+  const mincode = _M0MPC15array5Array4makeGiE(17, 0);
+  const valptr = _M0MPC15array5Array4makeGiE(17, 0);
+  let code = 0;
+  let k = 0;
+  let _tmp = 1;
+  let _tmp$2 = true;
+  while (true) {
+    const l = _tmp;
+    const _more = _tmp$2;
+    if (_more) {
+      const _bind = k;
+      if (l < 0 || l >= valptr.len) {
+        $panic();
+      }
+      valptr.buf[l] = _bind;
+      const _bind$2 = code;
+      if (l < 0 || l >= mincode.len) {
+        $panic();
+      }
+      mincode.buf[l] = _bind$2;
+      const _tmp$3 = code;
+      const _bind$3 = l - 1 | 0;
+      if (_bind$3 < 0 || _bind$3 >= counts.len) {
+        $panic();
+      }
+      code = _tmp$3 + counts.buf[_bind$3] | 0;
+      const _bind$4 = l - 1 | 0;
+      if (_bind$4 < 0 || _bind$4 >= counts.len) {
+        $panic();
+      }
+      if (counts.buf[_bind$4] > 0) {
+        const _bind$5 = code - 1 | 0;
+        if (l < 0 || l >= maxcode.len) {
+          $panic();
+        }
+        maxcode.buf[l] = _bind$5;
+      }
+      const _tmp$4 = k;
+      const _bind$5 = l - 1 | 0;
+      if (_bind$5 < 0 || _bind$5 >= counts.len) {
+        $panic();
+      }
+      k = _tmp$4 + counts.buf[_bind$5] | 0;
+      code = code << 1;
+      _tmp = l + 1 | 0;
+      _tmp$2 = l < 16;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0TP37walkzzz13image_2ecodec5codec16JpegHuffmanTable(maxcode, mincode, valptr, values);
+}
+function _M0FP37walkzzz13image_2ecodec5codec21empty__huffman__table() {
+  return new _M0TP37walkzzz13image_2ecodec5codec16JpegHuffmanTable(_M0MPC15array5Array4makeGiE(17, -1), _M0MPC15array5Array4makeGiE(17, 0), _M0MPC15array5Array4makeGiE(17, 0), new _M0TPB5ArrayGiE([], 0));
+}
+function _M0FP37walkzzz13image_2ecodec5codec31jpeg__skip__entropy__to__marker(data, from) {
+  const len = data.length;
+  let p = from;
+  while (true) {
+    if (p < (len - 1 | 0)) {
+      const _tmp = p;
+      if ((_tmp >>> 0 < data.length ? data[_tmp] : $oob()) === 255) {
+        const _tmp$2 = p + 1 | 0;
+        const m = _tmp$2 >>> 0 < data.length ? data[_tmp$2] : $oob();
+        if (m !== 0 && !(m >= 208 && m <= 215)) {
+          return p;
+        }
+        p = p + 2 | 0;
+        continue;
+      }
+      p = p + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return len;
+}
+function _M0FP37walkzzz13image_2ecodec5codec19jpeg__parse__header(data) {
+  const len = data.length;
+  if (len < 2 || ((0 >>> 0 < data.length ? data[0] : $oob()) !== 255 || (1 >>> 0 < data.length ? data[1] : $oob()) !== 216)) {
+    return new _M0DTPC16result6ResultGRP37walkzzz13image_2ecodec5codec10JpegHeaderRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("JPEG SOI marker 错误"));
+  }
+  let pos = 2;
+  let width = 0;
+  let height = 0;
+  const quant_tables = new _M0TPB5ArrayGRPB5ArrayGiEE([], 0);
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < 4) {
+      _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(quant_tables, _M0MPC15array5Array4makeGiE(64, 0));
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const huff_dc = new _M0TPB5ArrayGRP37walkzzz13image_2ecodec5codec16JpegHuffmanTableE([], 0);
+  const huff_ac = new _M0TPB5ArrayGRP37walkzzz13image_2ecodec5codec16JpegHuffmanTableE([], 0);
+  let _tmp$2 = 0;
+  while (true) {
+    const _ = _tmp$2;
+    if (_ < 4) {
+      _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(huff_dc, _M0FP37walkzzz13image_2ecodec5codec21empty__huffman__table());
+      _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(huff_ac, _M0FP37walkzzz13image_2ecodec5codec21empty__huffman__table());
+      _tmp$2 = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  let num_components = 3;
+  const component_ids = _M0MPC15array5Array4makeGiE(4, 0);
+  const component_h = _M0MPC15array5Array4makeGiE(4, 1);
+  const component_v = _M0MPC15array5Array4makeGiE(4, 1);
+  const component_qt = _M0MPC15array5Array4makeGiE(4, 0);
+  let restart_interval = 0;
+  const scan_comp_idx = _M0MPC15array5Array4makeGiE(4, 0);
+  const scan_dc_table = _M0MPC15array5Array4makeGiE(4, 0);
+  const scan_ac_table = _M0MPC15array5Array4makeGiE(4, 0);
+  let scan_ns = 0;
+  let entropy_start = 0;
+  let progressive = false;
+  const scans = new _M0TPB5ArrayGRP37walkzzz13image_2ecodec5codec12JpegScanSpecE([], 0);
+  const zz = _M0FP37walkzzz13image_2ecodec5codec6zigzag();
+  _L: while (true) {
+    if (pos < len) {
+      const _tmp$3 = pos;
+      if ((_tmp$3 >>> 0 < data.length ? data[_tmp$3] : $oob()) !== 255) {
+        pos = pos + 1 | 0;
+        continue;
+      }
+      const _tmp$4 = pos + 1 | 0;
+      const marker = _tmp$4 >>> 0 < data.length ? data[_tmp$4] : $oob();
+      pos = pos + 2 | 0;
+      switch (marker) {
+        case 192: {
+          if ((pos + 9 | 0) > len) {
+            return new _M0DTPC16result6ResultGRP37walkzzz13image_2ecodec5codec10JpegHeaderRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("JPEG SOF0 过短"));
+          }
+          const _tmp$5 = pos + 2 | 0;
+          _tmp$5 >>> 0 < data.length ? data[_tmp$5] : $oob();
+          const _tmp$6 = pos + 3 | 0;
+          const _tmp$7 = Math.imul(_tmp$6 >>> 0 < data.length ? data[_tmp$6] : $oob(), 256) | 0;
+          const _tmp$8 = pos + 4 | 0;
+          height = _tmp$7 + (_tmp$8 >>> 0 < data.length ? data[_tmp$8] : $oob()) | 0;
+          const _tmp$9 = pos + 5 | 0;
+          const _tmp$10 = Math.imul(_tmp$9 >>> 0 < data.length ? data[_tmp$9] : $oob(), 256) | 0;
+          const _tmp$11 = pos + 6 | 0;
+          width = _tmp$10 + (_tmp$11 >>> 0 < data.length ? data[_tmp$11] : $oob()) | 0;
+          const _tmp$12 = pos + 7 | 0;
+          num_components = _tmp$12 >>> 0 < data.length ? data[_tmp$12] : $oob();
+          pos = pos + 8 | 0;
+          const _bind = num_components;
+          let _tmp$13 = 0;
+          while (true) {
+            const i = _tmp$13;
+            if (i < _bind) {
+              if ((pos + 3 | 0) > len) {
+                return new _M0DTPC16result6ResultGRP37walkzzz13image_2ecodec5codec10JpegHeaderRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("JPEG SOF0 component 过短"));
+              }
+              const _tmp$14 = pos;
+              const _bind$2 = _tmp$14 >>> 0 < data.length ? data[_tmp$14] : $oob();
+              if (i < 0 || i >= component_ids.len) {
+                $panic();
+              }
+              component_ids.buf[i] = _bind$2;
+              const _tmp$15 = pos + 1 | 0;
+              const hv = _tmp$15 >>> 0 < data.length ? data[_tmp$15] : $oob();
+              const _bind$3 = hv >> 4 & 15;
+              if (i < 0 || i >= component_h.len) {
+                $panic();
+              }
+              component_h.buf[i] = _bind$3;
+              const _bind$4 = hv & 15;
+              if (i < 0 || i >= component_v.len) {
+                $panic();
+              }
+              component_v.buf[i] = _bind$4;
+              const _tmp$16 = pos + 2 | 0;
+              const _bind$5 = _tmp$16 >>> 0 < data.length ? data[_tmp$16] : $oob();
+              if (i < 0 || i >= component_qt.len) {
+                $panic();
+              }
+              component_qt.buf[i] = _bind$5;
+              pos = pos + 3 | 0;
+              _tmp$13 = i + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+          break;
+        }
+        case 194: {
+          if ((pos + 9 | 0) > len) {
+            return new _M0DTPC16result6ResultGRP37walkzzz13image_2ecodec5codec10JpegHeaderRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("JPEG SOF2 过短"));
+          }
+          const _tmp$14 = pos + 2 | 0;
+          _tmp$14 >>> 0 < data.length ? data[_tmp$14] : $oob();
+          const _tmp$15 = pos + 3 | 0;
+          const _tmp$16 = Math.imul(_tmp$15 >>> 0 < data.length ? data[_tmp$15] : $oob(), 256) | 0;
+          const _tmp$17 = pos + 4 | 0;
+          height = _tmp$16 + (_tmp$17 >>> 0 < data.length ? data[_tmp$17] : $oob()) | 0;
+          const _tmp$18 = pos + 5 | 0;
+          const _tmp$19 = Math.imul(_tmp$18 >>> 0 < data.length ? data[_tmp$18] : $oob(), 256) | 0;
+          const _tmp$20 = pos + 6 | 0;
+          width = _tmp$19 + (_tmp$20 >>> 0 < data.length ? data[_tmp$20] : $oob()) | 0;
+          const _tmp$21 = pos + 7 | 0;
+          num_components = _tmp$21 >>> 0 < data.length ? data[_tmp$21] : $oob();
+          if (num_components < 1 || num_components > 4) {
+            return new _M0DTPC16result6ResultGRP37walkzzz13image_2ecodec5codec10JpegHeaderRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("JPEG SOF2 分量数越界"));
+          }
+          pos = pos + 8 | 0;
+          progressive = true;
+          const _bind$2 = num_components;
+          let _tmp$22 = 0;
+          while (true) {
+            const i = _tmp$22;
+            if (i < _bind$2) {
+              if ((pos + 3 | 0) > len) {
+                return new _M0DTPC16result6ResultGRP37walkzzz13image_2ecodec5codec10JpegHeaderRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("JPEG SOF2 component 过短"));
+              }
+              const _tmp$23 = pos;
+              const _bind$3 = _tmp$23 >>> 0 < data.length ? data[_tmp$23] : $oob();
+              if (i < 0 || i >= component_ids.len) {
+                $panic();
+              }
+              component_ids.buf[i] = _bind$3;
+              const _tmp$24 = pos + 1 | 0;
+              const hv = _tmp$24 >>> 0 < data.length ? data[_tmp$24] : $oob();
+              const _bind$4 = hv >> 4 & 15;
+              if (i < 0 || i >= component_h.len) {
+                $panic();
+              }
+              component_h.buf[i] = _bind$4;
+              const _bind$5 = hv & 15;
+              if (i < 0 || i >= component_v.len) {
+                $panic();
+              }
+              component_v.buf[i] = _bind$5;
+              const _tmp$25 = pos + 2 | 0;
+              const _bind$6 = _tmp$25 >>> 0 < data.length ? data[_tmp$25] : $oob();
+              if (i < 0 || i >= component_qt.len) {
+                $panic();
+              }
+              component_qt.buf[i] = _bind$6;
+              pos = pos + 3 | 0;
+              _tmp$22 = i + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+          break;
+        }
+        case 219: {
+          const _tmp$23 = pos;
+          const _tmp$24 = Math.imul(_tmp$23 >>> 0 < data.length ? data[_tmp$23] : $oob(), 256) | 0;
+          const _tmp$25 = pos + 1 | 0;
+          const seg_len = _tmp$24 + (_tmp$25 >>> 0 < data.length ? data[_tmp$25] : $oob()) | 0;
+          const seg_end = pos + seg_len | 0;
+          pos = pos + 2 | 0;
+          while (true) {
+            if (pos < seg_end) {
+              const _tmp$26 = pos;
+              const pq = _tmp$26 >>> 0 < data.length ? data[_tmp$26] : $oob();
+              const precision = pq >> 4;
+              const tq = pq & 15;
+              pos = pos + 1 | 0;
+              const step = precision === 0 ? 1 : 2;
+              if (tq < 4) {
+                let _tmp$27 = 0;
+                while (true) {
+                  const i = _tmp$27;
+                  if (i < 64) {
+                    let v;
+                    if (precision === 0) {
+                      const _tmp$28 = pos;
+                      v = _tmp$28 >>> 0 < data.length ? data[_tmp$28] : $oob();
+                    } else {
+                      const _tmp$28 = pos;
+                      const _tmp$29 = Math.imul(_tmp$28 >>> 0 < data.length ? data[_tmp$28] : $oob(), 256) | 0;
+                      const _tmp$30 = pos + 1 | 0;
+                      v = _tmp$29 + (_tmp$30 >>> 0 < data.length ? data[_tmp$30] : $oob()) | 0;
+                    }
+                    if (tq < 0 || tq >= quant_tables.len) {
+                      $panic();
+                    }
+                    const _bind$3 = quant_tables.buf[tq];
+                    if (i < 0 || i >= zz.len) {
+                      $panic();
+                    }
+                    const _bind$4 = zz.buf[i];
+                    if (_bind$4 < 0 || _bind$4 >= _bind$3.len) {
+                      $panic();
+                    }
+                    _bind$3.buf[_bind$4] = v;
+                    pos = pos + step | 0;
+                    _tmp$27 = i + 1 | 0;
+                    continue;
+                  } else {
+                    break;
+                  }
+                }
+              } else {
+                pos = pos + (Math.imul(64, step) | 0) | 0;
+              }
+              continue;
+            } else {
+              break;
+            }
+          }
+          break;
+        }
+        case 196: {
+          const _tmp$26 = pos;
+          const _tmp$27 = Math.imul(_tmp$26 >>> 0 < data.length ? data[_tmp$26] : $oob(), 256) | 0;
+          const _tmp$28 = pos + 1 | 0;
+          const seg_len$2 = _tmp$27 + (_tmp$28 >>> 0 < data.length ? data[_tmp$28] : $oob()) | 0;
+          const seg_end$2 = pos + seg_len$2 | 0;
+          pos = pos + 2 | 0;
+          while (true) {
+            if (pos < seg_end$2) {
+              const _tmp$29 = pos;
+              const tc_th = _tmp$29 >>> 0 < data.length ? data[_tmp$29] : $oob();
+              const tc = tc_th >> 4 & 15;
+              const th = tc_th & 15;
+              pos = pos + 1 | 0;
+              const counts = _M0MPC15array5Array4makeGiE(16, 0);
+              let _tmp$30 = 0;
+              while (true) {
+                const i = _tmp$30;
+                if (i < 16) {
+                  const _tmp$31 = pos + i | 0;
+                  const _bind$3 = _tmp$31 >>> 0 < data.length ? data[_tmp$31] : $oob();
+                  if (i < 0 || i >= counts.len) {
+                    $panic();
+                  }
+                  counts.buf[i] = _bind$3;
+                  _tmp$30 = i + 1 | 0;
+                  continue;
+                } else {
+                  break;
+                }
+              }
+              pos = pos + 16 | 0;
+              let s = 0;
+              const _bind$3 = counts.len;
+              const _bind$4 = counts.buf;
+              let _tmp$31 = 0;
+              while (true) {
+                const _ = _tmp$31;
+                if (_ < _bind$3) {
+                  const c = _bind$4[_];
+                  s = s + c | 0;
+                  _tmp$31 = _ + 1 | 0;
+                  continue;
+                } else {
+                  break;
+                }
+              }
+              const total = s;
+              const values = _M0MPC15array5Array4makeGiE(total, 0);
+              let _tmp$32 = 0;
+              while (true) {
+                const i = _tmp$32;
+                if (i < total) {
+                  const _tmp$33 = pos + i | 0;
+                  const _bind$5 = _tmp$33 >>> 0 < data.length ? data[_tmp$33] : $oob();
+                  if (i < 0 || i >= values.len) {
+                    $panic();
+                  }
+                  values.buf[i] = _bind$5;
+                  _tmp$32 = i + 1 | 0;
+                  continue;
+                } else {
+                  break;
+                }
+              }
+              pos = pos + total | 0;
+              if (th < 4) {
+                const table = _M0FP37walkzzz13image_2ecodec5codec20build__jpeg__huffman(counts, values);
+                if (tc === 0) {
+                  if (th < 0 || th >= huff_dc.len) {
+                    $panic();
+                  }
+                  huff_dc.buf[th] = table;
+                } else {
+                  if (th < 0 || th >= huff_ac.len) {
+                    $panic();
+                  }
+                  huff_ac.buf[th] = table;
+                }
+              }
+              continue;
+            } else {
+              break;
+            }
+          }
+          break;
+        }
+        case 221: {
+          const _tmp$29 = pos;
+          const _tmp$30 = Math.imul(_tmp$29 >>> 0 < data.length ? data[_tmp$29] : $oob(), 256) | 0;
+          const _tmp$31 = pos + 1 | 0;
+          const seg_len$3 = _tmp$30 + (_tmp$31 >>> 0 < data.length ? data[_tmp$31] : $oob()) | 0;
+          const _tmp$32 = pos + 2 | 0;
+          const _tmp$33 = Math.imul(_tmp$32 >>> 0 < data.length ? data[_tmp$32] : $oob(), 256) | 0;
+          const _tmp$34 = pos + 3 | 0;
+          restart_interval = _tmp$33 + (_tmp$34 >>> 0 < data.length ? data[_tmp$34] : $oob()) | 0;
+          pos = pos + seg_len$3 | 0;
+          break;
+        }
+        case 218: {
+          const _tmp$35 = pos;
+          const _tmp$36 = Math.imul(_tmp$35 >>> 0 < data.length ? data[_tmp$35] : $oob(), 256) | 0;
+          const _tmp$37 = pos + 1 | 0;
+          const seg_len$4 = _tmp$36 + (_tmp$37 >>> 0 < data.length ? data[_tmp$37] : $oob()) | 0;
+          const _tmp$38 = pos + 2 | 0;
+          scan_ns = _tmp$38 >>> 0 < data.length ? data[_tmp$38] : $oob();
+          const scomp = _M0MPC15array5Array4makeGiE(4, 0);
+          const sdc = _M0MPC15array5Array4makeGiE(4, 0);
+          const sac = _M0MPC15array5Array4makeGiE(4, 0);
+          const sdc_tab = new _M0TPB5ArrayGRP37walkzzz13image_2ecodec5codec16JpegHuffmanTableE([], 0);
+          const sac_tab = new _M0TPB5ArrayGRP37walkzzz13image_2ecodec5codec16JpegHuffmanTableE([], 0);
+          let _tmp$39 = 0;
+          while (true) {
+            const _ = _tmp$39;
+            if (_ < 4) {
+              _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(sdc_tab, _M0FP37walkzzz13image_2ecodec5codec21empty__huffman__table());
+              _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(sac_tab, _M0FP37walkzzz13image_2ecodec5codec21empty__huffman__table());
+              _tmp$39 = _ + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+          let p = pos + 3 | 0;
+          const _bind$3 = scan_ns;
+          let _tmp$40 = 0;
+          while (true) {
+            const i = _tmp$40;
+            if (i < _bind$3) {
+              const _tmp$41 = p;
+              const cs = _tmp$41 >>> 0 < data.length ? data[_tmp$41] : $oob();
+              const _tmp$42 = p + 1 | 0;
+              const td_ta = _tmp$42 >>> 0 < data.length ? data[_tmp$42] : $oob();
+              let cidx = 0;
+              const _bind$4 = num_components;
+              let _tmp$43 = 0;
+              while (true) {
+                const j = _tmp$43;
+                if (j < _bind$4) {
+                  if (j < 0 || j >= component_ids.len) {
+                    $panic();
+                  }
+                  if (component_ids.buf[j] === cs) {
+                    cidx = j;
+                    break;
+                  }
+                  _tmp$43 = j + 1 | 0;
+                  continue;
+                } else {
+                  break;
+                }
+              }
+              const _bind$5 = cidx;
+              if (i < 0 || i >= scan_comp_idx.len) {
+                $panic();
+              }
+              scan_comp_idx.buf[i] = _bind$5;
+              const _bind$6 = td_ta >> 4 & 15;
+              if (i < 0 || i >= scan_dc_table.len) {
+                $panic();
+              }
+              scan_dc_table.buf[i] = _bind$6;
+              const _bind$7 = td_ta & 15;
+              if (i < 0 || i >= scan_ac_table.len) {
+                $panic();
+              }
+              scan_ac_table.buf[i] = _bind$7;
+              const _bind$8 = cidx;
+              if (i < 0 || i >= scomp.len) {
+                $panic();
+              }
+              scomp.buf[i] = _bind$8;
+              const _bind$9 = td_ta >> 4 & 15;
+              if (i < 0 || i >= sdc.len) {
+                $panic();
+              }
+              sdc.buf[i] = _bind$9;
+              const _bind$10 = td_ta & 15;
+              if (i < 0 || i >= sac.len) {
+                $panic();
+              }
+              sac.buf[i] = _bind$10;
+              if (progressive) {
+                if (i < 0 || i >= sdc.len) {
+                  $panic();
+                }
+                const td = sdc.buf[i];
+                if (i < 0 || i >= sac.len) {
+                  $panic();
+                }
+                const ta = sac.buf[i];
+                if (td < 0 || td >= huff_dc.len) {
+                  $panic();
+                }
+                const _bind$11 = huff_dc.buf[td];
+                if (i < 0 || i >= sdc_tab.len) {
+                  $panic();
+                }
+                sdc_tab.buf[i] = _bind$11;
+                if (ta < 0 || ta >= huff_ac.len) {
+                  $panic();
+                }
+                const _bind$12 = huff_ac.buf[ta];
+                if (i < 0 || i >= sac_tab.len) {
+                  $panic();
+                }
+                sac_tab.buf[i] = _bind$12;
+              }
+              p = p + 2 | 0;
+              _tmp$40 = i + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+          pos = pos + seg_len$4 | 0;
+          entropy_start = pos;
+          if (progressive) {
+            const tail = pos - 3 | 0;
+            const ss = tail >= 0 && tail < len ? (tail >>> 0 < data.length ? data[tail] : $oob()) : 0;
+            let se;
+            if ((tail + 1 | 0) >= 0 && (tail + 1 | 0) < len) {
+              const _tmp$41 = tail + 1 | 0;
+              se = _tmp$41 >>> 0 < data.length ? data[_tmp$41] : $oob();
+            } else {
+              se = 0;
+            }
+            let ahal;
+            if ((tail + 2 | 0) >= 0 && (tail + 2 | 0) < len) {
+              const _tmp$41 = tail + 2 | 0;
+              ahal = _tmp$41 >>> 0 < data.length ? data[_tmp$41] : $oob();
+            } else {
+              ahal = 0;
+            }
+            const e_end = _M0FP37walkzzz13image_2ecodec5codec31jpeg__skip__entropy__to__marker(data, entropy_start);
+            _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(scans, new _M0TP37walkzzz13image_2ecodec5codec12JpegScanSpec(scan_ns, scomp, sdc_tab, sac_tab, ss, se, ahal >> 4 & 15, ahal & 15, entropy_start, e_end));
+            pos = e_end;
+            continue _L;
+          }
+          break _L;
+        }
+        case 217: {
+          break _L;
+        }
+        default: {
+          if ((pos + 2 | 0) <= len) {
+            const _tmp$41 = pos;
+            const _tmp$42 = Math.imul(_tmp$41 >>> 0 < data.length ? data[_tmp$41] : $oob(), 256) | 0;
+            const _tmp$43 = pos + 1 | 0;
+            const seg_len$5 = _tmp$42 + (_tmp$43 >>> 0 < data.length ? data[_tmp$43] : $oob()) | 0;
+            pos = pos + seg_len$5 | 0;
+          }
+        }
+      }
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0DTPC16result6ResultGRP37walkzzz13image_2ecodec5codec10JpegHeaderRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(new _M0TP37walkzzz13image_2ecodec5codec10JpegHeader(width, height, num_components, quant_tables, huff_dc, huff_ac, component_h, component_v, component_qt, restart_interval, scan_comp_idx, scan_dc_table, scan_ac_table, scan_ns, entropy_start, progressive, scans));
+}
+function _M0FP37walkzzz13image_2ecodec5codec18decode__jpeg__pure(data) {
+  const _bind = _M0FP37walkzzz13image_2ecodec5codec19jpeg__parse__header(data);
+  let header;
+  if (_bind.$tag === 1) {
+    const _ok = _bind;
+    header = _ok._0;
+  } else {
+    return _bind;
+  }
+  if (header.width <= 0 || header.height <= 0) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("JPEG 尺寸无效"));
+  }
+  const _bind$2 = _M0FP37walkzzz12image_2ecore5types11check__dims(header.width, header.height, header.num_components);
+  if (_bind$2.$tag === 1) {
+    const _ok = _bind$2;
+    _ok._0;
+  } else {
+    return _bind$2;
+  }
+  return header.progressive ? _M0FP37walkzzz13image_2ecodec5codec25jpeg__decode__progressive(header, data) : _M0FP37walkzzz13image_2ecodec5codec18jpeg__decode__scan(header, data);
+}
+function _M0FP37walkzzz13image_2ecodec5codec14jpegxl__decode(data) {
+  if (!_M0FP37walkzzz13image_2ecodec5codec18is__jpegxl__format(data)) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error62walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eUnsupportedFormat("Not a JPEG-XL file"));
+  }
+  return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error62walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eUnsupportedFormat("JPEG-XL decode not yet implemented (JPEG-XL decoder required)"));
 }
 function _M0FP37walkzzz13image_2ecodec5codec14jpeg__category(val) {
   if (val === 0) {
@@ -17804,7 +18261,7 @@ function _M0FP37walkzzz13image_2ecodec5codec35jpeg__progressive__partial__advanc
               break _L$2;
             }
           }
-          decoded = _M0FP37walkzzz13image_2ecodec5codec35jpeg__progressive__partial__advanceN6constrS5105;
+          decoded = _M0FP37walkzzz13image_2ecodec5codec35jpeg__progressive__partial__advanceN6constrS5225;
           break _L;
         }
         decoded = new _M0DTPB6ResultGbRP37walkzzz12image_2ecore5types9LoadErrorE3Err(_try_err);
@@ -18197,7 +18654,7 @@ function _M0FP37walkzzz13image_2ecodec5codec26prog420__ac__refine__plane(w, enc,
   }
   _M0FP37walkzzz13image_2ecodec5codec23jpeg__prog__flush__corr(w, freq, br);
 }
-function _M0FP37walkzzz13image_2ecodec5codec30encode__jpeg__progressive__420N11push__tableS5288(dht_data, tc_th, bits, vals) {
+function _M0FP37walkzzz13image_2ecodec5codec30encode__jpeg__progressive__420N11push__tableS5408(dht_data, tc_th, bits, vals) {
   _M0MPC15array5Array4pushGyE(dht_data, tc_th & 255);
   const _bind = bits.len;
   const _bind$2 = bits.buf;
@@ -18498,12 +18955,12 @@ function _M0FP37walkzzz13image_2ecodec5codec30encode__jpeg__progressive__420(img
   const ar_y_enc = _M0FP37walkzzz13image_2ecodec5codec23build__huffman__encoder(_ar_y_bits, _ar_y_vals);
   const ar_c_enc = _M0FP37walkzzz13image_2ecodec5codec23build__huffman__encoder(_ar_c_bits, _ar_c_vals);
   const dht_data = new _M0TPB5ArrayGyE(new Uint8Array([]), 0);
-  _M0FP37walkzzz13image_2ecodec5codec30encode__jpeg__progressive__420N11push__tableS5288(dht_data, 0, _M0FP37walkzzz13image_2ecodec5codec18std__dc__lum__bits(), _M0FP37walkzzz13image_2ecodec5codec18std__dc__lum__vals());
-  _M0FP37walkzzz13image_2ecodec5codec30encode__jpeg__progressive__420N11push__tableS5288(dht_data, 1, _M0FP37walkzzz13image_2ecodec5codec18std__dc__chr__bits(), _M0FP37walkzzz13image_2ecodec5codec18std__dc__chr__vals());
-  _M0FP37walkzzz13image_2ecodec5codec30encode__jpeg__progressive__420N11push__tableS5288(dht_data, 16, _af_y_bits, _af_y_vals);
-  _M0FP37walkzzz13image_2ecodec5codec30encode__jpeg__progressive__420N11push__tableS5288(dht_data, 17, _af_c_bits, _af_c_vals);
-  _M0FP37walkzzz13image_2ecodec5codec30encode__jpeg__progressive__420N11push__tableS5288(dht_data, 18, _ar_y_bits, _ar_y_vals);
-  _M0FP37walkzzz13image_2ecodec5codec30encode__jpeg__progressive__420N11push__tableS5288(dht_data, 19, _ar_c_bits, _ar_c_vals);
+  _M0FP37walkzzz13image_2ecodec5codec30encode__jpeg__progressive__420N11push__tableS5408(dht_data, 0, _M0FP37walkzzz13image_2ecodec5codec18std__dc__lum__bits(), _M0FP37walkzzz13image_2ecodec5codec18std__dc__lum__vals());
+  _M0FP37walkzzz13image_2ecodec5codec30encode__jpeg__progressive__420N11push__tableS5408(dht_data, 1, _M0FP37walkzzz13image_2ecodec5codec18std__dc__chr__bits(), _M0FP37walkzzz13image_2ecodec5codec18std__dc__chr__vals());
+  _M0FP37walkzzz13image_2ecodec5codec30encode__jpeg__progressive__420N11push__tableS5408(dht_data, 16, _af_y_bits, _af_y_vals);
+  _M0FP37walkzzz13image_2ecodec5codec30encode__jpeg__progressive__420N11push__tableS5408(dht_data, 17, _af_c_bits, _af_c_vals);
+  _M0FP37walkzzz13image_2ecodec5codec30encode__jpeg__progressive__420N11push__tableS5408(dht_data, 18, _ar_y_bits, _ar_y_vals);
+  _M0FP37walkzzz13image_2ecodec5codec30encode__jpeg__progressive__420N11push__tableS5408(dht_data, 19, _ar_c_bits, _ar_c_vals);
   const dht_len = 2 + dht_data.len | 0;
   _M0MPC15array5Array4pushGyE(out, 255);
   _M0MPC15array5Array4pushGyE(out, 196);
@@ -18742,38 +19199,6 @@ function _M0FP37walkzzz13image_2ecodec5codec30encode__jpeg__progressive__420(img
   _M0MPC15array5Array4pushGyE(out, 255);
   _M0MPC15array5Array4pushGyE(out, 217);
   return new _M0DTPC16result6ResultGzRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(_M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(out.buf, 0, out.len)));
-}
-function _M0FP37walkzzz13image_2ecodec5codec25jpeg__decode__progressive(header, data) {
-  const _bind = _M0FP37walkzzz13image_2ecodec5codec22jpeg__progressive__ctx(header);
-  let ctx;
-  if (_bind.$tag === 1) {
-    const _ok = _bind;
-    ctx = _ok._0;
-  } else {
-    return _bind;
-  }
-  const _bind$2 = header.scans;
-  const _bind$3 = _bind$2.len;
-  const _bind$4 = _bind$2.buf;
-  let _tmp = 0;
-  while (true) {
-    const _ = _tmp;
-    if (_ < _bind$3) {
-      const scan = _bind$4[_];
-      const _bind$5 = _M0FP37walkzzz13image_2ecodec5codec23jpeg__progressive__scan(header, data, scan, ctx.coefs, ctx.bw, ctx.bh, ctx.stride_x, ctx.mcus_x, ctx.mcus_y);
-      if (_bind$5.$tag === 1) {
-        const _ok = _bind$5;
-        _ok._0;
-      } else {
-        return _bind$5;
-      }
-      _tmp = _ + 1 | 0;
-      continue;
-    } else {
-      break;
-    }
-  }
-  return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(_M0FP37walkzzz13image_2ecodec5codec25jpeg__progressive__render(header, ctx));
 }
 function _M0FP37walkzzz13image_2ecodec5codec18std__ac__lum__bits() {
   return new _M0TPB5ArrayGiE([0, 2, 1, 3, 3, 2, 4, 3, 5, 5, 4, 4, 0, 0, 1, 125], 16);
@@ -19290,431 +19715,6 @@ function _M0FP37walkzzz13image_2ecodec5codec27encode__jpeg__with__quality(img, q
   _M0MPC15array5Array4pushGyE(writer.out, 217);
   const _bind$27 = writer.out;
   return new _M0DTPC16result6ResultGzRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(_M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(_bind$27.buf, 0, _bind$27.len)));
-}
-function _M0FP37walkzzz13image_2ecodec5codec19jpeg__decode__block(r, dc_table, ac_table, quant, prev_dc, zz, block) {
-  let _tmp = 0;
-  while (true) {
-    const i = _tmp;
-    if (i < 64) {
-      if (i < 0 || i >= block.len) {
-        $panic();
-      }
-      block.buf[i] = 0;
-      _tmp = i + 1 | 0;
-      continue;
-    } else {
-      break;
-    }
-  }
-  const _bind = _M0FP37walkzzz13image_2ecodec5codec21jpeg__decode__huffman(r, dc_table);
-  let s;
-  if (_bind.$tag === 1) {
-    const _ok = _bind;
-    s = _ok._0;
-  } else {
-    return _bind;
-  }
-  let diff;
-  if (s === 0) {
-    diff = 0;
-  } else {
-    const _bind$2 = _M0FP37walkzzz13image_2ecodec5codec16jpeg__read__bits(r, s);
-    let bits;
-    if (_bind$2.$tag === 1) {
-      const _ok = _bind$2;
-      bits = _ok._0;
-    } else {
-      return _bind$2;
-    }
-    diff = _M0FP37walkzzz13image_2ecodec5codec12jpeg__extend(bits, s);
-  }
-  const _bind$2 = prev_dc.val + diff | 0;
-  if (0 >= block.len) {
-    $panic();
-  }
-  block.buf[0] = _bind$2;
-  if (0 >= block.len) {
-    $panic();
-  }
-  prev_dc.val = block.buf[0];
-  let k = 1;
-  while (true) {
-    if (k < 64) {
-      const _bind$3 = _M0FP37walkzzz13image_2ecodec5codec21jpeg__decode__huffman(r, ac_table);
-      let rs;
-      if (_bind$3.$tag === 1) {
-        const _ok = _bind$3;
-        rs = _ok._0;
-      } else {
-        return _bind$3;
-      }
-      const run = rs >> 4 & 15;
-      const size = rs & 15;
-      if (size === 0) {
-        if (run === 15) {
-          k = k + 16 | 0;
-          continue;
-        } else {
-          break;
-        }
-      }
-      k = k + run | 0;
-      if (k >= 64) {
-        break;
-      }
-      const _bind$4 = _M0FP37walkzzz13image_2ecodec5codec16jpeg__read__bits(r, size);
-      let bits;
-      if (_bind$4.$tag === 1) {
-        const _ok = _bind$4;
-        bits = _ok._0;
-      } else {
-        return _bind$4;
-      }
-      const _bind$5 = k;
-      if (_bind$5 < 0 || _bind$5 >= zz.len) {
-        $panic();
-      }
-      const _bind$6 = zz.buf[_bind$5];
-      const _bind$7 = _M0FP37walkzzz13image_2ecodec5codec12jpeg__extend(bits, size);
-      if (_bind$6 < 0 || _bind$6 >= block.len) {
-        $panic();
-      }
-      block.buf[_bind$6] = _bind$7;
-      k = k + 1 | 0;
-      continue;
-    } else {
-      break;
-    }
-  }
-  let _tmp$2 = 0;
-  while (true) {
-    const i = _tmp$2;
-    if (i < 64) {
-      if (i < 0 || i >= block.len) {
-        $panic();
-      }
-      const _tmp$3 = block.buf[i];
-      if (i < 0 || i >= quant.len) {
-        $panic();
-      }
-      const _bind$3 = Math.imul(_tmp$3, quant.buf[i]) | 0;
-      if (i < 0 || i >= block.len) {
-        $panic();
-      }
-      block.buf[i] = _bind$3;
-      _tmp$2 = i + 1 | 0;
-      continue;
-    } else {
-      break;
-    }
-  }
-  return new _M0DTPC16result6ResultGuRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(undefined);
-}
-function _M0FP37walkzzz13image_2ecodec5codec18jpeg__decode__scan(header, data) {
-  const width = header.width;
-  const height = header.height;
-  const num_components = header.num_components;
-  const zz = _M0FP37walkzzz13image_2ecodec5codec6zigzag();
-  const reader = new _M0TP37walkzzz13image_2ecodec5codec13JpegBitReader(data, data.length, header.entropy_start, 0, 0, false);
-  let max_h = 1;
-  let max_v = 1;
-  let _tmp = 0;
-  while (true) {
-    const i = _tmp;
-    if (i < num_components) {
-      const _bind = header.component_h;
-      if (i < 0 || i >= _bind.len) {
-        $panic();
-      }
-      if (_bind.buf[i] > max_h) {
-        const _bind$2 = header.component_h;
-        if (i < 0 || i >= _bind$2.len) {
-          $panic();
-        }
-        max_h = _bind$2.buf[i];
-      }
-      const _bind$2 = header.component_v;
-      if (i < 0 || i >= _bind$2.len) {
-        $panic();
-      }
-      if (_bind$2.buf[i] > max_v) {
-        const _bind$3 = header.component_v;
-        if (i < 0 || i >= _bind$3.len) {
-          $panic();
-        }
-        max_v = _bind$3.buf[i];
-      }
-      _tmp = i + 1 | 0;
-      continue;
-    } else {
-      break;
-    }
-  }
-  const mcu_width = Math.imul(max_h, 8) | 0;
-  const mcu_height = Math.imul(max_v, 8) | 0;
-  const mcus_x = ((width + mcu_width | 0) - 1 | 0) / mcu_width | 0;
-  const mcus_y = ((height + mcu_height | 0) - 1 | 0) / mcu_height | 0;
-  const dc_pred = new _M0TPB5ArrayGRPC13ref3RefGiEE([], 0);
-  let _tmp$2 = 0;
-  while (true) {
-    const _ = _tmp$2;
-    if (_ < num_components) {
-      _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(dc_pred, _M0MPC13ref3Ref3RefGiE(0));
-      _tmp$2 = _ + 1 | 0;
-      continue;
-    } else {
-      break;
-    }
-  }
-  let mcu_count = 0;
-  const cos_t = _M0FP37walkzzz13image_2ecodec5codec16idct__cos__table();
-  const tmpf = _M0MPC15array5Array4makeGfE(64, Math.fround(0));
-  const block = _M0MPC15array5Array4makeGiE(64, 0);
-  const spatial = _M0MPC15array5Array4makeGiE(64, 0);
-  const plane_stride = _M0MPC15array5Array4makeGiE(num_components, 0);
-  const comp_data = new _M0TPB5ArrayGRPB5ArrayGiEE([], 0);
-  let _tmp$3 = 0;
-  while (true) {
-    const i = _tmp$3;
-    if (i < num_components) {
-      const _bind = header.component_h;
-      if (i < 0 || i >= _bind.len) {
-        $panic();
-      }
-      const hi = _bind.buf[i];
-      const _bind$2 = header.component_v;
-      if (i < 0 || i >= _bind$2.len) {
-        $panic();
-      }
-      const vi = _bind$2.buf[i];
-      const dw = (((Math.imul(width, hi) | 0) + max_h | 0) - 1 | 0) / max_h | 0;
-      const dh = (((Math.imul(height, vi) | 0) + max_v | 0) - 1 | 0) / max_v | 0;
-      const stride = Math.imul((dw + 7 | 0) / 8 | 0, 8) | 0;
-      const ph = Math.imul((dh + 7 | 0) / 8 | 0, 8) | 0;
-      if (i < 0 || i >= plane_stride.len) {
-        $panic();
-      }
-      plane_stride.buf[i] = stride;
-      _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(comp_data, _M0MPC15array5Array4makeGiE(Math.imul(stride, ph) | 0, 0));
-      _tmp$3 = i + 1 | 0;
-      continue;
-    } else {
-      break;
-    }
-  }
-  let _tmp$4 = 0;
-  while (true) {
-    const _my = _tmp$4;
-    if (_my < mcus_y) {
-      let _tmp$5 = 0;
-      while (true) {
-        const _mx = _tmp$5;
-        if (_mx < mcus_x) {
-          if (header.restart_interval > 0 && (mcu_count > 0 && (mcu_count % header.restart_interval | 0) === 0)) {
-            let _tmp$6 = 0;
-            while (true) {
-              const i = _tmp$6;
-              if (i < num_components) {
-                if (i < 0 || i >= dc_pred.len) {
-                  $panic();
-                }
-                dc_pred.buf[i].val = 0;
-                _tmp$6 = i + 1 | 0;
-                continue;
-              } else {
-                break;
-              }
-            }
-            reader.bit_cnt = 0;
-            while (true) {
-              if (reader.pos < (reader.len - 1 | 0)) {
-                let _tmp$7;
-                const _tmp$8 = reader.data;
-                const _tmp$9 = reader.pos;
-                if ((_tmp$9 >>> 0 < _tmp$8.length ? _tmp$8[_tmp$9] : $oob()) === 255) {
-                  let _tmp$10;
-                  const _tmp$11 = reader.data;
-                  const _tmp$12 = reader.pos + 1 | 0;
-                  if ((_tmp$12 >>> 0 < _tmp$11.length ? _tmp$11[_tmp$12] : $oob()) >= 208) {
-                    const _tmp$13 = reader.data;
-                    const _tmp$14 = reader.pos + 1 | 0;
-                    _tmp$10 = (_tmp$14 >>> 0 < _tmp$13.length ? _tmp$13[_tmp$14] : $oob()) <= 215;
-                  } else {
-                    _tmp$10 = false;
-                  }
-                  _tmp$7 = _tmp$10;
-                } else {
-                  _tmp$7 = false;
-                }
-                if (_tmp$7) {
-                  reader.pos = reader.pos + 2 | 0;
-                  break;
-                }
-                reader.pos = reader.pos + 1 | 0;
-                continue;
-              } else {
-                break;
-              }
-            }
-          }
-          const _bind = header.scan_ns;
-          let _tmp$6 = 0;
-          while (true) {
-            const si = _tmp$6;
-            if (si < _bind) {
-              const _bind$2 = header.scan_comp_idx;
-              if (si < 0 || si >= _bind$2.len) {
-                $panic();
-              }
-              const ci = _bind$2.buf[si];
-              const _bind$3 = header.component_h;
-              if (ci < 0 || ci >= _bind$3.len) {
-                $panic();
-              }
-              const hi = _bind$3.buf[ci];
-              const _bind$4 = header.component_v;
-              if (ci < 0 || ci >= _bind$4.len) {
-                $panic();
-              }
-              const vi = _bind$4.buf[ci];
-              const nblocks = Math.imul(hi, vi) | 0;
-              const _bind$5 = header.huff_dc;
-              const _bind$6 = header.scan_dc_table;
-              if (si < 0 || si >= _bind$6.len) {
-                $panic();
-              }
-              const _bind$7 = _bind$6.buf[si];
-              if (_bind$7 < 0 || _bind$7 >= _bind$5.len) {
-                $panic();
-              }
-              const dc_tab = _bind$5.buf[_bind$7];
-              const _bind$8 = header.huff_ac;
-              const _bind$9 = header.scan_ac_table;
-              if (si < 0 || si >= _bind$9.len) {
-                $panic();
-              }
-              const _bind$10 = _bind$9.buf[si];
-              if (_bind$10 < 0 || _bind$10 >= _bind$8.len) {
-                $panic();
-              }
-              const ac_tab = _bind$8.buf[_bind$10];
-              const _bind$11 = header.quant_tables;
-              const _bind$12 = header.component_qt;
-              if (ci < 0 || ci >= _bind$12.len) {
-                $panic();
-              }
-              const _bind$13 = _bind$12.buf[ci];
-              if (_bind$13 < 0 || _bind$13 >= _bind$11.len) {
-                $panic();
-              }
-              const qt = _bind$11.buf[_bind$13];
-              let _tmp$7 = 0;
-              while (true) {
-                const bi = _tmp$7;
-                if (bi < nblocks) {
-                  if (ci < 0 || ci >= dc_pred.len) {
-                    $panic();
-                  }
-                  const _bind$14 = _M0FP37walkzzz13image_2ecodec5codec19jpeg__decode__block(reader, dc_tab, ac_tab, qt, dc_pred.buf[ci], zz, block);
-                  if (_bind$14.$tag === 1) {
-                    const _ok = _bind$14;
-                    _ok._0;
-                  } else {
-                    return _bind$14;
-                  }
-                  _M0FP37walkzzz13image_2ecodec5codec9idct__8x8(block, cos_t, tmpf, spatial);
-                  const bx = (Math.imul(_mx, hi) | 0) + (bi % hi | 0) | 0;
-                  const by = (Math.imul(_my, vi) | 0) + (bi / hi | 0) | 0;
-                  if (ci < 0 || ci >= plane_stride.len) {
-                    $panic();
-                  }
-                  const stride = plane_stride.buf[ci];
-                  if (ci < 0 || ci >= comp_data.len) {
-                    $panic();
-                  }
-                  const plane = comp_data.buf[ci];
-                  const plane_len = plane.len;
-                  let _tmp$8 = 0;
-                  while (true) {
-                    const py = _tmp$8;
-                    if (py < 8) {
-                      let _tmp$9 = 0;
-                      while (true) {
-                        const px = _tmp$9;
-                        if (px < 8) {
-                          const gx = (Math.imul(bx, 8) | 0) + px | 0;
-                          const gy = (Math.imul(by, 8) | 0) + py | 0;
-                          const idx = (Math.imul(gy, stride) | 0) + gx | 0;
-                          if (idx >= 0 && idx < plane_len) {
-                            const _bind$15 = (Math.imul(py, 8) | 0) + px | 0;
-                            if (_bind$15 < 0 || _bind$15 >= spatial.len) {
-                              $panic();
-                            }
-                            const _bind$16 = spatial.buf[_bind$15];
-                            if (idx < 0 || idx >= plane.len) {
-                              $panic();
-                            }
-                            plane.buf[idx] = _bind$16;
-                          }
-                          _tmp$9 = px + 1 | 0;
-                          continue;
-                        } else {
-                          break;
-                        }
-                      }
-                      _tmp$8 = py + 1 | 0;
-                      continue;
-                    } else {
-                      break;
-                    }
-                  }
-                  _tmp$7 = bi + 1 | 0;
-                  continue;
-                } else {
-                  break;
-                }
-              }
-              _tmp$6 = si + 1 | 0;
-              continue;
-            } else {
-              break;
-            }
-          }
-          mcu_count = mcu_count + 1 | 0;
-          _tmp$5 = _mx + 1 | 0;
-          continue;
-        } else {
-          break;
-        }
-      }
-      _tmp$4 = _my + 1 | 0;
-      continue;
-    } else {
-      break;
-    }
-  }
-  return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(_M0FP37walkzzz13image_2ecodec5codec21jpeg__planes__to__rgb(header, comp_data, plane_stride, max_h, max_v));
-}
-function _M0FP37walkzzz13image_2ecodec5codec18decode__jpeg__pure(data) {
-  const _bind = _M0FP37walkzzz13image_2ecodec5codec19jpeg__parse__header(data);
-  let header;
-  if (_bind.$tag === 1) {
-    const _ok = _bind;
-    header = _ok._0;
-  } else {
-    return _bind;
-  }
-  if (header.width <= 0 || header.height <= 0) {
-    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("JPEG 尺寸无效"));
-  }
-  const _bind$2 = _M0FP37walkzzz12image_2ecore5types11check__dims(header.width, header.height, header.num_components);
-  if (_bind$2.$tag === 1) {
-    const _ok = _bind$2;
-    _ok._0;
-  } else {
-    return _bind$2;
-  }
-  return header.progressive ? _M0FP37walkzzz13image_2ecodec5codec25jpeg__decode__progressive(header, data) : _M0FP37walkzzz13image_2ecodec5codec18jpeg__decode__scan(header, data);
 }
 function _M0FP37walkzzz13image_2ecodec5codec18parse__ico__header(data) {
   const len = data.length;
@@ -28552,7 +28552,7 @@ function _M0FP37walkzzz11image_2embt10playground14hex__to__bytes(hex) {
   return _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(data.buf, 0, data.len));
 }
 function _M0FP37walkzzz11image_2embt10playground12img__version() {
-  return "0.1.71";
+  return "0.1.72";
 }
 function _M0FP37walkzzz11image_2embt10playground17img__qr__png__hex(text, module_px, quiet_zone) {
   const payload = _M0FPC28encoding4utf814encode_2einner(new _M0TPC16string10StringView(text, 0, text.length), false);

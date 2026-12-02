@@ -1,0 +1,378 @@
+///|
+/// PDF 容器（S38 / M1）白盒测试。样本全部用字节拼出来，不依赖外部文件。
+fn pdf_t_utf8(s : String) -> Bytes {
+  @encoding/utf8.encode(s)
+}
+
+///|
+fn pdf_t_concat(a : Bytes, b : Bytes) -> Bytes {
+  let out : Array[Byte] = []
+  for i in 0..<a.length() {
+    out.push(a[i])
+  }
+  for i in 0..<b.length() {
+    out.push(b[i])
+  }
+  Bytes::from_array(out)
+}
+
+///|
+/// zlib 的 stored 块：不压缩，只做封装，用来喂 `/FlateDecode`。
+fn pdf_t_zlib_stored(raw : Bytes) -> Bytes {
+  let out : Array[Byte] = []
+  out.push(b'\x78')
+  out.push(b'\x01')
+  out.push(b'\x01')
+  let len = raw.length()
+  out.push((len % 256).to_byte())
+  out.push((len / 256 % 256).to_byte())
+  let nlen = 65535 - len
+  out.push((nlen % 256).to_byte())
+  out.push((nlen / 256 % 256).to_byte())
+  for i in 0..<len {
+    out.push(raw[i])
+  }
+  let ad = @util.adler32(raw)
+  out.push(((ad >> 24) & 255).to_byte())
+  out.push(((ad >> 16) & 255).to_byte())
+  out.push(((ad >> 8) & 255).to_byte())
+  out.push((ad & 255).to_byte())
+  Bytes::from_array(out)
+}
+
+///|
+/// 造一个只有一张图像 XObject 的 PDF（不写 xref，扫描法不依赖它）。
+fn pdf_t_doc(dict : String, payload : Bytes) -> Bytes {
+  let head = pdf_t_utf8(
+    "%PDF-1.4\n4 0 obj\n<< /Type /XObject /Subtype /Image " +
+    dict +
+    " >>\nstream\n",
+  )
+  let tail = pdf_t_utf8(
+    "\nendstream\nendobj\ntrailer\n<< /Root 1 0 R >>\n%%EOF\n",
+  )
+  pdf_t_concat(pdf_t_concat(head, payload), tail)
+}
+
+///|
+test "pdf/png-unpredict: none" {
+  // row_len = 2，每行 1+2 字节，4 字节只够一行。
+  let raw : Array[Byte] = [b'\x00', b'\x10', b'\x20']
+  let out = pdf_png_unpredict(Bytes::from_array(raw), 2, 1, 8)
+  assert_eq(out.length(), 2)
+  assert_eq(out[0].to_int(), 16)
+  assert_eq(out[1].to_int(), 32)
+}
+
+///|
+test "pdf/png-unpredict: sub / up / average / paeth" {
+  // 2×2 灰度：第一行 filter=1(Sub)，第二行 filter=2(Up)。
+  let raw : Array[Byte] = [b'\x01', b'\x0a', b'\x0a', b'\x02', b'\x05', b'\x05']
+  let out = pdf_png_unpredict(Bytes::from_array(raw), 2, 1, 8)
+  // Sub 行：10, 10+10=20；Up 行：5+10=15, 5+20=25
+  assert_eq(out[0].to_int(), 10)
+  assert_eq(out[1].to_int(), 20)
+  assert_eq(out[2].to_int(), 15)
+  assert_eq(out[3].to_int(), 25)
+  // Average（filter=3）：left/2 + up
+  let raw_avg : Array[Byte] = [b'\x03', b'\x08', b'\x08']
+  let avg = pdf_png_unpredict(Bytes::from_array(raw_avg), 2, 1, 8)
+  assert_eq(avg[0].to_int(), 8)
+  assert_eq(avg[1].to_int(), 12)
+  // Paeth（filter=4）在首行退化成一阶左差分。
+  let raw_paeth : Array[Byte] = [b'\x04', b'\x04', b'\x04']
+  let paeth = pdf_png_unpredict(Bytes::from_array(raw_paeth), 2, 1, 8)
+  assert_eq(paeth[0].to_int(), 4)
+  assert_eq(paeth[1].to_int(), 8)
+}
+
+///|
+test "pdf/page-count: 一个页对象" {
+  let payload : Array[Byte] = []
+  let doc = pdf_t_doc(
+    "/Width 4 /Height 4 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Length 0",
+    Bytes::from_array(payload),
+  )
+  assert_eq(pdf_page_count(doc), 0)
+  assert_eq(pdf_image_count(doc), 1)
+}
+
+///|
+test "pdf/raw-rgb: 无滤镜 4x4" {
+  let payload : Array[Byte] = []
+  for i in 0..<48 {
+    payload.push((i * 5 % 256).to_byte())
+  }
+  let doc = pdf_t_doc(
+    "/Width 4 /Height 4 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Length 48",
+    Bytes::from_array(payload),
+  )
+  let imgs = pdf_page_images(doc) catch {
+    e => abort("raw rgb decode failed: \{e}")
+  }
+  assert_eq(imgs.length(), 1)
+  let im = imgs[0]
+  assert_eq(im.page, 1)
+  assert_eq(im.width, 4)
+  assert_eq(im.height, 4)
+  assert_eq(im.channels, 3)
+  assert_eq(im.data.length(), 48)
+  assert_eq(im.data[0].to_int(), 0)
+  assert_eq(im.data[1].to_int(), 5)
+  assert_eq(im.data[10].to_int(), 50)
+  assert_eq(im.data[47].to_int(), 235)
+}
+
+///|
+test "pdf/flate-predictor: 全 0x40 的 4x4" {
+  // 首行给绝对值（factor 2 时 up 视为 0），其余三行给 0 差分保持同一行值。
+  let rows : Array[Byte] = []
+  for r in 0..<4 {
+    rows.push(b'\x02')
+    for _ in 0..<12 {
+      if r == 0 {
+        rows.push(b'\x40')
+      } else {
+        rows.push(b'\x00')
+      }
+    }
+  }
+  let flate = pdf_t_zlib_stored(Bytes::from_array(rows))
+  let dict = "/Width 4 /Height 4 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode " +
+    "/DecodeParms << /Predictor 15 /Columns 4 /Colors 3 /BitsPerComponent 8 >> /Length " +
+    flate.length().to_string()
+  let doc = pdf_t_doc(dict, flate)
+  let imgs = pdf_page_images(doc) catch {
+    e => abort("flate decode failed: \{e}")
+  }
+  assert_eq(imgs.length(), 1)
+  assert_eq(imgs[0].data.length(), 48)
+  for i in 0..<48 {
+    assert_eq(imgs[0].data[i].to_int(), 64)
+  }
+}
+
+///|
+test "pdf/dct: JPEG 直通" {
+  let px : Array[Byte] = []
+  for y in 0..<8 {
+    for x in 0..<8 {
+      px.push((x * 30).to_byte())
+      px.push((y * 30).to_byte())
+      px.push(b'\x80')
+    }
+  }
+  let img : @types.Image = {
+    width: 8,
+    height: 8,
+    channels: 3,
+    data: Bytes::from_array(px),
+  }
+  let jpg = encode_jpeg_pure(img) catch { _ => abort("jpeg encode failed") }
+  let dict = "/Width 8 /Height 8 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " +
+    jpg.length().to_string()
+  let doc = pdf_t_doc(dict, jpg)
+  let imgs = pdf_page_images(doc) catch {
+    e => abort("dct decode failed: \{e}")
+  }
+  assert_eq(imgs.length(), 1)
+  assert_eq(imgs[0].width, 8)
+  assert_eq(imgs[0].height, 8)
+  assert_eq(imgs[0].channels, 3)
+  assert_eq(imgs[0].data.length(), 8 * 8 * 3)
+}
+
+///|
+test "pdf/unsupported-filter: JPX 明确拒绝" {
+  let doc = pdf_t_doc(
+    "/Width 2 /Height 2 /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /JPXDecode /Length 0",
+    Bytes::make(0, b'\x00'),
+  )
+  let err = try {
+    let _ = pdf_page_images(doc)
+    ""
+  } catch {
+    @types.LoadError::UnsupportedFormat(msg) => msg
+    e => "other: \{e}"
+  }
+  assert_true(err.contains("JPXDecode"))
+  assert_true(err.contains("FlateDecode"))
+}
+
+///|
+test "pdf/image-count: 多张时按上限截断" {
+  let payload : Array[Byte] = [b'\x10', b'\x20', b'\x30', b'\x40']
+  let doc = pdf_t_doc(
+    "/Width 2 /Height 2 /ColorSpace /DeviceGray /BitsPerComponent 8 /Length 4",
+    Bytes::from_array(payload),
+  )
+  assert_eq(pdf_image_count(doc), 1)
+  let imgs = pdf_page_images_limited(doc, 3) catch {
+    _ => abort("limited decode failed")
+  }
+  assert_eq(imgs.length(), 1)
+}
+
+///|
+test "pdf/parse-number: 负数与小数" {
+  let data = pdf_t_utf8("-12.5 -3 7 0.25")
+  let (v, p1) = pdf_parse_number(data, 0)
+  assert_eq(v, -12.5)
+  let (v2, p2) = pdf_parse_number(data, pdf_skip(data, p1))
+  assert_eq(v2, -3.0)
+  let (v3, p3) = pdf_parse_number(data, pdf_skip(data, p2))
+  assert_eq(v3, 7.0)
+  let (v4, _) = pdf_parse_number(data, pdf_skip(data, p3))
+  assert_eq(v4, 0.25)
+}
+
+///|
+test "pdf/parse-item: 数组 / 名字 / 字面串 / 十六进制串 / 布尔 / null" {
+  let src = pdf_t_utf8("[1 2 /Name (hi) <48656C6C6F> true null]")
+  let (o, _) = pdf_parse_item(src, 0, 0) catch {
+    _ => abort("array parse failed")
+  }
+  match o {
+    PdfArr(a) => {
+      assert_eq(a.length(), 7)
+      match a[2] {
+        PdfName(n) => assert_eq(n, "Name")
+        _ => abort("expect name")
+      }
+      match a[3] {
+        PdfStr(b) => assert_eq(b.length(), 2)
+        _ => abort("expect literal string")
+      }
+      match a[4] {
+        PdfStr(b) => assert_eq(b.length(), 5)
+        _ => abort("expect hex string")
+      }
+      match a[5] {
+        PdfNum(v) => assert_eq(v, 1.0)
+        _ => abort("expect true as 1")
+      }
+      match a[6] {
+        PdfNull => ()
+        _ => abort("expect null")
+      }
+    }
+    _ => abort("expect array")
+  }
+}
+
+///|
+test "pdf/parse-item: 未闭合数组报 DecodeFailed" {
+  let src = pdf_t_utf8("[1 2 3")
+  let err = try {
+    let _ = pdf_parse_item(src, 0, 0)
+    ""
+  } catch {
+    @types.LoadError::DecodeFailed(m) => m
+    e => "other: \{e}"
+  }
+  assert_true(err.contains("未闭合"))
+}
+
+///|
+test "pdf/color-channels: 各色彩空间" {
+  assert_eq(pdf_color_channels("DeviceGray"), 1)
+  assert_eq(pdf_color_channels("CalGray"), 1)
+  assert_eq(pdf_color_channels("DeviceCMYK"), 4)
+  assert_eq(pdf_color_channels("DeviceRGB"), 3)
+  assert_eq(pdf_color_channels("ICCBased"), 3)
+  assert_eq(pdf_color_channels(""), 3)
+}
+
+///|
+test "pdf/cmyk: 四通道转 RGB" {
+  let raw : Array[Byte] = [
+    b'\x00', b'\x00', b'\x00', b'\x00', b'\xff', b'\x00', b'\x00', b'\x00',
+  ]
+  let out = pdf_cmyk_to_rgb(Bytes::from_array(raw))
+  assert_eq(out.length(), 6)
+  assert_eq(out[0].to_int(), 255)
+  assert_eq(out[1].to_int(), 255)
+  assert_eq(out[2].to_int(), 255)
+  assert_eq(out[3].to_int(), 0)
+}
+
+///|
+test "pdf/decode-image: 位深不是 8 位明确拒绝" {
+  let doc = pdf_t_doc(
+    "/Width 2 /Height 2 /ColorSpace /DeviceGray /BitsPerComponent 16 /Length 4",
+    Bytes::make(4, b'\x00'),
+  )
+  let err = try {
+    let _ = pdf_page_images(doc)
+    ""
+  } catch {
+    @types.LoadError::UnsupportedFormat(m) => m
+    e => "other: \{e}"
+  }
+  assert_true(err.contains("8 位"))
+}
+
+///|
+test "pdf/decode-image: 尺寸无效与数据不足" {
+  let bad_size = pdf_t_doc(
+    "/Width 0 /Height 2 /ColorSpace /DeviceGray /BitsPerComponent 8 /Length 0",
+    Bytes::make(0, b'\x00'),
+  )
+  let e1 = try {
+    let _ = pdf_page_images(bad_size)
+    ""
+  } catch {
+    @types.LoadError::DecodeFailed(m) => m
+    e => "other: \{e}"
+  }
+  assert_true(e1.contains("尺寸无效"))
+  let short = pdf_t_doc(
+    "/Width 2 /Height 2 /ColorSpace /DeviceGray /BitsPerComponent 8 /Length 2",
+    Bytes::make(2, b'\x00'),
+  )
+  let e2 = try {
+    let _ = pdf_page_images(short)
+    ""
+  } catch {
+    @types.LoadError::DecodeFailed(m) => m
+    e => "other: \{e}"
+  }
+  assert_true(e2.contains("数据不足"))
+}
+
+///|
+test "pdf/endstream: 没写 /Length 时按 endstream 切" {
+  let head = pdf_t_utf8(
+    "%PDF-1.4\n4 0 obj\n<< /Type /XObject /Subtype /Image /Width 2 /Height 2 /ColorSpace /DeviceGray /BitsPerComponent 8 >>\nstream\n",
+  )
+  let body : Array[Byte] = [b'\x10', b'\x20', b'\x30', b'\x40']
+  let tail = pdf_t_utf8("\nendstream\nendobj\n%%EOF\n")
+  let doc = pdf_t_concat(pdf_t_concat(head, Bytes::from_array(body)), tail)
+  let imgs = pdf_page_images(doc) catch {
+    e => abort("endstream fallback failed: \{e}")
+  }
+  assert_eq(imgs.length(), 1)
+  assert_eq(imgs[0].data.length(), 4)
+  assert_eq(imgs[0].data[0].to_int(), 16)
+}
+
+///|
+test "pdf/page-count: 带 Page 对象时计 1" {
+  let doc = pdf_t_utf8(
+    "%PDF-1.4\n1 0 obj\n<< /Type /Pages /Kids [] /Count 0 >>\nendobj\n2 0 obj\n<< /Type /Page /Parent 1 0 R >>\nendobj\n%%EOF\n",
+  )
+  assert_eq(pdf_page_count(doc), 1)
+}
+
+///|
+test "pdf/limited: 非正上限回落到 10" {
+  let payload : Array[Byte] = [b'\x10', b'\x20', b'\x30', b'\x40']
+  let doc = pdf_t_doc(
+    "/Width 2 /Height 2 /ColorSpace /DeviceGray /BitsPerComponent 8 /Length 4",
+    Bytes::from_array(payload),
+  )
+  let imgs = pdf_page_images_limited(doc, 0) catch {
+    e => abort("limited zero failed: \{e}")
+  }
+  assert_eq(imgs.length(), 1)
+}

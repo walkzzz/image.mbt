@@ -4,6 +4,22 @@
 
 **版本双轨说明**：功能迭代版本（v0.1 → v237.0.0）与 mooncakes 包版本（0.x.y）并行演进；包版本随发布递增，workspace 十一个模块（6 原子子模块 + S16 的 `image.doc/media/commerce/pro` 场景包）版本与依赖钉随主包同步，S17 的两条绑定通道（`npm/package.json`、`bindings/dart/pubspec.yaml`）同号，全部由 `check_version.mjs` 22 项守门。
 
+## [0.1.72] — 2026-12-02
+
+S38 第一里程碑：PDF 只读容器落地（扫描件页图 → PNG），不做编辑、不做版面解析。
+
+### Added
+
+- `image.codec/codec/pdf.mbt`：PDF 对象全文扫描（不解析 xref）+ `/Type /Page` 计数 + `/Subtype /Image` 流提取；滤镜覆盖 无 / `/FlateDecode`（含 `Predictor 10–15` PNG 反滤波）/ `/DCTDecode`（复用 `decode_jpeg_pure`）；色彩空间 DeviceGray/DeviceRGB/DeviceCMYK（CMYK 按 `(255−c)(255−k)/255` 转 RGB）；非 8 位分量、`/JPXDecode` 等明确 `UnsupportedFormat`。
+- `pdf_page_count` / `pdf_image_count` / `pdf_page_images` / `pdf_page_images_limited` 四个 pub API，`PdfPageImage{page,width,height,channels,data}`。
+- `imgtool pdf <in.pdf> [out_dir] [--max-pages N]`：导出 `page-1.png…`，单行 JSON 回报 `pdf_pages/images/exported/files`。
+- `docs/pdf.md`：能力边界、明确不做清单、已知边界（图文混排错位、加密 PDF、超大文件）与 M2 计划。
+- `image.codec/codec/pdf_wbtest.mbt` 18 项：PNG 反滤波五种、无滤镜 4×4 RGB、Flate + Predictor 15、DCT 直通、解析器（负数/数组/字面串/十六进制串/未闭合）、异常路径（位深、尺寸、数据不足、JPX、endstream 回退）、计数与上限截断。
+
+### Fixed
+
+- `/Length` 缺失时按 `endstream` 切出的流可能带一个换行；解码后按 `w*h*ch` 截齐，避免导出 PNG 行尾多一字节。
+
 ## [0.1.71] — 2026-12-02
 
 S37 决策落地 + 覆盖率余量回补。两件事都是"先修真实问题，再谈路线"。

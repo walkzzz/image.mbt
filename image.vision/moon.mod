@@ -1,6 +1,6 @@
 name = "walkzzz/image.vision"
 
-version = "0.1.71"
+version = "0.1.72"
 
 license = "MIT"
 
@@ -13,7 +13,7 @@ repository = "https://github.com/walkzzz/image.mbt"
 preferred_target = "native"
 
 import {
-  "walkzzz/image.core@0.1.71",
-  "walkzzz/image.codec@0.1.71",
-  "walkzzz/image.process@0.1.71",
+  "walkzzz/image.core@0.1.72",
+  "walkzzz/image.codec@0.1.72",
+  "walkzzz/image.process@0.1.72",
 }

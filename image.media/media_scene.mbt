@@ -77,6 +77,9 @@ pub using @codec {type JpegXlInfo}
 pub using @codec {type JpegXlInfoExtended}
 
 ///|
+pub using @codec {type PdfPageImage}
+
+///|
 pub using @codec {type PngInfoExtended}
 
 ///|
@@ -209,6 +212,10 @@ pub using @codec {
   jpegxl_decode,
   jpegxl_info,
   jpegxl_info_extended,
+  pdf_image_count,
+  pdf_page_count,
+  pdf_page_images,
+  pdf_page_images_limited,
   png_info_extended,
   pnm_info_extended,
   psd_info_extended,

@@ -471,6 +471,14 @@ pub fn multi_band_blend_16(@types.Image16, @types.Image16, @types.Image16, num_b
 
 pub fn multi_band_blend_f(@types.ImageF, @types.ImageF, @types.ImageF, num_bands? : Int32) -> @types.ImageF raise @types.LoadError
 
+pub fn pdf_image_count(Bytes) -> Int32
+
+pub fn pdf_page_count(Bytes) -> Int32
+
+pub fn pdf_page_images(Bytes) -> Array[@codec.PdfPageImage] raise @types.LoadError
+
+pub fn pdf_page_images_limited(Bytes, Int32) -> Array[@codec.PdfPageImage] raise @types.LoadError
+
 pub fn pipeline_add(@pipeline.Pipeline, @pipeline.Operation) -> @pipeline.Pipeline
 
 pub fn pipeline_add_all(@pipeline.Pipeline, Array[@pipeline.Operation]) -> @pipeline.Pipeline
@@ -699,6 +707,8 @@ pub using @codec {type JpegXlInfo}
 pub using @codec {type JpegXlInfoExtended}
 
 pub using @pipeline {type Operation}
+
+pub using @codec {type PdfPageImage}
 
 pub using @transform {type PerspectiveMatrix}
 

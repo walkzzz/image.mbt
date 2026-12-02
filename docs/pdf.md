@@ -1,0 +1,59 @@
+# PDF 只读容器（S38 / M1）
+
+把扫描件 PDF 里的图像页取出来变成 `Image` / PNG。不解析文本、不做版面重排、不写回 PDF ——
+编辑路径留给 `image.doc`，这里只解决「手上只有 PDF，想出图」。
+
+## 用法
+
+```
+imgtool pdf scan.pdf out_dir [--max-pages 10]
+```
+
+- `out_dir` 省略时只回报统计，不落盘。
+- `--max-pages` 默认 10，超过的部分不读。
+- 输出单行 JSON：`{"src","pdf_pages","images","exported","files","ok"}`。
+
+库侧：
+
+```moonbit
+let imgs = @codec.pdf_page_images(bytes)            // 默认最多 10 张
+let imgs = @codec.pdf_page_images_limited(bytes, 3) // 自定上限
+let n = @codec.pdf_page_count(bytes)                // /Type /Page 计数
+```
+
+`PdfPageImage { page, width, height, channels, data }`，`data` 是紧排的 8 位像素。
+
+## 覆盖范围（M1）
+
+| 层 | 做法 | 代价 |
+|---|---|---|
+| 对象层 | 全文扫描 `N G obj … endobj`，**不解析 xref** | 坏 xref / xref stream / 增量更新都能打开；超大文件偏慢，靠页数上限兜底 |
+| 页树 | 统计 `/Type /Page`（M2 才走 `/Pages` + `/Kids`） | 扫描件够用 |
+| 图像 | 按对象出现顺序取 `/Subtype /Image` 的流 | 扫描件一页一张图；图文混排可能错位 |
+| 滤镜 | 无、`/FlateDecode`（含 `Predictor 10–15` 的 PNG 反滤波）、`/DCTDecode` | 复用 `zlib_inflate` 与 `decode_jpeg_pure` |
+| 色彩空间 | `DeviceGray`(1) / `DeviceRGB`(3) / `DeviceCMYK`(4→3) | CMYK 用 `(255−c)(255−k)/255` 近似 |
+| 位深 | 只接 8 位分量 | 1/2/4 位与 16 位明确拒绝 |
+
+## 明确不做
+
+`/JPXDecode`、`/LZWDecode`、`/CCITTFaxDecode`、`/SMask` 透明蒙版、页内多图合成、页面旋转、
+文本与矢量渲染。这些会以 `UnsupportedFormat` / `DecodeFailed` 抛出，不会静默给错图。
+
+## 已知边界
+
+- **图文混排错位**：图像按对象顺序编号，不按页归属。要精确定位得走页树 `/Resources /XObject`（M2）。
+- **加密 PDF**：`/Encrypt` 未处理，流数据会以乱码长度失败，报 `DecodeFailed`。
+- **超大文件**：全文扫描是 O(n)，100 MB 级别的文件建议先 `qpdf --qdf` 线性化。
+
+## 验收
+
+- 白盒 `image.codec/codec/pdf_wbtest.mbt` 8 项：PNG 反滤波 5 种、无滤镜 4×4 RGB、Flate + `Predictor 15`、
+  `DCTDecode` 直通 JPEG、`/JPXDecode` 拒绝、图像计数与上限截断。
+- e2e：自造 `_build/pdf_e2e.pdf`（无滤镜）与 `_build/pdf_e2e_flate.pdf`（Flate + predictor）
+  经 `imgtool pdf` 各导出 `page-1.png`，再 `imgtool info` 复核 4×4。
+
+## M2 计划
+
+1. 页树解析（`/Pages` → `/Kids` → `/Page`）+ `/Resources /XObject` 精确归属。
+2. 多图页按面积取最大，`/SMask` 合成 alpha。
+3. `Predictor 2–9`（TIFF 预测器）与 1/2/4 位分量展开。

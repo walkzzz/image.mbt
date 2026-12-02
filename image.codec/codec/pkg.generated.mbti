@@ -226,6 +226,14 @@ pub fn jpegxl_info(Bytes) -> JpegXlInfo raise @types.LoadError
 
 pub fn jpegxl_info_extended(Bytes) -> JpegXlInfoExtended raise @types.LoadError
 
+pub fn pdf_image_count(Bytes) -> Int32
+
+pub fn pdf_page_count(Bytes) -> Int32
+
+pub fn pdf_page_images(Bytes) -> Array[PdfPageImage] raise @types.LoadError
+
+pub fn pdf_page_images_limited(Bytes, Int32) -> Array[PdfPageImage] raise @types.LoadError
+
 pub fn png_info_extended(Bytes) -> PngInfoExtended raise @types.LoadError
 
 pub fn pnm_info_extended(Bytes) -> PnmInfoExtended raise @types.LoadError
@@ -548,6 +556,14 @@ pub struct JpegXlInfoExtended {
   is_lossless : Bool
   is_codestream : Bool
   orientation : Int32
+}
+
+pub struct PdfPageImage {
+  page : Int32
+  width : Int32
+  height : Int32
+  channels : Int32
+  data : Bytes
 }
 
 pub struct PngInfoExtended {
