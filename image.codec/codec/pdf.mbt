@@ -786,6 +786,99 @@ fn pdf_expand_bits(
 }
 
 ///|
+/// 16 位分量降采样到 8 位：大端取高字节。
+fn pdf_downsample16(raw : Bytes) -> Bytes {
+  let out : Array[Byte] = []
+  let n = raw.length() / 2
+  for i in 0..<n {
+    out.push(raw[i * 2])
+  }
+  Bytes::from_array(out)
+}
+
+///|
+/// `/Mask` 指向 1 位 stencil 图时解出 alpha（`/ImageMask` 语义：0 透明、1 不透明）。
+fn pdf_stencil_alpha(o : PdfObj, w : Int32, h : Int32) -> Bytes? {
+  let d = pdf_dict_of(o)
+  let mw = pdf_dict_int(d, "Width")
+  let mh = pdf_dict_int(d, "Height")
+  if mw <= 0 || mh <= 0 {
+    return None
+  }
+  let bpc0 = pdf_dict_int(d, "BitsPerComponent")
+  let bpc = if bpc0 <= 0 { 1 } else { bpc0 }
+  if bpc > 8 {
+    return None
+  }
+  let filters = pdf_filter_names(d)
+  let mut payload = pdf_stream_payload(o)
+  for i in 0..<filters.length() {
+    let f = filters[i]
+    if f == "FlateDecode" || f == "Fl" {
+      payload = @util.zlib_inflate(payload) catch { _ => return None }
+    } else if f == "LZWDecode" || f == "LZW" {
+      payload = pdf_lzw_decode(payload, 1)
+    } else if f == "ASCIIHexDecode" || f == "AHx" {
+      payload = pdf_asciihex_decode(payload)
+    } else if f == "ASCII85Decode" || f == "A85" {
+      payload = pdf_ascii85_decode(payload)
+    } else if f == "" {
+      ()
+    } else {
+      return None
+    }
+  }
+  let alpha = pdf_expand_bits(payload, mw, mh, 1, bpc)
+  Some(pdf_nearest_resize(alpha, mw, mh, w, h, 1))
+}
+
+///|
+/// 按 `/Rotate`（0/90/180/270）旋转解码结果。
+fn pdf_rotate_image(im : PdfPageImage, deg : Int32) -> PdfPageImage {
+  let ch = im.channels
+  let w = im.width
+  let h = im.height
+  if deg != 90 && deg != 180 && deg != 270 {
+    return im
+  }
+  let out : Array[Byte] = []
+  if deg == 180 {
+    for i in 0..<(w * h) {
+      let src = (w * h - 1 - i) * ch
+      for c in 0..<ch {
+        out.push(im.data[src + c])
+      }
+    }
+    return {
+      page: im.page,
+      width: w,
+      height: h,
+      channels: ch,
+      data: Bytes::from_array(out),
+    }
+  }
+  let nw = h
+  let nh = w
+  for ny in 0..<nh {
+    for nx in 0..<nw {
+      let sx = if deg == 90 { ny } else { w - 1 - ny }
+      let sy = if deg == 90 { h - 1 - nx } else { nx }
+      let src = (sy * w + sx) * ch
+      for c in 0..<ch {
+        out.push(im.data[src + c])
+      }
+    }
+  }
+  {
+    page: im.page,
+    width: nw,
+    height: nh,
+    channels: ch,
+    data: Bytes::from_array(out),
+  }
+}
+
+///|
 /// 最近邻缩放（只用于 `/SMask` 与主图尺寸不一致时对齐）。
 fn pdf_nearest_resize(
   src : Bytes,
@@ -848,6 +941,45 @@ fn pdf_decode_image_masked(
       }
     }
     _ => ()
+  }
+  // `/Mask` 指向 1 位 stencil 图：解出 alpha 后合成。
+  match d.get("Mask") {
+    Some(m) => {
+      let mo = pdf_lookup(objs, m)
+      match mo {
+        PdfStream(_, _) =>
+          match pdf_stencil_alpha(mo, im.width, im.height) {
+            Some(alpha) => {
+              let base_ch = if im.channels == 1 {
+                1
+              } else if im.channels == 3 {
+                3
+              } else {
+                0
+              }
+              if base_ch > 0 {
+                let out : Array[Byte] = []
+                for i in 0..<(im.width * im.height) {
+                  for c in 0..<base_ch {
+                    out.push(im.data[i * base_ch + c])
+                  }
+                  out.push(if i < alpha.length() { alpha[i] } else { b'\xff' })
+                }
+                return {
+                  page: im.page,
+                  width: im.width,
+                  height: im.height,
+                  channels: base_ch + 1,
+                  data: Bytes::from_array(out),
+                }
+              }
+            }
+            None => ()
+          }
+        _ => ()
+      }
+    }
+    None => ()
   }
   let mask_obj = match d.get("SMask") {
     Some(PdfRef(mid)) => pdf_lookup(objs, PdfRef(mid))
@@ -1121,9 +1253,9 @@ fn pdf_decode_image(
       "PDF：图像尺寸无效（\{w}x\{h}）",
     )
   }
-  if bpc != 8 && bpc != 4 && bpc != 2 && bpc != 1 {
+  if bpc != 16 && bpc != 8 && bpc != 4 && bpc != 2 && bpc != 1 {
     raise @types.LoadError::UnsupportedFormat(
-      "PDF：只支持 1/2/4/8 位分量（收到 \{bpc}）",
+      "PDF：只支持 1/2/4/8/16 位分量（收到 \{bpc}）",
     )
   }
   let cs_obj = d.get("ColorSpace")
@@ -1191,7 +1323,9 @@ fn pdf_decode_image(
     None => ()
   }
   // 1/2/4 位分量展开成 8 位（PDF 规范：样本乘以 255/(2^bpc-1)）。
-  let expanded = if bpc < 8 {
+  let expanded = if bpc == 16 {
+    pdf_downsample16(payload)
+  } else if bpc < 8 {
     pdf_expand_bits(payload, w, h, channel_count, bpc)
   } else {
     payload
@@ -1349,7 +1483,10 @@ fn pdf_page_image_of(
     }
   }
   match best {
-    PdfStream(_, _) => Some(pdf_decode_image_masked(objs, best, page_no))
+    PdfStream(_, _) => {
+      let im = pdf_decode_image_masked(objs, best, page_no)
+      Some(pdf_rotate_image(im, pdf_dict_int(page, "Rotate")))
+    }
     _ => None
   }
 }

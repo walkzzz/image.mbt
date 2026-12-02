@@ -32,14 +32,15 @@ let n = @codec.pdf_page_count(bytes)                // /Type /Page 计数
 | 图像 | 每页从 `/Resources /XObject` 取面积最大的 `/Subtype /Image` | 页内嵌小图标时不会抢正文；无页树时退回对象顺序 |
 | 滤镜 | 无、`/FlateDecode`（`Predictor 10–15` PNG 反滤波、`Predictor 2` TIFF 差分）、`/LZWDecode`（含 `/EarlyChange`）、`/DCTDecode`、`/ASCII85Decode`、`/ASCIIHexDecode`，支持 `/Filter` 数组链式 | 复用 `zlib_inflate` 与 `decode_jpeg_pure` |
 | 色彩空间 | `DeviceGray`(1) / `DeviceRGB`(3) / `DeviceCMYK`(4→3) | CMYK 用 `(255−c)(255−k)/255` 近似 |
-| 位深 | 1/2/4/8 位分量 | 低于 8 位按 `255/(2^n-1)` 展开；16 位拒绝 |
-| 蒙版 | `/SMask` 灰度软蒙版、`/Mask` 颜色键合成为 alpha | 单页单主图单 mask；颜色键只处理灰度与 RGB |
+| 位深 | 1/2/4/8/16 位分量 | 低于 8 位按 `255/(2^n-1)` 展开；16 位取大端高字节 |
+| 蒙版 | `/SMask` 灰度软蒙版、`/Mask` 颜色键、`/Mask` 指向 1 位 stencil 图 | 单页单主图单 mask；颜色键只处理灰度与 RGB |
+| 旋转 | 页级 `/Rotate` 0/90/180/270 | 只看页字典自身，不追父页树继承 |
 | 调色板 | `/Indexed`：索引经查找表换 RGB | 底只支持 DeviceGray / DeviceRGB |
 | 反相 | `/Decode [1 0]` 类反向映射 | 按通道取反，其他映射区间不重采样 |
 
 ## 明确不做
 
-`/JPXDecode`、`/CCITTFaxDecode`、`/Mask` 的 stencil 形式、页面旋转、
+`/JPXDecode`、`/CCITTFaxDecode`、16 位以上的分量、
 文本与矢量渲染。这些会以 `UnsupportedFormat` / `DecodeFailed` 抛出，不会静默给错图。
 
 ## 已知边界
@@ -54,6 +55,13 @@ let n = @codec.pdf_page_count(bytes)                // /Type /Page 计数
   `DCTDecode` 直通 JPEG、`/JPXDecode` 拒绝、图像计数与上限截断。
 - e2e：自造 `_build/pdf_e2e.pdf`（无滤镜）与 `_build/pdf_e2e_flate.pdf`（Flate + predictor）
   经 `imgtool pdf` 各导出 `page-1.png`，再 `imgtool info` 复核 4×4。
+
+## M6 已落地（0.1.77）
+
+1. `/Mask` 指向 1 位 stencil 图（`/ImageMask`）时按 stencil 语义合成 alpha：0 透明、1 不透明。
+2. 页级 `/Rotate` 90/180/270 输出旋转，宽高随之互换。
+3. `/BitsPerComponent 16` 支持：大端取高字节降到 8 位。
+4. 待做：`/Rotate` 的父页树继承、加密 PDF、`/JPXDecode`、stencil 的 `/Decode` 反转。
 
 ## M5 已落地（0.1.76）
 

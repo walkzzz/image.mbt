@@ -297,9 +297,9 @@ test "pdf/cmyk: 四通道转 RGB" {
 }
 
 ///|
-test "pdf/decode-image: 位深不是 8 位明确拒绝" {
+test "pdf/decode-image: 非法位深明确拒绝" {
   let doc = pdf_t_doc(
-    "/Width 2 /Height 2 /ColorSpace /DeviceGray /BitsPerComponent 16 /Length 4",
+    "/Width 2 /Height 2 /ColorSpace /DeviceGray /BitsPerComponent 32 /Length 4",
     Bytes::make(4, b'\x00'),
   )
   let err = try {
@@ -309,7 +309,7 @@ test "pdf/decode-image: 位深不是 8 位明确拒绝" {
     @types.LoadError::UnsupportedFormat(m) => m
     e => "other: \{e}"
   }
-  assert_true(err.contains("8 位"))
+  assert_true(err.contains("只支持 1/2/4/8/16"))
 }
 
 ///|
@@ -750,4 +750,305 @@ test "pdf/m5: mask 灰度颜色键" {
   assert_eq(imgs[0].channels, 2)
   assert_eq(imgs[0].data[1].to_int(), 0)
   assert_eq(imgs[0].data[3].to_int(), 255)
+}
+
+///|
+test "pdf/m6: 16 位分量降采样" {
+  let px : Array[Byte] = [b'\x12', b'\x34', b'\xab', b'\xcd']
+  let doc = pdf_t_doc(
+    "/Width 2 /Height 1 /ColorSpace /DeviceGray /BitsPerComponent 16 /Length 4",
+    Bytes::from_array(px),
+  )
+  let imgs = pdf_page_images(doc) catch { e => abort("16bit failed: \{e}") }
+  assert_eq(imgs[0].data[0].to_int(), 0x12)
+  assert_eq(imgs[0].data[1].to_int(), 0xab)
+}
+
+///|
+test "pdf/m6: stencil 蒙版合成" {
+  let main_px : Array[Byte] = [
+    b'\x0a', b'\x14', b'\x1e', b'\x28', b'\x32', b'\x3c',
+  ]
+  let doc = pdf_t_join([
+    pdf_t_utf8(
+      "%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n3 0 obj\n<< /Type /Page /Parent 2 0 R /Resources << /XObject << /Im1 4 0 R >> >> >>\nendobj\n4 0 obj\n<< /Type /XObject /Subtype /Image /Width 2 /Height 1 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Mask 5 0 R /Length 6 >>\nstream\n",
+    ),
+    Bytes::from_array(main_px),
+    pdf_t_utf8(
+      "\nendstream\nendobj\n5 0 obj\n<< /Type /XObject /Subtype /Image /ImageMask true /Width 2 /Height 1 /BitsPerComponent 1 /Length 1 >>\nstream\n",
+    ),
+    Bytes::from_array([b'\x40']),
+    pdf_t_utf8("\nendstream\nendobj\n%%EOF\n"),
+  ])
+  let imgs = pdf_page_images_by_tree(doc, 5) catch {
+    e => abort("stencil failed: \{e}")
+  }
+  assert_eq(imgs.length(), 1)
+  assert_eq(imgs[0].channels, 4)
+  assert_eq(imgs[0].data.length(), 8)
+  assert_eq(imgs[0].data[3].to_int(), 0)
+  assert_eq(imgs[0].data[7].to_int(), 255)
+}
+
+///|
+test "pdf/m6: 页级 rotate 90" {
+  let px : Array[Byte] = [b'\x0a', b'\x14', b'\x1e', b'\x28', b'\x32', b'\x3c']
+  let doc = pdf_t_join([
+    pdf_t_utf8(
+      "%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n3 0 obj\n<< /Type /Page /Parent 2 0 R /Rotate 90 /Resources << /XObject << /Im1 4 0 R >> >> >>\nendobj\n4 0 obj\n<< /Type /XObject /Subtype /Image /Width 2 /Height 1 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Length 6 >>\nstream\n",
+    ),
+    Bytes::from_array(px),
+    pdf_t_utf8("\nendstream\nendobj\n%%EOF\n"),
+  ])
+  let imgs = pdf_page_images_by_tree(doc, 5) catch {
+    e => abort("rotate failed: \{e}")
+  }
+  assert_eq(imgs[0].width, 1)
+  assert_eq(imgs[0].height, 2)
+  assert_eq(imgs[0].data[0].to_int(), 10)
+  assert_eq(imgs[0].data[3].to_int(), 40)
+}
+
+///|
+test "pdf/m6: 16 位分量降采样取高字节" {
+  let px : Array[Byte] = [b'\x00', b'\x10', b'\xff', b'\x00']
+  let doc = pdf_t_doc(
+    "/Width 2 /Height 1 /ColorSpace /DeviceGray /BitsPerComponent 16 /Length 4",
+    Bytes::from_array(px),
+  )
+  let imgs = pdf_page_images(doc) catch { e => abort("16bit failed: \{e}") }
+  assert_eq(imgs[0].data[0].to_int(), 0)
+  assert_eq(imgs[0].data[1].to_int(), 255)
+}
+
+///|
+test "pdf/m6: mask 指向 stencil 图" {
+  let mask_px : Array[Byte] = [b'\xc0']
+  let main_px : Array[Byte] = [
+    b'\x0a', b'\x14', b'\x1e', b'\x28', b'\x32', b'\x3c', b'\x46', b'\x50', b'\x5a',
+    b'\x64', b'\x6e', b'\x78',
+  ]
+  let doc = pdf_t_join([
+    pdf_t_utf8(
+      "%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n3 0 obj\n<< /Type /Page /Parent 2 0 R /Resources << /XObject << /Im1 4 0 R >> >> >>\nendobj\n4 0 obj\n<< /Type /XObject /Subtype /Image /Width 2 /Height 2 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Mask 5 0 R /Length 12 >>\nstream\n",
+    ),
+    Bytes::from_array(main_px),
+    pdf_t_utf8(
+      "\nendstream\nendobj\n5 0 obj\n<< /Type /XObject /Subtype /Image /Width 2 /Height 2 /ImageMask true /BitsPerComponent 1 /Length 1 >>\nstream\n",
+    ),
+    Bytes::from_array(mask_px),
+    pdf_t_utf8("\nendstream\nendobj\n%%EOF\n"),
+  ])
+  let imgs = pdf_page_images_by_tree(doc, 10) catch {
+    e => abort("stencil failed: \{e}")
+  }
+  assert_eq(imgs.length(), 1)
+  assert_eq(imgs[0].channels, 4)
+  // 1 位 1100 → alpha 255,255,0,0
+  assert_eq(imgs[0].data[3].to_int(), 255)
+  assert_eq(imgs[0].data[7].to_int(), 255)
+  assert_eq(imgs[0].data[11].to_int(), 0)
+  assert_eq(imgs[0].data[15].to_int(), 0)
+}
+
+///|
+test "pdf/m6: 页级 rotate 90 白盒路径" {
+  let px : Array[Byte] = [b'\x01', b'\x02']
+  let doc = pdf_t_doc_rot(
+    "/Width 2 /Height 1 /ColorSpace /DeviceGray /BitsPerComponent 8 /Length 2",
+    Bytes::from_array(px),
+    90,
+  )
+  let imgs = pdf_page_images_by_tree(doc, 10) catch {
+    e => abort("rotate failed: \{e}")
+  }
+  assert_eq(imgs[0].width, 1)
+  assert_eq(imgs[0].height, 2)
+  assert_eq(imgs[0].data[0].to_int(), 1)
+  assert_eq(imgs[0].data[1].to_int(), 2)
+}
+
+///|
+test "pdf/m6: 页级 rotate 180" {
+  let px : Array[Byte] = [b'\x01', b'\x02', b'\x03', b'\x04']
+  let doc = pdf_t_doc_rot(
+    "/Width 2 /Height 2 /ColorSpace /DeviceGray /BitsPerComponent 8 /Length 4",
+    Bytes::from_array(px),
+    180,
+  )
+  let imgs = pdf_page_images_by_tree(doc, 10) catch {
+    e => abort("rotate180 failed: \{e}")
+  }
+  assert_eq(imgs[0].data[0].to_int(), 4)
+  assert_eq(imgs[0].data[3].to_int(), 1)
+}
+
+///|
+/// 造一页、一张图、带 `/Rotate` 的最小 PDF（页级旋转测试用）。
+fn pdf_t_doc_rot(dict_body : String, payload : Bytes, rot : Int32) -> Bytes {
+  pdf_t_join([
+    pdf_t_utf8(
+      "%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n3 0 obj\n<< /Type /Page /Parent 2 0 R /Rotate " +
+      rot.to_string() +
+      " /Resources << /XObject << /Im1 4 0 R >> >> >>\nendobj\n4 0 obj\n<< /Type /XObject /Subtype /Image " +
+      dict_body +
+      " /Length " +
+      payload.length().to_string() +
+      " >>\nstream\n",
+    ),
+    payload,
+    pdf_t_utf8("\nendstream\nendobj\n%%EOF\n"),
+  ])
+}
+
+///|
+fn pdf_t_doc_mask(mask_body : String, mb : Bytes) -> Bytes {
+  let px : Array[Byte] = [
+    b'\x0a', b'\x14', b'\x1e', b'\x28', b'\x32', b'\x3c', b'\x46', b'\x50', b'\x5a',
+    b'\x64', b'\x6e', b'\x78',
+  ]
+  pdf_t_join([
+    pdf_t_utf8(
+      "%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n3 0 obj\n<< /Type /Page /Parent 2 0 R /Resources << /XObject << /Im1 4 0 R >> >> >>\nendobj\n4 0 obj\n<< /Type /XObject /Subtype /Image /Width 2 /Height 2 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Mask 5 0 R /Length " +
+      "12" +
+      " >>\nstream\n",
+    ),
+    Bytes::from_array(px),
+    pdf_t_utf8("\nendstream\nendobj\n5 0 obj\n<< " + mask_body + " /Length "),
+    pdf_t_utf8(mb.length().to_string()),
+    pdf_t_utf8(" >>\nstream\n"),
+    mb,
+    pdf_t_utf8("\nendstream\nendobj\n%%EOF\n"),
+  ])
+}
+
+///|
+test "pdf/m6: 页级 rotate 270" {
+  let px : Array[Byte] = [b'\x01', b'\x02', b'\x03', b'\x04', b'\x05', b'\x06']
+  let doc = pdf_t_doc_rot(
+    "/Width 3 /Height 2 /ColorSpace /DeviceGray /BitsPerComponent 8",
+    Bytes::from_array(px),
+    270,
+  )
+  let imgs = pdf_page_images_by_tree(doc, 10) catch {
+    e => abort("rotate270 failed: \{e}")
+  }
+  assert_eq(imgs[0].width, 2)
+  assert_eq(imgs[0].height, 3)
+  assert_eq(imgs[0].data[0].to_int(), 3)
+  assert_eq(imgs[0].data[1].to_int(), 6)
+  assert_eq(imgs[0].data[2].to_int(), 2)
+  assert_eq(imgs[0].data[5].to_int(), 4)
+}
+
+///|
+test "pdf/m6: rotate 非法角度保持原图" {
+  let px : Array[Byte] = [b'\x01', b'\x02', b'\x03', b'\x04', b'\x05', b'\x06']
+  let doc = pdf_t_doc_rot(
+    "/Width 3 /Height 2 /ColorSpace /DeviceGray /BitsPerComponent 8",
+    Bytes::from_array(px),
+    0,
+  )
+  let imgs = pdf_page_images_by_tree(doc, 10) catch {
+    e => abort("rotate0 failed: \{e}")
+  }
+  assert_eq(imgs[0].width, 3)
+  assert_eq(imgs[0].height, 2)
+  assert_eq(imgs[0].data[0].to_int(), 1)
+}
+
+///|
+test "pdf/m6: stencil 位深超 8 不合成 alpha" {
+  let mb : Array[Byte] = [b'\xc0']
+  let doc = pdf_t_doc_mask(
+    "/Type /XObject /Subtype /Image /Width 2 /Height 2 /ImageMask true /BitsPerComponent 16",
+    Bytes::from_array(mb),
+  )
+  let imgs = pdf_page_images_by_tree(doc, 10) catch {
+    e => abort("stencil16 failed: \{e}")
+  }
+  assert_eq(imgs[0].channels, 3)
+  assert_eq(imgs[0].data[0].to_int(), 10)
+}
+
+///|
+test "pdf/m6: stencil 缺尺寸不合成 alpha" {
+  let mb : Array[Byte] = [b'\x01']
+  let doc = pdf_t_doc_mask("/Length", Bytes::from_array(mb))
+  let imgs = pdf_page_images_by_tree(doc, 10) catch {
+    e => abort("stencil nowh failed: \{e}")
+  }
+  assert_eq(imgs[0].channels, 3)
+  assert_eq(imgs[0].data[3].to_int(), 40)
+}
+
+///|
+test "pdf/m6: stencil 走 ASCIIHexDecode" {
+  let hex : Array[Byte] = [b'C', b'0', b'>']
+  let doc = pdf_t_doc_mask(
+    "/Type /XObject /Subtype /Image /Width 2 /Height 2 /ImageMask true /BitsPerComponent 1 /Filter /ASCIIHexDecode",
+    Bytes::from_array(hex),
+  )
+  let imgs = pdf_page_images_by_tree(doc, 10) catch {
+    e => abort("stencil hex failed: \{e}")
+  }
+  assert_eq(imgs[0].channels, 4)
+  assert_eq(imgs[0].data[3].to_int(), 255)
+}
+
+///|
+test "pdf/m6: stencil 未知滤镜拒绝" {
+  let mb : Array[Byte] = [b'\xc0']
+  let doc = pdf_t_doc_mask(
+    "/Type /XObject /Subtype /Image /Width 2 /Height 2 /ImageMask true /BitsPerComponent 1 /Filter /JPXDecode",
+    Bytes::from_array(mb),
+  )
+  let imgs = pdf_page_images_by_tree(doc, 10) catch {
+    e => abort("stencil jpx failed: \{e}")
+  }
+  assert_eq(imgs[0].channels, 3)
+}
+
+///|
+test "pdf/m6: stencil 走 ASCII85Decode" {
+  let a85 : Array[Byte] = [b'^', b']', b'~', b'>']
+  let doc = pdf_t_doc_mask(
+    "/Width 2 /Height 2 /ImageMask true /BitsPerComponent 1 /Filter /ASCII85Decode",
+    Bytes::from_array(a85),
+  )
+  let imgs = pdf_page_images_by_tree(doc, 10) catch {
+    e => abort("stencil a85 failed: \{e}")
+  }
+  assert_eq(imgs[0].channels, 4)
+  assert_eq(imgs[0].data[3].to_int(), 255)
+}
+
+///|
+test "pdf/m6: rotate 180 RGB 反转" {
+  let px : Array[Byte] = [b'\x01', b'\x02', b'\x03', b'\x0a', b'\x14', b'\x1e']
+  let doc = pdf_t_doc_rot(
+    "/Width 2 /Height 1 /ColorSpace /DeviceRGB /BitsPerComponent 8",
+    Bytes::from_array(px),
+    180,
+  )
+  let imgs = pdf_page_images_by_tree(doc, 10) catch {
+    e => abort("rotate180 failed: \{e}")
+  }
+  assert_eq(imgs[0].width, 2)
+  assert_eq(imgs[0].data[0].to_int(), 10)
+  assert_eq(imgs[0].data[3].to_int(), 1)
+}
+
+///|
+test "pdf/m6: 16 位 RGB 三通道降采样" {
+  let px : Array[Byte] = [b'\x11', b'\x11', b'\x22', b'\x22', b'\x33', b'\x33']
+  let doc = pdf_t_doc(
+    "/Width 1 /Height 1 /ColorSpace /DeviceRGB /BitsPerComponent 16 /Length 6",
+    Bytes::from_array(px),
+  )
+  let imgs = pdf_page_images(doc) catch { e => abort("16r failed: \{e}") }
+  assert_eq(imgs[0].channels, 3)
+  assert_eq(imgs[0].data[0].to_int(), 17)
+  assert_eq(imgs[0].data[1].to_int(), 34)
+  assert_eq(imgs[0].data[2].to_int(), 51)
 }

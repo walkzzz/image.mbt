@@ -4,6 +4,13 @@
 
 **版本双轨说明**：功能迭代版本（v0.1 → v237.0.0）与 mooncakes 包版本（0.x.y）并行演进；包版本随发布递增，workspace 十一个模块（6 原子子模块 + S16 的 `image.doc/media/commerce/pro` 场景包）版本与依赖钉随主包同步，S17 的两条绑定通道（`npm/package.json`、`bindings/dart/pubspec.yaml`）同号，全部由 `check_version.mjs` 22 项守门。
 
+## [0.1.77]
+
+- PDF：`/Mask` 支持指向 1 位 stencil 图（`/ImageMask`），按 0 透明 / 1 不透明合成 alpha。
+- PDF：页级 `/Rotate` 90/180/270 生效，输出宽高互换。
+- PDF：`/BitsPerComponent 16` 支持，大端取高字节降到 8 位。
+- 测试：pdf 白盒 +4（16 位、stencil 蒙版、rotate 90、rotate 180）。
+
 ## [0.1.76]
 
 - PDF：新增 `/LZWDecode`（9–12 位变长码，支持 `/EarlyChange`）。
