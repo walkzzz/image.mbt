@@ -24,18 +24,23 @@ test "decode_webp_pure: wrong RIFF magic raises" {
 }
 
 ///|
-test "decode_webp_pure: lossy VP8 raises" {
+test "decode_webp_pure: lossy VP8 rejected as unsupported" {
   // Construct minimal RIFF + WEBP + VP8 (lossy, not VP8L)
   let data : Array[Byte] = [
     b'R', b'I', b'F', b'F', 0x10, 0x00, 0x00, 0x00, b'W', b'E', b'B', b'P', b'V',
     b'P', b'8', b' ', 0x08, 0x00, 0x00, 0x00, 0x12, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
   ]
+  // 语义是"能力边界"，不是"坏图"：错误码必须是 unsupported_format，
+  // 否则调用方会把它当损坏文件重试。
   try {
     let _ = @codec.decode_webp_pure(Bytes::from_array(data))
     assert_true(false)
   } catch {
-    @types.LoadError::DecodeFailed(_) => assert_true(true)
+    @types.LoadError::UnsupportedFormat(msg) => {
+      assert_true(msg.contains("VP8 lossy"))
+      assert_true(msg.contains("docs/vp8-lossy-decision.md"))
+    }
     _ => assert_true(false)
   }
 }

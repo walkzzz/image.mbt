@@ -6,14 +6,14 @@
 
 [![MoonBit](https://img.shields.io/badge/MoonBit-0.1.20260819-6E40C9?logo=data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgMCAyMCAyMCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIxMCIgY3k9IjEwIiByPSI4IiBmaWxsPSIjNkU0MEM5Ii8+PC9zdmc+)](https://www.moonbitlang.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Version](https://img.shields.io/badge/version-0.1.70-orange)]()
-[![mooncakes.io](https://img.shields.io/badge/mooncakes-0.1.70-orange?style=flat-square)](https://mooncakes.io/package/walkzzz/image.mbt)
+[![Version](https://img.shields.io/badge/version-0.1.71-orange)]()
+[![mooncakes.io](https://img.shields.io/badge/mooncakes-0.1.71-orange?style=flat-square)](https://mooncakes.io/package/walkzzz/image.mbt)
 [![CI](https://github.com/walkzzz/image.mbt/actions/workflows/ci.yml/badge.svg)](https://github.com/walkzzz/image.mbt/actions/workflows/ci.yml)
 [![Pages](https://github.com/walkzzz/image.mbt/actions/workflows/pages.yml/badge.svg)](https://walkzzz.github.io/image.mbt/)
 
-[![Tests](https://img.shields.io/badge/tests-7_645×4-4CAF50?style=flat-square)]()
+[![Tests](https://img.shields.io/badge/tests-7_656×4-4CAF50?style=flat-square)]()
 [![Proved](https://img.shields.io/badge/formal__proof-8%20goals-6E40C9?style=flat-square)]()
-[![Coverage](https://img.shields.io/badge/coverage-90.07%25-4CAF50?style=flat-square)]()
+[![Coverage](https://img.shields.io/badge/coverage-90.21%25-4CAF50?style=flat-square)]()
 [![Targets](https://img.shields.io/badge/targets-native%20%7C%20wasm--gc%20%7C%20js%20%7C%20wasm-2196F3?style=flat-square)]()
 [![Formats](https://img.shields.io/badge/formats-18-FF9800?style=flat-square)]()
 [![Packages](https://img.shields.io/badge/packages-83-9C27B0?style=flat-square)]()
@@ -37,6 +37,7 @@
 | [docs/dogfood.md](docs/dogfood.md) | 自用记录：CLI/MCP 狗粮过程与 friction 清单 |
 | [docs/ocr_usage_guide.md](docs/ocr_usage_guide.md) | OCR 使用指南（含 PDF 转图与批处理脚本口径） |
 | [docs/webp-encoder.md](docs/webp-encoder.md) | WebP 编码器实现说明与 lossless 口径 |
+| [docs/vp8-lossy-decision.md](docs/vp8-lossy-decision.md) | VP8 lossy 决策：30 样本实测、根因（非标准 16 位 bool 窗口）、三条路线与里程碑 |
 | [docs/tiff_lzw_summary.md](docs/tiff_lzw_summary.md) | TIFF LZW 解码要点（含实现约束） |
 | [docs/tiff_packbits_summary.md](docs/tiff_packbits_summary.md) | TIFF PackBits 解码要点（含实现约束） |
 
@@ -76,7 +77,7 @@
 
 ### 🟢 四目标原生
 
-native / wasm-gc / js / wasm 共用同一代码库，**无条件编译**。7,645 测试 × 4 目标（native 7,645 / wasm 7,603 / wasm-gc·js 各 7,596）全绿。形式化验证 8 goals proved（另有 8 条预留谓词，SMT 超时与前端限制清单见 core/safe_math）。
+native / wasm-gc / js / wasm 共用同一代码库，**无条件编译**。7,656 测试 × 4 目标（native 7,656 / wasm 7,614 / wasm-gc·js 各 7,607）全绿。形式化验证 8 goals proved（另有 8 条预留谓词，SMT 超时与前端限制清单见 core/safe_math）。
 
 </td>
 </tr>
@@ -549,10 +550,10 @@ OCR 全链路 · 人脸识别 · 姿态估计 · SLAM · 视频处理 · 场景�
 
 | 目标 | 后端 | 测试 | 状态 |
 |:----:|:----:|-----:|:----:|
-| **native** | 纯 MoonBit | 7,645 | ✅ |
-| **wasm-gc** | 纯 MoonBit | 7,596（非 native） | ✅ |
-| **js** | 纯 MoonBit | 7,596（非 native） | ✅ |
-| **wasm** | 纯 MoonBit | 7,603（含 ABI 白盒） | ✅ |
+| **native** | 纯 MoonBit | 7,656 | ✅ |
+| **wasm-gc** | 纯 MoonBit | 7,607（非 native） | ✅ |
+| **js** | 纯 MoonBit | 7,607（非 native） | ✅ |
+| **wasm** | 纯 MoonBit | 7,614（含 ABI 白盒） | ✅ |
 
 > 同一代码库，**无条件编译**，四目标共用所有源码。
 
@@ -621,8 +622,8 @@ OCR 全链路 · 人脸识别 · 姿态估计 · SLAM · 视频处理 · 场景�
 # 编译检查（四目标）
 moon check && moon check --target wasm-gc && moon check --target js && moon check --target wasm
 
-# 运行测试（7,645 × 4 目标）
-# 其中 native 7,645，wasm 7,603，wasm-gc / js 各 7,596
+# 运行测试（7,656 × 4 目标）
+# 其中 native 7,656，wasm 7,614，wasm-gc / js 各 7,607
 moon test --target native
 moon test --target wasm-gc
 moon test --target js

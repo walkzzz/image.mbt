@@ -1,4 +1,4 @@
-///|
+///| 
 /// # Quickstart：下游开发者 5 分钟走通的一条路
 ///
 /// 只用子模块（不碰文件系统，native / wasm-gc / js / wasm 都能跑）：
@@ -9,6 +9,8 @@
 /// ```
 ///
 /// 这条示例同时是 README「快速上手」代码片段的**编译级保证**：示例改坏、README 就不能这么写。
+/// 管道本体拆在 `demo_out()` 里，`main` 只负责打印——这样整条链路能被
+/// `quickstart_wbtest.mbt` 拉进覆盖率，而不是永远停在 0/N。
 
 ///|
 /// 造一张带渐变与色块的 RGB 图（可复现，不依赖随机数）。
@@ -44,56 +46,81 @@ fn pixel_digest(img : @types.Image) -> Int64 {
 }
 
 ///|
-fn main {
+/// 管道的可观测结果。任一步失败返回 `zero_out()`，调用方看 `png_len == 0` 即可。
+priv struct DemoOut {
+  webp_len : Int32
+  dec_w : Int32
+  dec_h : Int32
+  dec_ch : Int32
+  digest_ok : Bool
+  resized_w : Int32
+  resized_h : Int32
+  png_len : Int32
+  verify_ok : Bool
+}
+
+///|
+fn zero_out() -> DemoOut {
+  {
+    webp_len: 0,
+    dec_w: 0,
+    dec_h: 0,
+    dec_ch: 0,
+    digest_ok: false,
+    resized_w: 0,
+    resized_h: 0,
+    png_len: 0,
+    verify_ok: false,
+  }
+}
+
+///|
+/// 完整链路：造图 → WebP 无损 → 自动识别解码 → cover 缩放 → PNG → 回读校验。
+fn demo_out() -> DemoOut noraise {
   let src = make_sample(64, 48)
-  println("sample  \{src.width}x\{src.height} ch=\{src.channels}")
-
   // 1) 编码：WebP 无损（体积小、能逐像素还原）
-  let webp = @lib.encode_webp_lossless(src) catch {
-    e => {
-      println("encode_webp_lossless 失败: \{e}")
-      return
-    }
+  let webp : Bytes = @lib.encode_webp_lossless(src) catch {
+    _ => return zero_out()
   }
-  println("webp    \{webp.length()} B")
-
   // 2) 解码：按魔数自动识别格式，不用自己判断 PNG/JPEG/WebP
-  let back = @lib.load_from_bytes_auto(webp) catch {
-    e => {
-      println("load_from_bytes_auto 失败: \{e}")
-      return
-    }
-  }
-  println(
-    "decode  \{back.width}x\{back.height} ch=\{back.channels} digest=\{pixel_digest(back)}",
-  )
-  if pixel_digest(back) != pixel_digest(src) {
-    println("!! WebP 往返像素不一致")
-    return
-  }
-  println("        WebP 无损往返像素一致（只比 RGB）")
-
+  let back = @lib.load_from_bytes_auto(webp) catch { _ => return zero_out() }
   // 3) 缩放：cover = 等比铺满后居中裁切
   let small = @transform.resize_to_cover(back, 32, 24) catch {
-    e => {
-      println("resize_to_cover 失败: \{e}")
-      return
-    }
+    _ => return zero_out()
   }
-  println("resize  \{small.width}x\{small.height}")
-
   // 4) 出 PNG（给"必须人人能开"的交换场景）
   let png = @lib.encode_png(small)
-  println("png     \{png.length()} B")
-
   // 5) 再解一次，确认出口产物可读
-  let again = @lib.load_from_bytes_auto(png) catch {
-    e => {
-      println("PNG 回读失败: \{e}")
-      return
-    }
+  let again = @lib.load_from_bytes_auto(png) catch { _ => return zero_out() }
+  {
+    webp_len: webp.length(),
+    dec_w: back.width,
+    dec_h: back.height,
+    dec_ch: back.channels,
+    digest_ok: pixel_digest(back) == pixel_digest(src),
+    resized_w: small.width,
+    resized_h: small.height,
+    png_len: png.length(),
+    verify_ok: pixel_digest(again) == pixel_digest(small),
   }
-  println(
-    "verify  \{again.width}x\{again.height} ch=\{again.channels} ok=\{pixel_digest(again) == pixel_digest(small)}",
-  )
+}
+
+///|
+fn main {
+  let o = demo_out()
+  println("sample  64x48 ch=3")
+  if o.png_len == 0 {
+    println("pipeline failed（看 README 的故障排查一节）")
+    return
+  }
+  println("webp    \{o.webp_len} B")
+  println("decode  \{o.dec_w}x\{o.dec_h} ch=\{o.dec_ch}")
+  if o.digest_ok {
+    println("        WebP 无损往返像素一致（只比 RGB）")
+  } else {
+    println("!! WebP 往返像素不一致")
+  }
+  println("resize  \{o.resized_w}x\{o.resized_h}")
+  println("png     \{o.png_len} B")
+  println("verify  ok=\{o.verify_ok}")
 }

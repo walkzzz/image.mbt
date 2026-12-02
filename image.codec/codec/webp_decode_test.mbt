@@ -177,11 +177,12 @@ test "decode_webp_pure: lossy VP8 raises" {
     b'P', b'8', b' ', 0x08, 0x00, 0x00, 0x00, 0x12, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
   ]
+  // `VP8 ` chunk 是能力边界（当前只实现 VP8L），错误码必须是 unsupported_format。
   try {
     let _ = @codec.decode_webp_pure(Bytes::from_array(data))
     assert_true(false)
   } catch {
-    @types.LoadError::DecodeFailed(_) => assert_true(true)
+    @types.LoadError::UnsupportedFormat(_) => assert_true(true)
     _ => assert_true(false)
   }
 }

@@ -568,7 +568,29 @@ pub fn decode_webp_vp8l_rfc(
 }
 
 ///|
-/// WebP 解码入口：统一走 RFC 合规的 VP8L 路径（palette / predictor / cross-color / subtract-green 全部支持）。
+/// WebP 解码入口：按容器里的 chunk 类型分流。
+///
+/// - `VP8L` → RFC 合规 VP8L 路径（无损；palette / predictor / cross-color / subtract-green 全支持）
+/// - `VP8 ` → lossy 有损帧：**明确拒绝** `unsupported_format`
+///
+/// 此前这里只走 VP8L，真实 libwebp 产出的 lossy WebP（`VP8 ` chunk）会被判成
+/// 「未找到 VP8L chunk」——那是误导性的错误信息。
+///
+/// 2026-12-02 实测（`scripts/proto/vp8_lossy_probe.py`：5 类内容 × 3 尺寸 × 2 质量
+/// × libwebp 默认参数 = 30 个样本）：把 `VP8 ` chunk 接到 `decode_vp8_frame` 后
+/// **30/30 不抛错，但像素与 libwebp 解码结果 99–100% 不一致**（最大误差 255）。
+/// 解码器用的是非标准 16 位 bool 窗口，标准流读到的残差是垃圾——静默全错比报错更糟，
+/// 所以这里保留拒绝，错误码从 `decode_failed` 改为更准确的 `unsupported_format`。
+/// 决策与三条路线的成本见 `docs/vp8-lossy-decision.md`。
 pub fn decode_webp_pure(data : Bytes) -> @types.Image raise @types.LoadError {
+  if data.length() >= 16 && data[0].to_int() == 0x52 {
+    let lossy = vp8l_find_chunk(data, 0x20385056)
+    let lossless = vp8l_find_chunk(data, 0x4C385056)
+    if lossy >= 0 && lossless < 0 {
+      raise @types.LoadError::UnsupportedFormat(
+        "VP8 lossy：解码器只实现 VP8L（无损）。标准 16 位 bool 窗口未实现，接进来会静默输出错误像素，见 docs/vp8-lossy-decision.md",
+      )
+    }
+  }
   decode_webp_vp8l_rfc(data)
 }

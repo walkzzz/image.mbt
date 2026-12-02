@@ -4,6 +4,34 @@
 
 **版本双轨说明**：功能迭代版本（v0.1 → v237.0.0）与 mooncakes 包版本（0.x.y）并行演进；包版本随发布递增，workspace 十一个模块（6 原子子模块 + S16 的 `image.doc/media/commerce/pro` 场景包）版本与依赖钉随主包同步，S17 的两条绑定通道（`npm/package.json`、`bindings/dart/pubspec.yaml`）同号，全部由 `check_version.mjs` 22 项守门。
 
+## [0.1.71] — 2026-12-02
+
+S37 决策落地 + 覆盖率余量回补。两件事都是"先修真实问题，再谈路线"。
+
+### Added
+
+- `docs/vp8-lossy-decision.md`：VP8 lossy 决策（30 样本实测 / 根因 / 三条路线 / 四档里程碑）。
+- `scripts/proto/vp8_lossy_probe.py`：可复跑探针——Pillow(libwebp) 生成 5 类内容 × 3 尺寸
+  （64×48 / 256×192 / 15×13 奇数）× 2 质量 = 30 样本，调 `imgtool convert` 后与 Pillow 解码逐像素比对。
+
+### Changed
+
+- `decode_webp_pure` 现在识别 `VP8 ` chunk 并 raise `UnsupportedFormat`（此前落到 VP8L 路径，
+  报「未找到 VP8L chunk」，把能力边界说成了坏图）；错误信息指向决策文档。
+- `examples/quickstart` 与 `examples/lossless_roundtrip` 的主体检出成可测函数
+  （`demo_out()` / `roundtrip_out()`），`main` 只打印；`benchmarks/bench_real.mbt` 的 helper
+  由普通 test 拉起。三处合计 11 项新测试，覆盖率分母不被"示例不测"稀释。
+
+### Fixed
+
+- lossy WebP 的误导性错误信息：实测把它接进现有 `decode_vp8_frame` 后 **30/30 不抛错、
+  像素 99–100% 错**（最大误差 255，静默全错）。结论写进 GAP-25 与决策文档，不留"看起来能解"的错觉。
+
+### 口径
+
+native 7,656 / wasm 7,614 / wasm-gc·js 各 7,607；覆盖率 41,652 / 46,173 = **90.21%**
+（wasm-only 代码计入分母）；`release-ready` 25 项。
+
 ## [0.1.70] — 2026-12-02
 
 S36 落地：wasm 字节 ABI 补上指针保活，两段式调用（alloc → 跨 tick 写 → convert）不再靠运气。

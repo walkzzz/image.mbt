@@ -83,7 +83,7 @@ test "decode_webp_pure: 非法 VP8 lossy 产物在解码侧被拒绝" {
     let _ = @codec.decode_webp_pure(bytes)
     false
   } catch {
-    @types.LoadError::DecodeFailed(_) => true
+    @types.LoadError::UnsupportedFormat(_) => true
     _ => false
   }
   assert_true(rejected)
