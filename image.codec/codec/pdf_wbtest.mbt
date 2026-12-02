@@ -1264,3 +1264,145 @@ test "pdf/m7: all 模式受 max-pages 截断" {
   }
   assert_eq(imgs.length(), 0)
 }
+
+// ===== M8：CCITT G3/G4 解码白盒 =====
+
+///|
+test "pdf/ccitt/g4/uniform-white-8x1" {
+  let out = pdf_ccitt_decode(b"\xC0", 8, 1, -1, false, 8, 1)
+  if out != b"\xFF" {
+    fail("G4 全白应解成 0xFF")
+  }
+}
+
+///|
+test "pdf/ccitt/g4/4white-4black-8x1" {
+  // H(001) + 白4(1011) + 黑4(011)
+  let out = pdf_ccitt_decode(b"\x36\xC0", 8, 1, -1, false, 8, 1)
+  if out != b"\xF0" {
+    fail("G4 白4黑4 应解成 0xF0")
+  }
+}
+
+///|
+test "pdf/ccitt/g4/same-row-twice-8x2" {
+  // 第一行 H 模式，第二行沿用参考行 V0 V0
+  let out = pdf_ccitt_decode(b"\x36\xF0", 8, 2, -1, false, 8, 2)
+  if out != b"\xF0\xF0" {
+    fail("G4 两行相同应解成 0xF0F0")
+  }
+}
+
+///|
+test "pdf/ccitt/g3/1d-4white-4black" {
+  // EOL(000000000001) + 白4(1011) + 黑4(011) = 0000000000011011011
+  let raw = b"\x00\x1B"
+  let out = pdf_ccitt_decode(raw, 8, 1, 0, false, 8, 1)
+  if out != b"\xF0" {
+    fail("G3 1D 白4黑4 应解成 0xF0")
+  }
+}
+
+///|
+test "pdf/ccitt/g4/black-is1-inverts" {
+  let out = pdf_ccitt_decode(b"\x36\xC0", 8, 1, -1, true, 8, 1)
+  if out != b"\x0F" {
+    fail("BlackIs1 应整幅取反")
+  }
+}
+
+///|
+test "pdf/ccitt/scale-out-width" {
+  let out = pdf_ccitt_decode(b"\xC0", 8, 1, -1, false, 16, 1)
+  if out != b"\xFF\x00" {
+    fail("columns 8 输出到 16 宽应补 0")
+  }
+}
+
+///|
+test "pdf/ccitt/g4/pass-mode-8x2" {
+  // 第 1 行 H(白4黑4)，第 2 行 P 跳到 b2 变全白
+  let out = pdf_ccitt_decode(b"\x36\xC4", 8, 2, -1, false, 8, 2)
+  if out != b"\xF0\xFF" {
+    fail("P 模式应把第二行解成全白")
+  }
+}
+
+///|
+test "pdf/ccitt/g4/empty-stream" {
+  let out = pdf_ccitt_decode(Bytes::make(0, b'\x00'), 8, 1, -1, false, 8, 1)
+  if out != b"\x00" {
+    fail("空流应补齐为全黑占位")
+  }
+}
+
+///|
+test "pdf/ccitt/g4/mode-invalid" {
+  // 第 1 行 V0 全白，第 2 行读不到合法模式码
+  let out = pdf_ccitt_decode(b"\x80", 8, 2, -1, false, 8, 2)
+  if out != b"\xFF\x00" {
+    fail("非法模式码应停止解码并补黑")
+  }
+}
+
+///|
+test "pdf/ccitt/g4/overshoot-8x1" {
+  // VR3 => a1 = b1(8) + 3 = 11，越界
+  let out = pdf_ccitt_decode(b"\x06", 8, 1, -1, false, 8, 1)
+  if out != b"\x00" {
+    fail("越界的 V 模式应判失败")
+  }
+}
+
+///|
+test "pdf/ccitt/g3/no-eol" {
+  // 没有 EOL 前缀时 skip_eol 应回退，再从行首解 1D
+  let out = pdf_ccitt_decode(b"\xB6", 8, 1, 0, false, 8, 1)
+  if out != b"\xF0" {
+    fail("无 EOL 时应回退位偏移")
+  }
+}
+
+///|
+test "pdf/ccitt/g3/run-overflow" {
+  // EOL + 白9：单 run 超出列宽
+  let out = pdf_ccitt_decode(b"\x00\x1A\x40", 8, 1, 0, false, 8, 1)
+  if out != b"\x00" {
+    fail("run 超出列宽应判失败")
+  }
+}
+
+///|
+test "pdf/ccitt/columns-default" {
+  let out = pdf_ccitt_decode(b"\xC0", 0, 0, -1, false, 8, 1)
+  if out != b"\xFF" {
+    fail("Columns/Rows 为 0 时应回落到输出宽高")
+  }
+}
+
+///|
+test "pdf/ccitt/image/k-positive-rejected" {
+  let doc = pdf_t_doc(
+    "/Width 8 /Height 1 /ColorSpace /DeviceGray /BitsPerComponent 1 /Filter /CCITTFaxDecode /DecodeParms << /K 1 /Columns 8 /Rows 1 >> /Length 2",
+    Bytes::from_array([b'\x00', b'\x00']),
+  )
+  let err = try {
+    let _ = pdf_page_images(doc)
+    ""
+  } catch {
+    @types.LoadError::UnsupportedFormat(msg) => msg
+    e => "other: \{e}"
+  }
+  assert_true(err.contains("CCITTFaxDecode"))
+}
+
+///|
+test "pdf/ccitt/g4/real-32x8-pillow" {
+  // Pillow 生成的 G4 位流（32×8，含 V/H/P 多种模式）；BlackIs1 取真时与原图一致
+  let raw = b"\x26\xa0\xd5\x20\xbd\x52\x87\x28\x72\x87\x28\x72\x87\x28\x70\x44\x74\x47\x44\x74\x47\x44\x74\x47\x44\x74\x47\x41\x28\x8c\x58\xc5\x8c\x58\xc5\x93\x50\x6a\x91\x66\x45\x9e\x31\x35\x0a\x00\x20\x02"
+  let out = pdf_ccitt_decode(raw, 32, 8, -1, true, 32, 8)
+  if out !=
+    b"\xff\xff\xff\xff\xff\xff\x00\x00\xaa\xaa\xaa\xaa\x0f\x0f\x0f\x0f\xff\xff\xff\xff\xff\x00\xff\x00\xff\x00\x00\x00\x00\x00\x00\xff" {
+    fail("32x8 真实 G4 流解码不一致")
+  }
+}

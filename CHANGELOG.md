@@ -4,6 +4,13 @@
 
 **版本双轨说明**：功能迭代版本（v0.1 → v237.0.0）与 mooncakes 包版本（0.x.y）并行演进；包版本随发布递增，workspace 十一个模块（6 原子子模块 + S16 的 `image.doc/media/commerce/pro` 场景包）版本与依赖钉随主包同步，S17 的两条绑定通道（`npm/package.json`、`bindings/dart/pubspec.yaml`）同号，全部由 `check_version.mjs` 22 项守门。
 
+## [0.1.79]
+
+- PDF：`/CCITTFaxDecode` 支持 G4（`/K -1`）与 G3 一维（`/K 0`），含 `/Columns` `/Rows` `/BlackIs1` 三个参数。
+- PDF：内联 T.4 全量码表（195 项），二维 V/H/P 模式按参考行像素段求 `b1`/`b2`。
+- PDF：`/K > 0`（G3 二维混合）拒绝为 `UnsupportedFormat`。
+- 测试：pdf 白盒 +6（G4 全白、G4 H 模式、两行相同、G3 一维 EOL、BlackIs1 反相、输出宽度对齐）。
+
 ## [0.1.78]
 
 - PDF：`/Rotate` 沿父页树继承，最近祖先生效、子节点覆盖。

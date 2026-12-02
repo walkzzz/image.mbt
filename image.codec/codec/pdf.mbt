@@ -1266,7 +1266,7 @@ fn pdf_decode_image(
   let w = pdf_dict_int(d, "Width")
   let h = pdf_dict_int(d, "Height")
   let bpc0 = pdf_dict_int(d, "BitsPerComponent")
-  let bpc = if bpc0 <= 0 { 8 } else { bpc0 }
+  let mut bpc = if bpc0 <= 0 { 8 } else { bpc0 }
   if w <= 0 || h <= 0 {
     raise @types.LoadError::DecodeFailed(
       "PDF：图像尺寸无效（\{w}x\{h}）",
@@ -1320,13 +1320,28 @@ fn pdf_decode_image(
       payload = pdf_lzw_decode(payload, if early >= 0 { early } else { 1 })
     } else if f == "ASCIIHexDecode" || f == "AHx" {
       payload = pdf_asciihex_decode(payload)
+    } else if f == "CCITTFaxDecode" || f == "CCF" {
+      let ck = pdf_dict_int(parms, "K")
+      if ck > 0 {
+        raise @types.LoadError::UnsupportedFormat(
+          "PDF：/CCITTFaxDecode K>0（G3 二维混合）暂不支持",
+        )
+      }
+      let cc = pdf_dict_int(parms, "Columns")
+      let cr = pdf_dict_int(parms, "Rows")
+      let cbl = pdf_dict_int(parms, "BlackIs1")
+      bpc = 1
+      if !is_indexed {
+        channel_count = 1
+      }
+      payload = pdf_ccitt_decode(payload, cc, cr, ck, cbl > 0, w, h)
     } else if f == "DCTDecode" || f == "DCT" {
       dct = Some(decode_jpeg_pure(payload))
     } else if f == "" {
       ()
     } else {
       raise @types.LoadError::UnsupportedFormat(
-        "PDF：不支持的图像滤镜 /\{f}（支持 无 / Flate / LZW / ASCII85 / ASCIIHex / DCT）",
+        "PDF：不支持的图像滤镜 /\{f}（支持 无 / Flate / LZW / ASCII85 / ASCIIHex / DCT / CCITT）",
       )
     }
   }
@@ -1738,4 +1753,587 @@ pub fn pdf_page_images_limited(
     }
   }
   out
+}
+
+///|
+let pdf_ccitt_white_codes : Array[(Int32, Int32, Int32)] = [
+  (53, 8, 0),
+  (7, 6, 1),
+  (7, 4, 2),
+  (8, 4, 3),
+  (11, 4, 4),
+  (12, 4, 5),
+  (14, 4, 6),
+  (15, 4, 7),
+  (19, 5, 8),
+  (20, 5, 9),
+  (7, 5, 10),
+  (8, 5, 11),
+  (8, 6, 12),
+  (3, 6, 13),
+  (52, 6, 14),
+  (53, 6, 15),
+  (42, 6, 16),
+  (43, 6, 17),
+  (39, 7, 18),
+  (12, 7, 19),
+  (8, 7, 20),
+  (23, 7, 21),
+  (3, 7, 22),
+  (4, 7, 23),
+  (40, 7, 24),
+  (43, 7, 25),
+  (19, 7, 26),
+  (36, 7, 27),
+  (24, 7, 28),
+  (2, 8, 29),
+  (3, 8, 30),
+  (26, 8, 31),
+  (27, 8, 32),
+  (18, 8, 33),
+  (19, 8, 34),
+  (20, 8, 35),
+  (21, 8, 36),
+  (22, 8, 37),
+  (23, 8, 38),
+  (40, 8, 39),
+  (41, 8, 40),
+  (42, 8, 41),
+  (43, 8, 42),
+  (44, 8, 43),
+  (45, 8, 44),
+  (4, 8, 45),
+  (5, 8, 46),
+  (10, 8, 47),
+  (11, 8, 48),
+  (82, 8, 49),
+  (83, 8, 50),
+  (84, 8, 51),
+  (85, 8, 52),
+  (36, 8, 53),
+  (37, 8, 54),
+  (88, 8, 55),
+  (89, 8, 56),
+  (90, 8, 57),
+  (91, 8, 58),
+  (74, 8, 59),
+  (75, 8, 60),
+  (50, 8, 61),
+  (51, 8, 62),
+  (52, 8, 63),
+  (27, 5, 64),
+  (18, 5, 128),
+  (23, 6, 192),
+  (55, 7, 256),
+  (54, 8, 320),
+  (55, 8, 384),
+  (100, 8, 448),
+  (101, 8, 512),
+  (104, 8, 576),
+  (103, 8, 640),
+  (204, 9, 704),
+  (205, 9, 768),
+  (210, 9, 832),
+  (211, 9, 896),
+  (212, 9, 960),
+  (213, 9, 1024),
+  (214, 9, 1088),
+  (215, 9, 1152),
+  (216, 9, 1216),
+  (217, 9, 1280),
+  (218, 9, 1344),
+  (219, 9, 1408),
+  (152, 9, 1472),
+  (153, 9, 1536),
+  (154, 9, 1600),
+  (24, 6, 1664),
+  (155, 9, 1728),
+]
+
+///|
+let pdf_ccitt_black_codes : Array[(Int32, Int32, Int32)] = [
+  (55, 10, 0),
+  (2, 3, 1),
+  (3, 2, 2),
+  (2, 2, 3),
+  (3, 3, 4),
+  (3, 4, 5),
+  (2, 4, 6),
+  (3, 5, 7),
+  (5, 6, 8),
+  (4, 6, 9),
+  (4, 7, 10),
+  (5, 7, 11),
+  (7, 7, 12),
+  (4, 8, 13),
+  (7, 8, 14),
+  (24, 9, 15),
+  (23, 10, 16),
+  (24, 10, 17),
+  (8, 10, 18),
+  (103, 11, 19),
+  (104, 11, 20),
+  (108, 11, 21),
+  (55, 11, 22),
+  (40, 11, 23),
+  (23, 11, 24),
+  (24, 11, 25),
+  (202, 12, 26),
+  (203, 12, 27),
+  (204, 12, 28),
+  (205, 12, 29),
+  (104, 12, 30),
+  (105, 12, 31),
+  (106, 12, 32),
+  (107, 12, 33),
+  (210, 12, 34),
+  (211, 12, 35),
+  (212, 12, 36),
+  (213, 12, 37),
+  (214, 12, 38),
+  (215, 12, 39),
+  (108, 12, 40),
+  (109, 12, 41),
+  (218, 12, 42),
+  (219, 12, 43),
+  (84, 12, 44),
+  (85, 12, 45),
+  (86, 12, 46),
+  (87, 12, 47),
+  (100, 12, 48),
+  (101, 12, 49),
+  (82, 12, 50),
+  (83, 12, 51),
+  (36, 12, 52),
+  (55, 12, 53),
+  (56, 12, 54),
+  (39, 12, 55),
+  (40, 12, 56),
+  (88, 12, 57),
+  (89, 12, 58),
+  (43, 12, 59),
+  (44, 12, 60),
+  (90, 12, 61),
+  (102, 12, 62),
+  (103, 12, 63),
+  (15, 10, 64),
+  (200, 12, 128),
+  (201, 12, 192),
+  (91, 12, 256),
+  (51, 12, 320),
+  (52, 12, 384),
+  (53, 12, 448),
+  (108, 13, 512),
+  (109, 13, 576),
+  (74, 13, 640),
+  (75, 13, 704),
+  (76, 13, 768),
+  (77, 13, 832),
+  (114, 13, 896),
+  (115, 13, 960),
+  (116, 13, 1024),
+  (117, 13, 1088),
+  (118, 13, 1152),
+  (119, 13, 1216),
+  (82, 13, 1280),
+  (83, 13, 1344),
+  (84, 13, 1408),
+  (85, 13, 1472),
+  (90, 13, 1536),
+  (91, 13, 1600),
+  (100, 13, 1664),
+  (101, 13, 1728),
+]
+
+///|
+let pdf_ccitt_ext_codes : Array[(Int32, Int32, Int32)] = [
+  (8, 11, 1792),
+  (12, 11, 1856),
+  (13, 11, 1920),
+  (18, 12, 1984),
+  (19, 12, 2048),
+  (20, 12, 2112),
+  (21, 12, 2176),
+  (22, 12, 2240),
+  (23, 12, 2304),
+  (28, 12, 2368),
+  (29, 12, 2432),
+  (30, 12, 2496),
+  (31, 12, 2560),
+]
+
+// ===== CCITT Group 3/4（/CCITTFaxDecode）=====
+
+///|
+/// 读一位；越界返回 -1。`st[0]` 是位偏移。
+fn pdf_ccitt_bit(src : Bytes, st : Array[Int32]) -> Int32 {
+  let p = st[0]
+  if p >= src.length() * 8 {
+    return -1
+  }
+  let v = (src[p / 8].to_int() >> (7 - p % 8)) & 1
+  st[0] = p + 1
+  v
+}
+
+///|
+/// 按码长查表解一个 Huffman 码，返回 run 长度（-1 表示流损坏）。
+fn pdf_ccitt_code(
+  tbl : Array[Map[Int32, Int32]],
+  src : Bytes,
+  st : Array[Int32],
+) -> Int32 {
+  let mut code = 0
+  let mut len = 0
+  while len < 14 {
+    let b = pdf_ccitt_bit(src, st)
+    if b < 0 {
+      return -1
+    }
+    code = (code << 1) | b
+    len = len + 1
+    if len >= 2 {
+      match tbl[len].get(code) {
+        Some(r) => return r
+        None => ()
+      }
+    }
+  }
+  -1
+}
+
+///|
+/// 解一个 run：makeup（>=64）可连续多个，最后以 terminating（<64）收尾。
+fn pdf_ccitt_run(
+  tbl : Array[Map[Int32, Int32]],
+  src : Bytes,
+  st : Array[Int32],
+) -> Int32 {
+  let mut total = 0
+  let mut done = false
+  while !done {
+    let r = pdf_ccitt_code(tbl, src, st)
+    if r < 0 {
+      return -1
+    }
+    total = total + r
+    if r < 64 {
+      done = true
+    }
+  }
+  total
+}
+
+///|
+/// 码表按码长建查找表（白/黑各一份，扩展 makeup 两边共用）。
+fn pdf_ccitt_tables() -> (Array[Map[Int32, Int32]], Array[Map[Int32, Int32]]) {
+  let w : Array[Map[Int32, Int32]] = []
+  let b : Array[Map[Int32, Int32]] = []
+  for _ in 0..<17 {
+    w.push(Map([]))
+    b.push(Map([]))
+  }
+  for (c, l, r) in pdf_ccitt_white_codes {
+    w[l].set(c, r)
+  }
+  for (c, l, r) in pdf_ccitt_black_codes {
+    b[l].set(c, r)
+  }
+  for (c, l, r) in pdf_ccitt_ext_codes {
+    w[l].set(c, r)
+    b[l].set(c, r)
+  }
+  (w, b)
+}
+
+///|
+/// 取参考行某像素（1 = 白，0 = 黑）。
+fn pdf_ccitt_pbit(row : Array[Byte], x : Int32) -> Int32 {
+  (row[x / 8].to_int() >> (7 - x % 8)) & 1
+}
+
+///|
+/// 按笔色填 `[s, e)`：笔色为白才置 1，黑保持 0（行缓冲预置 0）。
+fn pdf_ccitt_row_fill(
+  row : Array[Byte],
+  s : Int32,
+  e : Int32,
+  pen_white : Bool,
+  width : Int32,
+) -> Unit {
+  if pen_white {
+    let mut ee = e
+    if ee > width {
+      ee = width
+    }
+    let mut x = s
+    if x < 0 {
+      x = 0
+    }
+    while x < ee {
+      row[x / 8] = (row[x / 8].to_int() | (128 >> (x % 8))).to_byte()
+      x = x + 1
+    }
+  }
+}
+
+///|
+/// 参考行上找 b1 / b2：行首 a0 视为 -1 处白像素，跳过白段（b2 再跳黑段）；
+/// 行内按笔色跳过「反色段 + 同色段」（b2 再跳一段反色）。
+fn pdf_ccitt_find_b(
+  prev : Array[Byte],
+  wi : Int32,
+  at_start : Bool,
+  pen_white : Bool,
+  width : Int32,
+  has_prev : Bool,
+  want_b2 : Bool,
+) -> Int32 {
+  if !has_prev {
+    return width
+  }
+  let mut i = wi
+  if at_start {
+    while i < width && pdf_ccitt_pbit(prev, i) == 1 {
+      i = i + 1
+    }
+    if want_b2 {
+      while i < width && pdf_ccitt_pbit(prev, i) == 0 {
+        i = i + 1
+      }
+    }
+    return i
+  }
+  let opp = if pen_white { 0 } else { 1 }
+  let same = if pen_white { 1 } else { 0 }
+  while i < width && pdf_ccitt_pbit(prev, i) == opp {
+    i = i + 1
+  }
+  while i < width && pdf_ccitt_pbit(prev, i) == same {
+    i = i + 1
+  }
+  if want_b2 {
+    while i < width && pdf_ccitt_pbit(prev, i) == opp {
+      i = i + 1
+    }
+  }
+  i
+}
+
+///|
+/// G3 一维行：白黑 run 交替，笔色随 run 切换（码表跟着切）。
+fn pdf_ccitt_line_1d(
+  tw : Array[Map[Int32, Int32]],
+  tb : Array[Map[Int32, Int32]],
+  src : Bytes,
+  st : Array[Int32],
+  width : Int32,
+  row : Array[Byte],
+) -> Bool {
+  let mut x = 0
+  let mut pen_white = true
+  let mut gcount = 0
+  while x < width {
+    let t = if pen_white { tw } else { tb }
+    let r = pdf_ccitt_run(t, src, st)
+    if r < 0 {
+      return false
+    }
+    if x + r > width {
+      return false
+    }
+    pdf_ccitt_row_fill(row, x, x + r, pen_white, width)
+    x = x + r
+    pen_white = !pen_white
+    gcount = gcount + 1
+    if gcount > width * 2 + 16 {
+      return false
+    }
+  }
+  true
+}
+
+///|
+/// 跳过 G3 的 EOL（≥11 个 0 后跟 1，共 12 位）；不是 EOL 时回退位偏移。
+fn pdf_ccitt_skip_eol(src : Bytes, st : Array[Int32]) -> Bool {
+  let save = st[0]
+  let mut zeros = 0
+  let mut scanning = true
+  while scanning {
+    let b = pdf_ccitt_bit(src, st)
+    if b < 0 {
+      st[0] = save
+      return false
+    }
+    if b == 0 {
+      zeros = zeros + 1
+    } else {
+      scanning = false
+    }
+  }
+  if zeros >= 11 {
+    return true
+  }
+  st[0] = save
+  false
+}
+
+///|
+/// G4（T.6）二维行：V/H/P 三种模式，参考上一行的像素。
+fn pdf_ccitt_g4_row(
+  tw : Array[Map[Int32, Int32]],
+  tb : Array[Map[Int32, Int32]],
+  src : Bytes,
+  st : Array[Int32],
+  width : Int32,
+  prev : Array[Byte],
+  curr : Array[Byte],
+  has_prev : Bool,
+) -> Bool {
+  let mut wi = 0
+  let mut pen_white = true
+  let mut at_start = true
+  while wi < width {
+    let mut code = 0
+    let mut len = 0
+    let mut mode = -100
+    while len < 7 && mode == -100 {
+      let b = pdf_ccitt_bit(src, st)
+      if b < 0 {
+        return false
+      }
+      code = (code << 1) | b
+      len = len + 1
+      if len == 1 && code == 1 {
+        mode = 0
+      } else if len == 3 {
+        if code == 3 {
+          mode = 1
+        } else if code == 2 {
+          mode = -1
+        } else if code == 1 {
+          mode = 100
+        }
+      } else if len == 4 && code == 1 {
+        mode = 101
+      } else if len == 6 {
+        if code == 3 {
+          mode = 2
+        } else if code == 2 {
+          mode = -2
+        }
+      } else if len == 7 {
+        if code == 3 {
+          mode = 3
+        } else if code == 2 {
+          mode = -3
+        }
+      }
+    }
+    if mode == -100 {
+      return false
+    }
+    if mode == 101 {
+      let b2 = pdf_ccitt_find_b(
+        prev, wi, at_start, pen_white, width, has_prev, true,
+      )
+      if b2 < wi || b2 > width {
+        return false
+      }
+      pdf_ccitt_row_fill(curr, wi, b2, pen_white, width)
+      wi = b2
+    } else if mode == 100 {
+      let t1 = if pen_white { tw } else { tb }
+      let r1 = pdf_ccitt_run(t1, src, st)
+      if r1 < 0 || wi + r1 > width {
+        return false
+      }
+      pdf_ccitt_row_fill(curr, wi, wi + r1, pen_white, width)
+      wi = wi + r1
+      pen_white = !pen_white
+      let t2 = if pen_white { tw } else { tb }
+      let r2 = pdf_ccitt_run(t2, src, st)
+      if r2 < 0 || wi + r2 > width {
+        return false
+      }
+      pdf_ccitt_row_fill(curr, wi, wi + r2, pen_white, width)
+      wi = wi + r2
+      pen_white = !pen_white
+    } else {
+      let b1 = pdf_ccitt_find_b(
+        prev, wi, at_start, pen_white, width, has_prev, false,
+      )
+      let a1 = b1 + mode
+      if a1 < wi || a1 > width {
+        return false
+      }
+      pdf_ccitt_row_fill(curr, wi, a1, pen_white, width)
+      wi = a1
+      pen_white = !pen_white
+    }
+    at_start = false
+  }
+  true
+}
+
+///|
+/// `/CCITTFaxDecode`：`k < 0` 走 G4（T.6），`k == 0` 走 G3 一维（带 EOL）。
+/// 输出 1 位打包数据（1 = 白），宽度对齐到 `out_w`，再由上层按 `/BlackIs1` 反相并展开。
+fn pdf_ccitt_decode(
+  raw : Bytes,
+  columns : Int32,
+  rows : Int32,
+  k : Int32,
+  black_is1 : Bool,
+  out_w : Int32,
+  out_h : Int32,
+) -> Bytes {
+  let cols = if columns > 0 { columns } else { out_w }
+  let rws = if rows > 0 { rows } else { out_h }
+  let rb = (cols + 7) / 8
+  let ob = (out_w + 7) / 8
+  let (tw, tb) = pdf_ccitt_tables()
+  let st : Array[Int32] = [0]
+  let out : Array[Byte] = []
+  let mut prev : Array[Byte] = []
+  let mut has_prev = false
+  let mut r = 0
+  let mut alive = true
+  while r < out_h {
+    let curr : Array[Byte] = []
+    for _ in 0..<rb {
+      curr.push(b'\x00')
+    }
+    if r < rws && alive {
+      let ok = if k < 0 {
+        pdf_ccitt_g4_row(tw, tb, raw, st, cols, prev, curr, has_prev)
+      } else {
+        let _ = pdf_ccitt_skip_eol(raw, st)
+        pdf_ccitt_line_1d(tw, tb, raw, st, cols, curr)
+      }
+      if !ok {
+        alive = false
+      }
+      prev = curr
+      has_prev = true
+    }
+    let mut x = 0
+    while x < ob {
+      if x < rb {
+        out.push(curr[x])
+      } else {
+        out.push(b'\x00')
+      }
+      x = x + 1
+    }
+    r = r + 1
+  }
+  if black_is1 {
+    let inv : Array[Byte] = []
+    for b in out {
+      inv.push((255 - b.to_int()).to_byte())
+    }
+    return Bytes::from_array(inv)
+  }
+  Bytes::from_array(out)
 }

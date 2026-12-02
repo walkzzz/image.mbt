@@ -30,9 +30,9 @@ let n = @codec.pdf_page_count(bytes)                // /Type /Page 计数
 | 对象层 | 全文扫描 `N G obj … endobj`，**不解析 xref** | 坏 xref / xref stream / 增量更新都能打开；超大文件偏慢，靠页数上限兜底 |
 | 页树 | `Catalog → /Pages → /Kids` 递归（深度 16、页数 64 上限） | 页号即真实页序；拿不到页树退回扫 `/Type /Page` |
 | 图像 | 每页从 `/Resources /XObject` 取面积最大的 `/Subtype /Image` | 页内嵌小图标时不会抢正文；无页树时退回对象顺序 |
-| 滤镜 | 无、`/FlateDecode`（`Predictor 10–15` PNG 反滤波、`Predictor 2` TIFF 差分）、`/LZWDecode`（含 `/EarlyChange`）、`/DCTDecode`、`/ASCII85Decode`、`/ASCIIHexDecode`，支持 `/Filter` 数组链式 | 复用 `zlib_inflate` 与 `decode_jpeg_pure` |
+| 滤镜 | 无、`/FlateDecode`（`Predictor 10–15` PNG 反滤波、`Predictor 2` TIFF 差分）、`/LZWDecode`（含 `/EarlyChange`）、`/DCTDecode`、`/ASCII85Decode`、`/ASCIIHexDecode`、`/CCITTFaxDecode`（G3 一维 / G4 二维），支持 `/Filter` 数组链式 | 复用 `zlib_inflate` 与 `decode_jpeg_pure` |
 | 色彩空间 | `DeviceGray`(1) / `DeviceRGB`(3) / `DeviceCMYK`(4→3) | CMYK 用 `(255−c)(255−k)/255` 近似 |
-| 位深 | 1/2/4/8/16 位分量 | 低于 8 位按 `255/(2^n-1)` 展开；16 位取大端高字节 |
+| 位深 | 1/2/4/8/16 位分量；CCITT 固定 1 位 | 低于 8 位按 `255/(2^n-1)` 展开；16 位取大端高字节 |
 | 蒙版 | `/SMask` 灰度软蒙版、`/Mask` 颜色键、`/Mask` 指向 1 位 stencil 图 | 单页单主图单 mask；颜色键只处理灰度与 RGB |
 | 旋转 | `/Rotate` 0/90/180/270，沿父页树继承 | 最近祖先生效、子节点覆盖，不累加 |
 | 调色板 | `/Indexed`：索引经查找表换 RGB | 底只支持 DeviceGray / DeviceRGB |
@@ -55,6 +55,18 @@ let n = @codec.pdf_page_count(bytes)                // /Type /Page 计数
   `DCTDecode` 直通 JPEG、`/JPXDecode` 拒绝、图像计数与上限截断。
 - e2e：自造 `_build/pdf_e2e.pdf`（无滤镜）与 `_build/pdf_e2e_flate.pdf`（Flate + predictor）
   经 `imgtool pdf` 各导出 `page-1.png`，再 `imgtool info` 复核 4×4。
+
+## M8 已落地（0.1.79）
+
+1. `/CCITTFaxDecode`：`/K < 0` 走 G4（T.6）二维编码，`/K == 0` 走 G3 一维（每行前吃 EOL）。
+2. 码表：T.4 Table 1a/1b/2a/2b/3 全量内联（白/黑 terminating 0–63 + makeup 64–1728 + 扩展 1792–2560，共 195 项），
+   按码长存 `Array[Map[Int32, Int32]]`，逐位累积 2–13 位查表。
+3. 二维模式：V0/VR1–3/VL1–3 由参考行 `b1` 加减偏移；H 取两段 run（笔色决定白/黑表）；P 直接跳到 `b2`。
+   `b1`/`b2` 按像素段跳过（同色段 + 反色段），对齐 `golang.org/x/image/ccitt` 的 findB 语义。
+4. 参数：`/Columns` 缺省取 `/Width`、`/Rows` 缺省取 `/Height`；`/BlackIs1` 为真时整幅按位取反；
+   输出宽度一律对齐到 `/Width`，多出的列补白，再交给 `pdf_expand_bits` 展开成 8 位灰度。
+5. `/K > 0`（G3 二维混合）明确拒绝，`UnsupportedFormat`。
+6. 待做：加密 PDF、`/JPXDecode`、white-point（`/Decode` 非 0–1 区间）。
 
 ## M7 已落地（0.1.78）
 
