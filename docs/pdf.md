@@ -30,16 +30,16 @@ let n = @codec.pdf_page_count(bytes)                // /Type /Page 计数
 | 对象层 | 全文扫描 `N G obj … endobj`，**不解析 xref** | 坏 xref / xref stream / 增量更新都能打开；超大文件偏慢，靠页数上限兜底 |
 | 页树 | `Catalog → /Pages → /Kids` 递归（深度 16、页数 64 上限） | 页号即真实页序；拿不到页树退回扫 `/Type /Page` |
 | 图像 | 每页从 `/Resources /XObject` 取面积最大的 `/Subtype /Image` | 页内嵌小图标时不会抢正文；无页树时退回对象顺序 |
-| 滤镜 | 无、`/FlateDecode`（`Predictor 10–15` PNG 反滤波、`Predictor 2` TIFF 差分）、`/DCTDecode`、`/ASCII85Decode`、`/ASCIIHexDecode`，支持 `/Filter` 数组链式 | 复用 `zlib_inflate` 与 `decode_jpeg_pure` |
+| 滤镜 | 无、`/FlateDecode`（`Predictor 10–15` PNG 反滤波、`Predictor 2` TIFF 差分）、`/LZWDecode`（含 `/EarlyChange`）、`/DCTDecode`、`/ASCII85Decode`、`/ASCIIHexDecode`，支持 `/Filter` 数组链式 | 复用 `zlib_inflate` 与 `decode_jpeg_pure` |
 | 色彩空间 | `DeviceGray`(1) / `DeviceRGB`(3) / `DeviceCMYK`(4→3) | CMYK 用 `(255−c)(255−k)/255` 近似 |
 | 位深 | 1/2/4/8 位分量 | 低于 8 位按 `255/(2^n-1)` 展开；16 位拒绝 |
-| 蒙版 | `/SMask` 灰度软蒙版合成为 alpha | 单页单主图单 mask；多 mask / 嵌套不处理 |
+| 蒙版 | `/SMask` 灰度软蒙版、`/Mask` 颜色键合成为 alpha | 单页单主图单 mask；颜色键只处理灰度与 RGB |
 | 调色板 | `/Indexed`：索引经查找表换 RGB | 底只支持 DeviceGray / DeviceRGB |
 | 反相 | `/Decode [1 0]` 类反向映射 | 按通道取反，其他映射区间不重采样 |
 
 ## 明确不做
 
-`/JPXDecode`、`/LZWDecode`、`/CCITTFaxDecode`、`/Mask` 硬蒙版、页面旋转、
+`/JPXDecode`、`/CCITTFaxDecode`、`/Mask` 的 stencil 形式、页面旋转、
 文本与矢量渲染。这些会以 `UnsupportedFormat` / `DecodeFailed` 抛出，不会静默给错图。
 
 ## 已知边界
@@ -54,6 +54,13 @@ let n = @codec.pdf_page_count(bytes)                // /Type /Page 计数
   `DCTDecode` 直通 JPEG、`/JPXDecode` 拒绝、图像计数与上限截断。
 - e2e：自造 `_build/pdf_e2e.pdf`（无滤镜）与 `_build/pdf_e2e_flate.pdf`（Flate + predictor）
   经 `imgtool pdf` 各导出 `page-1.png`，再 `imgtool info` 复核 4×4。
+
+## M5 已落地（0.1.76）
+
+1. `/LZWDecode`：9–12 位变长码，支持 `/EarlyChange`（默认 1），字典满 4096 后停止扩张。
+2. `/Mask` 颜色键：数值数组按 `2^bpc-1` 归一化到 8 位，命中像素 alpha 置 0；灰度与 RGB 各一条通路。
+3. 回落路径（无页树时按对象顺序）也改走带蒙版解码，`/Mask` 与 `/SMask` 不再只在页树路径生效。
+4. 待做：`/Mask` 指向 1 位 stencil 图的形式、页级 `/Rotate`、16 位分量、加密 PDF。
 
 ## M4 已落地（0.1.75）
 

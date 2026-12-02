@@ -4,6 +4,13 @@
 
 **版本双轨说明**：功能迭代版本（v0.1 → v237.0.0）与 mooncakes 包版本（0.x.y）并行演进；包版本随发布递增，workspace 十一个模块（6 原子子模块 + S16 的 `image.doc/media/commerce/pro` 场景包）版本与依赖钉随主包同步，S17 的两条绑定通道（`npm/package.json`、`bindings/dart/pubspec.yaml`）同号，全部由 `check_version.mjs` 22 项守门。
 
+## [0.1.76]
+
+- PDF：新增 `/LZWDecode`（9–12 位变长码，支持 `/EarlyChange`）。
+- PDF：新增 `/Mask` 颜色键蒙版（灰度 / RGB），命中像素输出 alpha 0。
+- PDF：无页树时的回落路径改用带蒙版解码，`/Mask`、`/SMask` 两条路径行为一致。
+- 测试：pdf 白盒 +4（LZW 解码与端到端、RGB/灰度颜色键）。
+
 ## [0.1.75]
 
 - PDF：`/Filter` 支持数组（链式滤镜），新增 `/ASCII85Decode`、`/ASCIIHexDecode`，`DCTDecode` 可在链尾。

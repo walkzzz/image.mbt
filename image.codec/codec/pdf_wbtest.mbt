@@ -698,3 +698,56 @@ test "pdf/m4: decode 正向不取反" {
   assert_eq(imgs[0].data[0].to_int(), 10)
   assert_eq(imgs[0].data[1].to_int(), 200)
 }
+
+///|
+test "pdf/m5: lzw 解码" {
+  // 码流: clear(256) 1 2 3 eod(257)，各 9 位大端
+  let raw : Array[Byte] = [b'\x80', b'\x00', b'\x40', b'\x40', b'\x38', b'\x08']
+  let out = pdf_lzw_decode(Bytes::from_array(raw), 1)
+  assert_eq(out.length(), 3)
+  assert_eq(out[0].to_int(), 1)
+  assert_eq(out[1].to_int(), 2)
+  assert_eq(out[2].to_int(), 3)
+}
+
+///|
+test "pdf/m5: lzw 端到端" {
+  let raw : Array[Byte] = [b'\x80', b'\x00', b'\x40', b'\x40', b'\x38', b'\x08']
+  let doc = pdf_t_doc(
+    "/Width 3 /Height 1 /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /LZWDecode /Length 6",
+    Bytes::from_array(raw),
+  )
+  let imgs = pdf_page_images(doc) catch { e => abort("lzw e2e failed: \{e}") }
+  assert_eq(imgs[0].data[0].to_int(), 1)
+  assert_eq(imgs[0].data[2].to_int(), 3)
+}
+
+///|
+test "pdf/m5: mask 颜色键" {
+  let px : Array[Byte] = [b'\xff', b'\xff', b'\xff', b'\x0a', b'\x14', b'\x1e']
+  let doc = pdf_t_doc(
+    "/Width 2 /Height 1 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Mask [255 255 255] /Length 6",
+    Bytes::from_array(px),
+  )
+  let imgs = pdf_page_images(doc) catch { e => abort("mask failed: \{e}") }
+  assert_eq(imgs.length(), 1)
+  assert_eq(imgs[0].channels, 4)
+  assert_eq(imgs[0].data.length(), 8)
+  assert_eq(imgs[0].data[0].to_int(), 255)
+  assert_eq(imgs[0].data[3].to_int(), 0)
+  assert_eq(imgs[0].data[4].to_int(), 10)
+  assert_eq(imgs[0].data[7].to_int(), 255)
+}
+
+///|
+test "pdf/m5: mask 灰度颜色键" {
+  let px : Array[Byte] = [b'\x00', b'\x80', b'\xff']
+  let doc = pdf_t_doc(
+    "/Width 3 /Height 1 /ColorSpace /DeviceGray /BitsPerComponent 8 /Mask [0] /Length 3",
+    Bytes::from_array(px),
+  )
+  let imgs = pdf_page_images(doc) catch { e => abort("mask gray failed: \{e}") }
+  assert_eq(imgs[0].channels, 2)
+  assert_eq(imgs[0].data[1].to_int(), 0)
+  assert_eq(imgs[0].data[3].to_int(), 255)
+}

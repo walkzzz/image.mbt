@@ -597,6 +597,81 @@ fn pdf_a85_emit(grp : Array[Int64], keep : Int32, out : Array[Byte]) -> Unit {
 }
 
 ///|
+/// `/LZWDecode`：9–12 位变长码，`/EarlyChange` 默认 1（提前一位扩宽）。
+fn pdf_lzw_decode(raw : Bytes, early : Int32) -> Bytes {
+  let dict : Array[Array[Byte]] = []
+  let out : Array[Byte] = []
+  for i in 0..<256 {
+    dict.push([i.to_byte()])
+  }
+  dict.push([])
+  dict.push([])
+  let mut width = 9
+  let mut bit = 0
+  let total = raw.length() * 8
+  let mut prev : Array[Byte]? = None
+  while bit + width <= total {
+    let mut code = 0
+    for k in 0..<width {
+      let p = bit + k
+      let byte = raw[p / 8].to_int()
+      code = (code << 1) | ((byte >> (7 - p % 8)) & 1)
+    }
+    bit = bit + width
+    if code == 256 {
+      dict.clear()
+      for i in 0..<256 {
+        dict.push([i.to_byte()])
+      }
+      dict.push([])
+      dict.push([])
+      width = 9
+      prev = None
+      continue
+    }
+    if code == 257 {
+      break
+    }
+    let entry : Array[Byte] = if code < dict.length() {
+      dict[code]
+    } else {
+      match prev {
+        Some(p) =>
+          if p.length() > 0 {
+            let nn : Array[Byte] = []
+            nn.append(p)
+            nn.push(p[0])
+            nn
+          } else {
+            []
+          }
+        None => []
+      }
+    }
+    if entry.length() == 0 {
+      break
+    }
+    out.append(entry)
+    match prev {
+      Some(p) =>
+        if dict.length() < 4096 {
+          let nn : Array[Byte] = []
+          nn.append(p)
+          nn.push(entry[0])
+          dict.push(nn)
+        }
+      None => ()
+    }
+    prev = Some(entry)
+    let lim = if early == 1 { (1 << width) - 1 } else { 1 << width }
+    if dict.length() >= lim && width < 12 {
+      width = width + 1
+    }
+  }
+  Bytes::from_array(out)
+}
+
+///|
 /// `/ASCII85Decode`：`z` 代表四个零字节，尾部不足五元组时补 `u`。
 fn pdf_ascii85_decode(raw : Bytes) -> Bytes {
   let out : Array[Byte] = []
@@ -751,6 +826,29 @@ fn pdf_decode_image_masked(
 ) -> PdfPageImage raise @types.LoadError {
   let im = pdf_decode_image(objs, o, page)
   let d = pdf_dict_of(o)
+  // 硬蒙版：`/Mask` 为数值数组时是颜色键，命中即全透明。
+  match d.get("Mask") {
+    Some(PdfArr(a)) => {
+      let bpc0 = pdf_dict_int(d, "BitsPerComponent")
+      let bpc = if bpc0 <= 0 { 8 } else { bpc0 }
+      let maxv = (1 << bpc) - 1
+      let key : Array[Int32] = []
+      for item in a {
+        let v = pdf_dbl_of(item).to_int()
+        key.push(if maxv > 0 { v * 255 / maxv } else { v })
+      }
+      if key.length() >= im.channels && (im.channels == 1 || im.channels == 3) {
+        return {
+          page: im.page,
+          width: im.width,
+          height: im.height,
+          channels: im.channels + 1,
+          data: pdf_apply_color_key(im.data, im.channels, key),
+        }
+      }
+    }
+    _ => ()
+  }
   let mask_obj = match d.get("SMask") {
     Some(PdfRef(mid)) => pdf_lookup(objs, PdfRef(mid))
     Some(other) => other
@@ -890,6 +988,32 @@ fn pdf_apply_decode(px : Bytes, ch : Int32, d : Map[String, PdfObj]) -> Bytes {
       let lo = pdf_dbl_of(arr[c * 2])
       let hi = pdf_dbl_of(arr[c * 2 + 1])
       out.push((if hi < lo { 255 - v } else { v }).to_byte())
+    }
+  }
+  Bytes::from_array(out)
+}
+
+///|
+/// `/Mask` 颜色键：命中键值的像素置为全透明，输出多一个 alpha 通道。
+fn pdf_apply_color_key(px : Bytes, ch : Int32, key : Array[Int32]) -> Bytes {
+  let n = px.length() / ch
+  let out : Array[Byte] = []
+  for i in 0..<n {
+    let mut hit = true
+    for c in 0..<ch {
+      if px[i * ch + c].to_int() != key[c] {
+        hit = false
+      }
+    }
+    let a : Byte = if hit { b'\x00' } else { b'\xff' }
+    if ch == 1 {
+      out.push(px[i])
+      out.push(a)
+    } else if ch == 3 {
+      out.push(px[i * 3])
+      out.push(px[i * 3 + 1])
+      out.push(px[i * 3 + 2])
+      out.push(a)
     }
   }
   Bytes::from_array(out)
@@ -1040,6 +1164,9 @@ fn pdf_decode_image(
       }
     } else if f == "ASCII85Decode" || f == "A85" {
       payload = pdf_ascii85_decode(payload)
+    } else if f == "LZWDecode" || f == "LZW" {
+      let early = pdf_dict_int(parms, "EarlyChange")
+      payload = pdf_lzw_decode(payload, if early >= 0 { early } else { 1 })
     } else if f == "ASCIIHexDecode" || f == "AHx" {
       payload = pdf_asciihex_decode(payload)
     } else if f == "DCTDecode" || f == "DCT" {
@@ -1048,7 +1175,7 @@ fn pdf_decode_image(
       ()
     } else {
       raise @types.LoadError::UnsupportedFormat(
-        "PDF：不支持的图像滤镜 /\{f}（支持 无 / Flate / ASCII85 / ASCIIHex / DCT）",
+        "PDF：不支持的图像滤镜 /\{f}（支持 无 / Flate / LZW / ASCII85 / ASCIIHex / DCT）",
       )
     }
   }
@@ -1292,7 +1419,7 @@ pub fn pdf_page_images_limited(
     match objs.get(id) {
       Some(o) =>
         if pdf_is_image_stream(o) {
-          out.push(pdf_decode_image(objs, o, out.length() + 1))
+          out.push(pdf_decode_image_masked(objs, o, out.length() + 1))
         }
       None => ()
     }
