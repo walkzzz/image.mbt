@@ -34,7 +34,7 @@ let n = @codec.pdf_page_count(bytes)                // /Type /Page 计数
 | 色彩空间 | `DeviceGray`(1) / `DeviceRGB`(3) / `DeviceCMYK`(4→3) | CMYK 用 `(255−c)(255−k)/255` 近似 |
 | 位深 | 1/2/4/8/16 位分量 | 低于 8 位按 `255/(2^n-1)` 展开；16 位取大端高字节 |
 | 蒙版 | `/SMask` 灰度软蒙版、`/Mask` 颜色键、`/Mask` 指向 1 位 stencil 图 | 单页单主图单 mask；颜色键只处理灰度与 RGB |
-| 旋转 | 页级 `/Rotate` 0/90/180/270 | 只看页字典自身，不追父页树继承 |
+| 旋转 | `/Rotate` 0/90/180/270，沿父页树继承 | 最近祖先生效、子节点覆盖，不累加 |
 | 调色板 | `/Indexed`：索引经查找表换 RGB | 底只支持 DeviceGray / DeviceRGB |
 | 反相 | `/Decode [1 0]` 类反向映射 | 按通道取反，其他映射区间不重采样 |
 
@@ -56,12 +56,19 @@ let n = @codec.pdf_page_count(bytes)                // /Type /Page 计数
 - e2e：自造 `_build/pdf_e2e.pdf`（无滤镜）与 `_build/pdf_e2e_flate.pdf`（Flate + predictor）
   经 `imgtool pdf` 各导出 `page-1.png`，再 `imgtool info` 复核 4×4。
 
+## M7 已落地（0.1.78）
+
+1. `/Rotate` 沿父页树继承：最近祖先生效、子节点覆盖（含页写 `0` 覆盖父 `90`）。
+2. 一页多图：`pdf_page_images_all` 每页导出全部图像，按面积降序；`imgtool pdf --all 1` 落盘 `page-1.png` / `page-1-2.png`。
+3. stencil `/Decode [1 0]` 反相：黑白蒙版语义相反时 alpha 取反。
+4. 待做：`/CCITTFaxDecode`、加密 PDF、`/JPXDecode`、white-point（`/Decode` 非 0–1 区间）。
+
 ## M6 已落地（0.1.77）
 
 1. `/Mask` 指向 1 位 stencil 图（`/ImageMask`）时按 stencil 语义合成 alpha：0 透明、1 不透明。
 2. 页级 `/Rotate` 90/180/270 输出旋转，宽高随之互换。
 3. `/BitsPerComponent 16` 支持：大端取高字节降到 8 位。
-4. 待做：`/Rotate` 的父页树继承、加密 PDF、`/JPXDecode`、stencil 的 `/Decode` 反转。
+4. 后续：加密 PDF、`/JPXDecode`。
 
 ## M5 已落地（0.1.76）
 

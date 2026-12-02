@@ -68,14 +68,14 @@
 |---|---:|---:|---:|
 | `(root)` | 16 | 2085 | 6 |
 | `image.core` | 4 | 163 | 17 |
-| `image.codec` | 7 | 272 | 48 |
+| `image.codec` | 7 | 273 | 48 |
 | `image.process` | 11 | 521 | 71 |
 | `image.photography` | 12 | 414 | 86 |
 | `image.vision` | 13 | 1514 | 285 |
 | `image.domain` | 17 | 992 | 222 |
 | `cmd` | 2 | 0 | 0 |
 | `image.pro` | 1 | 13 | 8 |
-| **合计** | **83** | **5974** | **743** |
+| **合计** | **83** | **5975** | **743** |
 
 统计口径：包 = 含 `pkg.generated.mbti` 的目录（排除 `examples` / `playground` / `scripts`）；
 `pub fn` 只计顶层函数；公开类型 = `pub`/`pub(all)` 的 `struct|enum|type` + `pub trait`。

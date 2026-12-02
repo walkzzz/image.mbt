@@ -264,8 +264,15 @@ fn cmd_pdf(flags : Flags) -> Out raise @types.ImageError {
     }
   }
   // 先走页树（M2）：页归属与页内「最大图」都对；拿不到页树再退回按对象顺序。
-  let by_tree = @codec.pdf_page_images_by_tree(input, max) catch {
-    e => raise @types.image_error_from_load(e)
+  let all = flags.int("all", 0) > 0
+  let by_tree = if all {
+    @codec.pdf_page_images_all(input, max) catch {
+      e => raise @types.image_error_from_load(e)
+    }
+  } else {
+    @codec.pdf_page_images_by_tree(input, max) catch {
+      e => raise @types.image_error_from_load(e)
+    }
   }
   let imgs = if by_tree.length() > 0 {
     by_tree
@@ -276,6 +283,8 @@ fn cmd_pdf(flags : Flags) -> Out raise @types.ImageError {
   }
   let mut files = ""
   let mut exported = 0
+  let mut cur_page = 0
+  let mut seq = 0
   if out_dir != "" {
     ensure_dir(out_dir)
   }
@@ -285,6 +294,11 @@ fn cmd_pdf(flags : Flags) -> Out raise @types.ImageError {
     if only > 0 && im.page != only {
       continue
     }
+    if im.page != cur_page {
+      cur_page = im.page
+      seq = 0
+    }
+    seq = seq + 1
     if out_dir != "" {
       let img : @types.Image = {
         width: im.width,
@@ -292,7 +306,11 @@ fn cmd_pdf(flags : Flags) -> Out raise @types.ImageError {
         channels: im.channels,
         data: im.data,
       }
-      let name = "page-\{im.page}.png"
+      let name = if seq == 1 {
+        "page-\{im.page}.png"
+      } else {
+        "page-\{im.page}-\{seq}.png"
+      }
       write_bytes("\{out_dir}/\{name}", @codec.encode_png_pure(img))
       files = if files == "" { name } else { "\{files},\{name}" }
       exported = exported + 1
@@ -1184,7 +1202,7 @@ fn budget_gate(
 
 ///|
 /// CLI 版本号（与 `moon.mod` 的 version 由 `scripts/check_version.mjs` 强制对齐）。
-pub let version : String = "0.1.77"
+pub let version : String = "0.1.78"
 
 ///|
 /// `imgtool help` / `--help` / `-h` 打印的人类可读用法（不输出 JSON）。

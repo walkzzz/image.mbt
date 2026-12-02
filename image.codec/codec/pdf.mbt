@@ -828,8 +828,27 @@ fn pdf_stencil_alpha(o : PdfObj, w : Int32, h : Int32) -> Bytes? {
       return None
     }
   }
-  let alpha = pdf_expand_bits(payload, mw, mh, 1, bpc)
-  Some(pdf_nearest_resize(alpha, mw, mh, w, h, 1))
+  let alpha = pdf_nearest_resize(
+    pdf_expand_bits(payload, mw, mh, 1, bpc),
+    mw,
+    mh,
+    w,
+    h,
+    1,
+  )
+  // `/Decode [1 0]` 时 stencil 语义反相（M7）。
+  let decoder : Array[PdfObj] = match d.get("Decode") {
+    Some(PdfArr(a)) => a
+    _ => []
+  }
+  if decoder.length() >= 2 && pdf_dbl_of(decoder[1]) < pdf_dbl_of(decoder[0]) {
+    let inv : Array[Byte] = []
+    for i in 0..<alpha.length() {
+      inv.push((255 - alpha[i].to_int()).to_byte())
+    }
+    return Some(Bytes::from_array(inv))
+  }
+  Some(alpha)
 }
 
 ///|
@@ -1400,6 +1419,91 @@ fn pdf_walk_pages(
 }
 
 ///|
+/// 带 `/Rotate` 继承的页树遍历（M7）：`/Rotate` 是可继承属性，最近祖先生效、子节点覆盖，
+/// 不做角度相加。`inherited` 初值给 -1 表示祖先未设置。
+fn pdf_walk_pages_rot(
+  objs : Map[Int32, PdfObj],
+  id : Int32,
+  depth : Int32,
+  inherited : Int32,
+  ids : Array[Int32],
+  rots : Array[Int32],
+) -> Unit {
+  if depth > 16 || ids.length() > 64 {
+    return
+  }
+  let node = match objs.get(id) {
+    Some(o) => o
+    None => return
+  }
+  let d = pdf_dict_of(node)
+  let mut rot = inherited
+  if d.contains("Rotate") {
+    rot = pdf_dict_int(d, "Rotate")
+  }
+  if pdf_dict_name(d, "Type") == "Page" {
+    ids.push(id)
+    rots.push(rot)
+    return
+  }
+  match d.get("Kids") {
+    Some(PdfArr(kids)) =>
+      for k in kids {
+        match k {
+          PdfRef(kid) =>
+            pdf_walk_pages_rot(objs, kid, depth + 1, rot, ids, rots)
+          _ => ()
+        }
+      }
+    _ => ()
+  }
+}
+
+///|
+/// 页对象号 + 该页生效的 `/Rotate`（已沿父链继承）。
+fn pdf_page_ids_rot(
+  objs : Map[Int32, PdfObj],
+  order : Array[Int32],
+) -> (Array[Int32], Array[Int32]) {
+  let mut catalog_id = 0
+  for id in order {
+    match objs.get(id) {
+      Some(o) =>
+        if pdf_dict_name(pdf_dict_of(o), "Type") == "Catalog" {
+          catalog_id = id
+        }
+      None => ()
+    }
+  }
+  let ids : Array[Int32] = []
+  let rots : Array[Int32] = []
+  if catalog_id != 0 {
+    match objs.get(catalog_id) {
+      Some(c) =>
+        match pdf_dict_of(c).get("Pages") {
+          Some(PdfRef(pid)) => pdf_walk_pages_rot(objs, pid, 0, -1, ids, rots)
+          _ => ()
+        }
+      None => ()
+    }
+  }
+  if ids.length() > 0 {
+    return (ids, rots)
+  }
+  for id in order {
+    match objs.get(id) {
+      Some(o) =>
+        if pdf_dict_name(pdf_dict_of(o), "Type") == "Page" {
+          ids.push(id)
+          rots.push(pdf_dict_int(pdf_dict_of(o), "Rotate"))
+        }
+      None => ()
+    }
+  }
+  (ids, rots)
+}
+
+///|
 /// 页对象号列表：优先页树（Catalog → Pages → Kids），拿不到才退回按对象顺序扫 `/Type /Page`。
 fn pdf_page_ids(
   objs : Map[Int32, PdfObj],
@@ -1459,6 +1563,7 @@ fn pdf_page_image_of(
   objs : Map[Int32, PdfObj],
   page_id : Int32,
   page_no : Int32,
+  rot : Int32,
 ) -> PdfPageImage? raise @types.LoadError {
   let page = pdf_dict_of(pdf_lookup(objs, PdfRef(page_id)))
   let res = match page.get("Resources") {
@@ -1485,10 +1590,81 @@ fn pdf_page_image_of(
   match best {
     PdfStream(_, _) => {
       let im = pdf_decode_image_masked(objs, best, page_no)
-      Some(pdf_rotate_image(im, pdf_dict_int(page, "Rotate")))
+      Some(pdf_rotate_image(im, rot))
     }
     _ => None
   }
+}
+
+///|
+/// 一页里的所有图像 XObject，按面积从大到小（M7：扫描件拼页、一页多图）。
+fn pdf_page_images_all_of(
+  objs : Map[Int32, PdfObj],
+  page_id : Int32,
+  page_no : Int32,
+  rot : Int32,
+) -> Array[PdfPageImage] raise @types.LoadError {
+  let page = pdf_dict_of(pdf_lookup(objs, PdfRef(page_id)))
+  let res = match page.get("Resources") {
+    Some(r) => pdf_dict_of(pdf_lookup(objs, r))
+    None => Map([])
+  }
+  let xo = match res.get("XObject") {
+    Some(x) => pdf_dict_of(pdf_lookup(objs, x))
+    None => Map([])
+  }
+  let found : Array[PdfObj] = []
+  let areas : Array[Int32] = []
+  for (_, v) in xo {
+    let o = pdf_lookup(objs, v)
+    if pdf_is_image_stream(o) {
+      let d = pdf_dict_of(o)
+      found.push(o)
+      areas.push(pdf_dict_int(d, "Width") * pdf_dict_int(d, "Height"))
+    }
+  }
+  let n = found.length()
+  for i in 0..<n {
+    for j in 0..<(n - 1 - i) {
+      if areas[j] < areas[j + 1] {
+        let to = found[j]
+        found[j] = found[j + 1]
+        found[j + 1] = to
+        let ta = areas[j]
+        areas[j] = areas[j + 1]
+        areas[j + 1] = ta
+      }
+    }
+  }
+  let out : Array[PdfPageImage] = []
+  for k in 0..<n {
+    let im = pdf_decode_image_masked(objs, found[k], page_no)
+    out.push(pdf_rotate_image(im, rot))
+  }
+  out
+}
+
+///|
+/// 按页树顺序出图，每页导出全部图像（M7）。
+pub fn pdf_page_images_all(
+  data : Bytes,
+  max_pages : Int32,
+) -> Array[PdfPageImage] raise @types.LoadError {
+  let (objs, order) = pdf_scan_objects(data)
+  let (ids, rots) = pdf_page_ids_rot(objs, order)
+  let limit = if max_pages <= 0 { 10 } else { max_pages }
+  let out : Array[PdfPageImage] = []
+  let mut n = 0
+  for i in 0..<ids.length() {
+    if n >= limit {
+      break
+    }
+    n = n + 1
+    for im in pdf_page_images_all_of(objs, ids[i], n, rots[i]) {
+      out.push(im)
+    }
+  }
+  out
 }
 
 ///|
@@ -1499,16 +1675,16 @@ pub fn pdf_page_images_by_tree(
   max_pages : Int32,
 ) -> Array[PdfPageImage] raise @types.LoadError {
   let (objs, order) = pdf_scan_objects(data)
-  let ids = pdf_page_ids(objs, order)
+  let (ids, rots) = pdf_page_ids_rot(objs, order)
   let limit = if max_pages <= 0 { 10 } else { max_pages }
   let out : Array[PdfPageImage] = []
   let mut n = 0
-  for pid in ids {
+  for i in 0..<ids.length() {
     if n >= limit {
       break
     }
     n = n + 1
-    match pdf_page_image_of(objs, pid, n) {
+    match pdf_page_image_of(objs, ids[i], n, rots[i]) {
       Some(im) => out.push(im)
       None => ()
     }

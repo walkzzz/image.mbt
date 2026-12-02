@@ -215,6 +215,7 @@ pub using @codec {
   pdf_image_count,
   pdf_page_count,
   pdf_page_images,
+  pdf_page_images_all,
   pdf_page_images_by_tree,
   pdf_page_images_limited,
   png_info_extended,

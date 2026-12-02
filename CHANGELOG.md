@@ -4,6 +4,13 @@
 
 **版本双轨说明**：功能迭代版本（v0.1 → v237.0.0）与 mooncakes 包版本（0.x.y）并行演进；包版本随发布递增，workspace 十一个模块（6 原子子模块 + S16 的 `image.doc/media/commerce/pro` 场景包）版本与依赖钉随主包同步，S17 的两条绑定通道（`npm/package.json`、`bindings/dart/pubspec.yaml`）同号，全部由 `check_version.mjs` 22 项守门。
 
+## [0.1.78]
+
+- PDF：`/Rotate` 沿父页树继承，最近祖先生效、子节点覆盖。
+- PDF：一页多图导出（`pdf_page_images_all`），`imgtool pdf --all 1` 输出 `page-1.png` / `page-1-2.png`。
+- PDF：stencil `/Decode [1 0]` 反相。
+- 测试：pdf 白盒 +5（父页树继承、页覆盖父、页 0 覆盖父、一页多图、Decode 反相）。
+
 ## [0.1.77]
 
 - PDF：`/Mask` 支持指向 1 位 stencil 图（`/ImageMask`），按 0 透明 / 1 不透明合成 alpha。

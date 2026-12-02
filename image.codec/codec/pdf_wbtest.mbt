@@ -1052,3 +1052,215 @@ test "pdf/m6: 16 位 RGB 三通道降采样" {
   assert_eq(imgs[0].data[1].to_int(), 34)
   assert_eq(imgs[0].data[2].to_int(), 51)
 }
+
+///|
+/// 造带父页树 `/Rotate` 的单页 PDF；`page_rot` 给 -1 表示页字典不写 `/Rotate`。
+fn pdf_t_doc_rot_parent(
+  page_rot : Int32,
+  parent_rot : Int32,
+  w : Int32,
+  h : Int32,
+  px : Bytes,
+  n : Int32,
+) -> Bytes {
+  let page_extra = if page_rot >= 0 {
+    " /Rotate " + page_rot.to_string()
+  } else {
+    ""
+  }
+  pdf_t_join([
+    pdf_t_utf8(
+      "%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Rotate " +
+      parent_rot.to_string() +
+      " /Kids [3 0 R] /Count 1 >>\nendobj\n3 0 obj\n<< /Type /Page /Parent 2 0 R" +
+      page_extra +
+      " /Resources << /XObject << /Im1 4 0 R >> >> >>\nendobj\n4 0 obj\n<< /Type /XObject /Subtype /Image /Width " +
+      w.to_string() +
+      " /Height " +
+      h.to_string() +
+      " /ColorSpace /DeviceGray /BitsPerComponent 8 /Length " +
+      n.to_string() +
+      " >>\nstream\n",
+    ),
+    px,
+    pdf_t_utf8("\nendstream\nendobj\n%%EOF\n"),
+  ])
+}
+
+///|
+test "pdf/m7: 页继承父页树 Rotate" {
+  let px : Array[Byte] = [b'\x01', b'\x02', b'\x03', b'\x04', b'\x05', b'\x06']
+  let doc = pdf_t_doc_rot_parent(-1, 90, 3, 2, Bytes::from_array(px), 6)
+  let imgs = pdf_page_images_by_tree(doc, 10) catch {
+    e => abort("inherit failed: \{e}")
+  }
+  assert_eq(imgs[0].width, 2)
+  assert_eq(imgs[0].height, 3)
+  assert_eq(imgs[0].data[0].to_int(), 4)
+  assert_eq(imgs[0].data[1].to_int(), 1)
+  assert_eq(imgs[0].data[5].to_int(), 3)
+}
+
+///|
+test "pdf/m7: 页自身 Rotate 覆盖父" {
+  let px : Array[Byte] = [b'\x01', b'\x02', b'\x03', b'\x04', b'\x05', b'\x06']
+  let doc = pdf_t_doc_rot_parent(180, 90, 3, 2, Bytes::from_array(px), 6)
+  let imgs = pdf_page_images_by_tree(doc, 10) catch {
+    e => abort("override failed: \{e}")
+  }
+  assert_eq(imgs[0].width, 3)
+  assert_eq(imgs[0].height, 2)
+  assert_eq(imgs[0].data[0].to_int(), 6)
+  assert_eq(imgs[0].data[5].to_int(), 1)
+}
+
+///|
+test "pdf/m7: 页 Rotate 0 覆盖父 90" {
+  let px : Array[Byte] = [b'\x01', b'\x02', b'\x03', b'\x04', b'\x05', b'\x06']
+  let doc = pdf_t_doc_rot_parent(0, 90, 3, 2, Bytes::from_array(px), 6)
+  let imgs = pdf_page_images_by_tree(doc, 10) catch {
+    e => abort("override0 failed: \{e}")
+  }
+  assert_eq(imgs[0].width, 3)
+  assert_eq(imgs[0].height, 2)
+  assert_eq(imgs[0].data[0].to_int(), 1)
+}
+
+///|
+/// 造一页两图的 PDF（4×4 灰度 + 2×1 灰度），用于一页多图导出。
+fn pdf_t_doc_two() -> Bytes {
+  let big : Array[Byte] = [
+    b'\x01', b'\x02', b'\x03', b'\x04', b'\x05', b'\x06', b'\x07', b'\x08', b'\x09',
+    b'\x0a', b'\x0b', b'\x0c', b'\x0d', b'\x0e', b'\x0f', b'\x10',
+  ]
+  let small : Array[Byte] = [b'\x64', b'\x96']
+  pdf_t_join([
+    pdf_t_utf8(
+      "%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n3 0 obj\n<< /Type /Page /Parent 2 0 R /Resources << /XObject << /Im1 4 0 R /Im2 5 0 R >> >> >>\nendobj\n4 0 obj\n<< /Type /XObject /Subtype /Image /Width 4 /Height 4 /ColorSpace /DeviceGray /BitsPerComponent 8 /Length 16 >>\nstream\n",
+    ),
+    Bytes::from_array(big),
+    pdf_t_utf8(
+      "\nendstream\nendobj\n5 0 obj\n<< /Type /XObject /Subtype /Image /Width 2 /Height 1 /ColorSpace /DeviceGray /BitsPerComponent 8 /Length 2 >>\nstream\n",
+    ),
+    Bytes::from_array(small),
+    pdf_t_utf8("\nendstream\nendobj\n%%EOF\n"),
+  ])
+}
+
+///|
+test "pdf/m7: 一页多图按面积降序" {
+  let doc = pdf_t_doc_two()
+  let imgs = pdf_page_images_all(doc, 10) catch {
+    e => abort("multi failed: \{e}")
+  }
+  assert_eq(imgs.length(), 2)
+  assert_eq(imgs[0].page, 1)
+  assert_eq(imgs[0].width, 4)
+  assert_eq(imgs[0].height, 4)
+  assert_eq(imgs[0].data[0].to_int(), 1)
+  assert_eq(imgs[1].page, 1)
+  assert_eq(imgs[1].width, 2)
+  assert_eq(imgs[1].data[0].to_int(), 100)
+}
+
+///|
+test "pdf/m7: 单图页 in all 模式仍只出一张" {
+  let doc = pdf_t_doc_two()
+  let single = pdf_page_images_by_tree(doc, 10) catch {
+    e => abort("single failed: \{e}")
+  }
+  assert_eq(single.length(), 1)
+  assert_eq(single[0].width, 4)
+}
+
+///|
+/// 造一张 RGB 图 + 1 位 stencil `/Mask` 的 PDF（与真机样本逐字对齐）。
+fn pdf_t_doc_stencil(decode : String) -> Bytes {
+  let px : Array[Byte] = [b'\x0a', b'\x14', b'\x1e', b'\x28', b'\x32', b'\x3c']
+  pdf_t_join([
+    pdf_t_utf8(
+      "%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n3 0 obj\n<< /Type /Page /Parent 2 0 R /Resources << /XObject << /Im1 4 0 R >> >> >>\nendobj\n4 0 obj\n<< /Type /XObject /Subtype /Image /Width 2 /Height 1 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Mask 5 0 R /Length 6 >>\nstream\n",
+    ),
+    Bytes::from_array(px),
+    pdf_t_utf8(
+      "\nendstream\nendobj\n5 0 obj\n<< /Type /XObject /Subtype /Image /Width 2 /Height 1 /ImageMask true /BitsPerComponent 1" +
+      decode +
+      " /Length 1 >>\nstream\n",
+    ),
+    Bytes::from_array([b'\x80']),
+    pdf_t_utf8("\nendstream\nendobj\n%%EOF\n"),
+  ])
+}
+
+///|
+test "pdf/m7: stencil Decode [1 0] 反相（对齐真机结构）" {
+  let doc = pdf_t_doc_stencil(" /Decode [1 0]")
+  let imgs = pdf_page_images_by_tree(doc, 10) catch {
+    e => abort("stencil decode failed: \{e}")
+  }
+  assert_eq(imgs[0].channels, 4)
+  assert_eq(imgs[0].data[3].to_int(), 0)
+  assert_eq(imgs[0].data[7].to_int(), 255)
+}
+
+///|
+test "pdf/m7: stencil 无 Decode 不反相（对齐真机结构）" {
+  let doc = pdf_t_doc_stencil("")
+  let imgs = pdf_page_images_by_tree(doc, 10) catch {
+    e => abort("stencil plain failed: \{e}")
+  }
+  assert_eq(imgs[0].channels, 4)
+  assert_eq(imgs[0].data[3].to_int(), 255)
+  assert_eq(imgs[0].data[7].to_int(), 0)
+}
+
+///|
+test "pdf/m7: 无 Catalog 回落读页自身 Rotate" {
+  let px : Array[Byte] = [b'\x01', b'\x02', b'\x03', b'\x04', b'\x05', b'\x06']
+  let doc = pdf_t_join([
+    pdf_t_utf8(
+      "%PDF-1.4\n3 0 obj\n<< /Type /Page /Rotate 90 /Resources << /XObject << /Im1 4 0 R >> >> >>\nendobj\n4 0 obj\n<< /Type /XObject /Subtype /Image /Width 3 /Height 2 /ColorSpace /DeviceGray /BitsPerComponent 8 /Length 6 >>\nstream\n",
+    ),
+    Bytes::from_array(px),
+    pdf_t_utf8("\nendstream\nendobj\n%%EOF\n"),
+  ])
+  let imgs = pdf_page_images_by_tree(doc, 10) catch {
+    e => abort("fallback rot failed: \{e}")
+  }
+  assert_eq(imgs[0].width, 2)
+  assert_eq(imgs[0].height, 3)
+  assert_eq(imgs[0].data[0].to_int(), 4)
+}
+
+///|
+/// 造两页 PDF：第 1 页无 XObject，第 2 页一张 2×1 灰度。
+fn pdf_t_doc_two_pages() -> Bytes {
+  let px : Array[Byte] = [b'\x0a', b'\x14']
+  pdf_t_join([
+    pdf_t_utf8(
+      "%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [3 0 R 5 0 R] /Count 2 >>\nendobj\n3 0 obj\n<< /Type /Page /Parent 2 0 R >>\nendobj\n5 0 obj\n<< /Type /Page /Parent 2 0 R /Resources << /XObject << /Im1 6 0 R >> >> >>\nendobj\n6 0 obj\n<< /Type /XObject /Subtype /Image /Width 2 /Height 1 /ColorSpace /DeviceGray /BitsPerComponent 8 /Length 2 >>\nstream\n",
+    ),
+    Bytes::from_array(px),
+    pdf_t_utf8("\nendstream\nendobj\n%%EOF\n"),
+  ])
+}
+
+///|
+test "pdf/m7: 空页跳过、页码仍按页树计" {
+  let doc = pdf_t_doc_two_pages()
+  let imgs = pdf_page_images_all(doc, 10) catch {
+    e => abort("two pages failed: \{e}")
+  }
+  assert_eq(imgs.length(), 1)
+  assert_eq(imgs[0].page, 2)
+  assert_eq(imgs[0].width, 2)
+}
+
+///|
+test "pdf/m7: all 模式受 max-pages 截断" {
+  let doc = pdf_t_doc_two_pages()
+  let imgs = pdf_page_images_all(doc, 1) catch {
+    e => abort("max1 failed: \{e}")
+  }
+  assert_eq(imgs.length(), 0)
+}
