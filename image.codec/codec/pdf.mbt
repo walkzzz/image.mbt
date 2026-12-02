@@ -572,6 +572,142 @@ fn pdf_png_unpredict(
 }
 
 ///|
+/// TIFF 预测器（`/Predictor 2`）：每个样本减去同行前一颜色分量。只做 8 位。
+fn pdf_tiff_unpredict(
+  raw : Bytes,
+  columns : Int32,
+  colors : Int32,
+  bpc : Int32,
+) -> Bytes {
+  if bpc != 8 || colors <= 0 || columns <= 0 {
+    return raw
+  }
+  let row_len = columns * colors
+  let n = raw.length()
+  let out : Array[Byte] = []
+  for r in 0..<(n / row_len) {
+    let base = r * row_len
+    for i in 0..<row_len {
+      let x = raw[base + i].to_int()
+      let left = if i >= colors { out[base + i - colors].to_int() } else { 0 }
+      out.push(((x + left) & 255).to_byte())
+    }
+  }
+  Bytes::from_array(out)
+}
+
+///|
+/// 1/2/4 位分量按位拆开并缩放到 0–255。
+fn pdf_expand_bits(
+  raw : Bytes,
+  w : Int32,
+  h : Int32,
+  ch : Int32,
+  bpc : Int32,
+) -> Bytes {
+  let row_bytes = (w * ch * bpc + 7) / 8
+  let max_v = (1 << bpc) - 1
+  let scale = 255 / max_v
+  let out : Array[Byte] = []
+  for r in 0..<h {
+    let base = r * row_bytes
+    for s in 0..<(w * ch) {
+      let bitpos = s * bpc
+      let idx = base + bitpos / 8
+      if idx >= raw.length() {
+        out.push(b'\x00')
+      } else {
+        let shift = 8 - bpc - bitpos % 8
+        let v = (raw[idx].to_int() >> shift) & max_v
+        out.push((v * scale).to_byte())
+      }
+    }
+  }
+  Bytes::from_array(out)
+}
+
+///|
+/// 最近邻缩放（只用于 `/SMask` 与主图尺寸不一致时对齐）。
+fn pdf_nearest_resize(
+  src : Bytes,
+  sw : Int32,
+  sh : Int32,
+  dw : Int32,
+  dh : Int32,
+  ch : Int32,
+) -> Bytes {
+  if sw == dw && sh == dh {
+    return src
+  }
+  if sw <= 0 || sh <= 0 || dw <= 0 || dh <= 0 {
+    return src
+  }
+  let out : Array[Byte] = []
+  for y in 0..<dh {
+    let sy = if dh > 1 { y * sh / dh } else { 0 }
+    for x in 0..<dw {
+      let sx = if dw > 1 { x * sw / dw } else { 0 }
+      let si = (sy * sw + sx) * ch
+      for c in 0..<ch {
+        let v = if si + c < src.length() { src[si + c] } else { b'\x00' }
+        out.push(v)
+      }
+    }
+  }
+  Bytes::from_array(out)
+}
+
+///|
+/// 解图并合成 `/SMask`：灰度 mask 当 alpha，RGB(A)→RGBA、Gray(A)→GrayA。
+/// mask 解不出来时退回原图（不让一个坏 mask 废掉整页）。
+fn pdf_decode_image_masked(
+  objs : Map[Int32, PdfObj],
+  o : PdfObj,
+  page : Int32,
+) -> PdfPageImage raise @types.LoadError {
+  let im = pdf_decode_image(o, page)
+  let d = pdf_dict_of(o)
+  let mask_obj = match d.get("SMask") {
+    Some(PdfRef(mid)) => pdf_lookup(objs, PdfRef(mid))
+    Some(other) => other
+    None => return im
+  }
+  match mask_obj {
+    PdfStream(_, _) => {
+      let mask = pdf_decode_image(mask_obj, page) catch { _ => return im }
+      if mask.channels != 1 {
+        return im
+      }
+      let alpha = pdf_nearest_resize(
+        mask.data,
+        mask.width,
+        mask.height,
+        im.width,
+        im.height,
+        1,
+      )
+      let base_ch = if im.channels == 1 { 1 } else { 3 }
+      let out : Array[Byte] = []
+      let total = im.width * im.height
+      for i in 0..<total {
+        for c in 0..<base_ch {
+          out.push(im.data[i * base_ch + c])
+        }
+        out.push(if i < alpha.length() { alpha[i] } else { b'\xff' })
+      }
+      {
+        page: im.page,
+        width: im.width,
+        height: im.height,
+        channels: base_ch + 1,
+        data: Bytes::from_array(out),
+      }
+    }
+    _ => im
+  }
+}
+
+///|
 fn pdf_color_channels(cs : String) -> Int32 {
   if cs == "DeviceGray" || cs == "CalGray" {
     1
@@ -641,9 +777,9 @@ fn pdf_decode_image(
       "PDF：图像尺寸无效（\{w}x\{h}）",
     )
   }
-  if bpc != 8 {
+  if bpc != 8 && bpc != 4 && bpc != 2 && bpc != 1 {
     raise @types.LoadError::UnsupportedFormat(
-      "PDF：只支持 8 位分量（收到 \{bpc}）",
+      "PDF：只支持 1/2/4/8 位分量（收到 \{bpc}）",
     )
   }
   let cs = pdf_dict_name(d, "ColorSpace")
@@ -674,21 +810,29 @@ fn pdf_decode_image(
       _ => Map([])
     }
     let predictor = pdf_dict_int(dp, "Predictor")
+    let cols0 = pdf_dict_int(dp, "Columns")
+    let cols = if cols0 > 0 { cols0 } else { w }
     if predictor >= 10 {
-      let cols0 = pdf_dict_int(dp, "Columns")
-      let cols = if cols0 > 0 { cols0 } else { w }
       pdf_png_unpredict(raw, cols, channel_count, bpc)
+    } else if predictor == 2 {
+      pdf_tiff_unpredict(raw, cols, channel_count, bpc)
     } else {
       raw
     }
   } else {
     raw
   }
-  let ch = if channel_count == 4 { 3 } else { channel_count }
-  let pixels = if channel_count == 4 {
-    pdf_cmyk_to_rgb(unpredicted)
+  // 1/2/4 位分量展开成 8 位（PDF 规范：样本乘以 255/(2^bpc-1)）。
+  let expanded = if bpc < 8 {
+    pdf_expand_bits(unpredicted, w, h, channel_count, bpc)
   } else {
     unpredicted
+  }
+  let ch = if channel_count == 4 { 3 } else { channel_count }
+  let pixels = if channel_count == 4 {
+    pdf_cmyk_to_rgb(expanded)
+  } else {
+    expanded
   }
   let need = w * h * ch
   if pixels.length() < need {
@@ -833,7 +977,7 @@ fn pdf_page_image_of(
     }
   }
   match best {
-    PdfStream(_, _) => Some(pdf_decode_image(best, page_no))
+    PdfStream(_, _) => Some(pdf_decode_image_masked(objs, best, page_no))
     _ => None
   }
 }

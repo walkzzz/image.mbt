@@ -441,3 +441,110 @@ test "pdf/m2: 没有 Catalog 时页树为空、可回退" {
   }
   assert_eq(old.length(), 1)
 }
+
+///|
+test "pdf/m3: tiff predictor 反差分" {
+  // 2 像素 × 2 行 RGB，差分 = 同行减去前一个颜色分量
+  let raw : Array[Byte] = [
+    b'\x0a', b'\x14', b'\x1e', b'\x1e', b'\x1e', b'\x1e', b'\x46', b'\x50', b'\x5a',
+    b'\x1e', b'\x1e', b'\x1e',
+  ]
+  let out = pdf_tiff_unpredict(Bytes::from_array(raw), 2, 3, 8)
+  assert_eq(out.length(), 12)
+  assert_eq(out[0].to_int(), 10)
+  assert_eq(out[1].to_int(), 20)
+  assert_eq(out[2].to_int(), 30)
+  assert_eq(out[3].to_int(), 40)
+  assert_eq(out[4].to_int(), 50)
+  assert_eq(out[5].to_int(), 60)
+  assert_eq(out[6].to_int(), 70)
+  assert_eq(out[11].to_int(), 120)
+}
+
+///|
+test "pdf/m3: 位深展开 1/2/4 位" {
+  // 1 位：1010_0000 → 255,0,255,0
+  let one : Array[Byte] = [b'\xa0']
+  let o1 = pdf_expand_bits(Bytes::from_array(one), 4, 1, 1, 1)
+  assert_eq(o1.length(), 4)
+  assert_eq(o1[0].to_int(), 255)
+  assert_eq(o1[1].to_int(), 0)
+  assert_eq(o1[2].to_int(), 255)
+  assert_eq(o1[3].to_int(), 0)
+  // 2 位：00 01 10 11 → 0,85,170,255
+  let two : Array[Byte] = [b'\x1b']
+  let o2 = pdf_expand_bits(Bytes::from_array(two), 4, 1, 1, 2)
+  assert_eq(o2[0].to_int(), 0)
+  assert_eq(o2[1].to_int(), 85)
+  assert_eq(o2[2].to_int(), 170)
+  assert_eq(o2[3].to_int(), 255)
+  // 4 位：F0 → 255,0
+  let four : Array[Byte] = [b'\xf0']
+  let o4 = pdf_expand_bits(Bytes::from_array(four), 2, 1, 1, 4)
+  assert_eq(o4[0].to_int(), 255)
+  assert_eq(o4[1].to_int(), 0)
+}
+
+///|
+test "pdf/m3: 端到端 tiff predictor + 1 位分量" {
+  let tiff_rows : Array[Byte] = [
+    b'\x0a', b'\x14', b'\x1e', b'\x1e', b'\x1e', b'\x1e', b'\x46', b'\x50', b'\x5a',
+    b'\x1e', b'\x1e', b'\x1e',
+  ]
+  let flate = pdf_t_zlib_stored(Bytes::from_array(tiff_rows))
+  let dict = "/Width 2 /Height 2 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode " +
+    "/DecodeParms << /Predictor 2 /Columns 2 /Colors 3 >> /Length " +
+    flate.length().to_string()
+  let doc = pdf_t_doc(dict, flate)
+  let imgs = pdf_page_images(doc) catch { e => abort("tiff e2e failed: \{e}") }
+  assert_eq(imgs.length(), 1)
+  assert_eq(imgs[0].data[0].to_int(), 10)
+  assert_eq(imgs[0].data[11].to_int(), 120)
+
+  // 1 位灰度 2×2：每行 1 字节，1100_0000 / 0000_1100
+  let one_bit : Array[Byte] = [b'\xc0', b'\x30']
+  let doc1 = pdf_t_doc(
+    "/Width 4 /Height 2 /ColorSpace /DeviceGray /BitsPerComponent 1 /Length 2",
+    Bytes::from_array(one_bit),
+  )
+  let imgs1 = pdf_page_images(doc1) catch {
+    e => abort("1bit e2e failed: \{e}")
+  }
+  assert_eq(imgs1.length(), 1)
+  assert_eq(imgs1[0].channels, 1)
+  // 第一行 1100 → 255,255,0,0；第二行 0011 → 0,0,255,255
+  assert_eq(imgs1[0].data[0].to_int(), 255)
+  assert_eq(imgs1[0].data[1].to_int(), 255)
+  assert_eq(imgs1[0].data[2].to_int(), 0)
+  assert_eq(imgs1[0].data[6].to_int(), 255)
+}
+
+///|
+test "pdf/m3: smask 合成 alpha" {
+  let main_px : Array[Byte] = [
+    b'\x0a', b'\x14', b'\x1e', b'\x28', b'\x32', b'\x3c', b'\x46', b'\x50', b'\x5a',
+    b'\x64', b'\x6e', b'\x78',
+  ]
+  let mask_px : Array[Byte] = [b'\x00', b'\xff', b'\xff', b'\x00']
+  let doc = pdf_t_join([
+    pdf_t_utf8(
+      "%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n3 0 obj\n<< /Type /Page /Parent 2 0 R /Resources << /XObject << /Im1 4 0 R >> >> >>\nendobj\n4 0 obj\n<< /Type /XObject /Subtype /Image /Width 2 /Height 2 /ColorSpace /DeviceRGB /BitsPerComponent 8 /SMask 5 0 R /Length 12 >>\nstream\n",
+    ),
+    Bytes::from_array(main_px),
+    pdf_t_utf8(
+      "\nendstream\nendobj\n5 0 obj\n<< /Type /XObject /Subtype /Image /Width 2 /Height 2 /ColorSpace /DeviceGray /BitsPerComponent 8 /Length 4 >>\nstream\n",
+    ),
+    Bytes::from_array(mask_px),
+    pdf_t_utf8("\nendstream\nendobj\n%%EOF\n"),
+  ])
+  let imgs = pdf_page_images_by_tree(doc, 10) catch {
+    e => abort("smask failed: \{e}")
+  }
+  assert_eq(imgs.length(), 1)
+  assert_eq(imgs[0].channels, 4)
+  assert_eq(imgs[0].data.length(), 16)
+  assert_eq(imgs[0].data[0].to_int(), 10)
+  assert_eq(imgs[0].data[3].to_int(), 0)
+  assert_eq(imgs[0].data[7].to_int(), 255)
+  assert_eq(imgs[0].data[15].to_int(), 0)
+}

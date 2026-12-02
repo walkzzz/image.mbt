@@ -257,7 +257,7 @@
 | S35 ✅ | HTTP 服务（`POST /recipe/:name`，单图 → 单图/JSON） | `serve@1` 已落地（0.1.69）：4 路由全通、并发 4 全 200、413/405/404/400 各一次反向（`scripts/check_serve.mjs` 34 项）；`--max-ms` 为事后判定（Recipe 链路无 `Deadline`），已在 `--plan` 的 `missing` 字段写明 |
 | S36 ✅ | wasm ABI 指针保活表（F-07，0.1.70） | 环形 pin 表（窗口 8）+ 显式句柄（无上限）；两段式产物与同步逐字节一致，句柄过 300 轮压力不失效；`check_wasm_abi` 38 项 + wasm 白盒 7 项 |
 | S37 ✅ | VP8 lossy 决策（GAP-25/27） | **结论：不做，保持显式拒绝**。30 样本实测「解码不报错但像素 99–100% 错」，根因是非标准 16 位 bool 窗口；`decode_webp_pure` 已改 `unsupported_format`。要支持需重写 bool 解码（4–6 周，独立立项 + 四档里程碑），见 docs/vp8-lossy-decision.md |
-| S38 ✅ | 文档容器只读（PDF 页 → Image，不做编辑） | **M1+M2 落地**：对象全文扫描（不解析 xref）+ Flate/Predictor 15/DCT + `imgtool pdf`；M2 加 `Catalog→/Pages→/Kids` 页树与页内最大图归属，18+2 项白盒 + e2e |
+| S38 ✅ | 文档容器只读（PDF 页 → Image，不做编辑） | **M1+M2+M3 落地**：对象全文扫描（不解析 xref）+ Flate/Predictor 15/DCT + `imgtool pdf`；M2 页树与页内最大图归属；M3 TIFF `Predictor 2`、1/2/4 位展开、`/SMask` alpha，22 项白盒 + e2e |
 | S39 | 流式真增量（GAP-3）：bit reader 做成可暂停状态机 | 边下边解在 3 段喂入下与整解逐字节一致（progressive 已有此形态，推广到 PNG/WebP） |
 | S40 | 0.2.0 决策点 | 按"装得上/跑得动/错得清楚/我在用"四条判据投票；不达标则继续 0.1.x |
 
