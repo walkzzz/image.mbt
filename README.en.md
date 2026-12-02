@@ -76,7 +76,7 @@ Fully pure MoonBit, no C compiler needed. `moon add walkzzz/image.mbt` and you'r
 
 ### 🟢 Four Targets Native
 
-native / wasm-gc / js / wasm share one codebase, **no conditional compilation**. 7,718 tests × 4 targets all green (wasm 7,676 with ABI white-box tests).
+native / wasm-gc / js / wasm share one codebase, **no conditional compilation**. 7,733 tests × 4 targets all green (wasm 7,691 with ABI white-box tests).
 
 </td>
 </tr>
@@ -430,7 +430,7 @@ Full OCR pipeline · Face recognition · Pose estimation · SLAM · Video proces
 
 | Target | Backend | Tests | Status |
 |:------:|:-------:|------:|:------:|
-| **native** | Pure MoonBit | 7,718 | ✅ |
+| **native** | Pure MoonBit | 7,733 | ✅ |
 | **wasm-gc** | Pure MoonBit | 7,669 (non-native) | ✅ |
 | **js** | Pure MoonBit | 7,669 (non-native) | ✅ |
 | **wasm** | Pure MoonBit | 7,676 (incl. ABI white-box) | ✅ |
@@ -499,7 +499,7 @@ Full OCR pipeline · Face recognition · Pose estimation · SLAM · Video proces
 # Compile check (four targets)
 moon check && moon check --target wasm-gc && moon check --target js && moon check --target wasm
 
-# Run tests (7,718 × 4 targets)  # native 7,718 / wasm 7,676 / wasm-gc & js 7,669 each
+# Run tests (7,733 × 4 targets)  # native 7,733 / wasm 7,691 / wasm-gc & js 7,684 each
 moon test --target native
 moon test --target wasm-gc
 moon test --target js

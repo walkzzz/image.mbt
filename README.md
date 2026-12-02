@@ -77,7 +77,7 @@
 
 ### 🟢 四目标原生
 
-native / wasm-gc / js / wasm 共用同一代码库，**无条件编译**。7,718 测试 × 4 目标（native 7,718 / wasm 7,676 / wasm-gc·js 各 7,669）全绿。形式化验证 8 goals proved（另有 8 条预留谓词，SMT 超时与前端限制清单见 core/safe_math）。
+native / wasm-gc / js / wasm 共用同一代码库，**无条件编译**。7,733 测试 × 4 目标（native 7,733 / wasm 7,691 / wasm-gc·js 各 7,684）全绿。形式化验证 8 goals proved（另有 8 条预留谓词，SMT 超时与前端限制清单见 core/safe_math）。
 
 </td>
 </tr>
@@ -552,7 +552,7 @@ OCR 全链路 · 人脸识别 · 姿态估计 · SLAM · 视频处理 · 场景�
 
 | 目标 | 后端 | 测试 | 状态 |
 |:----:|:----:|-----:|:----:|
-| **native** | 纯 MoonBit | 7,718 | ✅ |
+| **native** | 纯 MoonBit | 7,733 | ✅ |
 | **wasm-gc** | 纯 MoonBit | 7,669（非 native） | ✅ |
 | **js** | 纯 MoonBit | 7,669（非 native） | ✅ |
 | **wasm** | 纯 MoonBit | 7,676（含 ABI 白盒） | ✅ |
@@ -624,8 +624,8 @@ OCR 全链路 · 人脸识别 · 姿态估计 · SLAM · 视频处理 · 场景�
 # 编译检查（四目标）
 moon check && moon check --target wasm-gc && moon check --target js && moon check --target wasm
 
-# 运行测试（7,718 × 4 目标）
-# 其中 native 7,718，wasm 7,676，wasm-gc / js 各 7,669
+# 运行测试（7,733 × 4 目标）
+# 其中 native 7,733，wasm 7,691，wasm-gc / js 各 7,684
 moon test --target native
 moon test --target wasm-gc
 moon test --target js
