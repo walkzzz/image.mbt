@@ -257,7 +257,7 @@
 | S35 ✅ | HTTP 服务（`POST /recipe/:name`，单图 → 单图/JSON） | `serve@1` 已落地（0.1.69）：4 路由全通、并发 4 全 200、413/405/404/400 各一次反向（`scripts/check_serve.mjs` 34 项）；`--max-ms` 为事后判定（Recipe 链路无 `Deadline`），已在 `--plan` 的 `missing` 字段写明 |
 | S36 ✅ | wasm ABI 指针保活表（F-07，0.1.70） | 环形 pin 表（窗口 8）+ 显式句柄（无上限）；两段式产物与同步逐字节一致，句柄过 300 轮压力不失效；`check_wasm_abi` 38 项 + wasm 白盒 7 项 |
 | S37 ✅ | VP8 lossy 决策（GAP-25/27） | **结论：不做，保持显式拒绝**。30 样本实测「解码不报错但像素 99–100% 错」，根因是非标准 16 位 bool 窗口；`decode_webp_pure` 已改 `unsupported_format`。要支持需重写 bool 解码（4–6 周，独立立项 + 四档里程碑），见 docs/vp8-lossy-decision.md |
-| S38 ✅ | 文档容器只读（PDF 页 → Image，不做编辑） | **M1–M12 落地**：对象全文扫描（不解析 xref）+ Flate/Predictor 15/DCT + `imgtool pdf`；M2 页树与页内最大图归属；M3 TIFF `Predictor 2`、1/2/4 位展开、`/SMask` alpha；M4 链式滤镜（ASCII85/ASCIIHex）、`/Indexed` 调色板、`/Decode` 反相、CLI `--page`；M5 `/LZWDecode` 与 `/Mask` 颜色键；M6 stencil 蒙版、页级 `/Rotate`、16 位分量；M7 `/Rotate` 父树继承、一页多图、stencil `/Decode` 反相；M8 `/CCITTFaxDecode`（G3 一维 + G4 二维，含 `/BlackIs1`）；M9 `/RunLengthDecode`；M10 Standard security handler（空口令 RC4 40/128 + AES-128）、`/Decode` 通用区间映射、`/ColorSpace` 间接引用，52 项白盒 + e2e；M11 AES-256（`/V 5` `/R 5`–`/R 6`，Algorithm 2.B + `/UE`）、算法 2.B 换库内表驱动 AES-128（20.61s → 1.06s），54 项白盒 + e2e |
+| S38 ✅ | 文档容器只读（PDF 页 → Image，不做编辑） | **M1–M13 落地**：对象全文扫描（不解析 xref）+ Flate/Predictor 15/DCT + `imgtool pdf`；M2 页树与页内最大图归属；M3 TIFF `Predictor 2`、1/2/4 位展开、`/SMask` alpha；M4 链式滤镜（ASCII85/ASCIIHex）、`/Indexed` 调色板、`/Decode` 反相、CLI `--page`；M5 `/LZWDecode` 与 `/Mask` 颜色键；M6 stencil 蒙版、页级 `/Rotate`、16 位分量；M7 `/Rotate` 父树继承、一页多图、stencil `/Decode` 反相；M8 `/CCITTFaxDecode`（G3 一维 + G4 二维，含 `/BlackIs1`）；M9 `/RunLengthDecode`；M10 Standard security handler（空口令 RC4 40/128 + AES-128）、`/Decode` 通用区间映射、`/ColorSpace` 间接引用，52 项白盒 + e2e；M11 AES-256（`/V 5` `/R 5`–`/R 6`，Algorithm 2.B + `/UE`）、算法 2.B 换库内表驱动 AES-128（20.61s → 1.06s），54 项白盒 + e2e |
 | S39 | 流式真增量（GAP-3）：bit reader 做成可暂停状态机 | 边下边解在 3 段喂入下与整解逐字节一致（progressive 已有此形态，推广到 PNG/WebP） |
 | S40 | 0.2.0 决策点 | 按"装得上/跑得动/错得清楚/我在用"四条判据投票；不达标则继续 0.1.x |
 
@@ -301,3 +301,14 @@
   `secret`（用户口令）、`owner`（owner 口令），8/8 导出像素与明文一致。
 - 错口令（legacy 的 `/U` 不匹配、R6 的 salt 校验不匹配）统一走 `UnsupportedFormat`。
 - 白盒 850 条：`pdf/crypt/u-value-r3`、`user-password-path`、`owner-password-path`、`v5-owner-path`、`password-utf8`。
+
+### M13（0.1.85–0.1.87）加密面的错误语义与权限自检
+
+- **状态码三分再扩到四位**：`0` 未加密 / `1` 解开 / `2` 方式不支持 / `3` 口令错 / `4` 权限字段被改；
+  对应稳定码 `password_required` 与 `permission_tampered`，不再统一压在 `unsupported_format` 里。
+- **`/P` 无符号写法**：pypdf 把 `/P` 写成 `4294967292`（= `-4`），`Double → Int32` 饱和会让派生 seed 的
+  4 字节变 `ffffff7f`；`pdf_crypt_u32` 归一化后中文口令才能开。
+- **`/Perms` 自检（R5/R6）**：AES-256-ECB 解 16 字节，核 `Tadb` 魔数与 `/P` 小端；篡改一位即拒绝，
+  原样本零误伤。
+- **AES 密钥扩展泛化**：顺带修掉 `pdf_crypt_aes_expand` 只支持 AES-128（32 字节密钥被静默截断）的既有缺陷，
+  FIPS-197 C.2 / C.3 向量钉死。

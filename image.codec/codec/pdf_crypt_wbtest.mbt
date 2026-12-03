@@ -851,3 +851,105 @@ test "pdf/crypt/p-unsigned-32" {
     None => fail("中文口令 + 无符号 /P 应能开")
   }
 }
+
+///|
+/// `/Perms` 自检：用文件密钥 AES-256-ECB 造 16 字节，`[0..4]` 是 `/P` 小端、`[8..12]` 是 `Tadb`。
+/// 三种情形都要分清：造对了通过、密文被翻一位失败、明文里的 P 与字典不符失败。
+test "pdf/crypt/perms-check" {
+  let fk = pdf_crypt_hex_bytes(
+    "8a882ca2871eb3ab53806ee41972d4d53b4200dd9dcf08a73382a0269003e72d",
+  )
+  let zero16 = Bytes::make(16, b'\x00')
+  let base : Array[Byte] = [
+    b'\xfc', b'\xff', b'\xff', b'\xff', b'\xff', b'\xff', b'\xff', b'\xff', b'\x54',
+    b'\x61', b'\x64', b'\x62', b'\x11', b'\x22', b'\x33', b'\x44',
+  ]
+  let seal = fn(plain : Array[Byte]) -> Bytes {
+    pdf_crypt_aes_cbc_encrypt(fk, zero16, Bytes::from_array(plain))
+  }
+  let d : Map[String, PdfObj] = Map([
+    ("Perms", PdfStr(seal(base))),
+    ("P", PdfNum(-4.0)),
+  ])
+  if !pdf_crypt_check_perms(d, fk, -4) {
+    fail("自造的 /Perms 应通过自检")
+  }
+  // P 与字典不符 → 失败
+  if pdf_crypt_check_perms(d, fk, -44) {
+    fail("/P 与 /Perms 不符时不应通过")
+  }
+  // 密文翻一位 → 整块乱掉 → 失败
+  let enc = seal(base)
+  let bad : Array[Byte] = []
+  for i in 0..<enc.length() {
+    bad.push(if i == 3 { (enc[i].to_int() ^ 1).to_byte() } else { enc[i] })
+  }
+  let d2 : Map[String, PdfObj] = Map([
+    ("Perms", PdfStr(Bytes::from_array(bad))),
+    ("P", PdfNum(-4.0)),
+  ])
+  if pdf_crypt_check_perms(d2, fk, -4) {
+    fail("密文被改过的 /Perms 不应通过")
+  }
+  // 缺 /Perms → 放行（老样本无从校验）
+  let d3 : Map[String, PdfObj] = Map([("P", PdfNum(-4.0))])
+  if !pdf_crypt_check_perms(d3, fk, -4) {
+    fail("缺 /Perms 时不应误判")
+  }
+}
+
+///|
+test "error/permission-tampered-code" {
+  let e = @types.image_error_from_load(
+    @types.LoadError::DecodeFailed(
+      "PDF：权限校验失败——/Perms 与 /P 不一致",
+    ),
+  )
+  if e.code() != "decode/permission_tampered" {
+    fail(
+      "权限被改应投影成 decode/permission_tampered，实得 \{e.code()}",
+    )
+  }
+  if !@types.image_error_hint(e.code()).contains("篡改") {
+    fail("hint 应提到篡改")
+  }
+  // 口令错不能被这条分支吃掉
+  let pw = @types.image_error_from_load(
+    @types.LoadError::DecodeFailed("PDF：口令错误或缺失"),
+  )
+  if pw.code() != "decode/password_required" {
+    fail("口令错不应被误判成权限问题: \{pw.code()}")
+  }
+}
+
+///|
+/// FIPS-197 C.2 / C.3：AES-192 与 AES-256 的已知答案向量。
+/// 之前 `pdf_crypt_aes_expand` 写死了 16 字节密钥，32 字节会被静默截断成 AES-128，
+/// 而 2.B 只用 128 位，所以这个错一直藏着；`/Perms` 校验（AES-256-ECB）才把它逼出来。
+test "pdf/crypt/aes192-256-kat" {
+  let pt = pdf_crypt_hex_bytes("00112233445566778899aabbccddeeff")
+  let cases = [
+    (
+      "000102030405060708090a0b0c0d0e0f1011121314151617", "dda97ca4864cdfe06eaf70a0ec0d7191",
+    ),
+    (
+      "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f", "8ea2b7ca516745bfeafc49904b496089",
+    ),
+  ]
+  for c in cases {
+    let key = pdf_crypt_hex_bytes(c.0)
+    let rk = pdf_crypt_aes_expand(key)
+    if rk.length() != 16 * (key.length() / 4 + 7) {
+      fail("轮密钥长度不对: \{rk.length()}")
+    }
+    let st : Array[Byte] = Array::make(16, b'\x00')
+    for i in 0..<16 {
+      st[i] = pt[i]
+    }
+    pdf_crypt_aes_block(st, rk)
+    let got = pdf_crypt_hex(Bytes::from_array(st))
+    if got != c.1 {
+      fail("AES-\{key.length() * 8} 向量不符: \{got} != \{c.1}")
+    }
+  }
+}

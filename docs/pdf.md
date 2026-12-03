@@ -177,3 +177,18 @@ let n = @codec.pdf_page_count(bytes)                // /Type /Page 计数
   归一化后得到 `fcffffff`。
 - **中文口令端到端**：pypdf 生成的 RC4-128 样本，`--password 中文口令` 与 owner 口令都能导出，像素与明文逐值一致；
   白盒用真实常量钉死 filekey `58378d0678cc136bad39db87079f8407`，避免以后再犯「只在 ASCII 口令上验证」的错。
+
+## M13 续（0.1.87）
+
+- **`/Perms` 自检（R5/R6）**：第 16 字节字段用文件密钥做 AES-256-ECB（单块，等价于 IV 全 0 的 CBC）解开，
+  期望 `[8..12]` 是魔数 `Tadb`、`[0..4]` 是 `/P` 的小端 4 字节、`[4..8]` 是 `FFFFFFFF`。前两条任一不满足即判
+  「权限字段被改」；缺 `/Perms` 时按「无从校验」放行（旧样本可能没有）。
+- **状态码扩到四位**：`pdf_apply_encryption` 现在返回 `0` 未加密 / `1` 解开 / `2` 方式不支持 / `3` 口令错 /
+  `4` 权限字段被改。`4` 映射到稳定码 `permission_tampered`（`decode/permission_tampered`），与「口令错」
+  严格分开——口令对但权限被改，说明文件被人动过，不能按成功放行。
+- **AES 密钥扩展泛化**：`pdf_crypt_aes_expand` / `pdf_crypt_aes_block` 原先写死 176 字节轮密钥 + 10 轮，
+  32 字节密钥会被**静默截断成 AES-128（取前 16 字节）**。因为 `Algorithm 2.B` 只用 128 位，这个错一直没暴露，
+  是 `/Perms` 的 AES-256-ECB 把它逼出来的。现在按 `Nk = keyLength/4` 推轮数（10/12/14），并补 AES-256 特有的
+  `i ≡ 4 (mod 8)` 只做 SubWord 分支；FIPS-197 C.2 / C.3 向量钉死。
+- **白盒**：`pdf/crypt/perms-check`（自造通过 / P 不符 / 密文翻位 / 缺省放行）、`pdf/crypt/aes192-256-kat`、
+  `error/permission-tampered-code`（与 `password_required` 互不误判）。

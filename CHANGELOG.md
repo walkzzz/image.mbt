@@ -4,6 +4,17 @@
 
 **版本双轨说明**：功能迭代版本（v0.1 → v237.0.0）与 mooncakes 包版本（0.x.y）并行演进；包版本随发布递增，workspace 十一个模块（6 原子子模块 + S16 的 `image.doc/media/commerce/pro` 场景包）版本与依赖钉随主包同步，S17 的两条绑定通道（`npm/package.json`、`bindings/dart/pubspec.yaml`）同号，全部由 `check_version.mjs` 22 项守门。
 
+## [0.1.87]
+
+- PDF：R5/R6 的 `/Perms` 自检落地——16 字节用文件密钥 AES-256-ECB 解，核 `[8..12] == Tadb` 且 `[0..4] == /P`
+  的小端表示；不符即判「权限字段被改」。`pdf_apply_encryption` 新增状态 `4`，投影成稳定码 `permission_tampered`
+  （`decode/permission_tampered`），hint 提示按不可信文件处理、不要据其自称权限放行。
+- PDF：修 `pdf_crypt_aes_expand` / `pdf_crypt_aes_block` 只支持 AES-128 的既有缺陷——轮密钥写死 176 字节、10 轮，
+  传 32 字节密钥会被静默截断成「AES-128 with 前 16 字节」。改成按 Nk 泛化（10/12/14 轮、含 AES-256 特有的
+  `i ≡ 4 (mod 8)` 只做 SubWord 的分支），并用 FIPS-197 C.2 / C.3 向量钉死。
+- 测试：新增 `pdf/crypt/perms-check`（自造通过 / P 不符 / 密文翻位 / 缺省放行四种情形）、
+  `pdf/crypt/aes192-256-kat`、`error/permission-tampered-code`；codec 包 856 条。
+
 ## [0.1.86]
 
 - PDF：修 `/P` 的无符号写法（`4294967292` 表示 `-4`）。原来 `Double → Int32` 会饱和成 `2147483647`，

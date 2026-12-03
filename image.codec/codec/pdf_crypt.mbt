@@ -124,6 +124,8 @@ priv struct PdfCryptInfo {
   aes : Bool
   // V5（R5/R6，AESV3）：对象密钥就是文件密钥本身，不再按对象号派生
   aes256 : Bool
+  // R5/R6 的 `/Perms` 用文件密钥解不开或与 `/P` 不符 → 权限字段被改过
+  perms_bad : Bool
 }
 
 ///|
@@ -189,45 +191,61 @@ let pdf_crypt_aes_sbox : FixedArray[Byte] = [
 ]
 
 ///|
+/// 密钥扩展，按 Nk = keyLength/4 泛化：16 / 24 / 32 字节分别对应 10 / 12 / 14 轮。
+/// 之前只按 16 字节写死（轮密钥 176 字节、10 轮），传 32 字节密钥会静默截断成 AES-128。
 fn pdf_crypt_aes_expand(key : Bytes) -> Array[Byte] {
   let s = pdf_crypt_aes_sbox
-  let rk : Array[Byte] = Array::make(176, b'\x00')
-  for i in 0..<16 {
-    rk[i] = key[i]
+  let nk = key.length() / 4
+  let nr = nk + 6
+  let words = 4 * (nr + 1)
+  let w : Array[Byte] = Array::make(words * 4, b'\x00')
+  for i in 0..<(nk * 4) {
+    w[i] = key[i]
   }
   let mut rcon = 1
-  for i in 1..<=10 {
-    let prev = (i - 1) * 16
-    let base = i * 16
-    let t0 = rk[prev + 12].to_int()
-    let t1 = rk[prev + 13].to_int()
-    let t2 = rk[prev + 14].to_int()
-    let t3 = rk[prev + 15].to_int()
-    rk[base] = (rk[prev].to_int() ^ s[t1].to_int() ^ rcon).to_byte()
-    rk[base + 1] = (rk[prev + 1].to_int() ^ s[t2].to_int()).to_byte()
-    rk[base + 2] = (rk[prev + 2].to_int() ^ s[t3].to_int()).to_byte()
-    rk[base + 3] = (rk[prev + 3].to_int() ^ s[t0].to_int()).to_byte()
-    for j in 1..<4 {
-      let b = base + j * 4
-      let p = prev + j * 4
-      for k in 0..<4 {
-        rk[b + k] = (rk[p + k].to_int() ^ rk[b - 4 + k].to_int()).to_byte()
-      }
+  let mut i = nk
+  while i < words {
+    let p = (i - 1) * 4
+    let a0 = w[p]
+    let mut t0 = w[p]
+    let mut t1 = w[p + 1]
+    let mut t2 = w[p + 2]
+    let mut t3 = w[p + 3]
+    if i % nk == 0 {
+      // RotWord → SubWord → 异或轮常量
+      t0 = (s[t1.to_int()].to_int() ^ rcon).to_byte()
+      t1 = s[t2.to_int()]
+      t2 = s[t3.to_int()]
+      t3 = s[a0.to_int()]
+      rcon = pdf_crypt_xtime(rcon)
+    } else if nk > 6 && i % nk == 4 {
+      // AES-256 特有：i ≡ 4 (mod 8) 时只做 SubWord
+      t0 = s[t0.to_int()]
+      t1 = s[t1.to_int()]
+      t2 = s[t2.to_int()]
+      t3 = s[t3.to_int()]
     }
-    rcon = pdf_crypt_xtime(rcon)
+    let q = (i - nk) * 4
+    let d = i * 4
+    w[d] = (w[q].to_int() ^ t0.to_int()).to_byte()
+    w[d + 1] = (w[q + 1].to_int() ^ t1.to_int()).to_byte()
+    w[d + 2] = (w[q + 2].to_int() ^ t2.to_int()).to_byte()
+    w[d + 3] = (w[q + 3].to_int() ^ t3.to_int()).to_byte()
+    i = i + 1
   }
-  rk
+  w
 }
 
 ///|
-/// 单块 AES-128 加密，状态按列主序存放（`st[r + 4c]`）。
+/// 单块 AES 加密（轮数由轮密钥长度推得），状态按列主序存放（`st[r + 4c]`）。
 fn pdf_crypt_aes_block(st : Array[Byte], rk : Array[Byte]) -> Unit {
   let s = pdf_crypt_aes_sbox
+  let nr = rk.length() / 16 - 1
   for i in 0..<16 {
     st[i] = (st[i].to_int() ^ rk[i].to_int()).to_byte()
   }
   let tmp : Array[Byte] = Array::make(16, b'\x00')
-  for round in 1..<=10 {
+  for round in 1..<=nr {
     // SubBytes + ShiftRows：第 r 行循环左移 r 位
     for c in 0..<4 {
       for r in 0..<4 {
@@ -237,7 +255,7 @@ fn pdf_crypt_aes_block(st : Array[Byte], rk : Array[Byte]) -> Unit {
     for i in 0..<16 {
       st[i] = tmp[i]
     }
-    if round < 10 {
+    if round < nr {
       for c in 0..<4 {
         let o = 4 * c
         let a0 = st[o].to_int()
@@ -375,6 +393,40 @@ fn pdf_crypt_v5_hash(
 }
 
 ///|
+/// R5/R6 的 `/Perms` 自检：16 字节用文件密钥 AES-256-ECB（单块，等价于 IV 全 0 的 CBC）解，
+/// 期望 `[0..4]` 是 `/P` 的小端 4 字节、`[8..12]` 是魔数 `Tadb`、`[4..8]` 是 `FFFFFFFF`。
+/// 缺失 `/Perms` 时按「无从校验」放行（规范要求 R5+ 必须有，但旧样本可能没有）。
+fn pdf_crypt_check_perms(
+  d : Map[String, PdfObj],
+  fk : Bytes,
+  p : Int32,
+) -> Bool {
+  let perms = match d.get("Perms") {
+    Some(PdfStr(s)) => s
+    _ => return true
+  }
+  if perms.length() < 16 {
+    return false
+  }
+  let zero16 = Bytes::make(16, b'\x00')
+  let plain = @crypto.aes_cbc_decrypt(fk, zero16, pdf_crypt_slice(perms, 0, 16)) catch {
+    _ => return false
+  }
+  if plain.length() != 16 {
+    return false
+  }
+  // 魔数：8 = 'T'、9 = 'a'、10 = 'd'、11 = 'b'
+  if plain[8] != b'\x54' ||
+    plain[9] != b'\x61' ||
+    plain[10] != b'\x64' ||
+    plain[11] != b'\x62' {
+    return false
+  }
+  // 前 4 字节必须是 /P 的小端表示
+  pdf_crypt_eq(pdf_crypt_slice(plain, 0, 4), pdf_crypt_p_bytes(p))
+}
+
+///|
 /// V5（R5/R6，`/CFM /AESV3`）的空口令路径：
 /// 用 `/U[40..48]` 当 key salt 算出中间密钥，AES-256-CBC（IV 全 0）解 `/UE` 得文件密钥，
 /// 再用 `/U[32..40]` 当 validation salt 复核 `/U` 前 32 字节，确认「空口令确实能开」。
@@ -423,7 +475,17 @@ fn pdf_crypt_v5_make(
               _ => Bytes::make(0, b'\x00')
             }
             if fk.length() == 32 {
-              return Some({ key: fk, n: 32, aes: true, aes256: true, })
+              return Some({
+                key: fk,
+                n: 32,
+                aes: true,
+                aes256: true,
+                perms_bad: !pdf_crypt_check_perms(
+                  d,
+                  fk,
+                  pdf_crypt_int(d, "P", 0),
+                ),
+              })
             }
           }
         _ => ()
@@ -460,7 +522,13 @@ fn pdf_crypt_v5_make(
   if fk2.length() != 32 {
     return None
   }
-  Some({ key: fk2, n: 32, aes: true, aes256: true, })
+  Some({
+    key: fk2,
+    n: 32,
+    aes: true,
+    aes256: true,
+    perms_bad: !pdf_crypt_check_perms(d, fk2, pdf_crypt_int(d, "P", 0)),
+  })
 }
 
 ///|
@@ -635,6 +703,7 @@ fn pdf_crypt_make(
         n: 0,
         aes: false,
         aes256: false,
+        perms_bad: false,
       })
     }
     let name = if stmf == "" { "StdCF" } else { stmf }
@@ -645,7 +714,13 @@ fn pdf_crypt_make(
     let cfm = pdf_dict_name(cfd, "CFM")
     aes = cfm == "AESV2" || cfm == "AESV3"
   }
-  Some({ key: pdf_crypt_slice(key, 0, n), n, aes, aes256: false, })
+  Some({
+    key: pdf_crypt_slice(key, 0, n),
+    n,
+    aes,
+    aes256: false,
+    perms_bad: false,
+  })
 }
 
 ///|
@@ -777,7 +852,8 @@ fn pdf_crypt_supported(d : Map[String, PdfObj]) -> Bool {
 
 ///|
 /// 对扫描出的全部对象就地解密。
-/// 返回 0 = 文件未加密；1 = 已用 Standard handler 解开；2 = 加密方式不支持；3 = 方式支持但口令错/缺失。
+/// 返回 0 = 文件未加密；1 = 已用 Standard handler 解开；2 = 加密方式不支持；
+/// 3 = 方式支持但口令错/缺失；4 = 口令对但 `/Perms` 与 `/P` 不符（权限字段被改过）。
 fn pdf_apply_encryption(
   objs : Map[Int32, PdfObj],
   data : Bytes,
@@ -808,6 +884,10 @@ fn pdf_apply_encryption(
   }
   if info.n == 0 {
     return 0
+  }
+  // 权限字段自检失败要显式报，别把「能解但权限被改」当成功吞掉
+  if info.perms_bad {
+    return 4
   }
   for id in objs.keys() {
     if id != eid {

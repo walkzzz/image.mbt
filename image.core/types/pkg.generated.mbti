@@ -166,6 +166,7 @@ pub(all) enum ErrorCode {
   LimitTime
   Cancelled
   PasswordRequired
+  PermissionTampered
 }
 pub fn ErrorCode::is_budget(Self) -> Bool
 pub fn ErrorCode::to_string(Self) -> String

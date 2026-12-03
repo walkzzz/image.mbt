@@ -514,6 +514,10 @@ fn pdf_scan_objects(
     raise @types.LoadError::DecodeFailed(
       "PDF：口令错误或缺失——文件已加密（Standard handler），请用 --password 提供正确的用户或所有者口令",
     )
+  } else if st == 4 {
+    raise @types.LoadError::DecodeFailed(
+      "PDF：权限校验失败——/Perms 与 /P 不一致，文件的权限字段被改过（口令本身是对的）",
+    )
   }
   (objs, order)
 }
