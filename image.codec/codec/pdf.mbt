@@ -431,6 +431,7 @@ fn pdf_find_endstream(data : Bytes, from : Int32) -> Int32 {
 /// 全文扫描对象：每次命中 `obj` 关键字后往前取 `数字 数字 obj`。
 fn pdf_scan_objects(
   data : Bytes,
+  pw : Bytes,
 ) -> (Map[Int32, PdfObj], Array[Int32]) raise @types.LoadError {
   let n = data.length()
   let objs : Map[Int32, PdfObj] = Map([])
@@ -502,9 +503,9 @@ fn pdf_scan_objects(
       None => pos = pos + 3
     }
   }
-  // 有 /Encrypt 时先按 Standard handler 解密全部流（空用户密码路径）。
+  // 有 /Encrypt 时先按 Standard handler 解密全部流（口令为空或调用方给的 pw）。
   // 返回值 2 表示「加密了但本轮打不开」，宁可显式报错也不输出解码后的噪声。
-  if pdf_apply_encryption(objs, data) == 2 {
+  if pdf_apply_encryption(objs, data, pw) == 2 {
     raise @types.LoadError::UnsupportedFormat(
       "PDF：文件已加密但加密方式不受支持（仅支持 Standard handler 的 RC4 40/128、AES-128 与 AES-256）",
     )
@@ -1664,9 +1665,23 @@ fn pdf_page_ids(
 }
 
 ///|
+/// 口令字符串 → UTF-8 字节（PDF 加密口令按字节处理，中文口令也能传）。
+pub fn pdf_password_bytes(pw : String) -> Bytes {
+  @encoding/utf8.encode(pw)
+}
+
+///|
+
+///|
 /// 页对象个数。有页树时按 `/Kids` 计，否则退回扫 `/Type /Page`。
 pub fn pdf_page_count(data : Bytes) -> Int32 {
-  let (objs, order) = pdf_scan_objects(data) catch { _ => return 0 }
+  pdf_page_count_pw(data, Bytes::make(0, b'\x00'))
+}
+
+///|
+/// 带口令的页数（加密 PDF 用）。
+pub fn pdf_page_count_pw(data : Bytes, pw : Bytes) -> Int32 {
+  let (objs, order) = pdf_scan_objects(data, pw) catch { _ => return 0 }
   pdf_page_ids(objs, order).length()
 }
 
@@ -1763,7 +1778,16 @@ pub fn pdf_page_images_all(
   data : Bytes,
   max_pages : Int32,
 ) -> Array[PdfPageImage] raise @types.LoadError {
-  let (objs, order) = pdf_scan_objects(data)
+  pdf_page_images_all_pw(data, max_pages, Bytes::make(0, b'\x00'))
+}
+
+///|
+pub fn pdf_page_images_all_pw(
+  data : Bytes,
+  max_pages : Int32,
+  pw : Bytes,
+) -> Array[PdfPageImage] raise @types.LoadError {
+  let (objs, order) = pdf_scan_objects(data, pw)
   let (ids, rots) = pdf_page_ids_rot(objs, order)
   let limit = if max_pages <= 0 { 10 } else { max_pages }
   let out : Array[PdfPageImage] = []
@@ -1787,7 +1811,16 @@ pub fn pdf_page_images_by_tree(
   data : Bytes,
   max_pages : Int32,
 ) -> Array[PdfPageImage] raise @types.LoadError {
-  let (objs, order) = pdf_scan_objects(data)
+  pdf_page_images_by_tree_pw(data, max_pages, Bytes::make(0, b'\x00'))
+}
+
+///|
+pub fn pdf_page_images_by_tree_pw(
+  data : Bytes,
+  max_pages : Int32,
+  pw : Bytes,
+) -> Array[PdfPageImage] raise @types.LoadError {
+  let (objs, order) = pdf_scan_objects(data, pw)
   let (ids, rots) = pdf_page_ids_rot(objs, order)
   let limit = if max_pages <= 0 { 10 } else { max_pages }
   let out : Array[PdfPageImage] = []
@@ -1808,7 +1841,12 @@ pub fn pdf_page_images_by_tree(
 ///|
 /// 图像 XObject 的个数（按对象出现顺序计），给调用方判断是否值得解。
 pub fn pdf_image_count(data : Bytes) -> Int32 {
-  let (objs, order) = pdf_scan_objects(data) catch { _ => return 0 }
+  pdf_image_count_pw(data, Bytes::make(0, b'\x00'))
+}
+
+///|
+pub fn pdf_image_count_pw(data : Bytes, pw : Bytes) -> Int32 {
+  let (objs, order) = pdf_scan_objects(data, pw) catch { _ => return 0 }
   let mut count = 0
   for id in order {
     match objs.get(id) {
@@ -1835,7 +1873,16 @@ pub fn pdf_page_images_limited(
   data : Bytes,
   max_pages : Int32,
 ) -> Array[PdfPageImage] raise @types.LoadError {
-  let (objs, order) = pdf_scan_objects(data)
+  pdf_page_images_limited_pw(data, max_pages, Bytes::make(0, b'\x00'))
+}
+
+///|
+pub fn pdf_page_images_limited_pw(
+  data : Bytes,
+  max_pages : Int32,
+  pw : Bytes,
+) -> Array[PdfPageImage] raise @types.LoadError {
+  let (objs, order) = pdf_scan_objects(data, pw)
   let limit = if max_pages <= 0 { 10 } else { max_pages }
   let out : Array[PdfPageImage] = []
   for id in order {

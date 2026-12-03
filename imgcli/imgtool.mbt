@@ -244,7 +244,7 @@ fn result(pairs : Out) -> Out {
 ///|
 /// `pdf` — 把扫描件 PDF 里每页的图像导成 PNG（S38 / M1）。
 ///
-/// `imgtool pdf in.pdf out_dir [--max-pages N] [--page N]`：落盘 `out_dir/page-1.png`…；省掉 out_dir 只回报统计。
+/// `imgtool pdf in.pdf out_dir [--max-pages N] [--page N] [--password PW]`：落盘 `out_dir/page-1.png`…；省掉 out_dir 只回报统计。
 /// `--max-pages` 默认 10，超过的部分不读。
 fn cmd_pdf(flags : Flags) -> Out raise @types.ImageError {
   let src = flags.positional[0]
@@ -254,7 +254,9 @@ fn cmd_pdf(flags : Flags) -> Out raise @types.ImageError {
     ""
   }
   let input = read_bytes(src)
-  let pages = @codec.pdf_page_count(input)
+  // `--password` 给加密 PDF 的口令；不给就试空口令（绝大多数扫描件是空用户口令）。
+  let pw = @codec.pdf_password_bytes(flags.str("password", ""))
+  let pages = @codec.pdf_page_count_pw(input, pw)
   let max = {
     let m = flags.int("max-pages", 10)
     if m <= 0 {
@@ -266,18 +268,18 @@ fn cmd_pdf(flags : Flags) -> Out raise @types.ImageError {
   // 先走页树（M2）：页归属与页内「最大图」都对；拿不到页树再退回按对象顺序。
   let all = flags.int("all", 0) > 0
   let by_tree = if all {
-    @codec.pdf_page_images_all(input, max) catch {
+    @codec.pdf_page_images_all_pw(input, max, pw) catch {
       e => raise @types.image_error_from_load(e)
     }
   } else {
-    @codec.pdf_page_images_by_tree(input, max) catch {
+    @codec.pdf_page_images_by_tree_pw(input, max, pw) catch {
       e => raise @types.image_error_from_load(e)
     }
   }
   let imgs = if by_tree.length() > 0 {
     by_tree
   } else {
-    @codec.pdf_page_images_limited(input, max) catch {
+    @codec.pdf_page_images_limited_pw(input, max, pw) catch {
       e => raise @types.image_error_from_load(e)
     }
   }
@@ -1202,7 +1204,7 @@ fn budget_gate(
 
 ///|
 /// CLI 版本号（与 `moon.mod` 的 version 由 `scripts/check_version.mjs` 强制对齐）。
-pub let version : String = "0.1.83"
+pub let version : String = "0.1.84"
 
 ///|
 /// `imgtool help` / `--help` / `-h` 打印的人类可读用法（不输出 JSON）。

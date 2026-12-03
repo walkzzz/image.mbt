@@ -64,8 +64,9 @@ fn pdf_crypt_pad_pw(pw : Bytes) -> Bytes {
   for i in 0..<take {
     out.push(pw[i])
   }
+  // 填充串从 PAD 的第 0 字节接续（不是从 take 处对齐）
   for i in take..<32 {
-    out.push(pdf_crypt_pad[i])
+    out.push(pdf_crypt_pad[i - take])
   }
   Bytes::from_array(out)
 }
@@ -311,7 +312,8 @@ fn pdf_crypt_v5_hash(
   udata : Bytes,
   rev : Int32,
 ) -> Bytes {
-  let k0 = pdf_crypt_sha256(pdf_crypt_concat(pw, salt))
+  // Algorithm 2.B 第一步：SHA-256(口令 ‖ 盐 ‖ udata)，udata 绝不能丢
+  let k0 = pdf_crypt_sha256(pdf_crypt_concat(pdf_crypt_concat(pw, salt), udata))
   if rev <= 5 {
     return k0
   }
@@ -371,16 +373,13 @@ fn pdf_crypt_v5_make(
   d : Map[String, PdfObj],
   objs : Map[Int32, PdfObj],
   rev : Int32,
+  pw : Bytes,
 ) -> PdfCryptInfo? {
   let u = match d.get("U") {
     Some(PdfStr(s)) => s
     _ => return None
   }
-  let ue = match d.get("UE") {
-    Some(PdfStr(s)) => s
-    _ => return None
-  }
-  if u.length() < 48 || ue.length() < 32 {
+  if u.length() < 48 {
     return None
   }
   // 只认 AESV3；缺 /CF 时按惯例当成 StdCF + AESV3
@@ -397,40 +396,192 @@ fn pdf_crypt_v5_make(
   if cfm != "" && cfm != "AESV3" {
     return None
   }
-  let pw = Bytes::make(0, b'\x00')
   let zero16 = Bytes::make(16, b'\x00')
-  // 用户口令路径的 user key data 为空（只有 owner 路径才拼 /U 的 48 字节）
   let empty = Bytes::make(0, b'\x00')
+  // user 路径：/U[40..48] 作 key salt 解 /UE，再用 /U[32..40] 复核前 32 字节
   let key = pdf_crypt_v5_hash(pw, pdf_crypt_slice(u, 40, 48), empty, rev)
-  if key.length() != 32 {
-    return None
+  if key.length() == 32 {
+    let chk = pdf_crypt_v5_hash(pw, pdf_crypt_slice(u, 32, 40), empty, rev)
+    if pdf_crypt_eq(pdf_crypt_slice(chk, 0, 32), pdf_crypt_slice(u, 0, 32)) {
+      match d.get("UE") {
+        Some(PdfStr(ue)) =>
+          if ue.length() >= 32 {
+            let fk = @crypto.aes_cbc_decrypt(
+              key,
+              zero16,
+              pdf_crypt_slice(ue, 0, 32),
+            ) catch {
+              _ => Bytes::make(0, b'\x00')
+            }
+            if fk.length() == 32 {
+              return Some({ key: fk, n: 32, aes: true, aes256: true, })
+            }
+          }
+        _ => ()
+      }
+    }
   }
-  let fk = @crypto.aes_cbc_decrypt(key, zero16, pdf_crypt_slice(ue, 0, 32)) catch {
+  // owner 路径：udata 是 /U 的整 48 字节，盐取自 /O，解 /OE 后用 /O 的前 32 字节复核
+  let o = match d.get("O") {
+    Some(PdfStr(s)) => s
     _ => return None
   }
-  if fk.length() != 32 {
+  if o.length() < 48 {
     return None
   }
-  let chk = pdf_crypt_v5_hash(pw, pdf_crypt_slice(u, 32, 40), empty, rev)
-  if !pdf_crypt_eq(pdf_crypt_slice(chk, 0, 32), pdf_crypt_slice(u, 0, 32)) {
+  let oe = match d.get("OE") {
+    Some(PdfStr(s)) => s
+    _ => return None
+  }
+  if oe.length() < 32 {
     return None
   }
-  Some({ key: fk, n: 32, aes: true, aes256: true, })
+  let udata = pdf_crypt_slice(u, 0, 48)
+  let okey = pdf_crypt_v5_hash(pw, pdf_crypt_slice(o, 40, 48), udata, rev)
+  if okey.length() != 32 {
+    return None
+  }
+  let ochk = pdf_crypt_v5_hash(pw, pdf_crypt_slice(o, 32, 40), udata, rev)
+  if !pdf_crypt_eq(pdf_crypt_slice(ochk, 0, 32), pdf_crypt_slice(o, 0, 32)) {
+    return None
+  }
+  let fk2 = @crypto.aes_cbc_decrypt(okey, zero16, pdf_crypt_slice(oe, 0, 32)) catch {
+    _ => return None
+  }
+  if fk2.length() != 32 {
+    return None
+  }
+  Some({ key: fk2, n: 32, aes: true, aes256: true, })
 }
 
 ///|
-/// 从 `/Encrypt` 字典 + `/ID[0]` 推出空口令的文件密钥。
-/// `V5`（AES-256）需要 SHA-256 迭代哈希，这里明确返回 `None`。
+/// Algorithm 2 的核心：已填充好（32 字节）的口令 → 文件密钥。
+fn pdf_crypt_key_from_pad(
+  pad : Bytes,
+  o : Bytes,
+  p : Int32,
+  id0 : Bytes,
+  r : Int32,
+  n : Int32,
+) -> Bytes {
+  let seed = pdf_crypt_concat(
+    pdf_crypt_concat(pad, o),
+    pdf_crypt_concat(pdf_crypt_p_bytes(p), id0),
+  )
+  let mut key = pdf_crypt_md5(seed)
+  if r >= 3 {
+    for _ in 0..<50 {
+      key = pdf_crypt_md5(pdf_crypt_slice(key, 0, n))
+    }
+  }
+  pdf_crypt_slice(key, 0, n)
+}
+
+///|
+/// 密钥每字节 XOR 轮次号（Algorithm 5 / 7 的 19 轮变体）。
+fn pdf_crypt_key_xor(key : Bytes, i : Int32) -> Bytes {
+  let out : Array[Byte] = Array::make(key.length(), b'\x00')
+  for k in 0..<key.length() {
+    out[k] = (key[k].to_int() ^ i).to_byte()
+  }
+  Bytes::from_array(out)
+}
+
+///|
+/// Algorithm 4 / 5：由文件密钥算出 /U 的可校验片段。
+/// 顺序容易写反：先 MD5(padding ‖ /ID[0])，再用文件密钥 RC4，最后 19 轮递增 key。
+fn pdf_crypt_u_value(key : Bytes, id0 : Bytes, r : Int32) -> Bytes {
+  let pad : Array[Byte] = Array::make(32, b'\x00')
+  for i in 0..<32 {
+    pad[i] = pdf_crypt_pad[i]
+  }
+  let padb = Bytes::from_array(pad)
+  if r == 2 {
+    return pdf_crypt_rc4(pdf_crypt_slice(key, 0, 5), padb)
+  }
+  let mid = pdf_crypt_md5(pdf_crypt_concat(padb, id0))
+  let mut v = pdf_crypt_rc4(key, mid)
+  for i in 1..<20 {
+    v = pdf_crypt_rc4(pdf_crypt_key_xor(key, i), v)
+  }
+  v
+}
+
+///|
+/// Algorithm 6：算出 /U 与字典里的 /U 比对（R3 及以上只比前 16 字节）。
+fn pdf_crypt_check_u(
+  d : Map[String, PdfObj],
+  key : Bytes,
+  id0 : Bytes,
+  r : Int32,
+) -> Bool {
+  // 规范要求认证加密的文档必须有 /U；缺失时按「无从校验」放行（老式/合成字典）
+  let u = match d.get("U") {
+    Some(PdfStr(s)) => s
+    _ => return true
+  }
+  let v = pdf_crypt_u_value(key, id0, r)
+  if r == 2 {
+    pdf_crypt_eq(v, pdf_crypt_slice(u, 0, 32))
+  } else {
+    if u.length() < 16 {
+      return false
+    }
+    pdf_crypt_eq(pdf_crypt_slice(v, 0, 16), pdf_crypt_slice(u, 0, 16))
+  }
+}
+
+///|
+/// Algorithm 7：用 owner 口令解 /O，得到「已填充的 user 口令」。
+/// 拿到它就能按 user 路径派生文件密钥——owner 口令的用途就是替 user 开锁。
+fn pdf_crypt_owner_user_pad(
+  d : Map[String, PdfObj],
+  pw : Bytes,
+  r : Int32,
+  n : Int32,
+) -> Bytes? {
+  let o = match d.get("O") {
+    Some(PdfStr(s)) => s
+    _ => return None
+  }
+  if o.length() < 32 {
+    return None
+  }
+  let owner_pad = pdf_crypt_pad_pw(pw)
+  let mut key = pdf_crypt_md5(owner_pad)
+  if r >= 3 {
+    for _ in 0..<50 {
+      key = pdf_crypt_md5(pdf_crypt_slice(key, 0, n))
+    }
+  }
+  if r == 2 {
+    Some(pdf_crypt_rc4(pdf_crypt_slice(key, 0, 5), pdf_crypt_slice(o, 0, 32)))
+  } else {
+    let k = pdf_crypt_slice(key, 0, n)
+    let mut v = pdf_crypt_rc4(k, pdf_crypt_slice(o, 0, 32))
+    // Algorithm 7 的 19 轮是 1 → 19 递增，写反了永远解不出来
+    for i in 1..<20 {
+      v = pdf_crypt_rc4(pdf_crypt_key_xor(k, i), v)
+    }
+    Some(v)
+  }
+}
+
+///|
+/// 从 `/Encrypt` 字典 + `/ID[0]` 推出文件密钥。
+/// 先按 user 口令走（Algorithm 2 + 6），不通过再用 owner 口令（Algorithm 7）；
+/// V5（AES-256）走 `pdf_crypt_v5_make` 的对应两条路径。
 fn pdf_crypt_make(
   d : Map[String, PdfObj],
   id0 : Bytes,
   objs : Map[Int32, PdfObj],
+  pw : Bytes,
 ) -> PdfCryptInfo? {
   let v = pdf_crypt_int(d, "V", 0)
   let r = pdf_crypt_int(d, "R", 2)
   let length_bits = pdf_crypt_int(d, "Length", 40)
   if v >= 5 || r >= 5 {
-    return pdf_crypt_v5_make(d, objs, r)
+    return pdf_crypt_v5_make(d, objs, r, pw)
   }
   let o = match d.get("O") {
     Some(PdfStr(s)) => s
@@ -441,15 +592,25 @@ fn pdf_crypt_make(
   if n <= 0 || n > 16 {
     return None
   }
-  let pw = pdf_crypt_pad_pw(Bytes::make(0, b'\x00'))
-  let seed = pdf_crypt_concat(
-    pdf_crypt_concat(pw, o),
-    pdf_crypt_concat(pdf_crypt_p_bytes(p), id0),
-  )
-  let mut key = pdf_crypt_md5(seed)
-  if r >= 3 {
-    for _ in 0..<50 {
-      key = pdf_crypt_md5(pdf_crypt_slice(key, 0, n))
+  // 双路径：先当 user 口令，再用 Algorithm 7 当 owner 口令试，任一条 /U 校验通过即认。
+  let key = if pdf_crypt_check_u(
+      d,
+      pdf_crypt_key_from_pad(pdf_crypt_pad_pw(pw), o, p, id0, r, n),
+      id0,
+      r,
+    ) {
+    pdf_crypt_key_from_pad(pdf_crypt_pad_pw(pw), o, p, id0, r, n)
+  } else {
+    match pdf_crypt_owner_user_pad(d, pw, r, n) {
+      Some(upad) => {
+        let k2 = pdf_crypt_key_from_pad(upad, o, p, id0, r, n)
+        if pdf_crypt_check_u(d, k2, id0, r) {
+          k2
+        } else {
+          return None
+        }
+      }
+      None => return None
     }
   }
   let mut aes = false
@@ -582,8 +743,12 @@ fn pdf_crypt_id0(t : Map[String, PdfObj]) -> Bytes {
 
 ///|
 /// 对扫描出的全部对象就地解密。
-/// 返回 0 = 文件未加密；1 = 已用 Standard handler 解开；2 = 加密但本轮不支持（V5/AES-256 等）。
-fn pdf_apply_encryption(objs : Map[Int32, PdfObj], data : Bytes) -> Int32 {
+/// 返回 0 = 文件未加密；1 = 已用 Standard handler 解开；2 = 加密但打不开（口令不对或 handler 不支持）。
+fn pdf_apply_encryption(
+  objs : Map[Int32, PdfObj],
+  data : Bytes,
+  pw : Bytes,
+) -> Int32 {
   let trailer = pdf_crypt_trailer_dict(data, objs)
   // `/Encrypt` 既可能是 `12 0 R`，也可能是写在 trailer 里的内联字典（PyMuPDF 就这么写）。
   let (edict, eid) : (Map[String, PdfObj], Int32) = match
@@ -600,7 +765,7 @@ fn pdf_apply_encryption(objs : Map[Int32, PdfObj], data : Bytes) -> Int32 {
     return 2
   }
   let id0 = pdf_crypt_id0(trailer)
-  let info = match pdf_crypt_make(edict, id0, objs) {
+  let info = match pdf_crypt_make(edict, id0, objs, pw) {
     Some(i) => i
     None => return 2
   }

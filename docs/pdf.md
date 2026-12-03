@@ -40,16 +40,17 @@ let n = @codec.pdf_page_count(bytes)                // /Type /Page 计数
 
 ## 明确不做
 
-`/JPXDecode`、`/JBIG2Decode`、非空用户口令、16 位以上的分量、
+`/JPXDecode`、`/JBIG2Decode`、16 位以上的分量、
 文本与矢量渲染。这些会以 `UnsupportedFormat` / `DecodeFailed` 抛出，不会静默给错图。
 
 ## 已知边界
 
 - **图文混排**：M2 已走页树精确归属；仍不支持一页多图叠加（只取面积最大那张）。
-- **加密 PDF**：支持 Standard security handler 的空用户口令路径，覆盖 RC4 40/128（`/V 1`–`/V 2`）、
-  AES-128（`/V 4` + `/CFM /AESV2`）与 AES-256（`/V 5` + `/R 5`–`/R 6` + `/CFM /AESV3`）。AES-256 的
-  文件密钥由 `Algorithm 2.B` 迭代哈希派生（口令 + key salt 迭代加密哈希，R5 退化为单次 SHA-256），
-  再 AES-256-CBC 解 `/UE`。仅非 Standard handler 与非空用户口令会抛 `UnsupportedFormat`。
+- **加密 PDF**：支持 Standard security handler，覆盖 RC4 40/128（`/V 1`–`/V 2`）、AES-128（`/V 4` + `/CFM /AESV2`）
+  与 AES-256（`/V 5` + `/R 5`–`/R 6` + `/CFM /AESV3`）。**用户口令与 owner 口令都收**：CLI 用 `--password PW`，
+  库侧用 `pdf_page_images_all_pw` 等 `*_pw` 变体。AES-256 的文件密钥由 `Algorithm 2.B` 迭代哈希派生
+  （R5 退化为单次 SHA-256），再 AES-256-CBC 解 `/UE` / `/OE`。仅非 Standard handler 与错口令会抛
+  `UnsupportedFormat`。
 - **超大文件**：全文扫描是 O(n)，100 MB 级别的文件建议先 `qpdf --qdf` 线性化。
 
 ## 验收
@@ -63,8 +64,9 @@ let n = @codec.pdf_page_count(bytes)                // /Type /Page 计数
 
 1. **加密 PDF（Standard security handler）**：按 Algorithm 2 从填充口令、`/O`、`/P`、`/ID[0]` 派生文件密钥，
    `R >= 3` 再补 50 轮 MD5；对象密钥按 Algorithm 1 用「文件密钥 + 对象号 + 代次」派生，AES 场合再把
-   `sAlT` 拼接后交付一次 MD5，取前 16 字节。空用户口令是主路径，40 / 128 位 RC4 与 AES-128 均通过真实
-   样本端到端比对；AES 密文按 16 字节块解开后剥掉 PKCS#5 填充。
+   `sAlT` 拼接后交付一次 MD5，取前 16 字节。user 口令走 Algorithm 2 + 6（`/U` 校验），owner 口令走
+   Algorithm 7 解 `/O` 拿到 user padding 再按 user 派生；40 / 128 位 RC4 与 AES-128 均通过真实样本端到端比对
+   （含空口令、非空口令、owner 口令三组）；AES 密文按 16 字节块解开后剥掉 PKCS#5 填充。
 2. **`/Decode` 通用区间映射**：不再只认 `[1 0]` 反相，按 `(v/255 - lo)/(hi - lo) * 255` 做线性映射并夹取，
    `[1 0]` 自动退化为反相、`[0 0.5]` 表示白点压缩、`lo == hi` 时退化为原值避免除零。
 3. **`/ColorSpace` 间接引用**：支持 `7 0 R`、`[/ICCBased 6 0 R]`（读流字典 `/N`）、`/Indexed`、
@@ -146,3 +148,13 @@ let n = @codec.pdf_page_count(bytes)                // /Type /Page 计数
    恒时（GF 逐位乘）AES 实测 20.6s。改为库内自带 S 盒常量表 + 列主序轮函数（`SubBytes`/`ShiftRows`
    合并、`MixColumns` 用 `xtime`），同一个样本从 20.61s 降到 1.06s，且以 FIPS-197 附录 C.1
    密钥扩展（`w4 = d6aa74fd`）与单块向量 `69c4e0d8...` 固定住正确性。
+
+## M12 已落地（0.1.84）
+
+- **口令传参**：`pdf_scan_objects(data, pw)`、`pdf_apply_encryption(objs, data, pw)` 一路带口令；
+  `imgtool pdf <in> <out> --password PW`。库侧新增 `pdf_password_bytes(pw)`（UTF-8），并保留无后缀的
+  `pdf_page_images_all` 等五个函数（内部传空口令，行为向后兼容）。
+- **user / owner 双路径**：legacy（`/R 2`–`/R 4`）先按 user 口令派生并核对 `/U`（Algorithm 5 的顺序是
+  `MD5(padding ‖ /ID[0])` → `RC4(文件密钥)` → 19 轮递增 key），不通过再用 Algorithm 7 解 `/O` 拿到 user
+  padding 重派。R6 的 owner 路径走 `/O[32..40]` 校验、`/O[40..48]` 解 `/OE`，`udata` 是 `/U` 的整 48 字节。
+- **错口令的语义**：一律返回状态 2 → `UnsupportedFormat`，不再静默解出噪声图。

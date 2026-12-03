@@ -85,7 +85,7 @@ test "pdf/crypt/aes128-filekey-and-objkey" {
     ("CF", PdfDict(cf)),
   ])
 
-  let info = match pdf_crypt_make(d, id0, Map([])) {
+  let info = match pdf_crypt_make(d, id0, Map([]), Bytes::make(0, b'\x00')) {
     Some(i) => i
     None => fail("AES-128 密钥派生返回 None")
   }
@@ -142,7 +142,7 @@ test "pdf/crypt/v5-missing-keys" {
   let data = pdf_t_utf8(
     "%PDF-1.7\ntrailer\n<< /Encrypt 9 0 R /ID [<00112233445566778899aabbccddeeff> <00112233445566778899aabbccddeeff>] >>\n%%EOF\n",
   )
-  assert_eq(pdf_apply_encryption(objs, data), 2)
+  assert_eq(pdf_apply_encryption(objs, data, Bytes::make(0, b'\x00')), 2)
 }
 
 ///|
@@ -150,7 +150,7 @@ test "pdf/crypt/plain-passthrough" {
   // 没有 trailer / 没有 /Encrypt：状态 0，数据原样
   let objs : Map[Int32, PdfObj] = Map([])
   let data = pdf_t_utf8("%PDF-1.4\n1 0 obj\n<< /A 1 >>\nendobj\n%%EOF\n")
-  assert_eq(pdf_apply_encryption(objs, data), 0)
+  assert_eq(pdf_apply_encryption(objs, data, Bytes::make(0, b'\x00')), 0)
 }
 
 ///|
@@ -187,6 +187,7 @@ test "pdf/crypt/make-r2-and-guards" {
       d2,
       pdf_crypt_hex_bytes("000102030405060708090a0b0c0d0e0f"),
       Map([]),
+      Bytes::make(0, b'\x00'),
     ) {
     Some(i) => i
     None => fail("R2 派生返回 None")
@@ -201,7 +202,13 @@ test "pdf/crypt/make-r2-and-guards" {
     ("V", PdfNum(2.0)),
   ])
   assert_true(
-    match pdf_crypt_make(noO, Bytes::make(0, b'\x00'), Map([])) {
+    match
+      pdf_crypt_make(
+        noO,
+        Bytes::make(0, b'\x00'),
+        Map([]),
+        Bytes::make(0, b'\x00'),
+      ) {
       None => true
       Some(_) => false
     },
@@ -216,7 +223,13 @@ test "pdf/crypt/make-r2-and-guards" {
     ("O", PdfStr(o)),
   ])
   assert_true(
-    match pdf_crypt_make(tooLong, Bytes::make(0, b'\x00'), Map([])) {
+    match
+      pdf_crypt_make(
+        tooLong,
+        Bytes::make(0, b'\x00'),
+        Map([]),
+        Bytes::make(0, b'\x00'),
+      ) {
       None => true
       Some(_) => false
     },
@@ -231,7 +244,13 @@ test "pdf/crypt/make-r2-and-guards" {
     ("O", PdfStr(o)),
     ("StmF", PdfName("Identity")),
   ])
-  let i3 = match pdf_crypt_make(idP, Bytes::make(0, b'\x00'), Map([])) {
+  let i3 = match
+    pdf_crypt_make(
+      idP,
+      Bytes::make(0, b'\x00'),
+      Map([]),
+      Bytes::make(0, b'\x00'),
+    ) {
     Some(i) => i
     None => fail("Identity 派生返回 None")
   }
@@ -245,7 +264,13 @@ test "pdf/crypt/make-r2-and-guards" {
     ("Length", PdfNum(128.0)),
     ("O", PdfStr(o)),
   ])
-  let i4 = match pdf_crypt_make(noCF, Bytes::make(0, b'\x00'), Map([])) {
+  let i4 = match
+    pdf_crypt_make(
+      noCF,
+      Bytes::make(0, b'\x00'),
+      Map([]),
+      Bytes::make(0, b'\x00'),
+    ) {
     Some(i) => i
     None => fail("缺 CF 派生返回 None")
   }
@@ -274,6 +299,7 @@ test "pdf/crypt/bytes-edges" {
       d,
       pdf_crypt_hex_bytes("c2b4c28b020dc385c382c2a7c29cc396"),
       Map([]),
+      Bytes::make(0, b'\x00'),
     ) {
     Some(i) => i
     None => fail("no info")
@@ -301,6 +327,7 @@ test "pdf/crypt/bytes-edges" {
       ]),
       Bytes::make(0, b'\x00'),
       Map([]),
+      Bytes::make(0, b'\x00'),
     ) {
     Some(i) => i
     None => fail("identity info")
@@ -332,7 +359,7 @@ test "pdf/crypt/trailer-fallback-and-id" {
   let data = pdf_t_utf8("%PDF-1.7\n1 0 obj\n<</A 1>>\nendobj\n%%EOF\n")
   let t = pdf_crypt_trailer_dict(data, xref)
   assert_eq(pdf_dict_name(t, "Type"), "XRef")
-  assert_eq(pdf_apply_encryption(xref, data), 2)
+  assert_eq(pdf_apply_encryption(xref, data, Bytes::make(0, b'\x00')), 2)
 
   // /ID 缺失、空数组、首元素非字符串都退化为空
   assert_eq(pdf_crypt_id0(Map([])).length(), 0)
@@ -344,7 +371,7 @@ test "pdf/crypt/trailer-fallback-and-id" {
   // /Encrypt 指向不存在的对象：视为未加密
   let noRef : Map[Int32, PdfObj] = Map([])
   let d2 = pdf_t_utf8("%PDF-1.4\ntrailer\n<< /Encrypt 12 0 R >>\n%%EOF\n")
-  assert_eq(pdf_apply_encryption(noRef, d2), 0)
+  assert_eq(pdf_apply_encryption(noRef, d2, Bytes::make(0, b'\x00')), 0)
 }
 
 ///|
@@ -409,7 +436,7 @@ test "pdf/crypt/decrypt-streams" {
   let data = pdf_t_utf8(
     "%PDF-1.4\ntrailer\n<< /Encrypt 9 0 R /ID [<000102030405060708090a0b0c0d0e0f>] >>\n%%EOF\n",
   )
-  assert_eq(pdf_apply_encryption(objs, data), 1)
+  assert_eq(pdf_apply_encryption(objs, data, Bytes::make(0, b'\x00')), 1)
   // 解密后的流长度不变；XRef 流保持原样
   match objs.get(4) {
     Some(PdfStream(_, p)) => assert_eq(p.length(), 3)
@@ -508,7 +535,7 @@ test "pdf/crypt/v5-r6-key" {
     ("StrF", PdfName("StdCF")),
   ])
   // 空口令文件密钥（PDF 2.0 /R6，Algorithm 2.B 派生后 AES-256-CBC 解 /UE）
-  match pdf_crypt_v5_make(d, objs, 6) {
+  match pdf_crypt_v5_make(d, objs, 6, Bytes::make(0, b'\x00')) {
     Some(info) => {
       assert_eq(
         pdf_crypt_hex(info.key),
@@ -528,7 +555,7 @@ test "pdf/crypt/v5-r6-key" {
   bu[32] = b'\x01'
   let d2 = d.copy()
   d2.set("U", PdfStr(Bytes::from_array(bu)))
-  match pdf_crypt_v5_make(d2, objs, 6) {
+  match pdf_crypt_v5_make(d2, objs, 6, Bytes::make(0, b'\x00')) {
     Some(_) => fail("篡改 validation salt 后不应通过")
     None => ()
   }
@@ -540,4 +567,177 @@ test "pdf/crypt/v5-r6-key" {
     5,
   )
   assert_eq(k5.length(), 32)
+}
+
+///|
+test "pdf/crypt/u-value-r3" {
+  // Algorithm 5 的顺序：MD5(padding ‖ /ID[0]) → RC4(文件密钥) → 19 轮递增 key。
+  // 常量取自 PyMuPDF 生成的 _build/enc_rc4.pdf。
+  let o = pdf_crypt_hex_bytes(
+    "566FA873EE33C797CD3B904FDADF814AFA34DF9A38F6ED41B984E2C6DA2AA6F5",
+  )
+  let id0 = pdf_crypt_hex_bytes("c2b4c28b020dc385c382c2a7c29cc396")
+  let u_entry = pdf_crypt_hex_bytes(
+    "ed60350cf529af61bb5f339ae0e9841128bf4e5e4e758a4164004e56fffa0108",
+  )
+  let d : Map[String, PdfObj] = Map([
+    ("Filter", PdfName("Standard")),
+    ("V", PdfNum(2.0)),
+    ("R", PdfNum(3.0)),
+    ("Length", PdfNum(128.0)),
+    ("P", PdfNum(-4.0)),
+    ("O", PdfStr(o)),
+    ("U", PdfStr(u_entry)),
+  ])
+  let empty = Bytes::make(0, b'\x00')
+  let key = pdf_crypt_key_from_pad(pdf_crypt_pad_pw(empty), o, -4, id0, 3, 16)
+  if pdf_crypt_hex(key) != "618f841174775bfade24f0247b38f9b7" {
+    fail("filekey 不符: \{pdf_crypt_hex(key)}")
+  }
+  let u = pdf_crypt_u_value(key, id0, 3)
+  if pdf_crypt_hex(pdf_crypt_slice(u, 0, 16)) !=
+    "ed60350cf529af61bb5f339ae0e98411" {
+    fail("/U 复算不符: \{pdf_crypt_hex(u)}")
+  }
+  if !pdf_crypt_check_u(d, key, id0, 3) {
+    fail("空口令的 /U 校验应通过")
+  }
+  match pdf_crypt_make(d, id0, Map([]), empty) {
+    Some(info) =>
+      if pdf_crypt_hex(info.key) != "618f841174775bfade24f0247b38f9b7" {
+        fail("make 返回的 key 不符")
+      }
+    None => fail("空口令应能开")
+  }
+}
+
+///|
+test "pdf/crypt/user-password-path" {
+  // 非空用户口令 "secret"：填充串必须从 PAD 第 0 字节接续，否则派生出错 key。
+  let o = pdf_crypt_hex_bytes(
+    "0DB5855FC5326569E765906CAF64E4429A4C20D6E996FDEF963E9B5080F9E083",
+  )
+  let id0 = pdf_crypt_hex_bytes("c2b4c28b020dc385c382c2a7c29cc396")
+  let u_entry = pdf_crypt_hex_bytes(
+    "6819d7063f0c2429e1e0ddf99928889d28bf4e5e4e758a4164004e56fffa0108",
+  )
+  let d : Map[String, PdfObj] = Map([
+    ("Filter", PdfName("Standard")),
+    ("V", PdfNum(2.0)),
+    ("R", PdfNum(3.0)),
+    ("Length", PdfNum(128.0)),
+    ("P", PdfNum(-4.0)),
+    ("O", PdfStr(o)),
+    ("U", PdfStr(u_entry)),
+  ])
+  match pdf_crypt_make(d, id0, Map([]), pdf_password_bytes("secret")) {
+    Some(info) =>
+      if pdf_crypt_hex(info.key) != "4ec319a3b6a9d3287a245bf084633ff0" {
+        fail("secret 派生 key 不符: \{pdf_crypt_hex(info.key)}")
+      }
+    None => fail("正确口令被拒")
+  }
+  match pdf_crypt_make(d, id0, Map([]), pdf_password_bytes("wrong")) {
+    Some(_) => fail("错口令不应解密成功")
+    None => ()
+  }
+}
+
+///|
+test "pdf/crypt/owner-password-path" {
+  // Algorithm 7：19 轮 RC4 必须 1 → 19 递增，方向反了 owner 永远解不开。
+  let o = pdf_crypt_hex_bytes(
+    "566FA873EE33C797CD3B904FDADF814AFA34DF9A38F6ED41B984E2C6DA2AA6F5",
+  )
+  let id0 = pdf_crypt_hex_bytes("c2b4c28b020dc385c382c2a7c29cc396")
+  let u_entry = pdf_crypt_hex_bytes(
+    "ed60350cf529af61bb5f339ae0e9841128bf4e5e4e758a4164004e56fffa0108",
+  )
+  let d : Map[String, PdfObj] = Map([
+    ("Filter", PdfName("Standard")),
+    ("V", PdfNum(2.0)),
+    ("R", PdfNum(3.0)),
+    ("Length", PdfNum(128.0)),
+    ("P", PdfNum(-4.0)),
+    ("O", PdfStr(o)),
+    ("U", PdfStr(u_entry)),
+  ])
+  match pdf_crypt_make(d, id0, Map([]), pdf_password_bytes("owner")) {
+    Some(info) =>
+      if pdf_crypt_hex(info.key) != "618f841174775bfade24f0247b38f9b7" {
+        fail(
+          "owner 解出的 user pad 应回到空口令 key: \{pdf_crypt_hex(info.key)}",
+        )
+      }
+    None => fail("owner 口令应能开")
+  }
+}
+
+///|
+test "pdf/crypt/v5-owner-path" {
+  // R6 owner 路径：k0 必须把 /U 的 48 字节一起哈希，漏了就只有 user 路径能过。
+  let o = pdf_crypt_hex_bytes(
+    "DF86D5D2D024510D44B218E0F0B3FEBAFAB20390384D06B757445625C235191E3E5F011725EC54EBF658A4EC5BD21D1A",
+  )
+  let u_entry = pdf_crypt_hex_bytes(
+    "808DFFAF5F6EB415DDCD3D9A0E1E5F1650B8C848C336780CE929DE4480F8EAABC8469F23936B8AD75808EEC40FD2437D",
+  )
+  let ue = pdf_crypt_hex_bytes(
+    "218D5B2AF324AFA59B636D3631DD8B2220A67345DC9AE0AB60B393615DC564BE",
+  )
+  let oe = pdf_crypt_hex_bytes(
+    "350942909D16DD2E25208C41F04B8169AAC4458DE8B32C1D249611853BA30A5E",
+  )
+  let cfd : Map[String, PdfObj] = Map([
+    ("CFM", PdfName("AESV3")),
+    ("Length", PdfNum(32.0)),
+  ])
+  let cf : Map[String, PdfObj] = Map([("StdCF", PdfDict(cfd))])
+  let d : Map[String, PdfObj] = Map([
+    ("Filter", PdfName("Standard")),
+    ("V", PdfNum(5.0)),
+    ("R", PdfNum(6.0)),
+    ("Length", PdfNum(256.0)),
+    ("P", PdfNum(-4.0)),
+    ("O", PdfStr(o)),
+    ("U", PdfStr(u_entry)),
+    ("OE", PdfStr(oe)),
+    ("UE", PdfStr(ue)),
+    ("StmF", PdfName("StdCF")),
+    ("CF", PdfDict(cf)),
+  ])
+  match
+    pdf_crypt_make(
+      d,
+      Bytes::make(0, b'\x00'),
+      Map([]),
+      pdf_password_bytes("owner"),
+    ) {
+    Some(info) =>
+      if info.key.length() != 32 {
+        fail("owner 文件密钥应为 32 字节")
+      }
+    None => fail("R6 owner 口令应能开")
+  }
+  match
+    pdf_crypt_make(
+      d,
+      Bytes::make(0, b'\x00'),
+      Map([]),
+      pdf_password_bytes("nope"),
+    ) {
+    Some(_) => fail("R6 错口令不应通过")
+    None => ()
+  }
+}
+
+///|
+test "pdf/crypt/password-utf8" {
+  let b = pdf_password_bytes("中文")
+  if b.length() != 6 {
+    fail("UTF-8 编码长度应为 6")
+  }
+  if pdf_crypt_hex(b) != "e4b8ade69687" {
+    fail("UTF-8 字节不符: \{pdf_crypt_hex(b)}")
+  }
 }

@@ -4,6 +4,16 @@
 
 **版本双轨说明**：功能迭代版本（v0.1 → v237.0.0）与 mooncakes 包版本（0.x.y）并行演进；包版本随发布递增，workspace 十一个模块（6 原子子模块 + S16 的 `image.doc/media/commerce/pro` 场景包）版本与依赖钉随主包同步，S17 的两条绑定通道（`npm/package.json`、`bindings/dart/pubspec.yaml`）同号，全部由 `check_version.mjs` 22 项守门。
 
+## [0.1.84]
+
+- PDF：加密文档支持**口令传参**（`imgtool pdf <in> <out> --password PW`），user 口令与 owner 口令双路径；
+  库侧新增 `pdf_password_bytes` 与五个 `*_pw` 变体，旧的无后缀函数保持空口令语义。
+- PDF：补齐 `Algorithm 5 / 6` 的 `/U` 校验（`MD5(padding ‖ /ID[0])` → RC4 → 19 轮递增 key），
+  错口令统一返回 `UnsupportedFormat`，不再静默解出噪声图。
+- PDF：`Algorithm 2.B` 第一步补上 `udata`（`SHA-256(pw ‖ salt ‖ udata)`），R6 owner 路径打通；
+  修掉填充串从 `PAD[take]` 起接的错误（必须从 `PAD[0]` 接续）与 `Algorithm 7` 19 轮方向写反。
+- 测试：新增 5 条白盒（`/U` 复算、user / owner 路径、R6 owner、UTF-8 口令），包内 850 条。
+
 ## [0.1.83]
 
 - 工具：新增 `scripts/test-modules.mjs`，按 12 个模块串行跑测试（组内多包一次 `moon test -p`），
