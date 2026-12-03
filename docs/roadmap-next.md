@@ -1,4 +1,4 @@
-# 分层扩展评估与远期计划（S23–S40）
+﻿# 分层扩展评估与远期计划（S23–S40）
 
 > 基线：0.1.52 / 7,493 测试 / 39,953 of 44,344 = 90.03% / 11 个模块 / 83 包 / golden 26 张
 > 制定：2026-11-30 | 承 [roadmap.md](roadmap.md)（S01–S22 已完成，第 6 节止于 S22）
@@ -257,7 +257,7 @@
 | S35 ✅ | HTTP 服务（`POST /recipe/:name`，单图 → 单图/JSON） | `serve@1` 已落地（0.1.69）：4 路由全通、并发 4 全 200、413/405/404/400 各一次反向（`scripts/check_serve.mjs` 34 项）；`--max-ms` 为事后判定（Recipe 链路无 `Deadline`），已在 `--plan` 的 `missing` 字段写明 |
 | S36 ✅ | wasm ABI 指针保活表（F-07，0.1.70） | 环形 pin 表（窗口 8）+ 显式句柄（无上限）；两段式产物与同步逐字节一致，句柄过 300 轮压力不失效；`check_wasm_abi` 38 项 + wasm 白盒 7 项 |
 | S37 ✅ | VP8 lossy 决策（GAP-25/27） | **结论：不做，保持显式拒绝**。30 样本实测「解码不报错但像素 99–100% 错」，根因是非标准 16 位 bool 窗口；`decode_webp_pure` 已改 `unsupported_format`。要支持需重写 bool 解码（4–6 周，独立立项 + 四档里程碑），见 docs/vp8-lossy-decision.md |
-| S38 ✅ | 文档容器只读（PDF 页 → Image，不做编辑） | **M1–M13 落地**：对象全文扫描（不解析 xref）+ Flate/Predictor 15/DCT + `imgtool pdf`；M2 页树与页内最大图归属；M3 TIFF `Predictor 2`、1/2/4 位展开、`/SMask` alpha；M4 链式滤镜（ASCII85/ASCIIHex）、`/Indexed` 调色板、`/Decode` 反相、CLI `--page`；M5 `/LZWDecode` 与 `/Mask` 颜色键；M6 stencil 蒙版、页级 `/Rotate`、16 位分量；M7 `/Rotate` 父树继承、一页多图、stencil `/Decode` 反相；M8 `/CCITTFaxDecode`（G3 一维 + G4 二维，含 `/BlackIs1`）；M9 `/RunLengthDecode`；M10 Standard security handler（空口令 RC4 40/128 + AES-128）、`/Decode` 通用区间映射、`/ColorSpace` 间接引用，52 项白盒 + e2e；M11 AES-256（`/V 5` `/R 5`–`/R 6`，Algorithm 2.B + `/UE`）、算法 2.B 换库内表驱动 AES-128（20.61s → 1.06s），54 项白盒 + e2e |
+| S38 ✅ | 文档容器只读（PDF 页 → Image，不做编辑） | **M1–M14 落地**：对象全文扫描（不解析 xref）+ Flate/Predictor 15/DCT + `imgtool pdf`；M2 页树与页内最大图归属；M3 TIFF `Predictor 2`、1/2/4 位展开、`/SMask` alpha；M4 链式滤镜（ASCII85/ASCIIHex）、`/Indexed` 调色板、`/Decode` 反相、CLI `--page`；M5 `/LZWDecode` 与 `/Mask` 颜色键；M6 stencil 蒙版、页级 `/Rotate`、16 位分量；M7 `/Rotate` 父树继承、一页多图、stencil `/Decode` 反相；M8 `/CCITTFaxDecode`（G3 一维 + G4 二维，含 `/BlackIs1`）；M9 `/RunLengthDecode`；M10 Standard security handler（空口令 RC4 40/128 + AES-128）、`/Decode` 通用区间映射、`/ColorSpace` 间接引用，52 项白盒 + e2e；M11 AES-256（`/V 5` `/R 5`–`/R 6`，Algorithm 2.B + `/UE`）、算法 2.B 换库内表驱动 AES-128（20.61s → 1.06s），54 项白盒 + e2e |
 | S39 | 流式真增量（GAP-3）：bit reader 做成可暂停状态机 | 边下边解在 3 段喂入下与整解逐字节一致（progressive 已有此形态，推广到 PNG/WebP） |
 | S40 | 0.2.0 决策点 | 按"装得上/跑得动/错得清楚/我在用"四条判据投票；不达标则继续 0.1.x |
 
@@ -312,3 +312,13 @@
   原样本零误伤。
 - **AES 密钥扩展泛化**：顺带修掉 `pdf_crypt_aes_expand` 只支持 AES-128（32 字节密钥被静默截断）的既有缺陷，
   FIPS-197 C.2 / C.3 向量钉死。
+
+### M14（0.1.88）交叉引用链与对象流
+
+- **xref 权威 + 扫描兜底**：`startxref → /Prev` 全链解析，经典表与 xref 流（`/W`、`/Index`、`/Predictor 12`）
+  都认，`/XRefStm` 混合条目并进来；新段覆盖旧段，`f` 释放条目生效。
+- **对象流 `/Type /ObjStm` 展开**：`/N` + `/First` 切表，在**解密之后**展开（载荷本身是加密流），
+  并按权威表核对避免旧流顶掉新版本。现代写出端把页树压进对象流的文件，之前只能读成「页数 0」。
+- **加密 trailer 取链首**：多份 trailer 的增量/混合文件不再读到旧段。
+- 样本 xr_base / xr_incr / xr_free / xr_objstm / xr_objstm_pred，pypdf + MuPDF 双向对照，像素逐值一致；
+  白盒 +8（`pdf/xref/*`）。

@@ -4,6 +4,18 @@
 
 **版本双轨说明**：功能迭代版本（v0.1 → v237.0.0）与 mooncakes 包版本（0.x.y）并行演进；包版本随发布递增，workspace 十一个模块（6 原子子模块 + S16 的 `image.doc/media/commerce/pro` 场景包）版本与依赖钉随主包同步，S17 的两条绑定通道（`npm/package.json`、`bindings/dart/pubspec.yaml`）同号，全部由 `check_version.mjs` 22 项守门。
 
+## [0.1.88]
+
+- PDF：交叉引用层落地（M14）——读 `startxref`、沿 `/Prev` 走完整条链，经典表与交叉引用流（`/W`、`/Index`、
+  `/Predictor 12`）都能解析，`/XRefStm` 混合文件把压缩条目并进来；**新段覆盖旧段**，释放条目（`f`）生效，
+  不再从全文扫描里复活已删除的对象。
+- PDF：对象流 `/Type /ObjStm` 展开（`/N` + `/First` 切表），且在**解密之后**才展开（对象流载荷本身是加密流）。
+  现代写出端常把页树与资源字典全压进对象流，之前这类文件只能读到「页数 0」。
+- PDF：展开对象流时按权威表核对，旧流里的对象不会顶掉新段用偏移直指的新版本。
+- PDF：加密路径取 trailer 改为「链上最新那份」，多份 trailer 的增量/混合文件不再读到旧段。
+- 白盒 +8（`pdf/xref/*`），codec 包 864 条；新增手搓样本 xr_base / xr_incr / xr_free / xr_objstm / xr_objstm_pred，
+  pypdf 与 MuPDF 双向对照，像素逐值一致。
+
 ## [0.1.87]
 
 - PDF：R5/R6 的 `/Perms` 自检落地——16 字节用文件密钥 AES-256-ECB 解，核 `[8..12] == Tadb` 且 `[0..4] == /P`

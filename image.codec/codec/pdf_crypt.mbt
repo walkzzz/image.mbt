@@ -788,6 +788,18 @@ fn pdf_crypt_trailer_dict(
   data : Bytes,
   objs : Map[Int32, PdfObj],
 ) -> Map[String, PdfObj] {
+  // 增量更新的文件里有多份 trailer，只有 `startxref → /Prev` 链最新的那份算数。
+  let xt = pdf_xref_latest_trailer(data)
+  if xt.length() > 0 {
+    match xt.get("Encrypt") {
+      Some(_) => return xt
+      _ => ()
+    }
+    match xt.get("Root") {
+      Some(_) => return xt
+      _ => ()
+    }
+  }
   let n = data.length()
   let mut pos = n
   while pos > 0 {

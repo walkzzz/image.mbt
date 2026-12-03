@@ -192,3 +192,24 @@ let n = @codec.pdf_page_count(bytes)                // /Type /Page 计数
   `i ≡ 4 (mod 8)` 只做 SubWord 分支；FIPS-197 C.2 / C.3 向量钉死。
 - **白盒**：`pdf/crypt/perms-check`（自造通过 / P 不符 / 密文翻位 / 缺省放行）、`pdf/crypt/aes192-256-kat`、
   `error/permission-tampered-code`（与 `password_required` 互不误判）。
+
+## M14（0.1.88）交叉引用链与对象流
+
+- **从「全文扫描」升级为「xref 权威 + 扫描兜底」**：读 `startxref` 定位最后一个交叉引用区，沿 `/Prev` 走完整条链，
+  **新的覆盖旧的**（`insert if absent` 顺序倒着走）。扫描仍然保留——xref 坏掉的破文件照旧能读，但 xref 说得上的事以它为准。
+- **经典表与交叉引用流都能解析**：经典表按 `start num` 分段逐行读 7 字段（容忍 `\r\n`/紧凑 19 字节），
+  交叉引用流按 `/W`（宽 0 视为缺省列）+ `/Index` 切行，`/Predictor 12`（PNG Up）反预测。混合文件（`/XRefStm`）
+  把流里的压缩条目并进来。
+- **释放条目生效**：增量更新里被标成 `f` 的对象号，不再从扫描结果里复活——这是「文档被编辑过」时最容易被读错的地方。
+- **对象流（`/Type /ObjStm`）**：`/N` + `/First` 切出 `对象号 → 偏移` 表，逐条 `parse` 后写回。现代写出端（Acrobat、
+  打印驱动、浏览器另存）常把页树、资源字典全压进对象流，不展开就等于「页数 0」。
+  **必须等解密之后展开**：对象流的载荷本身是被加密的整块流。
+- **不会复活旧版本**：展开对象流时按权威表核对——只有「表说它在这个流里」的对象才落地，已被新段用偏移直指的对象不被旧流覆盖。
+- **加密路径的 trailer 也换成链上最新那份**：多份 `trailer` 的文件里，只有 `startxref → /Prev` 链首有效，之前的「向后找最后一个 `trailer` 关键字」在混合/增量文件上会读错段。
+
+**验证**（样本全部有参考实现对照）：
+- 手搓经典表 + 增量更新：`xr_base` 原像素 / `xr_incr` 取反像素 / `xr_free` 释放后新图，pypdf 与像素逐值一致。
+- 手搓对象流 + 交叉引用流：`xr_objstm`、`xr_objstm_pred`（带 `/Predictor 12`），pypdf 与 MuPDF 都能打开，导出像素与明文一致。
+- PyMuPDF 写出的 1.7 文件、11 组加密矩阵、M3–M9 全部样本零回归。
+- 白盒 8 条：`pdf/xref/{startxref-missing, classic-table, incremental-newest-wins, free-entry-hides-object,
+  objstm-expand, objstm-does-not-resurrect, stream-predictor-12, broken-startxref-falls-back}`。

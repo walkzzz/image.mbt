@@ -477,31 +477,19 @@ fn pdf_scan_objects(
     let body_start = pdf_skip(data, pos + 3)
     match pdf_parse_item_safe(data, body_start, 0) {
       Some((obj, next)) => {
-        let p = pdf_skip(data, next)
-        let stored = if pdf_word_at(data, p, "stream") {
-          let mut payload = p + 6
-          if payload < n && data[payload].to_int() == 13 {
-            payload = payload + 1
-          }
-          if payload < n && data[payload].to_int() == 10 {
-            payload = payload + 1
-          }
-          let len = pdf_dict_int(pdf_dict_of(obj), "Length")
-          let end = if len >= 0 && payload + len <= n {
-            payload + len
-          } else {
-            pdf_find_endstream(data, payload)
-          }
-          PdfStream(pdf_dict_of(obj), data[payload:end].to_owned())
-        } else {
-          obj
-        }
+        let stored = pdf_wrap_stream(data, obj, next)
         objs.set(id, stored)
         order.push(id)
         pos = next
       }
       None => pos = pos + 3
     }
+  }
+  // 交叉引用层：全文扫描是「兜底」（xref 坏掉的破文件也能读），
+  // 但权威性以 xref 链为准——增量更新里被释放的对象必须删掉，压缩在对象流里的对象必须补进来。
+  let (entries, _) = pdf_xref_chain(data)
+  if entries.length() > 0 {
+    pdf_xref_apply(data, objs, order, entries)
   }
   // 有 /Encrypt 时先按 Standard handler 解密全部流（口令为空或调用方给的 pw）。
   // 2 = 方式不支持，3 = 方式支持但口令错/缺失：分开报，调用方据此决定「换工具」还是「要口令」。
@@ -518,6 +506,10 @@ fn pdf_scan_objects(
     raise @types.LoadError::DecodeFailed(
       "PDF：权限校验失败——/Perms 与 /P 不一致，文件的权限字段被改过（口令本身是对的）",
     )
+  }
+  // 对象流必须等解密之后再解：`/Type /ObjStm` 的载荷本身是被加密的整块流。
+  if entries.length() > 0 {
+    pdf_xref_expand_objstm(objs, order, entries)
   }
   (objs, order)
 }
