@@ -296,7 +296,7 @@ fn pdf_xref_load_at2(
   data : Bytes,
   off : Int32,
   want : Int32,
-) -> (PdfObj, Int32)? {
+) -> (PdfObj, Int32, Int32)? {
   let n = data.length()
   if off < 0 || off >= n {
     return None
@@ -305,13 +305,13 @@ fn pdf_xref_load_at2(
   if id.to_int() != want {
     return None
   }
-  let (_, p2) = pdf_parse_number(data, pdf_skip(data, p1))
+  let (gen, p2) = pdf_parse_number(data, pdf_skip(data, p1))
   let q = pdf_skip(data, p2)
   if !pdf_word_at(data, q, "obj") {
     return None
   }
   match pdf_parse_item_safe(data, pdf_skip(data, q + 3), 0) {
-    Some((obj, next)) => Some(pdf_wrap_stream_pos(data, obj, next))
+    Some((obj, next)) => Some(pdf_wrap_stream_at(data, obj, next, gen.to_int()))
     None => None
   }
 }
@@ -323,10 +323,22 @@ fn pdf_wrap_stream_pos(
   obj : PdfObj,
   next : Int32,
 ) -> (PdfObj, Int32) {
+  let (o, p, _) = pdf_wrap_stream_at(data, obj, next, 0)
+  (o, p)
+}
+
+///|
+/// 同 `pdf_wrap_stream_pos`，另把对象头里的代（generation）带出来，供解密派生对象密钥。
+fn pdf_wrap_stream_at(
+  data : Bytes,
+  obj : PdfObj,
+  next : Int32,
+  gen : Int32,
+) -> (PdfObj, Int32, Int32) {
   let n = data.length()
   let p = pdf_skip(data, next)
   if !pdf_word_at(data, p, "stream") {
-    return (obj, -1)
+    return (obj, -1, gen)
   }
   let mut start = p + 6
   if start < n && data[start].to_int() == 13 {
@@ -342,7 +354,7 @@ fn pdf_wrap_stream_pos(
   } else {
     pdf_find_endstream(data, start)
   }
-  (PdfStream(dd, data[start:end].to_owned()), start)
+  (PdfStream(dd, data[start:end].to_owned()), start, gen)
 }
 
 ///|
@@ -388,6 +400,7 @@ fn pdf_xref_apply(
   order : Array[Int32],
   entries : Map[Int32, PdfXRefEntry],
   pstarts : Map[Int32, Int32],
+  gens : Map[Int32, Int32],
 ) -> Unit {
   for pair in entries {
     match pair.1 {
@@ -395,8 +408,9 @@ fn pdf_xref_apply(
       XOff(off) =>
         if !objs.contains(pair.0) {
           match pdf_xref_load_at2(data, off, pair.0) {
-            Some((o, pstart)) => {
+            Some((o, pstart, gen)) => {
               objs.set(pair.0, o)
+              gens.set(pair.0, gen)
               if pstart >= 0 {
                 pstarts.set(pair.0, pstart)
               }
@@ -417,6 +431,7 @@ fn pdf_xref_expand_objstm(
   objs : Map[Int32, PdfObj],
   order : Array[Int32],
   entries : Map[Int32, PdfXRefEntry],
+  gens : Map[Int32, Int32],
 ) -> Unit {
   let stms : Array[Int32] = []
   for pair in entries {
@@ -469,6 +484,8 @@ fn pdf_xref_expand_objstm(
       match pdf_parse_item_safe(body, at, 0) {
         Some((o, _)) => {
           objs.set(id, o)
+          // 压缩对象按规范恒为第 0 代
+          gens.set(id, 0)
           order.push(id)
         }
         None => ()

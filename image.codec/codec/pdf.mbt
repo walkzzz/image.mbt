@@ -438,6 +438,8 @@ fn pdf_scan_objects(
   let order : Array[Int32] = []
   // 流载荷起点：间接 `/Length` 要等全部对象到位后靠它重切
   let pstarts : Map[Int32, Int32] = Map([])
+  // 对象头里的代（generation）：加密文件派生对象密钥要用，见 pdf_apply_encryption
+  let gens : Map[Int32, Int32] = Map([])
   let mut pos = 0
   while pos + 2 < n {
     let is_obj = data[pos].to_int() == 111 &&
@@ -476,11 +478,13 @@ fn pdf_scan_objects(
       continue
     }
     let id = pdf_stoi(num_text)
+    let gen = pdf_stoi(gen_text)
     let body_start = pdf_skip(data, pos + 3)
     match pdf_parse_item_safe(data, body_start, 0) {
       Some((obj, next)) => {
         let (stored, pstart) = pdf_wrap_stream_pos(data, obj, next)
         objs.set(id, stored)
+        gens.set(id, gen)
         if pstart >= 0 {
           pstarts.set(id, pstart)
         }
@@ -494,13 +498,13 @@ fn pdf_scan_objects(
   // 但权威性以 xref 链为准——增量更新里被释放的对象必须删掉，压缩在对象流里的对象必须补进来。
   let (entries, _) = pdf_xref_chain(data)
   if entries.length() > 0 {
-    pdf_xref_apply(data, objs, order, entries, pstarts)
+    pdf_xref_apply(data, objs, order, entries, pstarts, gens)
   }
   // 间接 `/Length` 先按真值重切一次，再解密（解密按长度切块，密文长度必须是准的）
   pdf_resolve_lengths(data, objs, pstarts)
   // 有 /Encrypt 时先按 Standard handler 解密全部流（口令为空或调用方给的 pw）。
   // 2 = 方式不支持，3 = 方式支持但口令错/缺失：分开报，调用方据此决定「换工具」还是「要口令」。
-  let st = pdf_apply_encryption(objs, data, pw)
+  let st = pdf_apply_encryption(objs, data, pw, gens)
   if st == 2 {
     raise @types.LoadError::UnsupportedFormat(
       "PDF：文件已加密但加密方式不受支持（仅支持 Standard handler 的 RC4 40/128、AES-128 与 AES-256）",
@@ -516,7 +520,7 @@ fn pdf_scan_objects(
   }
   // 对象流必须等解密之后再解：`/Type /ObjStm` 的载荷本身是被加密的整块流。
   if entries.length() > 0 {
-    pdf_xref_expand_objstm(objs, order, entries)
+    pdf_xref_expand_objstm(objs, order, entries, gens)
     // `/Length` 的值对象有可能压在对象流里，展开后再补一次
     pdf_resolve_lengths(data, objs, pstarts)
   }

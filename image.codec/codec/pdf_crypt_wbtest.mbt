@@ -142,7 +142,10 @@ test "pdf/crypt/v5-missing-keys" {
   let data = pdf_t_utf8(
     "%PDF-1.7\ntrailer\n<< /Encrypt 9 0 R /ID [<00112233445566778899aabbccddeeff> <00112233445566778899aabbccddeeff>] >>\n%%EOF\n",
   )
-  assert_eq(pdf_apply_encryption(objs, data, Bytes::make(0, b'\x00')), 2)
+  assert_eq(
+    pdf_apply_encryption(objs, data, Bytes::make(0, b'\x00'), Map([])),
+    2,
+  )
 }
 
 ///|
@@ -150,7 +153,10 @@ test "pdf/crypt/plain-passthrough" {
   // 没有 trailer / 没有 /Encrypt：状态 0，数据原样
   let objs : Map[Int32, PdfObj] = Map([])
   let data = pdf_t_utf8("%PDF-1.4\n1 0 obj\n<< /A 1 >>\nendobj\n%%EOF\n")
-  assert_eq(pdf_apply_encryption(objs, data, Bytes::make(0, b'\x00')), 0)
+  assert_eq(
+    pdf_apply_encryption(objs, data, Bytes::make(0, b'\x00'), Map([])),
+    0,
+  )
 }
 
 ///|
@@ -359,7 +365,10 @@ test "pdf/crypt/trailer-fallback-and-id" {
   let data = pdf_t_utf8("%PDF-1.7\n1 0 obj\n<</A 1>>\nendobj\n%%EOF\n")
   let t = pdf_crypt_trailer_dict(data, xref)
   assert_eq(pdf_dict_name(t, "Type"), "XRef")
-  assert_eq(pdf_apply_encryption(xref, data, Bytes::make(0, b'\x00')), 2)
+  assert_eq(
+    pdf_apply_encryption(xref, data, Bytes::make(0, b'\x00'), Map([])),
+    2,
+  )
 
   // /ID 缺失、空数组、首元素非字符串都退化为空
   assert_eq(pdf_crypt_id0(Map([])).length(), 0)
@@ -371,7 +380,10 @@ test "pdf/crypt/trailer-fallback-and-id" {
   // /Encrypt 指向不存在的对象：视为未加密
   let noRef : Map[Int32, PdfObj] = Map([])
   let d2 = pdf_t_utf8("%PDF-1.4\ntrailer\n<< /Encrypt 12 0 R >>\n%%EOF\n")
-  assert_eq(pdf_apply_encryption(noRef, d2, Bytes::make(0, b'\x00')), 0)
+  assert_eq(
+    pdf_apply_encryption(noRef, d2, Bytes::make(0, b'\x00'), Map([])),
+    0,
+  )
 }
 
 ///|
@@ -436,7 +448,10 @@ test "pdf/crypt/decrypt-streams" {
   let data = pdf_t_utf8(
     "%PDF-1.4\ntrailer\n<< /Encrypt 9 0 R /ID [<000102030405060708090a0b0c0d0e0f>] >>\n%%EOF\n",
   )
-  assert_eq(pdf_apply_encryption(objs, data, Bytes::make(0, b'\x00')), 1)
+  assert_eq(
+    pdf_apply_encryption(objs, data, Bytes::make(0, b'\x00'), Map([])),
+    1,
+  )
   // 解密后的流长度不变；XRef 流保持原样
   match objs.get(4) {
     Some(PdfStream(_, p)) => assert_eq(p.length(), 3)
@@ -805,7 +820,12 @@ test "pdf/crypt/apply-status-split" {
     ">] >>\n%%EOF"
   let data = pdf_password_bytes(s)
   let empty_objs : Map[Int32, PdfObj] = Map([])
-  let st_ok = pdf_apply_encryption(empty_objs, data, Bytes::make(0, b'\x00'))
+  let st_ok = pdf_apply_encryption(
+    empty_objs,
+    data,
+    Bytes::make(0, b'\x00'),
+    Map([]),
+  )
   if st_ok != 1 {
     fail("空口令应解成 1，实得 \{st_ok}")
   }
@@ -813,6 +833,7 @@ test "pdf/crypt/apply-status-split" {
     empty_objs,
     data,
     pdf_password_bytes("wrong"),
+    Map([]),
   )
   if st_bad != 3 {
     fail("错口令应返回 3（口令错），实得 \{st_bad}")

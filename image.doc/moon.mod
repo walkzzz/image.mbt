@@ -1,6 +1,6 @@
 name = "walkzzz/image.doc"
 
-version = "0.1.89"
+version = "0.1.90"
 
 license = "MIT"
 
@@ -13,7 +13,7 @@ readme = "README.md"
 preferred_target = "native"
 
 import {
-  "walkzzz/image.core@0.1.89",
-  "walkzzz/image.codec@0.1.89",
-  "walkzzz/image.vision@0.1.89",
+  "walkzzz/image.core@0.1.90",
+  "walkzzz/image.codec@0.1.90",
+  "walkzzz/image.vision@0.1.90",
 }

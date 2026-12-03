@@ -870,6 +870,7 @@ fn pdf_apply_encryption(
   objs : Map[Int32, PdfObj],
   data : Bytes,
   pw : Bytes,
+  gens : Map[Int32, Int32],
 ) -> Int32 {
   let trailer = pdf_crypt_trailer_dict(data, objs)
   // `/Encrypt` 既可能是 `12 0 R`，也可能是写在 trailer 里的内联字典（PyMuPDF 就这么写）。
@@ -906,7 +907,11 @@ fn pdf_apply_encryption(
       match objs.get(id) {
         Some(PdfStream(d, payload)) =>
           if pdf_dict_name(d, "Type") != "XRef" {
-            let plain = pdf_crypt_bytes(info, id, 0, payload)
+            let gen = match gens.get(id) {
+              Some(g) => g
+              None => 0
+            }
+            let plain = pdf_crypt_bytes(info, id, gen, payload)
             objs.set(id, PdfStream(d, plain))
           }
         _ => ()
