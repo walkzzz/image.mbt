@@ -121,6 +121,8 @@ priv struct PdfCryptInfo {
   key : Bytes
   n : Int32
   aes : Bool
+  // V5（R5/R6，AESV3）：对象密钥就是文件密钥本身，不再按对象号派生
+  aes256 : Bool
 }
 
 ///|
@@ -129,6 +131,291 @@ fn pdf_crypt_int(d : Map[String, PdfObj], key : String, dflt : Int32) -> Int32 {
     Some(PdfNum(v)) => v.to_int()
     _ => dflt
   }
+}
+
+///|
+
+///|
+fn pdf_crypt_xtime(x : Int32) -> Int32 {
+  let x2 = (x << 1) & 0xff
+  if x >= 0x80 {
+    x2 ^ 0x1b
+  } else {
+    x2
+  }
+}
+
+///|
+let pdf_crypt_aes_sbox : FixedArray[Byte] = [
+  b'\x63', b'\x7c', b'\x77', b'\x7b', b'\xf2', b'\x6b', b'\x6f', b'\xc5', b'\x30',
+  b'\x01', b'\x67', b'\x2b', b'\xfe', b'\xd7', b'\xab', b'\x76', b'\xca', b'\x82',
+  b'\xc9', b'\x7d', b'\xfa', b'\x59', b'\x47', b'\xf0', b'\xad', b'\xd4', b'\xa2',
+  b'\xaf', b'\x9c', b'\xa4', b'\x72', b'\xc0', b'\xb7', b'\xfd', b'\x93', b'\x26',
+  b'\x36', b'\x3f', b'\xf7', b'\xcc', b'\x34', b'\xa5', b'\xe5', b'\xf1', b'\x71',
+  b'\xd8', b'\x31', b'\x15', b'\x04', b'\xc7', b'\x23', b'\xc3', b'\x18', b'\x96',
+  b'\x05', b'\x9a', b'\x07', b'\x12', b'\x80', b'\xe2', b'\xeb', b'\x27', b'\xb2',
+  b'\x75', b'\x09', b'\x83', b'\x2c', b'\x1a', b'\x1b', b'\x6e', b'\x5a', b'\xa0',
+  b'\x52', b'\x3b', b'\xd6', b'\xb3', b'\x29', b'\xe3', b'\x2f', b'\x84', b'\x53',
+  b'\xd1', b'\x00', b'\xed', b'\x20', b'\xfc', b'\xb1', b'\x5b', b'\x6a', b'\xcb',
+  b'\xbe', b'\x39', b'\x4a', b'\x4c', b'\x58', b'\xcf', b'\xd0', b'\xef', b'\xaa',
+  b'\xfb', b'\x43', b'\x4d', b'\x33', b'\x85', b'\x45', b'\xf9', b'\x02', b'\x7f',
+  b'\x50', b'\x3c', b'\x9f', b'\xa8', b'\x51', b'\xa3', b'\x40', b'\x8f', b'\x92',
+  b'\x9d', b'\x38', b'\xf5', b'\xbc', b'\xb6', b'\xda', b'\x21', b'\x10', b'\xff',
+  b'\xf3', b'\xd2', b'\xcd', b'\x0c', b'\x13', b'\xec', b'\x5f', b'\x97', b'\x44',
+  b'\x17', b'\xc4', b'\xa7', b'\x7e', b'\x3d', b'\x64', b'\x5d', b'\x19', b'\x73',
+  b'\x60', b'\x81', b'\x4f', b'\xdc', b'\x22', b'\x2a', b'\x90', b'\x88', b'\x46',
+  b'\xee', b'\xb8', b'\x14', b'\xde', b'\x5e', b'\x0b', b'\xdb', b'\xe0', b'\x32',
+  b'\x3a', b'\x0a', b'\x49', b'\x06', b'\x24', b'\x5c', b'\xc2', b'\xd3', b'\xac',
+  b'\x62', b'\x91', b'\x95', b'\xe4', b'\x79', b'\xe7', b'\xc8', b'\x37', b'\x6d',
+  b'\x8d', b'\xd5', b'\x4e', b'\xa9', b'\x6c', b'\x56', b'\xf4', b'\xea', b'\x65',
+  b'\x7a', b'\xae', b'\x08', b'\xba', b'\x78', b'\x25', b'\x2e', b'\x1c', b'\xa6',
+  b'\xb4', b'\xc6', b'\xe8', b'\xdd', b'\x74', b'\x1f', b'\x4b', b'\xbd', b'\x8b',
+  b'\x8a', b'\x70', b'\x3e', b'\xb5', b'\x66', b'\x48', b'\x03', b'\xf6', b'\x0e',
+  b'\x61', b'\x35', b'\x57', b'\xb9', b'\x86', b'\xc1', b'\x1d', b'\x9e', b'\xe1',
+  b'\xf8', b'\x98', b'\x11', b'\x69', b'\xd9', b'\x8e', b'\x94', b'\x9b', b'\x1e',
+  b'\x87', b'\xe9', b'\xce', b'\x55', b'\x28', b'\xdf', b'\x8c', b'\xa1', b'\x89',
+  b'\x0d', b'\xbf', b'\xe6', b'\x42', b'\x68', b'\x41', b'\x99', b'\x2d', b'\x0f',
+  b'\xb0', b'\x54', b'\xbb', b'\x16',
+]
+
+///|
+fn pdf_crypt_aes_expand(key : Bytes) -> Array[Byte] {
+  let s = pdf_crypt_aes_sbox
+  let rk : Array[Byte] = Array::make(176, b'\x00')
+  for i in 0..<16 {
+    rk[i] = key[i]
+  }
+  let mut rcon = 1
+  for i in 1..<=10 {
+    let prev = (i - 1) * 16
+    let base = i * 16
+    let t0 = rk[prev + 12].to_int()
+    let t1 = rk[prev + 13].to_int()
+    let t2 = rk[prev + 14].to_int()
+    let t3 = rk[prev + 15].to_int()
+    rk[base] = (rk[prev].to_int() ^ s[t1].to_int() ^ rcon).to_byte()
+    rk[base + 1] = (rk[prev + 1].to_int() ^ s[t2].to_int()).to_byte()
+    rk[base + 2] = (rk[prev + 2].to_int() ^ s[t3].to_int()).to_byte()
+    rk[base + 3] = (rk[prev + 3].to_int() ^ s[t0].to_int()).to_byte()
+    for j in 1..<4 {
+      let b = base + j * 4
+      let p = prev + j * 4
+      for k in 0..<4 {
+        rk[b + k] = (rk[p + k].to_int() ^ rk[b - 4 + k].to_int()).to_byte()
+      }
+    }
+    rcon = pdf_crypt_xtime(rcon)
+  }
+  rk
+}
+
+///|
+/// 单块 AES-128 加密，状态按列主序存放（`st[r + 4c]`）。
+fn pdf_crypt_aes_block(st : Array[Byte], rk : Array[Byte]) -> Unit {
+  let s = pdf_crypt_aes_sbox
+  for i in 0..<16 {
+    st[i] = (st[i].to_int() ^ rk[i].to_int()).to_byte()
+  }
+  let tmp : Array[Byte] = Array::make(16, b'\x00')
+  for round in 1..<=10 {
+    // SubBytes + ShiftRows：第 r 行循环左移 r 位
+    for c in 0..<4 {
+      for r in 0..<4 {
+        tmp[r + 4 * c] = s[st[r + 4 * ((c + r) % 4)].to_int()]
+      }
+    }
+    for i in 0..<16 {
+      st[i] = tmp[i]
+    }
+    if round < 10 {
+      for c in 0..<4 {
+        let o = 4 * c
+        let a0 = st[o].to_int()
+        let a1 = st[o + 1].to_int()
+        let a2 = st[o + 2].to_int()
+        let a3 = st[o + 3].to_int()
+        let tt = a0 ^ a1 ^ a2 ^ a3
+        st[o] = (a0 ^ tt ^ pdf_crypt_xtime(a0 ^ a1)).to_byte()
+        st[o + 1] = (a1 ^ tt ^ pdf_crypt_xtime(a1 ^ a2)).to_byte()
+        st[o + 2] = (a2 ^ tt ^ pdf_crypt_xtime(a2 ^ a3)).to_byte()
+        st[o + 3] = (a3 ^ tt ^ pdf_crypt_xtime(a3 ^ a0)).to_byte()
+      }
+    }
+    let base = round * 16
+    for i in 0..<16 {
+      st[i] = (st[i].to_int() ^ rk[base + i].to_int()).to_byte()
+    }
+  }
+}
+
+///|
+/// CBC 加密（本轮只给 Algorithm 2.B 用，数据长度必须是 16 的倍数）。
+fn pdf_crypt_aes_cbc_encrypt(key : Bytes, iv : Bytes, data : Bytes) -> Bytes {
+  let rk = pdf_crypt_aes_expand(key)
+  let st : Array[Byte] = Array::make(16, b'\x00')
+  let prev : Array[Byte] = Array::make(16, b'\x00')
+  for i in 0..<16 {
+    prev[i] = iv[i]
+  }
+  let out : Array[Byte] = Array::make(data.length(), b'\x00')
+  let mut off = 0
+  while off + 16 <= data.length() {
+    for i in 0..<16 {
+      st[i] = (data[off + i].to_int() ^ prev[i].to_int()).to_byte()
+    }
+    pdf_crypt_aes_block(st, rk)
+    for i in 0..<16 {
+      out[off + i] = st[i]
+      prev[i] = st[i]
+    }
+    off = off + 16
+  }
+  Bytes::from_array(out)
+}
+
+///|
+fn pdf_crypt_sha256(b : Bytes) -> Bytes {
+  pdf_crypt_fa_bytes(@crypto.sha256(b))
+}
+
+///|
+fn pdf_crypt_sha384(b : Bytes) -> Bytes {
+  pdf_crypt_fa_bytes(@crypto.sha384(b))
+}
+
+///|
+fn pdf_crypt_sha512(b : Bytes) -> Bytes {
+  pdf_crypt_fa_bytes(@crypto.sha512(b))
+}
+
+///|
+fn pdf_crypt_eq(a : Bytes, b : Bytes) -> Bool {
+  if a.length() != b.length() {
+    return false
+  }
+  for i in 0..<a.length() {
+    if a[i] != b[i] {
+      return false
+    }
+  }
+  true
+}
+
+///|
+/// Algorithm 2.B（R6）与 R5 的简化版：口令 + 盐 → 32 字节中间密钥。
+/// R6 是「再哈希 64 轮以上」的循环，每轮用上一轮结果的前 16/16 字节做 AES-128-CBC
+/// 加盐，再用哈希结果前 16 字节之和 mod 3 选 SHA-256/384/512。
+fn pdf_crypt_v5_hash(
+  pw : Bytes,
+  salt : Bytes,
+  udata : Bytes,
+  rev : Int32,
+) -> Bytes {
+  let k0 = pdf_crypt_sha256(pdf_crypt_concat(pw, salt))
+  if rev <= 5 {
+    return k0
+  }
+  let mut k = k0
+  let mut round = 0
+  let mut go = true
+  while go {
+    let pl = pw.length()
+    let kl = k.length()
+    let ul = udata.length()
+    let bl = pl + kl + ul
+    let k1 : Array[Byte] = Array::make(bl * 64, b'\x00')
+    for r in 0..<64 {
+      let base = r * bl
+      for i in 0..<pl {
+        k1[base + i] = pw[i]
+      }
+      for i in 0..<kl {
+        k1[base + pl + i] = k[i]
+      }
+      for i in 0..<ul {
+        k1[base + pl + kl + i] = udata[i]
+      }
+    }
+    let e = pdf_crypt_aes_cbc_encrypt(
+      pdf_crypt_slice(k, 0, 16),
+      pdf_crypt_slice(k, 16, 32),
+      Bytes::from_array(k1),
+    )
+    let mut sum = 0
+    for i in 0..<16 {
+      sum = sum + e[i].to_int()
+    }
+    let m = sum % 3
+    k = if m == 0 {
+      pdf_crypt_sha256(e)
+    } else if m == 1 {
+      pdf_crypt_sha384(e)
+    } else {
+      pdf_crypt_sha512(e)
+    }
+    round = round + 1
+    let last = e[e.length() - 1].to_int()
+    // 判据是 i - 32（不是 i - 64），且 K 每轮变长，K1 必须按当前长度拼
+    if round >= 64 && last <= round - 32 {
+      go = false
+    }
+  }
+  pdf_crypt_slice(k, 0, 32)
+}
+
+///|
+/// V5（R5/R6，`/CFM /AESV3`）的空口令路径：
+/// 用 `/U[40..48]` 当 key salt 算出中间密钥，AES-256-CBC（IV 全 0）解 `/UE` 得文件密钥，
+/// 再用 `/U[32..40]` 当 validation salt 复核 `/U` 前 32 字节，确认「空口令确实能开」。
+fn pdf_crypt_v5_make(
+  d : Map[String, PdfObj],
+  objs : Map[Int32, PdfObj],
+  rev : Int32,
+) -> PdfCryptInfo? {
+  let u = match d.get("U") {
+    Some(PdfStr(s)) => s
+    _ => return None
+  }
+  let ue = match d.get("UE") {
+    Some(PdfStr(s)) => s
+    _ => return None
+  }
+  if u.length() < 48 || ue.length() < 32 {
+    return None
+  }
+  // 只认 AESV3；缺 /CF 时按惯例当成 StdCF + AESV3
+  let stmf = pdf_dict_name(d, "StmF")
+  let name = if stmf == "" { "StdCF" } else { stmf }
+  let cfd = match d.get("CF") {
+    Some(o) => pdf_dict_of(pdf_lookup(objs, o))
+    _ => Map([])
+  }
+  let cfm = match cfd.get(name) {
+    Some(o) => pdf_dict_name(pdf_dict_of(o), "CFM")
+    _ => ""
+  }
+  if cfm != "" && cfm != "AESV3" {
+    return None
+  }
+  let pw = Bytes::make(0, b'\x00')
+  let zero16 = Bytes::make(16, b'\x00')
+  // 用户口令路径的 user key data 为空（只有 owner 路径才拼 /U 的 48 字节）
+  let empty = Bytes::make(0, b'\x00')
+  let key = pdf_crypt_v5_hash(pw, pdf_crypt_slice(u, 40, 48), empty, rev)
+  if key.length() != 32 {
+    return None
+  }
+  let fk = @crypto.aes_cbc_decrypt(key, zero16, pdf_crypt_slice(ue, 0, 32)) catch {
+    _ => return None
+  }
+  if fk.length() != 32 {
+    return None
+  }
+  let chk = pdf_crypt_v5_hash(pw, pdf_crypt_slice(u, 32, 40), empty, rev)
+  if !pdf_crypt_eq(pdf_crypt_slice(chk, 0, 32), pdf_crypt_slice(u, 0, 32)) {
+    return None
+  }
+  Some({ key: fk, n: 32, aes: true, aes256: true, })
 }
 
 ///|
@@ -143,7 +430,7 @@ fn pdf_crypt_make(
   let r = pdf_crypt_int(d, "R", 2)
   let length_bits = pdf_crypt_int(d, "Length", 40)
   if v >= 5 || r >= 5 {
-    return None
+    return pdf_crypt_v5_make(d, objs, r)
   }
   let o = match d.get("O") {
     Some(PdfStr(s)) => s
@@ -166,14 +453,19 @@ fn pdf_crypt_make(
     }
   }
   let mut aes = false
-  if v == 4 {
+  if v == 4 || v == 5 {
     let stmf = pdf_dict_name(d, "StmF")
     let cf = match d.get("CF") {
       Some(o) => pdf_dict_of(pdf_lookup(objs, o))
       _ => Map([])
     }
     if stmf == "Identity" {
-      return Some({ key: Bytes::make(0, b'\x00'), n: 0, aes: false, })
+      return Some({
+        key: Bytes::make(0, b'\x00'),
+        n: 0,
+        aes: false,
+        aes256: false,
+      })
     }
     let name = if stmf == "" { "StdCF" } else { stmf }
     let cfd : Map[String, PdfObj] = match cf.get(name) {
@@ -181,9 +473,9 @@ fn pdf_crypt_make(
       _ => Map([])
     }
     let cfm = pdf_dict_name(cfd, "CFM")
-    aes = cfm == "AESV2"
+    aes = cfm == "AESV2" || cfm == "AESV3"
   }
-  Some({ key: pdf_crypt_slice(key, 0, n), n, aes, })
+  Some({ key: pdf_crypt_slice(key, 0, n), n, aes, aes256: false, })
 }
 
 ///|
@@ -191,6 +483,9 @@ fn pdf_crypt_make(
 fn pdf_crypt_obj_key(info : PdfCryptInfo, num : Int32, gen : Int32) -> Bytes {
   if info.n == 0 {
     return Bytes::make(0, b'\x00')
+  }
+  if info.aes256 {
+    return info.key
   }
   let tail : Array[Byte] = [
     (num & 255).to_byte(),

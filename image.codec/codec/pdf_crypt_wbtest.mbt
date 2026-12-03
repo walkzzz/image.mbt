@@ -125,8 +125,8 @@ test "pdf/decode-map-white-point" {
 }
 
 ///|
-test "pdf/crypt/v5-unsupported" {
-  // AES-256（V5/R6）本轮不支持，必须返回状态 2 而不是静默给噪声
+test "pdf/crypt/v5-missing-keys" {
+  // V5 声明了算法但缺少 /U /UE 等必需字段：仍按状态 2 显式拒绝，不静默给噪声
   let objs : Map[Int32, PdfObj] = Map([
     (
       9,
@@ -444,4 +444,100 @@ test "pdf/cs-channels-arrays" {
   // 未知名字按 pdf_color_channels 兜底
   let (u, _) = pdf_cs_channels(empty, PdfName("DeviceCMYK"), 0)
   assert_eq(u, 4)
+}
+
+///|
+test "pdf/crypt/aes128-block-vector" {
+  let s = pdf_crypt_aes_sbox
+  let mut bad = ""
+  for i in 0..<256 {
+    if i >= 0 && s[i].to_int() < 0 {
+      bad = bad
+    }
+  }
+  if s[1].to_int() != 0x7c || s[0x53].to_int() != 0xed || s[0].to_int() != 0x63 {
+    fail(
+      "sbox: \{s[0].to_int()} \{s[1].to_int()} \{s[0x53].to_int()} \{s[2].to_int()} \{s[3].to_int()}",
+    )
+  }
+  // FIPS-197 C.1 的密钥扩展：w4 = d6aa74fd
+  let key = pdf_crypt_hex_bytes("000102030405060708090a0b0c0d0e0f")
+  let rk = pdf_crypt_aes_expand(key)
+  let w4 = "\{rk[16].to_int()} \{rk[17].to_int()} \{rk[18].to_int()} \{rk[19].to_int()}"
+  if rk[16].to_int() != 0xd6 ||
+    rk[17].to_int() != 0xaa ||
+    rk[18].to_int() != 0x74 ||
+    rk[19].to_int() != 0xfd {
+    fail("key expand w4=\{w4}")
+  }
+  let pt = pdf_crypt_hex_bytes("00112233445566778899aabbccddeeff")
+  let ct = pdf_crypt_aes_cbc_encrypt(key, Bytes::make(16, b'\x00'), pt)
+  let got = pdf_crypt_hex(ct)
+  if got != "69c4e0d86a7b0430d8cdb78070b4c55a" {
+    fail("AES-128 单块不符: \{got}")
+  }
+}
+
+///|
+test "pdf/crypt/v5-r6-key" {
+  let u = pdf_crypt_hex_bytes(
+    "695EC2F18A4E80E12BE3EDCC4121347E132A252396BAE17DAAAFC69473C926A89621B5C176C9713F2A535C4968DD10B5",
+  )
+  let ue = pdf_crypt_hex_bytes(
+    "E815A2CD9044E86BDE222DC4D880784DB7278D2452FBA1A7D6D2DF1DBB9B458C",
+  )
+  let objs : Map[Int32, PdfObj] = Map([])
+  let cf = PdfDict(
+    Map([
+      (
+        "StdCF",
+        PdfDict(Map([("CFM", PdfName("AESV3")), ("Length", PdfNum(32.0))])),
+      ),
+    ]),
+  )
+  let d : Map[String, PdfObj] = Map([
+    ("Filter", PdfName("Standard")),
+    ("V", PdfNum(5.0)),
+    ("R", PdfNum(6.0)),
+    ("Length", PdfNum(256.0)),
+    ("P", PdfNum(-4.0)),
+    ("U", PdfStr(u)),
+    ("UE", PdfStr(ue)),
+    ("CF", cf),
+    ("StmF", PdfName("StdCF")),
+    ("StrF", PdfName("StdCF")),
+  ])
+  // 空口令文件密钥（PDF 2.0 /R6，Algorithm 2.B 派生后 AES-256-CBC 解 /UE）
+  match pdf_crypt_v5_make(d, objs, 6) {
+    Some(info) => {
+      assert_eq(
+        pdf_crypt_hex(info.key),
+        "8a882ca2871eb3ab53806ee41972d4d53b4200dd9dcf08a73382a0269003e72d",
+      )
+      assert_eq(info.n, 32)
+      assert_eq(info.aes, true)
+      assert_eq(info.aes256, true)
+    }
+    None => fail("v5 make = None")
+  }
+  // 校验盐写错时必须拒绝（/U[32..40] 换成字节，validation 哈希对不上）
+  let bu : Array[Byte] = Array::make(48, b'\x00')
+  for i in 0..<48 {
+    bu[i] = u[i]
+  }
+  bu[32] = b'\x01'
+  let d2 = d.copy()
+  d2.set("U", PdfStr(Bytes::from_array(bu)))
+  match pdf_crypt_v5_make(d2, objs, 6) {
+    Some(_) => fail("篡改 validation salt 后不应通过")
+    None => ()
+  }
+  // R5（rev <= 5）走单次 SHA-256，口令哈希与 R6 不同
+  let k5 = pdf_crypt_v5_hash(
+    Bytes::make(0, b'\x00'),
+    pdf_crypt_slice(u, 40, 48),
+    Bytes::make(0, b'\x00'),
+    5,
+  )
+  assert_eq(k5.length(), 32)
 }

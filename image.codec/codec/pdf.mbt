@@ -506,7 +506,7 @@ fn pdf_scan_objects(
   // 返回值 2 表示「加密了但本轮打不开」，宁可显式报错也不输出解码后的噪声。
   if pdf_apply_encryption(objs, data) == 2 {
     raise @types.LoadError::UnsupportedFormat(
-      "PDF：文件已加密但加密方式不受支持（仅支持 Standard handler 的 RC4 40/128 与 AES-128）",
+      "PDF：文件已加密但加密方式不受支持（仅支持 Standard handler 的 RC4 40/128、AES-128 与 AES-256）",
     )
   }
   (objs, order)

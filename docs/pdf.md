@@ -40,15 +40,16 @@ let n = @codec.pdf_page_count(bytes)                // /Type /Page 计数
 
 ## 明确不做
 
-`/JPXDecode`、`/JBIG2Decode`、AES-256（`/V 5`，`/R 5`–`/R 6`）、16 位以上的分量、
+`/JPXDecode`、`/JBIG2Decode`、非空用户口令、16 位以上的分量、
 文本与矢量渲染。这些会以 `UnsupportedFormat` / `DecodeFailed` 抛出，不会静默给错图。
 
 ## 已知边界
 
 - **图文混排**：M2 已走页树精确归属；仍不支持一页多图叠加（只取面积最大那张）。
-- **加密 PDF**：支持 Standard security handler 的空用户口令路径，密钥长度 40 / 128 位，算法为 RC4 与
-  AES-128（`/V 2`、`/V 4` + `/CFM /AESV2`）。AES-256（`/V 5`）与非 Standard handler 会直接抛
-  `UnsupportedFormat`，不再把解密失败当解码失败。非空用户口令暂不支持。
+- **加密 PDF**：支持 Standard security handler 的空用户口令路径，覆盖 RC4 40/128（`/V 1`–`/V 2`）、
+  AES-128（`/V 4` + `/CFM /AESV2`）与 AES-256（`/V 5` + `/R 5`–`/R 6` + `/CFM /AESV3`）。AES-256 的
+  文件密钥由 `Algorithm 2.B` 迭代哈希派生（口令 + key salt 迭代加密哈希，R5 退化为单次 SHA-256），
+  再 AES-256-CBC 解 `/UE`。仅非 Standard handler 与非空用户口令会抛 `UnsupportedFormat`。
 - **超大文件**：全文扫描是 O(n)，100 MB 级别的文件建议先 `qpdf --qdf` 线性化。
 
 ## 验收
@@ -134,3 +135,14 @@ let n = @codec.pdf_page_count(bytes)                // /Type /Page 计数
 1. 页树解析（`/Pages` → `/Kids` → `/Page`）+ `/Resources /XObject` 精确归属。
 2. 多图页按面积取最大（0.1.74 起带 `/SMask` alpha）。
 3. 待做（已在 M3 完成 `Predictor 2` 与 1/2/4 位）。
+
+## M11 已落地（0.1.82）
+
+1. **AES-256（`/V 5`，`/R 5`–`/R 6`）**：`Algorithm 2.B` 迭代哈希按 PDF 2.0 实现——退出判据是
+   `i - 32`（不是 `i - 64`）、口令路径的 user key data 传空、`K1` 的拼接长度必须跟随每轮
+   `K` 的实际长度（32 / 48 / 64 字节）。派生出的 32 字节密钥 AES-256-CBC 解 `/UE` 得文件密钥，
+   再用 validation salt 复核 `/U[0..32]`。V5 的对象密钥即文件密钥本身，不再按对象号派生。
+2. **本地表驱动 AES-128**：`Algorithm 2.B` 单文件要跑约 130 轮 256 块 CBC，`moonbitlang/x` 的
+   恒时（GF 逐位乘）AES 实测 20.6s。改为库内自带 S 盒常量表 + 列主序轮函数（`SubBytes`/`ShiftRows`
+   合并、`MixColumns` 用 `xtime`），同一个样本从 20.61s 降到 1.06s，且以 FIPS-197 附录 C.1
+   密钥扩展（`w4 = d6aa74fd`）与单块向量 `69c4e0d8...` 固定住正确性。

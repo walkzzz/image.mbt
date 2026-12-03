@@ -4,6 +4,13 @@
 
 **版本双轨说明**：功能迭代版本（v0.1 → v237.0.0）与 mooncakes 包版本（0.x.y）并行演进；包版本随发布递增，workspace 十一个模块（6 原子子模块 + S16 的 `image.doc/media/commerce/pro` 场景包）版本与依赖钉随主包同步，S17 的两条绑定通道（`npm/package.json`、`bindings/dart/pubspec.yaml`）同号，全部由 `check_version.mjs` 22 项守门。
 
+## [0.1.82]
+
+- PDF：AES-256（`/V 5`，`/R 5`–`/R 6`，`/CFM /AESV3`）落地，`Algorithm 2.B` 迭代哈希 + `/UE` 解出文件密钥。
+- PDF：V5 走这条路径后，「加密但打不开」的拒绝范围收窄到非 Standard handler 与非空口令。
+- 性能：算法 2.B 改用库内表驱动 AES-128（S 盒常量表 + 列主序轮函数），同一 AES-256 样本 20.61s → 1.06s。
+- 测试：pdf 白盒 +2（FIPS-197 C.1 AES-128 密钥扩展与单块向量、V5/R6 文件密钥与验证盐篡改拒绝）。
+
 ## [0.1.81]
 
 - PDF：Standard security handler 落地，支持空口令的 RC4 40/128 与 AES-128，对象级解密跑通真实样本。
