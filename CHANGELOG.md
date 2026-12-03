@@ -4,6 +4,14 @@
 
 **版本双轨说明**：功能迭代版本（v0.1 → v237.0.0）与 mooncakes 包版本（0.x.y）并行演进；包版本随发布递增，workspace 十一个模块（6 原子子模块 + S16 的 `image.doc/media/commerce/pro` 场景包）版本与依赖钉随主包同步，S17 的两条绑定通道（`npm/package.json`、`bindings/dart/pubspec.yaml`）同号，全部由 `check_version.mjs` 22 项守门。
 
+## [0.1.86]
+
+- PDF：修 `/P` 的无符号写法（`4294967292` 表示 `-4`）。原来 `Double → Int32` 会饱和成 `2147483647`，
+  派生 seed 里的 4 字节成了 `ffffff7f`，整份文件就解不开；新增 `pdf_crypt_u32` 按 32 位有符号视图归一化。
+- PDF：非 ASCII（中文）口令端到端打通——pypdf 写出的 RC4-128 样本，用户口令与 owner 口令两条路径都能解，
+  导出像素与明文逐值一致；错口令 / 空口令仍返回 `decode/password_required`。
+- 测试：新增 `pdf/crypt/p-unsigned-32` 白盒（钉死 `/P 4294967292` → `fcffffff` 与中文口令 filekey `58378d06…`）。
+
 ## [0.1.85]
 
 - PDF：加密文件的状态码从二值拆成三值——`0` 未加密 / `1` 解开 / `2` 方式不支持 / `3` 方式支持但口令错或缺失；

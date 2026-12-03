@@ -169,3 +169,11 @@ let n = @codec.pdf_page_count(bytes)                // /Type /Page 计数
   不要盲目重试同一口令」。CLI 直接输出 `{"ok":false,"code":"decode/password_required",...}`。
 - **白盒**：`pdf/crypt/supported-scope`（Standard/非 Standard、`R=7`、`Length=20`、缺 `/O` 五种边界）、
   `pdf/crypt/apply-status-split`（空口令 → 1、错口令 → 3）、`error/password-required-code`（投影与 hint）。
+
+## M13 续（0.1.86）
+
+- **`/P` 的无符号写法**：不少写出端（pypdf 就是）把 `/P` 写成 `4294967292`（语义上等于 `-4`）。`Double → Int32`
+  会饱和成 `2147483647`，派生 seed 里的 4 字节变成 `ffffff7f`，filekey 全错；`pdf_crypt_u32` 按 32 位有符号视图
+  归一化后得到 `fcffffff`。
+- **中文口令端到端**：pypdf 生成的 RC4-128 样本，`--password 中文口令` 与 owner 口令都能导出，像素与明文逐值一致；
+  白盒用真实常量钉死 filekey `58378d0678cc136bad39db87079f8407`，避免以后再犯「只在 ASCII 口令上验证」的错。

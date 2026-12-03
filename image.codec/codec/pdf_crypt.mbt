@@ -127,9 +127,18 @@ priv struct PdfCryptInfo {
 }
 
 ///|
+/// 数值取 32 位有符号视图：`/P` 允许写成无符号形式（`4294967292` 就是 `-4`），
+/// 直接 `Double → Int32` 会饱和成 `2147483647`，派生 seed 里的 4 字节就错了。
+fn pdf_crypt_u32(v : Double) -> Int32 {
+  let raw = v.to_int64() & 0xFFFFFFFFL
+  let signed = if raw >= 0x80000000L { raw - 0x100000000L } else { raw }
+  signed.to_int()
+}
+
+///|
 fn pdf_crypt_int(d : Map[String, PdfObj], key : String, dflt : Int32) -> Int32 {
   match d.get(key) {
-    Some(PdfNum(v)) => v.to_int()
+    Some(PdfNum(v)) => pdf_crypt_u32(v)
     _ => dflt
   }
 }

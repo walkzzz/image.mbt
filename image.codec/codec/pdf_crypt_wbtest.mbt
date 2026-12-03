@@ -818,3 +818,36 @@ test "pdf/crypt/apply-status-split" {
     fail("错口令应返回 3（口令错），实得 \{st_bad}")
   }
 }
+
+///|
+/// pypdf 写文件时把 `/P` 写成无符号 4294967292（= -4）；`Double → Int32` 会饱和成 2147483647，
+/// 派生 seed 里的 4 字节变成 ffffff7f，中文口令就解不开。这里钉死无符号 32 位的归一化。
+test "pdf/crypt/p-unsigned-32" {
+  let o = pdf_crypt_hex_bytes(
+    "FDF6278D2D03DB0826A6066AA990E41A25895A133114885F159998A11CCEDB0C",
+  )
+  let u = pdf_crypt_hex_bytes(
+    "7A3966AF84C713D71E4031801E474AF628BF4E5E4E758A4164004E56FFFA0108",
+  )
+  let id0 = pdf_crypt_hex_bytes("27AF29039645E072F5669682DB0DE736")
+  let d : Map[String, PdfObj] = Map([
+    ("Filter", PdfName("Standard")),
+    ("V", PdfNum(2.0)),
+    ("R", PdfNum(3.0)),
+    ("Length", PdfNum(128.0)),
+    ("P", PdfNum(4294967292.0)),
+    ("O", PdfStr(o)),
+    ("U", PdfStr(u)),
+  ])
+  let pbytes = pdf_crypt_hex(pdf_crypt_p_bytes(pdf_crypt_int(d, "P", 0)))
+  if pbytes != "fcffffff" {
+    fail("/P 4294967292 应归一化为 -4（fcffffff），实得 \{pbytes}")
+  }
+  match pdf_crypt_make(d, id0, Map([]), pdf_password_bytes("中文口令")) {
+    Some(info) =>
+      if pdf_crypt_hex(info.key) != "58378d0678cc136bad39db87079f8407" {
+        fail("中文口令派生 filekey 不符: \{pdf_crypt_hex(info.key)}")
+      }
+    None => fail("中文口令 + 无符号 /P 应能开")
+  }
+}
