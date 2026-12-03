@@ -213,3 +213,19 @@ let n = @codec.pdf_page_count(bytes)                // /Type /Page 计数
 - PyMuPDF 写出的 1.7 文件、11 组加密矩阵、M3–M9 全部样本零回归。
 - 白盒 8 条：`pdf/xref/{startxref-missing, classic-table, incremental-newest-wins, free-entry-hides-object,
   objstm-expand, objstm-does-not-resurrect, stream-predictor-12, broken-startxref-falls-back}`。
+
+## M15（0.1.89）间接 `/Length` 与「加密 + 对象流」组合
+
+- **间接 `/Length` 两段收口**：`/Length 12 0 R` 在真实文件里极常见，但流数据必须先切出来才能放进对象表，形成先有鸡还是先有蛋。
+  做法是扫描时记录每条流的**载荷起点**（`pdf_wrap_stream_pos`），先按 `endstream` 关键字切一版；全部对象到位后
+  `pdf_resolve_lengths` 按真值重切。解密前跑一次（AES 按长度切块，密文长度必须准），对象流展开后再跑一次
+  （`/Length` 的数值对象本身可能压在对象流里）。
+- **为什么非修不可**：载荷里恰好含 `endstream` 这 9 个字节的流（二进制图像数据里并不罕见），按关键字切会直接截断，
+  表现为「图像数据不足」或半张图错色。样本 `xr_len_indirect.pdf` 的像素值就拼成了 `endstream`，修复前必然截断。
+- **加密 + 对象流 + 交叉引用流三件套**：`enc_objstm.pdf`（AES-256、`/ObjStm`、`/Type /XRef`、图像 `ICCBased`）
+  端到端导出，像素与明文逐值一致。这条组合把三条链路串起来验证：xref 流定位 → 解密（对象流的载荷是被加密的整块流）
+  → 展开对象流拿到页树 → 页内最大图 → 滤镜解码。顺序错了任何一步都读不出来：先展开后解密会解出乱码，先解密后校验
+  也会因为表没建好而拿错对象。
+
+**白盒 +2**：`pdf/xref/indirect-length-reslice`（载荷含 `endstream` 时按真值重切到 17 字节）、
+`pdf/xref/indirect-length-bad-target`（目标缺失/非数字/越界都保持原样，不能拿垃圾长度去切）。

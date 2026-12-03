@@ -291,8 +291,12 @@ fn pdf_xref_latest_trailer(data : Bytes) -> Map[String, PdfObj] {
 }
 
 ///|
-/// 从已知偏移精确读一个间接对象（要求文件头里的对象号与 `want` 一致，防止 xref 偏移漂移后读错）。
-fn pdf_xref_load_at(data : Bytes, off : Int32, want : Int32) -> PdfObj? {
+/// 同上，另外把「流载荷起点」带出来（非流对象给 -1），供后面按间接 `/Length` 重新切。
+fn pdf_xref_load_at2(
+  data : Bytes,
+  off : Int32,
+  want : Int32,
+) -> (PdfObj, Int32)? {
   let n = data.length()
   if off < 0 || off >= n {
     return None
@@ -307,18 +311,22 @@ fn pdf_xref_load_at(data : Bytes, off : Int32, want : Int32) -> PdfObj? {
     return None
   }
   match pdf_parse_item_safe(data, pdf_skip(data, q + 3), 0) {
-    Some((obj, next)) => Some(pdf_wrap_stream(data, obj, next))
+    Some((obj, next)) => Some(pdf_wrap_stream_pos(data, obj, next))
     None => None
   }
 }
 
 ///|
-/// 把「刚解析完的间接对象体 + 位置」包成 `PdfStream`（有 `stream` 关键字时按 `/Length` 切）。
-fn pdf_wrap_stream(data : Bytes, obj : PdfObj, next : Int32) -> PdfObj {
+/// 同上，并把流载荷起点返回（非流对象返回 -1）。
+fn pdf_wrap_stream_pos(
+  data : Bytes,
+  obj : PdfObj,
+  next : Int32,
+) -> (PdfObj, Int32) {
   let n = data.length()
   let p = pdf_skip(data, next)
   if !pdf_word_at(data, p, "stream") {
-    return obj
+    return (obj, -1)
   }
   let mut start = p + 6
   if start < n && data[start].to_int() == 13 {
@@ -334,7 +342,42 @@ fn pdf_wrap_stream(data : Bytes, obj : PdfObj, next : Int32) -> PdfObj {
   } else {
     pdf_find_endstream(data, start)
   }
-  PdfStream(dd, data[start:end].to_owned())
+  (PdfStream(dd, data[start:end].to_owned()), start)
+}
+
+///|
+/// 间接 `/Length`（`/Length 12 0 R`）兜底：扫描时还不知道 12 号对象的值，只能先按 `endstream` 切；
+/// 全部对象到位后按真实长度重切一次。载荷里恰好含 `endstream` 字节的流靠这一步才不会截断。
+fn pdf_resolve_lengths(
+  data : Bytes,
+  objs : Map[Int32, PdfObj],
+  pstarts : Map[Int32, Int32],
+) -> Unit {
+  let n = data.length()
+  for pair in pstarts {
+    if pair.1 < 0 {
+      continue
+    }
+    let (dd, cur) = match objs.get(pair.0) {
+      Some(PdfStream(d0, p0)) => (d0, p0)
+      _ => continue
+    }
+    let target = match dd.get("Length") {
+      Some(PdfRef(r)) => r
+      _ => continue
+    }
+    let len = match objs.get(target) {
+      Some(PdfNum(v)) => v.to_int()
+      _ => -1
+    }
+    if len < 0 || pair.1 + len > n {
+      continue
+    }
+    let fresh = data[pair.1:pair.1 + len].to_owned()
+    if fresh.length() != cur.length() {
+      objs.set(pair.0, PdfStream(dd, fresh))
+    }
+  }
 }
 
 ///|
@@ -344,15 +387,19 @@ fn pdf_xref_apply(
   objs : Map[Int32, PdfObj],
   order : Array[Int32],
   entries : Map[Int32, PdfXRefEntry],
+  pstarts : Map[Int32, Int32],
 ) -> Unit {
   for pair in entries {
     match pair.1 {
       XFree => if objs.contains(pair.0) { objs.remove(pair.0) }
       XOff(off) =>
         if !objs.contains(pair.0) {
-          match pdf_xref_load_at(data, off, pair.0) {
-            Some(o) => {
+          match pdf_xref_load_at2(data, off, pair.0) {
+            Some((o, pstart)) => {
               objs.set(pair.0, o)
+              if pstart >= 0 {
+                pstarts.set(pair.0, pstart)
+              }
               order.push(pair.0)
             }
             None => ()

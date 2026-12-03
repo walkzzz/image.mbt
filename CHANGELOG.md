@@ -4,6 +4,19 @@
 
 **版本双轨说明**：功能迭代版本（v0.1 → v237.0.0）与 mooncakes 包版本（0.x.y）并行演进；包版本随发布递增，workspace 十一个模块（6 原子子模块 + S16 的 `image.doc/media/commerce/pro` 场景包）版本与依赖钉随主包同步，S17 的两条绑定通道（`npm/package.json`、`bindings/dart/pubspec.yaml`）同号，全部由 `check_version.mjs` 22 项守门。
 
+## [0.1.89] - 2026-12-03
+
+### PDF 只读容器 M15：间接 `/Length` 与「加密 + 对象流」组合
+
+- **间接 `/Length`**：`/Length 12 0 R` 不再回落 `endstream` 关键字切分。扫描时记录每条流的载荷起点
+  （`pdf_wrap_stream_pos`），对象齐了之后 `pdf_resolve_lengths` 按真值重切；解密前跑一次（AES 按长度切块，
+  密文长度不准就解不对），对象流展开后再跑一次（`/Length` 的数值对象本身可能压在对象流里）。
+  载荷里恰好含 `endstream` 字节的流此前会被截断，现在按真值切到准确位置。
+- **加密 × 对象流 × 交叉引用流**：AES-256 + `/ObjStm` + `/Type /XRef` 三件套端到端导出，像素与明文逐值一致。
+  顺序固定为：xref 流定位 → 解密 → 展开对象流 → 页内最大图 → 滤镜解码。
+- **白盒 +2**：`pdf/xref/indirect-length-reslice`、`pdf/xref/indirect-length-bad-target`。
+- 四目标测试各 **7,791**，覆盖率 **43,492 / 48,317 = 90.01%**。
+
 ## [0.1.88]
 
 - PDF：交叉引用层落地（M14）——读 `startxref`、沿 `/Prev` 走完整条链，经典表与交叉引用流（`/W`、`/Index`、

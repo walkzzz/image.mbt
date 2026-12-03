@@ -469,9 +469,9 @@ test "pdf/xref/objstm-malformed" {
 /// 偏移处对象号与 xref 声明不一致时按「条目坏了」处理，绝不把别人的对象塞进去。
 test "pdf/xref/load-at-id-mismatch" {
   let doc = pdf_t_utf8("7 0 obj\n<< /V 7 >>\nendobj\n")
-  assert_eq(pdf_xref_load_at(doc, 0, 7) is Some(_), true)
-  assert_eq(pdf_xref_load_at(doc, 0, 8) is None, true)
-  assert_eq(pdf_xref_load_at(doc, 100000, 7) is None, true)
+  assert_eq(pdf_xref_load_at2(doc, 0, 7) is Some(_), true)
+  assert_eq(pdf_xref_load_at2(doc, 0, 8) is None, true)
+  assert_eq(pdf_xref_load_at2(doc, 100000, 7) is None, true)
 }
 
 ///|
@@ -599,4 +599,65 @@ test "pdf/xref/apply-missing-ok" {
   let order2 : Array[Int32] = []
   pdf_xref_expand_objstm(objs2, order2, entries2)
   assert_eq(objs2.length(), 0)
+}
+
+///|
+/// 间接 `/Length`：扫描时只按 `endstream` 切，等 `6 0 R` 的值对象到位后按真值重切。
+test "pdf/xref/indirect-length-reslice" {
+  // 载荷里自带 "endstream" 字节，按关键字切必然截断
+  let payload = pdf_t_utf8("\u{80}endstream" + "AAAAAAAA")
+  let head = pdf_t_utf8("%PDF-1.4\n5 0 obj\n<< /Length 6 0 R >>\nstream\n")
+  let doc = pdf_t_concat(
+    head,
+    pdf_t_concat(
+      payload,
+      pdf_t_utf8("\nendstream\nendobj\n6 0 obj\n17\nendobj\n"),
+    ),
+  )
+  let dd : Map[String, PdfObj] = Map([])
+  dd.set("Length", PdfRef(6))
+  let objs : Map[Int32, PdfObj] = Map([])
+  objs.set(5, PdfStream(dd, pdf_t_utf8("\u{80}endstream")))
+  objs.set(6, PdfNum(17.0))
+  let pstarts : Map[Int32, Int32] = Map([])
+  pstarts.set(5, head.length())
+  pdf_resolve_lengths(doc, objs, pstarts)
+  match objs.get(5) {
+    Some(PdfStream(_, p)) => assert_eq(p.length(), 17)
+    _ => abort("对象 5 应当还是流")
+  }
+}
+
+///|
+/// `/Length` 指向的不是数字、或长度越过文件尾时，保持扫描结果不动。
+test "pdf/xref/indirect-length-bad-target" {
+  let doc = pdf_t_utf8(
+    "%PDF-1.4\n5 0 obj\n<< /Length 6 0 R >>\nstream\nabcdefg\nendstream\nendobj\n",
+  )
+  let dd : Map[String, PdfObj] = Map([])
+  dd.set("Length", PdfRef(6))
+  let objs : Map[Int32, PdfObj] = Map([])
+  objs.set(5, PdfStream(dd, pdf_t_utf8("abcdefg")))
+  let pstarts : Map[Int32, Int32] = Map([])
+  pstarts.set(5, 40)
+  // 6 号缺失
+  pdf_resolve_lengths(doc, objs, pstarts)
+  match objs.get(5) {
+    Some(PdfStream(_, p)) => assert_eq(p.length(), 7)
+    _ => abort("缺目标时应当保持原样")
+  }
+  // 6 号是字典（不是数字）
+  objs.set(6, PdfDict(Map([])))
+  pdf_resolve_lengths(doc, objs, pstarts)
+  match objs.get(5) {
+    Some(PdfStream(_, p)) => assert_eq(p.length(), 7)
+    _ => abort("目标非数字时应当保持原样")
+  }
+  // 6 号数字越界
+  objs.set(6, PdfNum(100000.0))
+  pdf_resolve_lengths(doc, objs, pstarts)
+  match objs.get(5) {
+    Some(PdfStream(_, p)) => assert_eq(p.length(), 7)
+    _ => abort("越界时应当保持原样")
+  }
 }
