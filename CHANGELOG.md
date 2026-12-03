@@ -4,6 +4,15 @@
 
 **版本双轨说明**：功能迭代版本（v0.1 → v237.0.0）与 mooncakes 包版本（0.x.y）并行演进；包版本随发布递增，workspace 十一个模块（6 原子子模块 + S16 的 `image.doc/media/commerce/pro` 场景包）版本与依赖钉随主包同步，S17 的两条绑定通道（`npm/package.json`、`bindings/dart/pubspec.yaml`）同号，全部由 `check_version.mjs` 22 项守门。
 
+## [0.1.83]
+
+- 工具：新增 `scripts/test-modules.mjs`，按 12 个模块串行跑测试（组内多包一次 `moon test -p`），
+  整仓 `moon test` 同时编译链接 93 个包会把 8GB 机器打满的问题解决；`--coverage` 逐组累积后统一合并，
+  实测 43056/47819 = 90.04%，与全量口径一致。
+- 工具：新增 `scripts/check-modules.mjs`，`moon check -p` 只吃目录，组内逐包串行，`--deny-warn --target all` 全绿 58.9s。
+- 工具：`check_release_ready.mjs` 增加 `--modular`，test/check 两环改走上面两个分批脚本。
+- 文档：`docs/dev-workflow.md` 第 4 节补分批覆盖率流程与「别整仓跑」硬规则。
+
 ## [0.1.82]
 
 - PDF：AES-256（`/V 5`，`/R 5`–`/R 6`，`/CFM /AESV3`）落地，`Algorithm 2.B` 迭代哈希 + `/UE` 解出文件密钥。
