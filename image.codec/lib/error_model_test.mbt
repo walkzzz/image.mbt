@@ -280,3 +280,26 @@ test "budget: 截断 JPEG 归类为 truncated" {
     _ => fail("错误类型不对")
   }
 }
+
+///|
+test "error/password-required-code" {
+  let e = @types.image_error_from_load(
+    @types.LoadError::DecodeFailed(
+      "PDF：口令错误或缺失——文件已加密",
+    ),
+  )
+  let code = e.code()
+  if code != "decode/password_required" {
+    fail("口令错应投影成 decode/password_required，实得 \{code}")
+  }
+  let hint = @types.image_error_hint(code)
+  if !hint.contains("口令") {
+    fail("hint 应提示索取口令: \{hint}")
+  }
+  let ok = @types.image_error_from_load(
+    @types.LoadError::UnsupportedFormat("PDF：加密方式不受支持"),
+  )
+  if ok.code() != "decode/unsupported_format" {
+    fail("不支持格式不应被误判成口令错: \{ok.code()}")
+  }
+}

@@ -1,6 +1,6 @@
 name = "walkzzz/image.codec"
 
-version = "0.1.84"
+version = "0.1.85"
 
 license = "MIT"
 
@@ -13,6 +13,6 @@ repository = "https://github.com/walkzzz/image.mbt"
 preferred_target = "native"
 
 import {
-  "walkzzz/image.core@0.1.84",
+  "walkzzz/image.core@0.1.85",
   "moonbitlang/x@0.5.9",
 }

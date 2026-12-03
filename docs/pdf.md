@@ -157,4 +157,15 @@ let n = @codec.pdf_page_count(bytes)                // /Type /Page 计数
 - **user / owner 双路径**：legacy（`/R 2`–`/R 4`）先按 user 口令派生并核对 `/U`（Algorithm 5 的顺序是
   `MD5(padding ‖ /ID[0])` → `RC4(文件密钥)` → 19 轮递增 key），不通过再用 Algorithm 7 解 `/O` 拿到 user
   padding 重派。R6 的 owner 路径走 `/O[32..40]` 校验、`/O[40..48]` 解 `/OE`，`udata` 是 `/U` 的整 48 字节。
-- **错口令的语义**：一律返回状态 2 → `UnsupportedFormat`，不再静默解出噪声图。
+- **错口令的语义**：状态 3 → `decode/password_required`（0.1.85 起与「方式不支持」分开），不再静默解出噪声图。
+
+## M13 已落地（0.1.85）
+
+- **状态码三分**：`pdf_apply_encryption` 返回 `0`（未加密）/ `1`（解开）/ `2`（方式不支持）/ `3`（方式支持但口令错/缺失）。
+  判定由 `pdf_crypt_supported(edict)` 给出：`/Filter` 必须是 `Standard`、`/V 1..5`、`/R 2..6`、`/O` 至少 32 字节、
+  legacy（`/V`、`/R` 均 ≤4）时 `/Length` 必须在 40..128。
+- **错误面稳定码**：新增 `ErrorCode::PasswordRequired`（`password_required`），投影规则是
+  `DecodeFailed` 消息含「口令」→ `Decode(PasswordRequired, msg)`；`image_error_hint` 给出「向调用方索取口令，
+  不要盲目重试同一口令」。CLI 直接输出 `{"ok":false,"code":"decode/password_required",...}`。
+- **白盒**：`pdf/crypt/supported-scope`（Standard/非 Standard、`R=7`、`Length=20`、缺 `/O` 五种边界）、
+  `pdf/crypt/apply-status-split`（空口令 → 1、错口令 → 3）、`error/password-required-code`（投影与 hint）。

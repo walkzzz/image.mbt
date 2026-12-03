@@ -504,10 +504,15 @@ fn pdf_scan_objects(
     }
   }
   // 有 /Encrypt 时先按 Standard handler 解密全部流（口令为空或调用方给的 pw）。
-  // 返回值 2 表示「加密了但本轮打不开」，宁可显式报错也不输出解码后的噪声。
-  if pdf_apply_encryption(objs, data, pw) == 2 {
+  // 2 = 方式不支持，3 = 方式支持但口令错/缺失：分开报，调用方据此决定「换工具」还是「要口令」。
+  let st = pdf_apply_encryption(objs, data, pw)
+  if st == 2 {
     raise @types.LoadError::UnsupportedFormat(
       "PDF：文件已加密但加密方式不受支持（仅支持 Standard handler 的 RC4 40/128、AES-128 与 AES-256）",
+    )
+  } else if st == 3 {
+    raise @types.LoadError::DecodeFailed(
+      "PDF：口令错误或缺失——文件已加密（Standard handler），请用 --password 提供正确的用户或所有者口令",
     )
   }
   (objs, order)

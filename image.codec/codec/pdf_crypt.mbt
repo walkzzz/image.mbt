@@ -742,8 +742,33 @@ fn pdf_crypt_id0(t : Map[String, PdfObj]) -> Bytes {
 }
 
 ///|
+/// 加密字典本身是否落在本轮支持的范围内（Standard handler + 支持的 V/R + `/O` 齐备）。
+/// handler 认得但口令不通 → 调用方据此把「口令错」与「方式不支持」分开报。
+fn pdf_crypt_supported(d : Map[String, PdfObj]) -> Bool {
+  if pdf_dict_name(d, "Filter") != "Standard" {
+    return false
+  }
+  let v = pdf_crypt_int(d, "V", 0)
+  let r = pdf_crypt_int(d, "R", 2)
+  if r < 2 || r > 6 || v < 1 || v > 5 {
+    return false
+  }
+  match d.get("O") {
+    Some(PdfStr(o)) => if o.length() < 32 { return false }
+    _ => return false
+  }
+  if v <= 4 && r <= 4 {
+    let bits = pdf_crypt_int(d, "Length", 40)
+    if bits < 40 || bits > 128 {
+      return false
+    }
+  }
+  true
+}
+
+///|
 /// 对扫描出的全部对象就地解密。
-/// 返回 0 = 文件未加密；1 = 已用 Standard handler 解开；2 = 加密但打不开（口令不对或 handler 不支持）。
+/// 返回 0 = 文件未加密；1 = 已用 Standard handler 解开；2 = 加密方式不支持；3 = 方式支持但口令错/缺失。
 fn pdf_apply_encryption(
   objs : Map[Int32, PdfObj],
   data : Bytes,
@@ -764,10 +789,13 @@ fn pdf_apply_encryption(
   if pdf_dict_name(edict, "Filter") != "Standard" {
     return 2
   }
+  if !pdf_crypt_supported(edict) {
+    return 2
+  }
   let id0 = pdf_crypt_id0(trailer)
   let info = match pdf_crypt_make(edict, id0, objs, pw) {
     Some(i) => i
-    None => return 2
+    None => return 3
   }
   if info.n == 0 {
     return 0

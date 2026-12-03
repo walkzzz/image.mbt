@@ -4,6 +4,14 @@
 
 **版本双轨说明**：功能迭代版本（v0.1 → v237.0.0）与 mooncakes 包版本（0.x.y）并行演进；包版本随发布递增，workspace 十一个模块（6 原子子模块 + S16 的 `image.doc/media/commerce/pro` 场景包）版本与依赖钉随主包同步，S17 的两条绑定通道（`npm/package.json`、`bindings/dart/pubspec.yaml`）同号，全部由 `check_version.mjs` 22 项守门。
 
+## [0.1.85]
+
+- PDF：加密文件的状态码从二值拆成三值——`0` 未加密 / `1` 解开 / `2` 方式不支持 / `3` 方式支持但口令错或缺失；
+  判定由 `pdf_crypt_supported` 给出（`/Filter` 必须 `Standard`、`/V 1..5`、`/R 2..6`、`/O ≥ 32` 字节、legacy 时 `/Length 40..128`）。
+- 错误面：新增稳定码 `password_required`；`DecodeFailed` 消息含「口令」时投影成 `decode/password_required`，
+  并给出「向调用方索取口令、不要盲目重试」的 hint。CLI 直接输出该 code，不再与 `unsupported_format` 混。
+- 测试：新增 3 条白盒（`pdf/crypt/supported-scope` 五边界、`pdf/crypt/apply-status-split`、`error/password-required-code`）。
+
 ## [0.1.84]
 
 - PDF：加密文档支持**口令传参**（`imgtool pdf <in> <out> --password PW`），user 口令与 owner 口令双路径；

@@ -24,6 +24,7 @@ pub(all) enum ErrorCode {
   LimitPixels
   LimitTime
   Cancelled
+  PasswordRequired
 }
 
 ///|
@@ -42,6 +43,7 @@ pub fn ErrorCode::to_string(self : ErrorCode) -> String {
     LimitPixels => "limit_pixels"
     LimitTime => "limit_time"
     Cancelled => "cancelled"
+    PasswordRequired => "password_required"
   }
 }
 
@@ -115,6 +117,8 @@ pub fn image_error_hint(code : String) -> String {
     "调用参数非法：检查尺寸/通道/质量/策略取值范围。"
   } else if code.contains("cancelled") {
     "调用方主动取消：按取消语义返回，不要当作错误重试。"
+  } else if code.contains("password_required") {
+    "文件已加密且口令不对：向调用方索取口令（用户或所有者口令均可），不要盲目重试同一口令。"
   } else if code.contains("encode") {
     "编码失败：检查输入通道数与尺寸；必要时改格式（无损用 PNG/WebP-VP8L）。"
   } else {
@@ -132,7 +136,9 @@ pub fn image_error_from_load(e : LoadError) -> ImageError {
     UnsupportedFormat(m) => Decode(UnsupportedFormat, m)
     EncodeFailed(m) => Encode(EncodeFailed, m)
     DecodeFailed(m) =>
-      if m.contains("budget/limit_time") || m.contains("limit_time") {
+      if m.contains("口令") {
+        Decode(PasswordRequired, m)
+      } else if m.contains("budget/limit_time") || m.contains("limit_time") {
         Budget(LimitTime, m)
       } else if m.contains("cancelled") {
         Cancelled(m)

@@ -741,3 +741,80 @@ test "pdf/crypt/password-utf8" {
     fail("UTF-8 字节不符: \{pdf_crypt_hex(b)}")
   }
 }
+
+///|
+test "pdf/crypt/supported-scope" {
+  let ok : Map[String, PdfObj] = Map([
+    ("Filter", PdfName("Standard")),
+    ("V", PdfNum(2.0)),
+    ("R", PdfNum(3.0)),
+    ("Length", PdfNum(128.0)),
+    ("O", PdfStr(Bytes::make(32, b'\x00'))),
+  ])
+  if !pdf_crypt_supported(ok) {
+    fail("Standard V2/R3 应判为支持")
+  }
+  let rsa : Map[String, PdfObj] = Map([("Filter", PdfName("Adobe.PubSec"))])
+  if pdf_crypt_supported(rsa) {
+    fail("非 Standard 不应判为支持")
+  }
+  let r7 : Map[String, PdfObj] = Map([
+    ("Filter", PdfName("Standard")),
+    ("V", PdfNum(5.0)),
+    ("R", PdfNum(7.0)),
+    ("O", PdfStr(Bytes::make(48, b'\x00'))),
+  ])
+  if pdf_crypt_supported(r7) {
+    fail("R=7 不应判为支持")
+  }
+  let short_len : Map[String, PdfObj] = Map([
+    ("Filter", PdfName("Standard")),
+    ("V", PdfNum(2.0)),
+    ("R", PdfNum(3.0)),
+    ("Length", PdfNum(20.0)),
+    ("O", PdfStr(Bytes::make(32, b'\x00'))),
+  ])
+  if pdf_crypt_supported(short_len) {
+    fail("Length=20 不应判为支持")
+  }
+  let no_o : Map[String, PdfObj] = Map([
+    ("Filter", PdfName("Standard")),
+    ("V", PdfNum(2.0)),
+    ("R", PdfNum(3.0)),
+  ])
+  if pdf_crypt_supported(no_o) {
+    fail("缺 /O 不应判为支持")
+  }
+}
+
+///|
+/// 用 enc_rc4 的常量造一个只有 trailer 的最小文件：验证「空口令 → 1，错口令 → 3」的状态码分流。
+test "pdf/crypt/apply-status-split" {
+  let o = "566FA873EE33C797CD3B904FDADF814AFA34DF9A38F6ED41B984E2C6DA2AA6F5"
+  let u = "ED60350CF529AF61BB5F339AE0E9841128BF4E5E4E758A4164004E56FFFA0108"
+  let i0 = "C2B4C28B020DC385C382C2A7C29CC396"
+  let i1 = "B61636ACFF45ABF0BCBFF48D792B68B7"
+  let s = "%PDF-1.4\ntrailer\n<< /Encrypt << /Filter /Standard /V 2 /R 3 /Length 128 /P -4 /O <" +
+    o +
+    "> /U <" +
+    u +
+    "> >> /ID [<" +
+    i0 +
+    "> <" +
+    i1 +
+    ">] >>\n%%EOF"
+  let data = pdf_password_bytes(s)
+  let empty_objs : Map[Int32, PdfObj] = Map([])
+  let st_ok = pdf_apply_encryption(empty_objs, data, Bytes::make(0, b'\x00'))
+  if st_ok != 1 {
+    fail("空口令应解成 1，实得 \{st_ok}")
+  }
+  let st_bad = pdf_apply_encryption(
+    empty_objs,
+    data,
+    pdf_password_bytes("wrong"),
+  )
+  if st_bad != 3 {
+    fail("错口令应返回 3（口令错），实得 \{st_bad}")
+  }
+}
