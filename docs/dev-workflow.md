@@ -15,7 +15,9 @@
    警告即失败；新增枚举构造器、未读字段、废弃 API 都会在这里被拦下。
 2. **单包快测**：`moon test -p walkzzz/image.codec/codec --target native`，几十秒拿到反馈。
    `-p` 偶发报「build plan / 找不到路径」，改跑全工程 `moon check` 绕过。
+   （注意：`moon test -p` 吃**包名**，`moon check -p` 吃**目录**，两者不通用。）
 3. **四目标测试**：native / wasm / wasm-gc / js 各跑一遍，数字必须四份都对得上。
+   内存紧的机器用 `node scripts/test-modules.mjs --target wasm`，别直接 `moon test`。
 4. **覆盖率**：单独跑，见第 4 节——**绝不能在它跑的时候同时跑别的 moon 命令**。
 5. **bump + 生成物**：版本号、能力表、场景清单、recipes、pages 一起重算。
 6. **发版**：11 环，每环必须 `moon update` 再 `moon publish`。
@@ -34,7 +36,9 @@
 | `check_timeout.mjs` / `check_serve.mjs` / `check_serve_contract.mjs` | 超时让出点、HTTP 命令面契约 | 契约改动要同步 `docs/cli.md` |
 | `check_wasm_abi.mjs`（38 项） | wasm 字节 ABI：同步/两段式逐字节一致、200 轮压力、句柄 300 轮压力 | ABI 改动必须加白盒断言 `abi_pin_count` |
 | `check_benchmarks.mjs` / `check_bench.mjs` | 基准不回退 | 回退先查明原因，别直接改基线 |
-| `check_release_ready.mjs`（25 项） | 上面所有东西的总闸 | 逐项修，不要跳过 |
+| `check_release_ready.mjs`（25 项） | 上面所有东西的总闸 | 逐项修，不要跳过；内存紧加 `--modular`（test/check 环改走分批） |
+| `test-modules.mjs` | 按模块分批跑测试 / 覆盖率（内存友好） | `--modules=X` 只跑一个模块；`--coverage --check` 出覆盖率并判门槛 |
+| `check-modules.mjs` | 按模块分批跑 `moon check --deny-warn --target all` | 组内 `moon check -p` 逐目录串行，日志在 `_build/checklogs` |
 | `sync_pages.mjs`（12 槽位） | `docs/index.html`、playground、recipes 里的版本/测试数/覆盖率 | bump 后必跑 |
 | `check_coverage.mjs` | 覆盖率阈值 | 见第 4 节 |
 
@@ -54,14 +58,31 @@
 
 ## 4. 覆盖率流程（约 13 分钟）
 
+内存够（≥16GB）时一条命令：
+
+```powershell
+node scripts/test-modules.mjs --coverage --check
+```
+
+它等价于下面手工三步，但**按 12 个模块分批串行**，峰值只是单个模块的编译链接量。
+
+内存不够（8GB 机器实测会被打满、整机卡死）时必须用分批，等价手工版：
+
 ```powershell
 Remove-Item _build\moonbit_coverage_*.txt -ErrorAction SilentlyContinue
-moon test --enable-coverage --target native --no-parallelize
+# 逐个模块跑，一次只编译一组
+node scripts/test-modules.mjs --coverage --modules=image.core
+node scripts/test-modules.mjs --coverage --modules=image.codec
+…
 moon coverage report -f summary > _build\coverage-summary.txt
 node scripts/check_coverage.mjs _build\coverage-summary.txt
 ```
 
-三条硬经验：
+`--coverage` 分支不会每组重跑 report，只累积 `_build\moonbit_coverage_*.txt`，最后统一合并；
+分组口径与全量口径实测一致（43056/47819 vs 43057/47819，可执行行总数完全相同，差 1 行是
+合并顺序带来的噪声，门槛按 90% 判定不受影响）。
+
+四条硬经验：
 
 1. **跑覆盖率期间不要跑任何其它 `moon` 命令**。普通 `moon test` 会清掉 coverage 数据，
    并且会锁住 `_build\...\*.exe`，导致 `LNK1104: 无法打开文件`。
@@ -69,6 +90,10 @@ node scripts/check_coverage.mjs _build\coverage-summary.txt
 2. 覆盖率有结构性天花板：`wasm/abi.mbt`、`wasm/api.mbt`、`all/all.mbt`、各 `cmd/main.mbt`、
    `benchmarks/gen` 在 native 口径恒为 0。90% 是实际可达的上限，不是随便设的。
 3. 补覆盖率要**补真测试**，不是改分母。口径调整必须先在 `docs/known-gaps.md` 写清理由。
+4. **别整仓跑 `moon test` / `moon check --target all`**：它们会同时编译链接 93 个包，8GB 机器
+   直接打满。日常用 `node scripts/test-modules.mjs`（组 = 一个模块，组内多包一次 `-p`）与
+   `node scripts/check-modules.mjs`（`moon check -p` 只吃目录，组内逐包串行）。
+
 
 ## 5. 文档一致性：生成物不能手改
 

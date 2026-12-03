@@ -5,6 +5,7 @@
 // 用法：
 //   node scripts/check_release_ready.mjs               # 全量（含慢项，约 10 分钟）
 //   node scripts/check_release_ready.mjs --skip-slow   # 跳过 moon test / check / pages 构建（约 1 分钟）
+//   node scripts/check_release_ready.mjs --modular     # test 环改走 scripts/test-modules.mjs（按模块串行，内存友好）
 //   node scripts/check_release_ready.mjs --json        # 机读输出
 //
 // 每条都是"真跑"，不读缓存、不看历史结论。任一条失败 → 退出码 1，并打印该步骤输出尾部。
@@ -24,6 +25,8 @@ const root = process.env.ROOT
   : resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const skipSlow = process.argv.includes('--skip-slow');
 const asJson = process.argv.includes('--json');
+// 内存受限时用分批测试：moon test 全仓会同时编译链接所有包，峰值把 8GB 机器打满
+const modularTest = process.argv.includes('--modular');
 
 const imgtool = resolveImgtool(root);
 const ink = (s) => process.stdout.write(s);
@@ -58,8 +61,12 @@ const steps = [
     skipReason: 'imgtool 未构建（先 moon build --release cmd/imgtool）',
   },
   { id: 'fmt', what: 'moon fmt --check', cmd: ['moon', 'fmt', '--check'], slow: false },
-  { id: 'check', what: 'moon check --deny-warn --target all（四目标零警告）', cmd: ['moon', 'check', '--deny-warn', '--target', 'all'], slow: true },
-  { id: 'test', what: 'moon test --target native（7,645）', cmd: ['moon', 'test', '--target', 'native'], slow: true },
+  modularTest
+    ? { id: 'check', what: 'moon check --deny-warn --target all（按模块分批）', cmd: ['node', 'scripts/check-modules.mjs', '--target', 'all'], slow: true }
+    : { id: 'check', what: 'moon check --deny-warn --target all（四目标零警告）', cmd: ['moon', 'check', '--deny-warn', '--target', 'all'], slow: true },
+  modularTest
+    ? { id: 'test', what: 'moon test --target native（按模块分批）', cmd: ['node', 'scripts/test-modules.mjs', '--target', 'native'], slow: true }
+    : { id: 'test', what: 'moon test --target native（7,758）', cmd: ['moon', 'test', '--target', 'native'], slow: true },
   { id: 'pages', what: 'Pages 展示页 49 项（构建 playground js）', cmd: ['node', 'scripts/check_pages.mjs'], slow: true },
 ];
 

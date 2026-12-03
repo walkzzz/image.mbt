@@ -81,7 +81,7 @@ src/  (已迁移为根目录 6 子模块工作空间；0.1.0 起子模块目录�
 - `quality` 里除 `moon fmt/check/info` 外还跑：`check_docs`（B1–B14）、`gen_api_index|gen_capabilities|gen_scenes --check`、`check_version`、`check_pkg_imports`、`sync_pages --check`、`check_pages`、`check_benchmarks`。新增门禁 = 加脚本 + 进 `check_docs` 或 `check_release_ready` + 进 CI，三步缺一步等于没有门禁。
 - 覆盖率门槛**只认 `docs/coverage.json`**（`coverage@1`：43,057 / 47,819 = 90.04%，threshold 90）。改数字先改这个文件，再 `node scripts/sync_pages.mjs`，不要直接编辑 `docs/index.html`。
 - Pages 发布 = `docs/` 整个目录（artifact 部署，URL `https://walkzzz.github.io/image.mbt/`）；`playground.js` 由 `check_pages` 现编拷贝，**不手改**。`configure-pages@v5` 带 `enablement: true`，首次运行自动开启 Pages。
-- 发布前本地等价一条命令：`node scripts/check_release_ready.mjs`（`--skip-slow` 跳过 `moon check/test/pages`）。它失败即不许 `moon publish`。
+- 发布前本地等价一条命令：`node scripts/check_release_ready.mjs`（`--skip-slow` 跳过 `moon check/test/pages`；内存紧加 `--modular`，test/check 两环改走 `test-modules` / `check-modules` 分批）。它失败即不许 `moon publish`。
 - 仓库卫生：根目录产物（`o.png` / `_build_cli_*` / `bisect.coverage`）不入库，`.gitignore` 与 `.moonignore` 双写——前者防误提交，后者防进发布包。
 
 ## Core Constraints
@@ -244,7 +244,12 @@ moon check --target wasm-gc
 moon check --target js
 moon check --target wasm
 
-# 运行测试（四目标各 7,404）
+# 内存受限（8GB 机器）时用分批脚本，别直接整仓跑：会同时编译链接 93 个包，整机卡死
+node scripts/check-modules.mjs                       # = moon check --deny-warn --target all，按模块串行
+node scripts/test-modules.mjs --target native        # 按 12 个模块分批跑测试
+node scripts/test-modules.mjs --coverage --check     # 分批覆盖率 + 门槛
+
+# 运行测试（四目标各 7,758 / 7,716 / 7,709 / 7,709）
 moon test --target native
 moon test --target wasm-gc
 moon test --target js
