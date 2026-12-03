@@ -473,15 +473,27 @@ pub fn multi_band_blend_f(@types.ImageF, @types.ImageF, @types.ImageF, num_bands
 
 pub fn pdf_image_count(Bytes) -> Int32
 
+pub fn pdf_image_count_pw(Bytes, Bytes) -> Int32
+
 pub fn pdf_page_count(Bytes) -> Int32
+
+pub fn pdf_page_count_pw(Bytes, Bytes) -> Int32
 
 pub fn pdf_page_images(Bytes) -> Array[@codec.PdfPageImage] raise @types.LoadError
 
 pub fn pdf_page_images_all(Bytes, Int32) -> Array[@codec.PdfPageImage] raise @types.LoadError
 
+pub fn pdf_page_images_all_pw(Bytes, Int32, Bytes) -> Array[@codec.PdfPageImage] raise @types.LoadError
+
 pub fn pdf_page_images_by_tree(Bytes, Int32) -> Array[@codec.PdfPageImage] raise @types.LoadError
 
+pub fn pdf_page_images_by_tree_pw(Bytes, Int32, Bytes) -> Array[@codec.PdfPageImage] raise @types.LoadError
+
 pub fn pdf_page_images_limited(Bytes, Int32) -> Array[@codec.PdfPageImage] raise @types.LoadError
+
+pub fn pdf_page_images_limited_pw(Bytes, Int32, Bytes) -> Array[@codec.PdfPageImage] raise @types.LoadError
+
+pub fn pdf_password_bytes(String) -> Bytes
 
 pub fn pipeline_add(@pipeline.Pipeline, @pipeline.Operation) -> @pipeline.Pipeline
 
