@@ -1,7 +1,7 @@
-﻿# 已知边界与缺口（真话台账）
+# 已知边界与缺口（真话台账）
 
 > 维护者人工维护的诚实台账。README 只描述能力；本文件描述边界与未完成项。
-> 当前口径（2026-12-02）：版本 0.1.93 · 7,803 测试 × 4 目标 · 83 包 · 覆盖率 90.01% · prove 8 goals。
+> 当前口径（2026-12-04）：版本 0.1.94 · 7,810 测试 × 4 目标 · 83 包 · 覆盖率 90.01% · prove 8 goals。
 
 ## 功能边界
 
@@ -78,6 +78,7 @@
 | GAP-57 | ~~`decode_ean13_from_binary` 只认 1px 模块~~ **已闭环（2026-11-30，0.1.55）** | 旧起始符检测直接找相邻像素 `1,0,1`；模块宽 ≥2px 时该序列在像素层不存在（每模块是 `11`/`00`，跨模块最多 `110`/`011`），而 `estimate_module_width` 在检测之后才估宽，于是放大图（真实拍照常态）恒返回 `None`；`barcode` 原有 `assert_true(results.length() >= 0)` 恒真断言把问题盖到 0.1.54 | ✅ 改为 `start_guard_candidates`：黑/白/黑三段游程等宽（容差 ±50% + 1px）→ `mw = round((b1+b2+b3)/3)`，按 `k × mw ± half` 取样；左侧静区用 `quiet_left_of` 向左数白游程（`x=0` 起码视为图外为白）。回归：`wb_render_ean13` 的 2/3/4 倍模块往返全解出 `5901234123457`（conf 0.95），`code-intake` 的 226×60（mw=2、静区 11 模块）图 clinch 命中；那条恒真断言改为「非标准条纹 → 0 命中」负向断言 |
 | GAP-58 | **TIFF FillOrder=2 未处理（2026-12-01 新增）** | 本实现按 MSB-first 读位；FillOrder=2 的文件每字节位序反转，会解出错位的黑块 | CCITT（Compression=2/3）样本全为默认 FillOrder=1，四正向样本 0 差异（scripts/check_ccitt_samples.mjs） | 在 ccitt_bits 前置一次按字节位反转即可闭合；暂无真实 FillOrder=2 样本，故不做无样本的想当然实现 |
 | GAP-59 | **`--max-ms` 只覆盖 PNG / PNM 解码（2026-12-01 新增）** | JPEG / WebP / TIFF / GIF / BMP / QOI / PSD 的解码循环与 `resize` / `filter` / 形态学等像素算子尚未插让出点，超时对它们只在入口生效 | `check_timeout.mjs` 只断言 PNG 路径；接一个格式就在其行/块循环里加一次 `deadline_guard`，无额外设计成本 |
+| GAP-60 | **PDF 里 4 分量 DCT 的 /Decode 被忽略（2026-12-04 新增）** | M20 之后 DCT 分支直接返回 JPEG 自带颜色（APP14 transform 决定 CMYK/YCCK），PDF 层的 /Decode [1 0 1 0 1 0 1 0] 与 /ColorSpace 不参与。老式「PDF 里把 CMYK 样本反相」的文件会得到负片 | 现有样本（Pillow 产物、APP14 transform=0）逐字节对齐 libjpeg；要修得先把 DCT 输出标成「色彩已定」再决定是否二次应用 /Decode，需真实反相样本支撑，暂不做 |
 
 ## 测试口径
 

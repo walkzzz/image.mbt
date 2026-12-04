@@ -41,6 +41,7 @@ const steps = [
     { id: 'quality_golden', what: '质量口径 golden（photo 3 + vision 3）', cmd: ['node', 'scripts/check_quality_golden.mjs'], slow: false },
   { id: 'ocr_accuracy', what: '英文识别准确率（36 类 × 3 倍率 × 2 退化）', cmd: ['node', 'scripts/check_ocr_accuracy.mjs', '--min', '0.85'], slow: false },
   { id: 'ccitt_samples', what: 'CCITT G3 逐字节（4 正向 + 1 负向）', cmd: ['node', 'scripts/check_ccitt_samples.mjs'], slow: false },
+  { id: 'jpeg_cmyk', what: 'JPEG 四分量 CMYK 逐字节（2 个样本对照 Pillow）', cmd: ['node', 'scripts/check_jpeg_cmyk_samples.mjs'], slow: false },
   { id: 'morph_golden', what: '形态学 5×5 / 7×7 核逐字节', cmd: ['node', 'scripts/check_morph_golden.mjs'], slow: false },
   { id: 'timeout', what: '超时真中断（max_ms 在分块循环里返回，≤400ms）', cmd: ['node', 'scripts/check_timeout.mjs'], slow: false },
   { id: 'bench', what: '可复算基准（9 项 p50 在 2× 带宽内）', cmd: ['node', 'scripts/check_bench.mjs'], slow: false },

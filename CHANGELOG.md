@@ -4,6 +4,27 @@
 
 **版本双轨说明**：功能迭代版本（v0.1 → v237.0.0）与 mooncakes 包版本（0.x.y）并行演进；包版本随发布递增，workspace 十一个模块（6 原子子模块 + S16 的 `image.doc/media/commerce/pro` 场景包）版本与依赖钉随主包同步，S17 的两条绑定通道（`npm/package.json`、`bindings/dart/pubspec.yaml`）同号，全部由 `check_version.mjs` 22 项守门。
 
+## [0.1.94] - 2026-12-04
+
+### PDF 只读容器 M20：JPEG 四分量 CMYK / YCCK
+
+- `jpeg_parse_header` 解析 APP14（`"Adobe"` 段）取 `adobe_transform`：`-1` 无该段、`0` CMYK、`2` YCCK；
+  transform 在段起点 +13（`Adobe`(5)+version(2)+flags0(2)+flags1(2)+transform(1)），段短于 14 字节忽略。
+- 新增 `jpeg_cmyk_to_rgb`：Adobe 惯例的样本是**倒置油墨量**（0=满墨），按 `r = C·K/255` 合成并钳制；
+  `transform == 2` 先把前三分量当 YCbCr 解，再 `255 - v` 取补回倒置空间（与 libjpeg `ycck_cmyk_convert` 同序）。
+- `jpeg_planes_to_rgb` 增 `nc == 4` 分支：baseline 与 progressive 共用同一条平面管线，
+  色度上采样 / restart / 多扫描全部复用，四分量自然跟着走；1/3 分量逻辑零改动。
+- 修掉「4 分量被当 YCbCr 静默出乱色」的老行为——此前不报错、整幅偏色，是比报错更糟的失败方式。
+- 端到端（对照 Pillow/libjpeg）：`g32_jpeg_cmyk_4x4.jpg`（4:4:4 Q100，16 色块覆盖青/品/黄/黑/白/半墨）
+  与 `g33_jpeg_cmyk_sub_4x4.jpg`（4:2:0）导出后与 Pillow 的 RGB **逐字节相同**（maxdiff=0）；
+  同一张图放进 PDF 的 DCTDecode，`imgtool pdf --all` 导出的 PNG 48 字节与参考件完全一致。
+- 新门禁 `scripts/check_jpeg_cmyk_samples.mjs`（2 样本逐字节，容差 0/1），接进 `check_release_ready`，25 → 26 项。
+- 白盒 +10：`jpeg/cmyk/math-inverted-ink`、`math-clamp`、`math-ycck`、`ycck-differs-from-cmyk`、
+  `app14-transform`（缺段/0/2/非 Adobe 关键字）、`app14-inserted-decodes-same`、`four-component-header`。
+- 已知边界登记 GAP-60：DCT 分支直接返回 JPEG 自带颜色，PDF 层 `/Decode [1 0 1 0 1 0 1 0]` 不参与。
+- 四目标测试：native **7,810** / wasm **7,768** / wasm-gc **7,761** / js **7,761**（failed 0）。
+- 覆盖率：**43,696 / 48,544 = 90.01%**（新增分支密集代码先掉到 89.99%，补 3 条组装分支测试回到 90.01%）。
+
 ## [0.1.93] - 2026-12-04
 
 ### PDF 只读容器 M19：专色 `/Separation` / `/DeviceN` 与 `/Indexed` 的 ICCBased 底

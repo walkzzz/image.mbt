@@ -53,7 +53,7 @@
 | `check_timeout.mjs` / `check_serve.mjs` / `check_serve_contract.mjs`                                         | 超时让出点、HTTP 命令面契约                                      | 契约改动要同步 `docs/cli.md`                                                            |
 | `check_wasm_abi.mjs`（38 项）                                                                                   | wasm 字节 ABI：同步 / 两段式逐字节一致、200 轮压力、句柄 300 轮压力          | ABI 改动必须加白盒断言 `abi_pin_count`                                                    |
 | `check_benchmarks.mjs` / `check_bench.mjs`                                                                   | 基准不回退                                                 | 回退先查明原因，别直接改基线                                                                   |
-| `check_release_ready.mjs`（25 项）                                                                              | 上面所有东西的总闸                                             | 逐项修，不要跳过；内存紧加 `--modular`（test/check 环改走分批）                                      |
+| `check_release_ready.mjs`（26 项）                                                                              | 上面所有东西的总闸                                             | 逐项修，不要跳过；内存紧加 `--modular`（test/check 环改走分批）                                      |
 | `test-modules.mjs`                                                                                           | 按模块分批跑测试 / 覆盖率（内存友好）                                  | `--modules=X` 只跑一个模块；`--coverage --check` 出覆盖率并判门槛                               |
 | `check-modules.mjs`                                                                                          | 按模块分批跑 `moon check --deny-warn --target all`          | 组内 `moon check -p` 逐目录串行，日志在 `_build/checklogs`                                  |
 | `sync_pages.mjs`（12 槽位）                                                                                      | `docs/index.html`、playground、recipes 里的版本 / 测试数 / 覆盖率 | bump 后必跑                                                                         |
@@ -231,7 +231,7 @@ node scripts/check\_coverage.mjs \_build\coverage-summary.txt
 
   再交付。
 
-* 代码类：确认 `release-ready` 25 项全过、四目标测试数字互相对得上、CHANGELOG 有对应条目。
+* 代码类：确认 `release-ready` 26 项全过、四目标测试数字互相对得上、CHANGELOG 有对应条目。
 
 * 每轮结束固定记录四项口径：native /wasm/wasm-gc+js / 覆盖率，写进 AGENTS 与 known-gaps 头部。
 
@@ -308,7 +308,7 @@ M6 新增 `/Mask` 指向 1 位 stencil 图的测试时，用自造 helper 走 `/
 | native 四目标之一（分批）                      | 4–5 min                         |
 | wasm /wasm-gc/js 各一轮                  | 5–12 min（wasm-gc 与 wasm 的根包组最慢） |
 | 覆盖率（`--coverage`，分批）                  | 13–18 min                       |
-| `check_release_ready --modular`（25 项） | 590–940 s                       |
+| `check_release_ready --modular`（26 项） | 590–940 s                       |
 | `publish.ps1`（11 环 + 根包）              | 8–12 min                        |
 
 结论：一轮完整发版约 50–70 分钟，其中一半时间在等测试与门禁 —— 所以**先把代码和文档一次做对**，
@@ -370,7 +370,7 @@ M17 给 `/Perms` 加硬校验时踩到：`[4..8] == FFFFFFFF` 和 `[8..12] == "T
 | wasm-gc | 7,748 |
 | js | 7,748 |
 
-（0.1.93 起：native 7,803 / wasm 7,761 / wasm-gc 7,754 / js 7,754。）
+（0.1.94 起：native 7,810 / wasm 7,768 / wasm-gc 7,761 / js 7,761。）
 
 差额来自 native-only 白盒（根包 `.` 少 36 条、`image.vision` 少 6 条；wasm-gc/js 再多几条，
 多为依赖文件系统或大内存的用例）。这类差异是设计使然，但**口径必须说清楚**：
@@ -396,3 +396,30 @@ M17 给 `/Perms` 加硬校验时踩到：`[4..8] == FFFFFFFF` 和 `[8..12] == "T
 - 期望值要算准再写死：`(128/255)^1.5×255 = 91`，我第一版写成 113（按 1.5 次方当 1.33 算），
   测试直接红；数值断言宁可用区间 `[90,92]`，也别用错的中位数去卡死。
 
+
+### 12.3 门禁读的是「上一次构建的二进制」（0.1.94）
+
+M20 加 `scripts/check_jpeg_cmyk_samples.mjs` 后第一次跑是 FAIL、`maxdiff=255`：
+手工 `moon run` 解同一张图明明逐字节相同。原因是脚本走 `scripts/imgtool_path.mjs`
+去拿 `_build/native/release/.../imgtool.exe`，而那个二进制是 12-01 的旧构建（没有 CMYK 支持），
+于是 4 分量被当 YCbCr 解出一幅乱色。`moon build --release cmd/imgtool` 之后立刻 PASS。
+
+经验：
+- 任何走 `resolveImgtool()` 的门禁（ccitt / jpeg_cmyk / quality / bench / pages）都读**磁盘上的成品**，
+  改了 `image.codec` 就先 `moon build --release cmd/imgtool`，否则失败信号与代码无关。
+- 判断方法很省事：`(Get-Item <exe>).LastWriteTime` 早于本次改动时间 → 先重建再看结论。
+- 这类「假失败」和 12.1 的「假成功」（`--target wasm` 静默回退）是一对：门禁的数字与结论
+  只有在**输入可信**时才有意义，先确认工具链状态，再解释数字。
+
+### 12.4 APP14 的字节偏移：样本对了不代表代码对了（0.1.94）
+
+四分量 JPEG 的颜色由 APP14 的 `transform` 决定。段内布局是
+`"Adobe"(5) + version(2) + flags0(2) + flags1(2) + transform(1)`，transform 在段起点 **+13**；
+第一版写成 `+11`，读到了 `flags0` 高字节。Pillow 产出的样本 flags0 恰好是 `00 00`，
+所以「maxdiff=0」照样通过——错误被样本的巧合掩盖。
+
+经验：
+- 解析二进制结构时，**偏移要按字段表逐项核对**，别用「差值像是 11」估；
+  写完立刻用白盒把每个字段值钉死（`app14-transform` 那条测试会读缺段/0/2/非 Adobe 关键字四种）。
+- 端到端逐字节一致只能证明「这条样本路径对」，不能证明字段解析对；
+  自造结构的解析一定要有独立的结构级断言。

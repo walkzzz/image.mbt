@@ -314,3 +314,38 @@ legacy 的 `/Length` 写成 512。这类文件换工具打不开、换口令也�
 **白盒 +4**：`pdf/spot/classify`（六种结构分支）、`pdf/spot/tint-math`（线性/平方/非零 C0 端点）、
 `pdf/spot/log-exp`（自造数学函数对标已知值）、`pdf/spot/channels`（通道数与深度上限）。
 
+
+
+## M20（0.1.94）JPEG 四分量 CMYK / YCCK
+
+印刷件与「Word 导出 PDF」里经常出现四分量 JPEG：图是 CMYK 编的，直接进 PDF 的 DCTDecode
+或单独一张 .jpg。之前 `decode_jpeg_pure` 遇到 4 分量是把前 3 个分量当 YCbCr 直接解——
+不报错，出的是**整幅偏色的乱图**。M20 把它变成能解、且和 libjpeg 逐字节对齐。
+
+- **APP14 才是颜色判据**：`jpeg_parse_header` 记 `adobe_transform`（`-1` 无该段 / `0` CMYK / `2` YCCK）。
+  段内布局是 `"Adobe"(5) + version(2) + flags0(2) + flags1(2) + transform(1)`，所以 transform 落在
+  段起点 **+13**，短于 14 字节直接忽略。第一版按 `+11` 读，落在 flags0 上——虽然样本恰好也是 0，
+  靠白盒把偏移钉死才没把错值带进发版。
+- **倒置油墨量**：Adobe 的四分量样本是倒置的（0 = 满墨、255 = 无墨），合成是 `r = C·K/255`
+  而不是 `(1-C)(1-K)`。`jpeg_cmyk_to_rgb` 里 `transform == 2` 先按 YCbCr 解前三个分量，
+  再 `255 - v` 取补回倒置空间（与 libjpeg `ycck_cmyk_convert` 同序），最后统一合成并钳制。
+- **平面管线不用改**：`jpeg_decode_scan` / `jpeg_decode_progressive` 本来就按 `num_components`
+  分平面，`jpeg_planes_to_rgb` 加一个 `nc == 4` 分支即可；色度上采样、restart、progressive
+  全部复用，四分量自然跟着走。
+- **`/Decode` 与 `/ColorSpace` 不再参与**：PDF 的 DCT 分支直接返回 JPEG 自带颜色，
+  `/Decode [1 0 1 0 1 0 1 0]` 这类「把 CMYK 反相」的老写法因此不生效——JPEG 的 APP14 已经
+  决定了色彩，重复取补会得到负片。这一条写进 `docs/known-gaps.md`，不假装支持。
+
+**端到端（对照 Pillow/libjpeg）**：`g32_jpeg_cmyk_4x4.jpg`（4:4:4 Q100，16 个色块覆盖
+纯青/品/黄/黑/白/半墨）与 `g33_jpeg_cmyk_sub_4x4.jpg`（4:2:0）导出 PNM 后与 Pillow 的
+RGB 结果**逐字节相同**（maxdiff=0，含子采样那个）；同一张图塞进 PDF 的 DCTDecode 走
+`imgtool pdf --all` 导出 PNG，48 字节 RGB 与参考件完全相同。
+
+**白盒 +10**：`jpeg/cmyk/math-inverted-ink`（端点与半墨）、`math-clamp`（越界样本）、
+`math-ycck`（YCCK 取补，灰色 + 已知青色→红）、`ycck-differs-from-cmyk`（防分支死代码）、
+`app14-transform`（缺段/0/2/非 Adobe 关键字）、`app14-inserted-decodes-same`（插段不影响 3 分量像素）、
+`four-component-header`（分量数不被通道上限截断）、`planes-to-rgb` / `planes-to-rgb-ycck` /
+`planes-to-rgb-subsampled`（自造头部直接驱动 4 分量组装分支，含子采样上采样）。
+
+**门禁**：新增 `scripts/check_jpeg_cmyk_samples.mjs`（2 个样本、逐字节、容差 0/1），
+接进 `check_release_ready`，总数 25 → 26 项。

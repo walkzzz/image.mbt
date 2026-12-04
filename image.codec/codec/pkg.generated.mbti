@@ -464,6 +464,7 @@ pub struct JpegHeader {
   entropy_start : Int32
   progressive : Bool
   scans : Array[JpegScanSpec]
+  adobe_transform : Int32
 }
 
 pub struct JpegHuffmanTable {

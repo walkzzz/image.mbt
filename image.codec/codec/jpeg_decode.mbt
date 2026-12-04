@@ -3,10 +3,11 @@
 ///
 /// JPEG baseline 解码实现 JPEG baseline decoding implementation
 // 纯 MoonBit JPEG 解码（全目标可用：native/wasm/js）
-// 支持 baseline JPEG (SOF0), 8-bit, YCbCr 3 通道或灰度
+// 支持 baseline JPEG (SOF0) 与 progressive (SOF2)，8-bit，1/3/4 分量
 // 实现: Huffman 解码 + 反量化 + IDCT + YCbCr→RGB + 色度上采样
 // 支持 chroma subsampling: 4:4:4, 4:2:2, 4:2:0
-// 不支持 progressive (SOF2)、CMYK、arithmetic coding
+// 四分量按 Adobe 惯例解：APP14 transform=0 为倒置 CMYK、2 为 YCCK，统一合成 RGB
+// 不支持 arithmetic coding
 
 ///|
 /// JPEG 位读取器
@@ -298,6 +299,8 @@ pub struct JpegHeader {
   entropy_start : Int32
   progressive : Bool
   scans : Array[JpegScanSpec]
+  /// APP14 Adobe 段的 transform：0=CMYK、2=YCCK（样本按 Adobe 惯例倒置存储）、-1=没有该段
+  adobe_transform : Int32
 }
 
 ///|
@@ -354,6 +357,7 @@ fn jpeg_parse_header(data : Bytes) -> JpegHeader raise @types.LoadError {
   let mut scan_ns = 0
   let mut entropy_start = 0
   let mut progressive = false
+  let mut adobe_transform = -1
   let scans : Array[JpegScanSpec] = []
   let zz = zigzag()
   while pos < len {
@@ -475,6 +479,22 @@ fn jpeg_parse_header(data : Bytes) -> JpegHeader raise @types.LoadError {
           }
         }
       }
+      0xEE => {
+        // APP14（Adobe）：段内布局 = "Adobe"(5) + version(2) + flags0(2) + flags1(2) + transform(1)
+        // 所以 transform 落在段起点 +13；短段直接忽略，不参与判断。
+        let seg_len = data[pos].to_int() * 256 + data[pos + 1].to_int()
+        if seg_len >= 14 && pos + 13 < len {
+          let is_adobe = data[pos + 2].to_int() == 0x41 &&
+            data[pos + 3].to_int() == 0x64 &&
+            data[pos + 4].to_int() == 0x6F &&
+            data[pos + 5].to_int() == 0x62 &&
+            data[pos + 6].to_int() == 0x65
+          if is_adobe {
+            adobe_transform = data[pos + 13].to_int()
+          }
+        }
+        pos += seg_len
+      }
       0xDD => {
         // DRI
         let seg_len = data[pos].to_int() * 256 + data[pos + 1].to_int()
@@ -580,6 +600,7 @@ fn jpeg_parse_header(data : Bytes) -> JpegHeader raise @types.LoadError {
     entropy_start,
     progressive,
     scans,
+    adobe_transform,
   }
 }
 
@@ -695,7 +716,7 @@ fn jpeg_decode_scan(
 }
 
 ///|
-/// JPEG 解码（纯 MoonBit，全目标可用）。支持 baseline JPEG (SOF0), 8-bit, YCbCr 3 通道。不支持 progressive (SOF2)、CMYK、arithmetic coding。 JPEG decoding (pure MoonBit, all targets). Supports baseline JPEG (SOF0), 8-bit, YCbCr 3 channels. Does not support progressive (SOF2), CMYK, or arithmetic coding.
+/// JPEG 解码（纯 MoonBit，全目标可用）。支持 baseline (SOF0) 与 progressive (SOF2)、8-bit、1/3/4 分量；四分量按 Adobe APP14 解 CMYK/YCCK 并合成 RGB。不支持 arithmetic coding。 JPEG decoding (pure MoonBit, all targets). Supports baseline (SOF0) and progressive (SOF2), 8-bit, 1/3/4 components; 4-component CMYK/YCCK per Adobe APP14 is composed to RGB. Does not support arithmetic coding.
 
 ///|
 /// 参数 Parameters:

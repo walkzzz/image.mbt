@@ -161,6 +161,38 @@ fn jpeg_plane_pixel(
 }
 
 ///|
+/// CMYK / YCCK → RGB（Adobe 惯例）。
+///
+/// Adobe 产出的四分量 JPEG 样本是**倒置**的油墨量：0 表示满墨、255 表示无墨，
+/// 因此合成公式是 `r = C·K/255` 而不是 `r = (1-C)(1-K)`。
+/// `transform == 2`（YCCK）时前三个分量先按 YCbCr 解成"倒置 CMY"，故需取补。
+/// 与 libjpeg 的 `ycck_cmyk_convert` + Adobe `k*c/255` 口径一致。
+fn jpeg_cmyk_to_rgb(
+  c0 : Int32,
+  m0 : Int32,
+  y0 : Int32,
+  k : Int32,
+  transform : Int32,
+) -> (Int32, Int32, Int32) {
+  let mut c = c0
+  let mut m = m0
+  let mut y = y0
+  if transform == 2 {
+    let (r0, g0, b0) = ycbcr_to_rgb(c0, m0, y0)
+    c = 255 - r0
+    m = 255 - g0
+    y = 255 - b0
+  }
+  let kk = jpeg_clamp_i32(k, 0, 255)
+  let (r, g, b) = (
+    (jpeg_clamp_i32(c, 0, 255) * kk + 127) / 255,
+    (jpeg_clamp_i32(m, 0, 255) * kk + 127) / 255,
+    (jpeg_clamp_i32(y, 0, 255) * kk + 127) / 255,
+  )
+  (r, g, b)
+}
+
+///|
 /// 分量平面 → RGB（灰度复制三通道）。色度走三角滤波上采样，其余按采样因子最近邻取样。
 ///
 /// 这是 baseline（`jpeg_decode_scan`）与 progressive（`jpeg_progressive_output`）共用的收尾步骤：
@@ -212,6 +244,65 @@ fn jpeg_planes_to_rgb(
         out[oidx] = vb
         out[oidx + 1] = vb
         out[oidx + 2] = vb
+      } else if nc == 4 {
+        // CMYK / YCCK（Adobe 惯例）：样本存的是「倒置」油墨量，0 = 满墨、255 = 无墨。
+        // transform=2（YCCK）先按 YCbCr 解出倒置 CMY，再取补回倒置空间。
+        let c = jpeg_plane_pixel(
+          s_planes,
+          s_w,
+          s_h,
+          on_grid,
+          0,
+          ox,
+          oy,
+          header.component_h[0],
+          header.component_v[0],
+          max_h,
+          max_v,
+        )
+        let m = jpeg_plane_pixel(
+          s_planes,
+          s_w,
+          s_h,
+          on_grid,
+          1,
+          ox,
+          oy,
+          header.component_h[1],
+          header.component_v[1],
+          max_h,
+          max_v,
+        )
+        let yv = jpeg_plane_pixel(
+          s_planes,
+          s_w,
+          s_h,
+          on_grid,
+          2,
+          ox,
+          oy,
+          header.component_h[2],
+          header.component_v[2],
+          max_h,
+          max_v,
+        )
+        let k = jpeg_plane_pixel(
+          s_planes,
+          s_w,
+          s_h,
+          on_grid,
+          3,
+          ox,
+          oy,
+          header.component_h[3],
+          header.component_v[3],
+          max_h,
+          max_v,
+        )
+        let (r, g, b) = jpeg_cmyk_to_rgb(c, m, yv, k, header.adobe_transform)
+        out[oidx] = r.to_byte()
+        out[oidx + 1] = g.to_byte()
+        out[oidx + 2] = b.to_byte()
       } else {
         let yv = jpeg_plane_pixel(
           s_planes, s_w, s_h, on_grid, 0, ox, oy, h0, v0, max_h, max_v,
