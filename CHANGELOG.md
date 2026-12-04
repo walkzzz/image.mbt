@@ -22,7 +22,7 @@
 - 白盒 +10：`jpeg/cmyk/math-inverted-ink`、`math-clamp`、`math-ycck`、`ycck-differs-from-cmyk`、
   `app14-transform`（缺段/0/2/非 Adobe 关键字）、`app14-inserted-decodes-same`、`four-component-header`。
 - 已知边界登记 GAP-60：DCT 分支直接返回 JPEG 自带颜色，PDF 层 `/Decode [1 0 1 0 1 0 1 0]` 不参与。
-- 四目标测试：native **7,810** / wasm **7,768** / wasm-gc **7,761** / js **7,761**（failed 0）。
+- 四目标测试：native **7,813** / wasm **7,771** / wasm-gc **7,764** / js **7,764**（failed 0）。
 - 覆盖率：**43,696 / 48,544 = 90.01%**（新增分支密集代码先掉到 89.99%，补 3 条组装分支测试回到 90.01%）。
 
 ## [0.1.93] - 2026-12-04

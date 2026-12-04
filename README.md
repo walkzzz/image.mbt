@@ -11,7 +11,7 @@
 [![CI](https://github.com/walkzzz/image.mbt/actions/workflows/ci.yml/badge.svg)](https://github.com/walkzzz/image.mbt/actions/workflows/ci.yml)
 [![Pages](https://github.com/walkzzz/image.mbt/actions/workflows/pages.yml/badge.svg)](https://walkzzz.github.io/image.mbt/)
 
-[![Tests](https://img.shields.io/badge/tests-7_810×4-4CAF50?style=flat-square)]()
+[![Tests](https://img.shields.io/badge/tests-7_813×4-4CAF50?style=flat-square)]()
 [![Proved](https://img.shields.io/badge/formal__proof-8%20goals-6E40C9?style=flat-square)]()
 [![Coverage](https://img.shields.io/badge/coverage-90.01%25-4CAF50?style=flat-square)]()
 [![Targets](https://img.shields.io/badge/targets-native%20%7C%20wasm--gc%20%7C%20js%20%7C%20wasm-2196F3?style=flat-square)]()
@@ -77,7 +77,7 @@
 
 ### 🟢 四目标原生
 
-native / wasm-gc / js / wasm 共用同一代码库，**无条件编译**。7,810 测试 × 4 目标（分批实测 native 7,810 / wasm 7,768 / wasm-gc 7,761 / js 7,761）全绿。形式化验证 8 goals proved（另有 8 条预留谓词，SMT 超时与前端限制清单见 core/safe_math）。
+native / wasm-gc / js / wasm 共用同一代码库，**无条件编译**。7,813 测试 × 4 目标（分批实测 native 7,813 / wasm 7,771 / wasm-gc 7,764 / js 7,764）全绿。形式化验证 8 goals proved（另有 8 条预留谓词，SMT 超时与前端限制清单见 core/safe_math）。
 
 </td>
 </tr>
@@ -552,7 +552,7 @@ OCR 全链路 · 人脸识别 · 姿态估计 · SLAM · 视频处理 · 场景�
 
 | 目标 | 后端 | 测试 | 状态 |
 |:----:|:----:|-----:|:----:|
-| **native** | 纯 MoonBit | 7,810 | ✅ |
+| **native** | 纯 MoonBit | 7,813 | ✅ |
 | **wasm-gc** | 纯 MoonBit | 7,669（非 native） | ✅ |
 | **js** | 纯 MoonBit | 7,669（非 native） | ✅ |
 | **wasm** | 纯 MoonBit | 7,676（含 ABI 白盒） | ✅ |
@@ -624,8 +624,8 @@ OCR 全链路 · 人脸识别 · 姿态估计 · SLAM · 视频处理 · 场景�
 # 编译检查（四目标）
 moon check && moon check --target wasm-gc && moon check --target js && moon check --target wasm
 
-# 运行测试（7,810 × 4 目标）
-# 分批实测 native 7,810 / wasm 7,768 / wasm-gc 7,761 / js 7,761
+# 运行测试（7,813 × 4 目标）
+# 分批实测 native 7,813 / wasm 7,771 / wasm-gc 7,764 / js 7,764
 moon test --target native
 moon test --target wasm-gc
 moon test --target js

@@ -11,7 +11,7 @@
 [![CI](https://github.com/walkzzz/image.mbt/actions/workflows/ci.yml/badge.svg)](https://github.com/walkzzz/image.mbt/actions/workflows/ci.yml)
 [![Pages](https://github.com/walkzzz/image.mbt/actions/workflows/pages.yml/badge.svg)](https://walkzzz.github.io/image.mbt/)
 
-[![Tests](https://img.shields.io/badge/tests-7_810×4-4CAF50?style=flat-square)]()
+[![Tests](https://img.shields.io/badge/tests-7_813×4-4CAF50?style=flat-square)]()
 [![Proved](https://img.shields.io/badge/formal__proof-8%20goals-6E40C9?style=flat-square)]()
 [![Coverage](https://img.shields.io/badge/coverage-90.01%25-4CAF50?style=flat-square)]()
 [![Targets](https://img.shields.io/badge/targets-native%20%7C%20wasm--gc%20%7C%20js%20%7C%20wasm-2196F3?style=flat-square)]()
@@ -76,7 +76,7 @@ Fully pure MoonBit, no C compiler needed. `moon add walkzzz/image.mbt` and you'r
 
 ### 🟢 Four Targets Native
 
-native / wasm-gc / js / wasm share one codebase, **no conditional compilation**. 7,810 tests × 4 targets all green (native 7,810 / wasm 7,768 / wasm-gc 7,761 / js 7,761 when run module by module).
+native / wasm-gc / js / wasm share one codebase, **no conditional compilation**. 7,813 tests × 4 targets all green (native 7,813 / wasm 7,771 / wasm-gc 7,764 / js 7,764 when run module by module).
 
 </td>
 </tr>
@@ -430,7 +430,7 @@ Full OCR pipeline · Face recognition · Pose estimation · SLAM · Video proces
 
 | Target | Backend | Tests | Status |
 |:------:|:-------:|------:|:------:|
-| **native** | Pure MoonBit | 7,810 | ✅ |
+| **native** | Pure MoonBit | 7,813 | ✅ |
 | **wasm-gc** | Pure MoonBit | 7,669 (non-native) | ✅ |
 | **js** | Pure MoonBit | 7,669 (non-native) | ✅ |
 | **wasm** | Pure MoonBit | 7,676 (incl. ABI white-box) | ✅ |
@@ -499,7 +499,7 @@ Full OCR pipeline · Face recognition · Pose estimation · SLAM · Video proces
 # Compile check (four targets)
 moon check && moon check --target wasm-gc && moon check --target js && moon check --target wasm
 
-# Run tests (7,810 × 4 targets)  # native 7,810 / wasm 7,768 / wasm-gc 7,761 / js 7,761
+# Run tests (7,813 × 4 targets)  # native 7,813 / wasm 7,771 / wasm-gc 7,764 / js 7,764
 moon test --target native
 moon test --target wasm-gc
 moon test --target js
