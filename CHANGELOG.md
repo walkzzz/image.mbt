@@ -4,6 +4,33 @@
 
 **版本双轨说明**：功能迭代版本（v0.1 → v237.0.0）与 mooncakes 包版本（0.x.y）并行演进；包版本随发布递增，workspace 十一个模块（6 原子子模块 + S16 的 `image.doc/media/commerce/pro` 场景包）版本与依赖钉随主包同步，S17 的两条绑定通道（`npm/package.json`、`bindings/dart/pubspec.yaml`）同号，全部由 `check_version.mjs` 22 项守门。
 
+## [0.1.95] - 2026-12-04
+
+### PDF 只读容器 M21：内联图像 `BI … ID … EI`
+
+- `pdf.mbt` 首次引入内容流解析：`pdf_page_content_bytes` 取 `/Contents`（单流或流数组，按序拼接），
+  `pdf_content_stream_bytes` 只认内容流会用的滤镜（Flate / LZW / A85 / AHx / RL），
+  不认识的滤镜返回空而不是让整份 PDF 读图失败。
+- `pdf_inline_images_of` 按「完整词」扫 `BI` → `/Key value` 对 → `ID`（后接**恰好一个**空白）→ 载荷 → `EI`
+  （前接空白、后接空白或分隔符）；`pdf_inline_key` 展开 `/CS /W /H /BPC /F /DP /D /IM /I`，
+  `pdf_inline_cs` 归一 `/G` `/RGB` `/CMYK`，`/CS` 数组形式与 `/IM` stencil 明确报 `UnsupportedFormat`。
+- `pdf_decode_image` 拆成「薄壳 + `pdf_decode_image_core(dict, payload)`」，XObject 与内联图共用同一套
+  滤镜 / 位深 / `/Decode` / 专色 / CMYK 逻辑，没有第二条实现分叉。
+- 接线：`pdf_page_images_all_of` 在 XObject 之后追加内联图（内容流顺序）；`pdf_page_image_of` 在没有图像
+  XObject 时退回第一张内联图——否则「整页只有内联图」会被报成无图（LaTeX / ps2pdf 产物就是这种）。
+- 修掉 CLI 老坑：裸 `--all` 被 `parse_flags` 记成 `"true"`，`flags.int("all", 0)` 解析失败回落 0，
+  文档写了 `--all` 却只出第一张图。新增 `Flags::on`（认 `true`/`1`/`yes`/数字/`0`/`false`/`no`）。
+- 端到端（对照 MuPDF 1:1 渲染）：`g34_pdf_inline_raw.pdf`（无滤镜 RGB）、`g35_pdf_inline_flate.pdf`
+  （Flate Gray）、`g36_pdf_inline_two.pdf`（Gray + `/AHx` RGB，一页两张）导出后逐像素 **maxdiff=0**。
+- 新门禁 `scripts/check_pdf_inline_samples.mjs`（3 样本、逐字节、一页多图按左右各半切开对照），
+  接进 `check_release_ready`，26 → 27 项。
+- 白盒 +18（`pdf_inline_wbtest.mbt`，含「文本串里写着 `BI ID EI` 仍拿到真实那张图」）+ CLI `Flags.on` 1 条；
+  单张内联图解析失败只跳过它（`pdf_inline_one_at` + 调用方 catch），不放弃整页。
+- 已登记 GAP-61：内联图的 `/CS` 数组（Indexed / ICCBased / Separation / DeviceN）与 `/IM` 不支持，
+  `EI` 边界按空白判定（无滤镜载荷巧合会出现误切），内容流遇未知滤镜整页内联图放弃。
+- 四目标测试：native **7,832** / wasm **7,790** / wasm-gc **7,783** / js **7,783**（failed 0）。
+- 覆盖率：**43,851 / 48,713 = 90.02%**（内容流 + 词法 + 容错分支先掉到 89.98%，补 6 条边角测试回到 90.02%）。
+
 ## [0.1.94] - 2026-12-04
 
 ### PDF 只读容器 M20：JPEG 四分量 CMYK / YCCK

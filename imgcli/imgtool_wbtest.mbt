@@ -24,6 +24,23 @@ test "parse_flags 非数字回落到默认值" {
 }
 
 ///|
+test "Flags.on 认裸 flag / 1 / 0 / 显式布尔" {
+  // 裸 `--all` 在 parse_flags 里被记成 "true"，早先走 int() 会被吞成 0
+  inspect(parse_flags(["--all"]).on("all"), content="true")
+  inspect(parse_flags(["--all", "1"]).on("all"), content="true")
+  inspect(parse_flags(["--all", "0"]).on("all"), content="false")
+  inspect(parse_flags(["--all", "true"]).on("all"), content="true")
+  inspect(parse_flags(["--all", "false"]).on("all"), content="false")
+  inspect(parse_flags(["--all", "yes"]).on("all"), content="true")
+  inspect(parse_flags(["--all", "no"]).on("all"), content="false")
+  inspect(parse_flags(["--all", "7"]).on("all"), content="true")
+  // 非数字非布尔：当关
+  inspect(parse_flags(["--all", "abc"]).on("all"), content="false")
+  // 没给这个 flag
+  inspect(parse_flags(["a.png"]).on("all"), content="false")
+}
+
+///|
 test "contains_ascii 命中与未命中" {
   let data : Bytes = b"\x00Exif\x00GPSLatitude"
   inspect(contains_ascii(data, "Exif"), content="true")

@@ -1,6 +1,6 @@
 name = "walkzzz/image.domain"
 
-version = "0.1.94"
+version = "0.1.95"
 
 license = "MIT"
 
@@ -13,8 +13,8 @@ repository = "https://github.com/walkzzz/image.mbt"
 preferred_target = "native"
 
 import {
-  "walkzzz/image.core@0.1.94",
-  "walkzzz/image.codec@0.1.94",
-  "walkzzz/image.process@0.1.94",
-  "walkzzz/image.vision@0.1.94",
+  "walkzzz/image.core@0.1.95",
+  "walkzzz/image.codec@0.1.95",
+  "walkzzz/image.process@0.1.95",
+  "walkzzz/image.vision@0.1.95",
 }

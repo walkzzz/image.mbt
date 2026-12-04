@@ -1,7 +1,7 @@
 # 已知边界与缺口（真话台账）
 
 > 维护者人工维护的诚实台账。README 只描述能力；本文件描述边界与未完成项。
-> 当前口径（2026-12-04）：版本 0.1.94 · 7,813 测试 × 4 目标 · 83 包 · 覆盖率 90.01% · prove 8 goals。
+> 当前口径（2026-12-04）：版本 0.1.95 · 7,832 测试 × 4 目标 · 83 包 · 覆盖率 90.02% · prove 8 goals。
 
 ## 功能边界
 
@@ -79,6 +79,8 @@
 | GAP-58 | **TIFF FillOrder=2 未处理（2026-12-01 新增）** | 本实现按 MSB-first 读位；FillOrder=2 的文件每字节位序反转，会解出错位的黑块 | CCITT（Compression=2/3）样本全为默认 FillOrder=1，四正向样本 0 差异（scripts/check_ccitt_samples.mjs） | 在 ccitt_bits 前置一次按字节位反转即可闭合；暂无真实 FillOrder=2 样本，故不做无样本的想当然实现 |
 | GAP-59 | **`--max-ms` 只覆盖 PNG / PNM 解码（2026-12-01 新增）** | JPEG / WebP / TIFF / GIF / BMP / QOI / PSD 的解码循环与 `resize` / `filter` / 形态学等像素算子尚未插让出点，超时对它们只在入口生效 | `check_timeout.mjs` 只断言 PNG 路径；接一个格式就在其行/块循环里加一次 `deadline_guard`，无额外设计成本 |
 | GAP-60 | **PDF 里 4 分量 DCT 的 /Decode 被忽略（2026-12-04 新增）** | M20 之后 DCT 分支直接返回 JPEG 自带颜色（APP14 transform 决定 CMYK/YCCK），PDF 层的 /Decode [1 0 1 0 1 0 1 0] 与 /ColorSpace 不参与。老式「PDF 里把 CMYK 样本反相」的文件会得到负片 | 现有样本（Pillow 产物、APP14 transform=0）逐字节对齐 libjpeg；要修得先把 DCT 输出标成「色彩已定」再决定是否二次应用 /Decode，需真实反相样本支撑，暂不做 |
+| GAP-61 | **内联图像只支持有限形态（2026-12-04 新增）** | M21 只认名字形式的 `/CS`（`/G` `/RGB` `/CMYK`）；数组形式（`/Indexed`、`/ICCBased`、`/Separation`、`/DeviceN`）明确报 `UnsupportedFormat`，`/IM` stencil 同样拒绝；`EI` 边界按「前空白 + 后空白/分隔符」判定，无滤镜载荷里碰巧出现 `EI` 可能切错；内容流遇到不认识的滤镜则整页内联图放弃（不报错） | 内联图在真实文件里几乎都是 `Flate` + 名字色彩空间；`/CS` 数组在内联形态下极罕见，做对需要和 `/I`（Interpolate）缩写歧义一起处理，等真实样本再开 |
+
 
 ## 测试口径
 

@@ -349,3 +349,55 @@ RGB 结果**逐字节相同**（maxdiff=0，含子采样那个）；同一张图
 
 **门禁**：新增 `scripts/check_jpeg_cmyk_samples.mjs`（2 个样本、逐字节、容差 0/1），
 接进 `check_release_ready`，总数 25 → 26 项。
+
+## M21（0.1.95）内联图像 `BI … ID … EI`
+
+一直到 M20，`pdf.mbt` 里**没有任何内容流解析**：图只从 `/Resources /XObject` 里找，所以由
+LaTeX / ps2pdf / 部分扫描仪产出的「图像直接写在内容流里」的 PDF，整份文件导出 **0 张图**。
+不是解错，是根本没看见。M21 补上这条通路。
+
+- **内容流**：`pdf_page_content_bytes` 取 `/Contents`（单个流或流数组，数组按顺序拼接、段间补换行），
+  `pdf_content_stream_bytes` 只认内容流会用的滤镜（`Flate` / `LZW` / `A85` / `AHx` / `RL`）。
+  遇到不认识的滤镜返回空——**内容流解不开不该让整份 PDF 读图失败**，这条容错贯穿到最外层。
+- **词法扫描**：`pdf_inline_images_of` 按「完整词」找 `BI`，随后是 `/Key value` 对，直到 `ID`；
+  `ID` 之后**恰好一个**空白字节是数据起点；结尾 `EI` 要求前接空白、后接空白或分隔符。
+  二进制载荷里碰巧出现 `EI` 会切错，但这类文件本来就不能用无滤镜内联（producer 会用
+  `ASCIIHex` / `Flate`），写进 known-gaps 而不是假装没有。单张图解析失败（伪 `BI`、坏参数）
+  只跳过它——`pdf_inline_one_at` 独立成函数就是为了这个。
+- **键缩写**：`pdf_inline_key` 映射 `/CS→/ColorSpace`、`/W→/Width`、`/H→/Height`、
+  `/BPC→/BitsPerComponent`、`/F→/Filter`、`/DP→/DecodeParms`、`/D→/Decode`、`/IM→/ImageMask`、
+  `/I→/Interpolate`。值侧的 `/G` `/RGB` `/CMYK` 由 `pdf_inline_cs` 归一成全称；`/CS` 的**数组形式**
+  （`[/I /RGB …]`）明确报 `UnsupportedFormat`——缩写 `/I` 与 `/Interpolate` 同名，瞎猜只会解出错色。
+- **解码复用**：`pdf_decode_image` 拆成「薄壳 + `pdf_decode_image_core(dict, payload)`」两层，
+  XObject 与内联图共用同一套滤镜 / 位深 / `/Decode` / 专色 / CMYK 逻辑，没有第二条实现分叉。
+- **接线**：`pdf_page_images_all_of` 在 XObject 之后追加内联图（内容流顺序）；
+  `pdf_page_image_of` 在没有图像 XObject 时退回第一张内联图，否则「整页只有内联图」会被报成无图。
+
+**顺手修掉的 CLI 坑**：`imgtool pdf … --all` 文档写的是裸 flag，但 `parse_flags` 把裸 `--all`
+记成字符串 `"true"`，`flags.int("all", 0)` 解析失败回落 0——文档与行为不一致，一页多图永远只出第一张。
+新增 `Flags::on`（认 `true`/`1`/`yes`/数字/`0`/`false`/`no`），`cmd_pdf` 改用它。
+
+**端到端（对照 MuPDF 渲染）**：手造三份 PDF（页面尺寸 = 图像尺寸，`cm` 1:1 摆放），
+PyMuPDF 按 1:1 渲染整页当参考件，`imgtool pdf … --all` 导出后逐像素比：
+
+| 样本 | 内容 | 结果 |
+| --- | --- | --- |
+| `g34_pdf_inline_raw.pdf` | 4×4 RGB，无滤镜 | 4×4 maxdiff=0 |
+| `g35_pdf_inline_flate.pdf` | 4×4 Gray，`/F /Fl` | 4×4 maxdiff=0 |
+| `g36_pdf_inline_two.pdf` | 4×4 Gray + 4×4 RGB（`/F /AHx`），一页两张 | 2 张，各自 maxdiff=0 |
+
+**白盒 +18**（`pdf_inline_wbtest.mbt`）：无滤镜 RGB、缩写键 + Flate、ASCIIHex、`/D [1 0]` 反相、
+一页两张的顺序、无 XObject 时页树接口兜底、`/Contents` 为数组、`/CS` 数组拒绝、`/IM` 拒绝、
+缺 `/H` 报 `DecodeFailed`、键缩写映射（含 `/H` `/F` `/D` `/L`）、`pdf_inline_cs` 归一、
+内容流未知滤镜只丢内联图不报错、页没有 `/Contents`、缺 `EI` 时按到 EOF 取载荷、
+全称键 + `/F` 数组 + TIFF `Predictor 2`、1 位内联、以及「文本串里写着 `BI ID EI`」
+仍能拿到真实那张图（这张逼出了下面那条容错）。
+另有 CLI `Flags.on` 一条（10 个断言组合）。
+
+**一张坏图只跳过自己**：`pdf_inline_one_at` 把「单张内联图」的解析独立出来，调用方
+`try … catch` 跳过它继续往后扫。第一版把解析和扫描写在一起，一个伪 `BI`（比如文本串里恰好
+出现这两个字母）就让整页的内联图全丢——测试里那句 `(BI ID EI) Tj` 就是干这个的。
+
+**门禁**：新增 `scripts/check_pdf_inline_samples.mjs`（3 个样本、逐字节、对照 MuPDF 渲染，
+一页两张时按左右各半切开对照），接进 `check_release_ready`，总数 26 → 27 项。
+

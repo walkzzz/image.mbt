@@ -184,6 +184,23 @@ fn Flags::int(self : Flags, key : String, default : Int32) -> Int32 {
 }
 
 ///|
+/// 布尔 flag：`--all`（无值会被记成 "true"）、`--all 1`、`--all 0` 都认。
+/// 早先直接走 `int("all", 0)`，裸 `--all` 解析失败被吞成 0——文档写了 `--all` 却不生效。
+fn Flags::on(self : Flags, key : String) -> Bool {
+  match self.values.get(key) {
+    Some(v) =>
+      if v == "true" || v == "1" || v == "yes" {
+        true
+      } else if v == "0" || v == "false" || v == "no" {
+        false
+      } else {
+        (@string.parse_int(v) catch { _ => 0 }) > 0
+      }
+    None => false
+  }
+}
+
+///|
 fn Flags::has(self : Flags, key : String) -> Bool {
   self.values.contains(key)
 }
@@ -266,7 +283,7 @@ fn cmd_pdf(flags : Flags) -> Out raise @types.ImageError {
     }
   }
   // 先走页树（M2）：页归属与页内「最大图」都对；拿不到页树再退回按对象顺序。
-  let all = flags.int("all", 0) > 0
+  let all = flags.on("all")
   let by_tree = if all {
     @codec.pdf_page_images_all_pw(input, max, pw) catch {
       e => raise @types.image_error_from_load(e)
@@ -1204,7 +1221,7 @@ fn budget_gate(
 
 ///|
 /// CLI 版本号（与 `moon.mod` 的 version 由 `scripts/check_version.mjs` 强制对齐）。
-pub let version : String = "0.1.94"
+pub let version : String = "0.1.95"
 
 ///|
 /// `imgtool help` / `--help` / `-h` 打印的人类可读用法（不输出 JSON）。

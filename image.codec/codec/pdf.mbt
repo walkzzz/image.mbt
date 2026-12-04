@@ -1348,7 +1348,17 @@ fn pdf_decode_image(
   o : PdfObj,
   page : Int32,
 ) -> PdfPageImage raise @types.LoadError {
-  let d = pdf_dict_of(o)
+  pdf_decode_image_core(objs, pdf_dict_of(o), pdf_stream_payload(o), page)
+}
+
+///|
+/// 图像解码核心：从「字典 + 原始载荷」出发，不关心载荷是 XObject 流还是内联图像。
+fn pdf_decode_image_core(
+  objs : Map[Int32, PdfObj],
+  d : Map[String, PdfObj],
+  payload0 : Bytes,
+  page : Int32,
+) -> PdfPageImage raise @types.LoadError {
   let w = pdf_dict_int(d, "Width")
   let h = pdf_dict_int(d, "Height")
   let bpc0 = pdf_dict_int(d, "BitsPerComponent")
@@ -1375,7 +1385,7 @@ fn pdf_decode_image(
     _ => ()
   }
   let filters = pdf_filter_names(d)
-  let mut payload = pdf_stream_payload(o)
+  let mut payload = payload0
   let mut dct : @types.Image? = None
   for i in 0..<filters.length() {
     let f = filters[i]
@@ -2004,8 +2014,272 @@ fn pdf_page_image_of(
       let im = pdf_decode_image_masked(objs, best, page_no)
       Some(pdf_rotate_image(im, rot))
     }
-    _ => None
+    _ => {
+      // 整页只有内联图像（LaTeX/ps2pdf 常见）时不能返回「本页无图」
+      let inlines = pdf_inline_images_of(objs, page_id, page_no, rot)
+      if inlines.length() > 0 {
+        Some(inlines[0])
+      } else {
+        None
+      }
+    }
   }
+}
+
+///|
+/// 内联图像（`BI … ID … EI`）的键缩写展开。PDF 规范表 92：/W /H /BPC /CS /F /DP /D /IM /I。
+fn pdf_inline_key(k : String) -> String {
+  if k == "W" {
+    "Width"
+  } else if k == "H" {
+    "Height"
+  } else if k == "BPC" {
+    "BitsPerComponent"
+  } else if k == "CS" {
+    "ColorSpace"
+  } else if k == "F" {
+    "Filter"
+  } else if k == "DP" {
+    "DecodeParms"
+  } else if k == "D" {
+    "Decode"
+  } else if k == "IM" {
+    "ImageMask"
+  } else if k == "I" {
+    "Interpolate"
+  } else if k == "L" {
+    "Length"
+  } else {
+    k
+  }
+}
+
+///|
+/// 内联图像里的色彩空间是缩写（/G /RGB /CMYK /I）。名字直接换成全称，
+/// 数组（`[/I /RGB 3 <…>]`、`[/Separation …]`）统一报不支持——内联图像几乎不用这些。
+fn pdf_inline_cs(v : PdfObj) -> PdfObj raise @types.LoadError {
+  match v {
+    PdfName(n) =>
+      if n == "G" || n == "DeviceGray" {
+        PdfName("DeviceGray")
+      } else if n == "RGB" || n == "DeviceRGB" {
+        PdfName("DeviceRGB")
+      } else if n == "CMYK" || n == "DeviceCMYK" {
+        PdfName("DeviceCMYK")
+      } else {
+        PdfName(n)
+      }
+    PdfArr(_) =>
+      raise @types.LoadError::UnsupportedFormat(
+        "PDF：内联图像 /CS 数组形式（Indexed / ICCBased / Separation）暂不支持",
+      )
+    other => other
+  }
+}
+
+///|
+fn pdf_decode_inline_image(
+  objs : Map[Int32, PdfObj],
+  d : Map[String, PdfObj],
+  payload : Bytes,
+  page : Int32,
+) -> PdfPageImage raise @types.LoadError {
+  let w = pdf_dict_int(d, "Width")
+  let h = pdf_dict_int(d, "Height")
+  if w <= 0 || h <= 0 {
+    raise @types.LoadError::DecodeFailed(
+      "PDF：内联图像尺寸无效（\{w}x\{h}），缺少 /W 或 /H",
+    )
+  }
+  if pdf_dict_int(d, "ImageMask") > 0 {
+    raise @types.LoadError::UnsupportedFormat(
+      "PDF：内联图像 /IM（stencil 蒙版）暂不支持",
+    )
+  }
+  pdf_decode_image_core(objs, d, payload, page)
+}
+
+///|
+/// 页内容流解码（只认内容流会用到的滤镜：Flate / LZW / ASCII85 / ASCIIHex / RunLength）。
+/// 遇到别的滤镜就返回空——内容流解不开不该让整份 PDF 读图失败。
+fn pdf_content_stream_bytes(o : PdfObj) -> Bytes raise @types.LoadError {
+  let empty = Bytes::make(0, b'\x00')
+  match o {
+    PdfStream(d, payload0) => {
+      let mut payload = payload0
+      let filters = pdf_filter_names(d)
+      for i in 0..<filters.length() {
+        let f = filters[i]
+        let parms = pdf_parms_at(d, i)
+        if f == "FlateDecode" || f == "Fl" {
+          payload = @util.zlib_inflate(payload)
+        } else if f == "ASCII85Decode" || f == "A85" {
+          payload = pdf_ascii85_decode(payload)
+        } else if f == "LZWDecode" || f == "LZW" {
+          let early = pdf_dict_int(parms, "EarlyChange")
+          payload = pdf_lzw_decode(payload, if early >= 0 { early } else { 1 })
+        } else if f == "ASCIIHexDecode" || f == "AHx" {
+          payload = pdf_asciihex_decode(payload)
+        } else if f == "RunLengthDecode" || f == "RL" {
+          payload = pdf_runlength_decode(payload)
+        } else if f != "" {
+          return empty
+        }
+      }
+      payload
+    }
+    _ => empty
+  }
+}
+
+///|
+/// 一页的内容流字节：`/Contents` 可能是单个流，也可能是流数组（规范要求按顺序拼接，段间补空白）。
+fn pdf_page_content_bytes(objs : Map[Int32, PdfObj], page_id : Int32) -> Bytes {
+  let page = pdf_dict_of(pdf_lookup(objs, PdfRef(page_id)))
+  match page.get("Contents") {
+    Some(c) =>
+      match pdf_lookup(objs, c) {
+        PdfArr(items) => {
+          let out : Array[Byte] = []
+          for it in items {
+            let part = pdf_content_stream_bytes(pdf_lookup(objs, it)) catch {
+              _ => Bytes::make(0, b'\x00')
+            }
+            for b in part {
+              out.push(b)
+            }
+            out.push(b'\x0A')
+          }
+          Bytes::from_array(out)
+        }
+        other =>
+          pdf_content_stream_bytes(other) catch {
+            _ => Bytes::make(0, b'\x00')
+          }
+      }
+    None => Bytes::make(0, b'\x00')
+  }
+}
+
+///|
+/// 从内容流的 `BI` 之后开始解析一张内联图像，返回 `(图像, 下一个扫描位置)`。
+/// 单独成函数是为了「一张坏图不拖垮整页」——调用方用 catch 跳过它继续往后扫。
+fn pdf_inline_one_at(
+  content : Bytes,
+  from : Int32,
+  objs : Map[Int32, PdfObj],
+  page_no : Int32,
+  rot : Int32,
+) -> (PdfPageImage, Int32) raise @types.LoadError {
+  let n = content.length()
+  let map : Map[String, PdfObj] = Map([])
+  let mut p = from
+  let mut saw_id = false
+  while !saw_id && p < n {
+    p = pdf_skip(content, p)
+    if p + 1 < n &&
+      content[p].to_int() == 73 &&
+      content[p + 1].to_int() == 68 &&
+      (p + 2 >= n || pdf_ws(content[p + 2].to_int())) {
+      saw_id = true
+      p = p + 2
+    } else {
+      let (k, ka) = pdf_parse_name(content, p)
+      let (v, va) = pdf_parse_item(content, ka, 0)
+      let key = pdf_inline_key(k)
+      map.set(key, if key == "ColorSpace" { pdf_inline_cs(v) } else { v })
+      p = va
+    }
+  }
+  if !saw_id {
+    raise @types.LoadError::DecodeFailed("PDF：内联图像缺 ID 分隔符")
+  }
+  // ID 后恰好一个空白
+  if p < n && pdf_ws(content[p].to_int()) {
+    p = p + 1
+  }
+  let start = p
+  let mut q = p
+  let mut end = n
+  while q + 1 < n {
+    if content[q].to_int() == 69 &&
+      content[q + 1].to_int() == 73 &&
+      q > start &&
+      pdf_ws(content[q - 1].to_int()) &&
+      (
+        q + 2 >= n ||
+        pdf_ws(content[q + 2].to_int()) ||
+        pdf_delim(content[q + 2].to_int())
+      ) {
+      end = q
+      break
+    }
+    q = q + 1
+  }
+  let mut payload_end = end
+  if payload_end > start && pdf_ws(content[payload_end - 1].to_int()) {
+    payload_end = payload_end - 1
+  }
+  let payload = content[start:payload_end].to_owned()
+  let im = pdf_decode_inline_image(objs, map, payload, page_no)
+  let next = if end + 2 <= n { end + 2 } else { n }
+  (pdf_rotate_image(im, rot), next)
+}
+
+///|
+/// 扫一页内容流里的内联图像，按出现顺序返回。
+///
+/// 定位规则（规范 + 现实折中）：`BI` 是一个完整词；`ID` 之后**恰好一个**空白字节就是
+/// 数据起点；结尾 `EI` 必须前接空白、后接空白或分隔符。二进制数据里碰巧出现 `EI`
+/// 的极端文件会被切错，但这类文件本来就不能用无滤镜内联（producer 会用 ASCIIHex/Flate）。
+/// 单张图解析失败（伪 `BI`、坏参数、解不出）只跳过它，不放弃整页。
+fn pdf_inline_images_of(
+  objs : Map[Int32, PdfObj],
+  page_id : Int32,
+  page_no : Int32,
+  rot : Int32,
+) -> Array[PdfPageImage] {
+  let content = pdf_page_content_bytes(objs, page_id)
+  let n = content.length()
+  let out : Array[PdfPageImage] = []
+  let mut pos = 0
+  while pos < n {
+    pos = pdf_skip(content, pos)
+    if pos >= n {
+      break
+    }
+    // 读一个词（遇到分隔符就停）
+    let mut e = pos
+    while e < n &&
+          !pdf_ws(content[e].to_int()) &&
+          !pdf_delim(content[e].to_int()) {
+      e = e + 1
+    }
+    let word = pdf_ascii(content[pos:e].to_owned())
+    if word == "BI" {
+      let mut next = e
+      let im = try {
+        let (img, after) = pdf_inline_one_at(content, e, objs, page_no, rot)
+        next = after
+        Some(img)
+      } catch {
+        _ => None
+      }
+      match im {
+        Some(img) => out.push(img)
+        None => ()
+      }
+      pos = if next > pos { next } else { e }
+      if pos <= e {
+        pos = e + 1
+      }
+    } else if e <= pos {
+      pos = pos + 1
+    } else {
+      pos = e
+    }
+  }
+  out
 }
 
 ///|
@@ -2052,6 +2326,10 @@ fn pdf_page_images_all_of(
   for k in 0..<n {
     let im = pdf_decode_image_masked(objs, found[k], page_no)
     out.push(pdf_rotate_image(im, rot))
+  }
+  // 内联图像（BI/ID/EI）在内容流里，不在 /Resources；解不开就当这页没有，不影响 XObject
+  for im in pdf_inline_images_of(objs, page_id, page_no, rot) {
+    out.push(im)
   }
   out
 }
