@@ -84,7 +84,8 @@ function runStep(step) {
   const ms = Date.now() - started;
   const out = `${r.stdout ?? ''}${r.stderr ?? ''}`;
   const ok = r.status === 0;
-  return { id: step.id, ok, ms, tail: ok ? '' : out.trim().split('\n').slice(-12).join('\n') };
+  // 失败时只留尾部容易把「哪一项超带」正好切掉（bench 的指纹表就有 12 行），留 40 行
+  return { id: step.id, ok, ms, tail: ok ? '' : out.trim().split('\n').slice(-40).join('\n') };
 }
 
 const results = [];

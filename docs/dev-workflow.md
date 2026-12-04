@@ -423,3 +423,27 @@ M20 加 `scripts/check_jpeg_cmyk_samples.mjs` 后第一次跑是 FAIL、`maxdiff
   写完立刻用白盒把每个字段值钉死（`app14-transform` 那条测试会读缺段/0/2/非 Adobe 关键字四种）。
 - 端到端逐字节一致只能证明「这条样本路径对」，不能证明字段解析对；
   自造结构的解析一定要有独立的结构级断言。
+
+### 12.5 隐藏控制台会把 bench 门禁跑成假失败（0.1.94）
+
+本机为了不让前台 shell 回收带走子进程，一直用
+`Start-Process -FilePath cmd.exe -ArgumentList '/c','node ... > log 2>&1' -WindowStyle Hidden` 起长任务。
+M20 发版时 `check_release_ready --modular` 连续两次在 `bench` 项失败：
+
+```
+FAIL encode_jpeg_grad_640x400   96602.33 us / 基线 22677.50 us = 4.260×
+```
+
+而同一二进制、同一参数、同一 TEMP 目录，在正常上下文里连跑 5 次都是 **20,000 us**（0.93×）。
+直接 `node scripts/check_release_ready.mjs --modular`（让工具自己转后台）→ **PASS · 26 项 · 423s**。
+
+原因是 Windows 会给「隐藏窗口 / 非前台」的进程套 EcoQoS 降频，单线程计算实测慢 4–5 倍，
+bench 的 2× 带宽一撞就红。判断方法：同一命令在两种上下文各跑 5 次比 p50，差一个数量级
+就是上下文问题，不是回归。
+
+经验：
+- **计时类门禁（bench / timeout / 任何 p50 断言）不要在 `-WindowStyle Hidden` 里跑**；
+  用工具自带的转后台，或把窗口设成 Normal。
+- 门禁失败先问「是不是我看错了」，再问「是不是代码退了」；`--verbose` 单跑同一项是最快的分诊。
+- 顺带把 `check_release_ready` 失败输出从尾部 12 行放宽到 40 行——bench 的指纹表正好 12 行，
+  原来会把「哪一项超带」那一行切掉，只剩一句 8/9。
