@@ -853,26 +853,59 @@ fn pdf_crypt_id0(t : Map[String, PdfObj]) -> Bytes {
 ///|
 /// 加密字典本身是否落在本轮支持的范围内（Standard handler + 支持的 V/R + `/O` 齐备）。
 /// handler 认得但口令不通 → 调用方据此把「口令错」与「方式不支持」分开报。
-fn pdf_crypt_supported(d : Map[String, PdfObj]) -> Bool {
+
+///|
+/// 加密字典的三种形态：能试口令 / 算法层面不支持 / 字典本身是坏的。
+/// 这三种对调用方的含义完全不同——换工具、换口令、还是直接判坏文件，所以不能压成一个码。
+priv enum PdfCryptShape {
+  CryptUsable
+  CryptUnsupported
+  CryptBroken
+}
+
+///|
+/// 先判「能不能用」，再判「结构是否完整」。判不出来才去试口令。
+fn pdf_crypt_classify(d : Map[String, PdfObj]) -> PdfCryptShape {
   if pdf_dict_name(d, "Filter") != "Standard" {
-    return false
+    return CryptUnsupported
   }
   let v = pdf_crypt_int(d, "V", 0)
   let r = pdf_crypt_int(d, "R", 2)
   if r < 2 || r > 6 || v < 1 || v > 5 {
-    return false
+    return CryptUnsupported
   }
+  // 结构项缺失/长度不对属于「文件坏了」，不是「算法不支持」
   match d.get("O") {
-    Some(PdfStr(o)) => if o.length() < 32 { return false }
-    _ => return false
+    Some(PdfStr(o)) => if o.length() < 32 { return CryptBroken }
+    _ => return CryptBroken
   }
-  if v <= 4 && r <= 4 {
-    let bits = pdf_crypt_int(d, "Length", 40)
-    if bits < 40 || bits > 128 {
-      return false
+  if v >= 5 || r >= 5 {
+    match d.get("U") {
+      Some(PdfStr(u)) => if u.length() < 48 { return CryptBroken }
+      _ => return CryptBroken
     }
+    let has_ue = match d.get("UE") {
+      Some(PdfStr(ue)) => ue.length() >= 32
+      _ => false
+    }
+    let has_oe = match d.get("OE") {
+      Some(PdfStr(oe)) => oe.length() >= 32
+      _ => false
+    }
+    if !has_ue || !has_oe {
+      return CryptBroken
+    }
+    return CryptUsable
   }
-  true
+  let bits = pdf_crypt_int(d, "Length", 40)
+  if bits < 40 || bits > 128 {
+    return CryptBroken
+  }
+  match d.get("U") {
+    Some(PdfStr(u)) => if u.length() < 32 { return CryptBroken }
+    _ => return CryptBroken
+  }
+  CryptUsable
 }
 
 ///|
@@ -897,11 +930,11 @@ fn pdf_apply_encryption(
     Some(PdfDict(d)) => (d, -1)
     _ => return 0
   }
-  if pdf_dict_name(edict, "Filter") != "Standard" {
-    return 2
-  }
-  if !pdf_crypt_supported(edict) {
-    return 2
+  match pdf_crypt_classify(edict) {
+    // 5 = 字典结构坏（/O、/U、/Length 缺失或被截断），与「算法不支持」分开报
+    CryptBroken => return 5
+    CryptUnsupported => return 2
+    CryptUsable => ()
   }
   let id0 = pdf_crypt_id0(trailer)
   let info = match pdf_crypt_make(edict, id0, objs, pw) {

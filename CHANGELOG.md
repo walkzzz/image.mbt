@@ -4,6 +4,27 @@
 
 **版本双轨说明**：功能迭代版本（v0.1 → v237.0.0）与 mooncakes 包版本（0.x.y）并行演进；包版本随发布递增，workspace 十一个模块（6 原子子模块 + S16 的 `image.doc/media/commerce/pro` 场景包）版本与依赖钉随主包同步，S17 的两条绑定通道（`npm/package.json`、`bindings/dart/pubspec.yaml`）同号，全部由 `check_version.mjs` 22 项守门。
 
+## [0.1.92] - 2026-12-04
+
+### PDF 只读容器 M18：加密字典畸形与「换工具 / 换口令 / 判坏文件」三分
+
+- 新增 `pdf_crypt_classify`：把加密字典分成三态——`CryptUsable`（可试口令）、
+  `CryptUnsupported`（算法层面不支持：非 Standard、`/V`/`/R` 越界）、
+  `CryptBroken`（结构项缺失/被截断：`/O` < 32、V5 的 `/U` < 48 或缺 `/UE`/`/OE`、
+  legacy 的 `/Length` 不在 40..128）。`pdf_crypt_supported` 退役，由 classify 取代。
+- 状态码新增 **5**：字典坏了不再混进 `unsupported_format`（那会让调用方去换工具），
+  也不再混进 `password_required`（那会让调用方反复换口令）。
+- 新稳定码 `encrypt_dict_corrupt`（`Decode` 分类）+ 专属 hint「换口令没用，按损坏文件处理」；
+  消息判定优先级排在「权限」之后、「口令」之前，避免被口令分支抢走。
+- 修三处旧白盒：`V5 缺键`/`trailer 回退` 从期望 2 改为 5；`decrypt-streams` 补上与
+  `/O` `/P` `/ID` 自洽的 `/U`（M18 起 `/U` 是「字典完整」的必要项），测试因此变成真的走认证。
+- 端到端：`enc_corrupt_o.pdf`（`/O` 16 字节）、`enc_corrupt_len.pdf`（`/Length 512`）、
+  `enc_corrupt_ue.pdf`（V5 缺 `/UE`）三份畸形样本统一返回 `decode/encrypt_dict_corrupt`；
+  合法样本 `enc_gen3`/`enc_objstm`/`xr_free_ref`/`xr_len_indirect` 像素逐值不变。
+- 白盒 +3（`error/encrypt-dict-corrupt-code`、`-priority`、`error/password-required-unaffected`），
+  并改写 `pdf/crypt/shape-classify` 覆盖三态七场景。
+- 四目标测试各 **7,797**，覆盖率 **43,564 / 48,389 = 90.03%**。
+
 ## [0.1.91] - 2026-12-04
 
 ### PDF 只读容器 M17：`/Perms` 位校验与「释放却仍被引用」的对象

@@ -26,6 +26,7 @@ pub(all) enum ErrorCode {
   Cancelled
   PasswordRequired
   PermissionTampered
+  EncryptDictCorrupt
 }
 
 ///|
@@ -46,6 +47,7 @@ pub fn ErrorCode::to_string(self : ErrorCode) -> String {
     Cancelled => "cancelled"
     PasswordRequired => "password_required"
     PermissionTampered => "permission_tampered"
+    EncryptDictCorrupt => "encrypt_dict_corrupt"
   }
 }
 
@@ -123,6 +125,8 @@ pub fn image_error_hint(code : String) -> String {
     "文件已加密且口令不对：向调用方索取口令（用户或所有者口令均可），不要盲目重试同一口令。"
   } else if code.contains("permission_tampered") {
     "权限字段被篡改（/Perms 与 /P 不符）：按不可信文件处理，不要据其自称的权限放行，必要时告警留证。"
+  } else if code.contains("encrypt_dict_corrupt") {
+    "加密字典不完整（/O、/U、/UE、/OE、/Length 缺失或被截断）：换口令没用，按损坏文件处理，换生产者重导。"
   } else if code.contains("encode") {
     "编码失败：检查输入通道数与尺寸；必要时改格式（无损用 PNG/WebP-VP8L）。"
   } else {
@@ -142,6 +146,8 @@ pub fn image_error_from_load(e : LoadError) -> ImageError {
     DecodeFailed(m) =>
       if m.contains("权限") {
         Decode(PermissionTampered, m)
+      } else if m.contains("加密字典") {
+        Decode(EncryptDictCorrupt, m)
       } else if m.contains("口令") {
         Decode(PasswordRequired, m)
       } else if m.contains("budget/limit_time") || m.contains("limit_time") {

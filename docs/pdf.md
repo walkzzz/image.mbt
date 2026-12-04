@@ -261,3 +261,29 @@ let n = @codec.pdf_page_count(bytes)                // /Type /Page 计数
   打一行 `Object 5 0 found` 警告后照样读出 2 页，行为对齐。
 
 **白盒 +2**：`pdf/xref/free-but-referenced`（被引用捡回、没人引用仍删）、`pdf/xref/refers-to-depth`（嵌套数组/字典挖引用、深度上限）。
+
+## M18（0.1.92）加密字典畸形：状态 5 与 `encrypt_dict_corrupt`
+
+M17 之前，一切「打不开的加密 PDF」只有两个出口：2（方式不支持，去换工具）、3（口令不对，去要口令）。
+但真实坏文件里还有第三类：字典本身缺项或被截断——`/O` 只有 16 字节、V5 缺 `/UE`/`/OE`、
+legacy 的 `/Length` 写成 512。这类文件换工具打不开、换口令也打不开，报 2 会让调用方无限换工具，
+报 3 会让用户无限试口令。
+
+- `pdf_crypt_classify` 返回三态：`CryptUnsupported`（算法层：非 `Standard`、`/V`/`/R` 越界）、
+  `CryptBroken`（结构层：`/O` < 32；V5 `/U` < 48 或缺 `/UE`/`/OE`；legacy `/Length` ∉ 40..128 或 `/U` < 32）、
+  `CryptUsable`。判定顺序是**先算法、后结构**：算法都不认识就没必要谈结构完不完整。
+- `pdf_apply_encryption` 用 `match classify` 直接返回 5/2，`pdf.mbt` 里 `st == 5` 抛
+  「加密字典不完整——…换口令也打不开，文件本身已损坏」。
+- 新稳定码 `encrypt_dict_corrupt`：`image_error_from_load` 里排在「权限」之后、「口令」之前。
+  顺序在这是有语义的：一条消息若同时含「加密字典」和「口令」（我们的文案正是如此），
+  必须先归字典损坏，否则「换口令」的提示会把人带偏。
+- **代价是要修旧白盒**：`V5` 缺键原本断言 2，现在必须断言 5；`decrypt-streams` 原本只给 `/O`
+  （`check_u` 在 `/U` 缺失时「无从校验」放行），现在会被判字典损坏——补算出与 `/O` `/P` `/ID`
+  自洽的 `/U = RC4(MD5(pad+O+P+ID0)[:5], pad)` 才算合法。这反而让那个测试变成真的走认证路径。
+- **端到端**：三份畸形样本（`/O` 16 字节、`/Length 512`、V5 缺 `/UE`）统一 `decode/encrypt_dict_corrupt`；
+  `enc_gen3`（RC4 128 + 3 代）、`enc_objstm`（AES-256 + `/ObjStm`）、`xr_free_ref`、`xr_len_indirect`
+  四份合法样本像素逐值不变——细分错误码不能顺手动到能解的文件。
+
+**白盒 +3**：`error/encrypt-dict-corrupt-code`、`error/encrypt-dict-corrupt-priority`、
+`error/password-required-unaffected`；`pdf/crypt/shape-classify` 改写为三态七场景。
+

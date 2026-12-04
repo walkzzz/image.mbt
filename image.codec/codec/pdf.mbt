@@ -519,6 +519,10 @@ fn pdf_scan_objects(
     raise @types.LoadError::DecodeFailed(
       "PDF：权限校验失败——/Perms 与 /P 不一致，文件的权限字段被改过（口令本身是对的）",
     )
+  } else if st == 5 {
+    raise @types.LoadError::DecodeFailed(
+      "PDF：加密字典不完整——/O、/U、/UE、/OE 或 /Length 缺失/被截断，换口令也打不开，文件本身已损坏",
+    )
   }
   // 对象流必须等解密之后再解：`/Type /ObjStm` 的载荷本身是被加密的整块流。
   if entries.length() > 0 {

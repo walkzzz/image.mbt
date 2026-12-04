@@ -126,7 +126,8 @@ test "pdf/decode-map-white-point" {
 
 ///|
 test "pdf/crypt/v5-missing-keys" {
-  // V5 声明了算法但缺少 /U /UE 等必需字段：仍按状态 2 显式拒绝，不静默给噪声
+  // V5 声明了算法但缺少 /O /U /UE：M18 起按「字典损坏」=5 显式拒绝（不是「算法不支持」=2），
+  // 因为换工具/换口令都救不了，调用方该直接判坏文件。
   let objs : Map[Int32, PdfObj] = Map([
     (
       9,
@@ -144,7 +145,7 @@ test "pdf/crypt/v5-missing-keys" {
   )
   assert_eq(
     pdf_apply_encryption(objs, data, Bytes::make(0, b'\x00'), Map([])),
-    2,
+    5,
   )
 }
 
@@ -365,9 +366,10 @@ test "pdf/crypt/trailer-fallback-and-id" {
   let data = pdf_t_utf8("%PDF-1.7\n1 0 obj\n<</A 1>>\nendobj\n%%EOF\n")
   let t = pdf_crypt_trailer_dict(data, xref)
   assert_eq(pdf_dict_name(t, "Type"), "XRef")
+  // /Encrypt 从 /Type /XRef 流字典取到；V5 缺 /O /U /UE → 字典损坏(5)
   assert_eq(
     pdf_apply_encryption(xref, data, Bytes::make(0, b'\x00'), Map([])),
-    2,
+    5,
   )
 
   // /ID 缺失、空数组、首元素非字符串都退化为空
@@ -420,6 +422,12 @@ test "pdf/crypt/decrypt-streams" {
   let o = pdf_crypt_hex_bytes(
     "00112233445566778899AABBCCDDEEFF00112233445566778899AABBCCDDEEFF",
   )
+  let id0 = pdf_crypt_hex_bytes("000102030405060708090A0B0C0D0E0F")
+  // 空口令 + R2 的 /U = RC4(MD5(pad+O+P+ID0)[:5], pad)。M18 起 /U 是「字典完整」的必要项，
+  // 所以这里必须造出与 /O /P /ID 自洽的 /U，否则会先被判成字典损坏。
+  let pad0 = pdf_crypt_pad_pw(Bytes::make(0, b'\x00'))
+  let k0 = pdf_crypt_key_from_pad(pad0, o, -4, id0, 2, 5)
+  let u = pdf_crypt_rc4(k0, pad0)
   let objs : Map[Int32, PdfObj] = Map([])
   objs.set(
     4,
@@ -441,6 +449,7 @@ test "pdf/crypt/decrypt-streams" {
         ("V", PdfNum(1.0)),
         ("R", PdfNum(2.0)),
         ("O", PdfStr(o)),
+        ("U", PdfStr(u)),
         ("P", PdfNum(-4.0)),
       ]),
     ),
@@ -758,20 +767,33 @@ test "pdf/crypt/password-utf8" {
 }
 
 ///|
-test "pdf/crypt/supported-scope" {
+
+///|
+/// 三态转码号，便于测试里直接比数字（priv enum 不对外，wbtest 里也不引入 Eq impl）。
+fn pdf_crypt_shape_code(s : PdfCryptShape) -> Int32 {
+  match s {
+    CryptUsable => 0
+    CryptUnsupported => 2
+    CryptBroken => 5
+  }
+}
+
+///|
+test "pdf/crypt/shape-classify" {
   let ok : Map[String, PdfObj] = Map([
     ("Filter", PdfName("Standard")),
     ("V", PdfNum(2.0)),
     ("R", PdfNum(3.0)),
     ("Length", PdfNum(128.0)),
     ("O", PdfStr(Bytes::make(32, b'\x00'))),
+    ("U", PdfStr(Bytes::make(32, b'\x00'))),
   ])
-  if !pdf_crypt_supported(ok) {
-    fail("Standard V2/R3 应判为支持")
+  if pdf_crypt_shape_code(pdf_crypt_classify(ok)) != 0 {
+    fail("Standard V2/R3 应判为可用")
   }
   let rsa : Map[String, PdfObj] = Map([("Filter", PdfName("Adobe.PubSec"))])
-  if pdf_crypt_supported(rsa) {
-    fail("非 Standard 不应判为支持")
+  if pdf_crypt_shape_code(pdf_crypt_classify(rsa)) != 2 {
+    fail("非 Standard 应判为不支持算法")
   }
   let r7 : Map[String, PdfObj] = Map([
     ("Filter", PdfName("Standard")),
@@ -779,26 +801,64 @@ test "pdf/crypt/supported-scope" {
     ("R", PdfNum(7.0)),
     ("O", PdfStr(Bytes::make(48, b'\x00'))),
   ])
-  if pdf_crypt_supported(r7) {
-    fail("R=7 不应判为支持")
+  if pdf_crypt_shape_code(pdf_crypt_classify(r7)) != 2 {
+    fail("R=7 应判为不支持算法")
   }
+  // 结构项不对是「文件坏了」，不能报成「算法不支持」
   let short_len : Map[String, PdfObj] = Map([
     ("Filter", PdfName("Standard")),
     ("V", PdfNum(2.0)),
     ("R", PdfNum(3.0)),
     ("Length", PdfNum(20.0)),
     ("O", PdfStr(Bytes::make(32, b'\x00'))),
+    ("U", PdfStr(Bytes::make(32, b'\x00'))),
   ])
-  if pdf_crypt_supported(short_len) {
-    fail("Length=20 不应判为支持")
+  if pdf_crypt_shape_code(pdf_crypt_classify(short_len)) != 5 {
+    fail("Length=20 应判为字典损坏")
   }
   let no_o : Map[String, PdfObj] = Map([
     ("Filter", PdfName("Standard")),
     ("V", PdfNum(2.0)),
     ("R", PdfNum(3.0)),
   ])
-  if pdf_crypt_supported(no_o) {
-    fail("缺 /O 不应判为支持")
+  if pdf_crypt_shape_code(pdf_crypt_classify(no_o)) != 5 {
+    fail("缺 /O 应判为字典损坏")
+  }
+  // V5：/U 少于 48 字节、缺 /UE 或 /OE 都算字典坏
+  let v5_short_u : Map[String, PdfObj] = Map([
+    ("Filter", PdfName("Standard")),
+    ("V", PdfNum(5.0)),
+    ("R", PdfNum(6.0)),
+    ("O", PdfStr(Bytes::make(48, b'\x00'))),
+    ("U", PdfStr(Bytes::make(40, b'\x00'))),
+    ("UE", PdfStr(Bytes::make(32, b'\x00'))),
+    ("OE", PdfStr(Bytes::make(32, b'\x00'))),
+  ])
+  if pdf_crypt_shape_code(pdf_crypt_classify(v5_short_u)) != 5 {
+    fail("V5 的 /U 不足 48 字节应判为字典损坏")
+  }
+  let v5_no_ue : Map[String, PdfObj] = Map([
+    ("Filter", PdfName("Standard")),
+    ("V", PdfNum(5.0)),
+    ("R", PdfNum(6.0)),
+    ("O", PdfStr(Bytes::make(48, b'\x00'))),
+    ("U", PdfStr(Bytes::make(48, b'\x00'))),
+    ("OE", PdfStr(Bytes::make(32, b'\x00'))),
+  ])
+  if pdf_crypt_shape_code(pdf_crypt_classify(v5_no_ue)) != 5 {
+    fail("V5 缺 /UE 应判为字典损坏")
+  }
+  let v5_ok : Map[String, PdfObj] = Map([
+    ("Filter", PdfName("Standard")),
+    ("V", PdfNum(5.0)),
+    ("R", PdfNum(6.0)),
+    ("O", PdfStr(Bytes::make(48, b'\x00'))),
+    ("U", PdfStr(Bytes::make(48, b'\x00'))),
+    ("UE", PdfStr(Bytes::make(32, b'\x00'))),
+    ("OE", PdfStr(Bytes::make(32, b'\x00'))),
+  ])
+  if pdf_crypt_shape_code(pdf_crypt_classify(v5_ok)) != 0 {
+    fail("V5 结构完整应判为可用")
   }
 }
 
