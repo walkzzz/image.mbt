@@ -21,7 +21,8 @@
 - 新门禁 `scripts/check_jpeg_cmyk_samples.mjs`（2 样本逐字节，容差 0/1），接进 `check_release_ready`，25 → 26 项。
 - 白盒 +10：`jpeg/cmyk/math-inverted-ink`、`math-clamp`、`math-ycck`、`ycck-differs-from-cmyk`、
   `app14-transform`（缺段/0/2/非 Adobe 关键字）、`app14-inserted-decodes-same`、`four-component-header`。
-- check_release_ready 失败输出由尾部 12 行放宽到 40 行（bench 的指纹表正好 12 行，会把超带项切掉）。docs/dev-workflow.md 新增 12.3–12.5：陈旧 imgtool、APP14 偏移、隐藏控制台 EcoQoS 降频导致 bench 假失败。
+- `check_release_ready` 失败输出由尾部 12 行放宽到 40 行（bench 的指纹表正好 12 行，会把超带项切掉）；
+  `docs/dev-workflow.md` 新增 12.3–12.5：陈旧 imgtool、APP14 偏移、隐藏控制台 EcoQoS 降频导致 bench 假失败。
 - 已知边界登记 GAP-60：DCT 分支直接返回 JPEG 自带颜色，PDF 层 `/Decode [1 0 1 0 1 0 1 0]` 不参与。
 - 四目标测试：native **7,813** / wasm **7,771** / wasm-gc **7,764** / js **7,764**（failed 0）。
 - 覆盖率：**43,696 / 48,544 = 90.01%**（新增分支密集代码先掉到 89.99%，补 3 条组装分支测试回到 90.01%）。
