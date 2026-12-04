@@ -1509,3 +1509,353 @@ test "pdf/runlength/chain-with-flate" {
     fail("滤镜链字节不符")
   }
 }
+
+///|
+/// 专色计划解析：Separation 三种结构（RGB 替代 + 复制 C0/C1、Gray 替代、非 Type2 函数拒绝）。
+test "pdf/spot/classify" {
+  let objs : Map[Int32, PdfObj] = Map([])
+  objs.set(
+    5,
+    PdfDict(
+      Map([
+        ("FunctionType", PdfNum(2.0)),
+        ("C0", PdfArr([PdfNum(0.0)])),
+        ("C1", PdfArr([PdfNum(1.0)])),
+        ("N", PdfNum(1.0)),
+      ]),
+    ),
+  )
+  let sep_rgb = PdfArr([
+    PdfName("Separation"),
+    PdfName("Spot"),
+    PdfName("DeviceRGB"),
+    PdfRef(5),
+  ])
+  match pdf_cs_spot(objs, sep_rgb, 0) {
+    Some(sp) => {
+      if sp.alt_ch != 3 {
+        fail("RGB 替代空间应是 3 通道")
+      }
+      // 单值 C0/C1 要复制到三个通道
+      if sp.c0.length() != 3 || sp.c1.length() != 3 {
+        fail(
+          "单值 C0/C1 应复制到 3 通道，实得 \{sp.c0.length()}/\{sp.c1.length()}",
+        )
+      }
+      if sp.c0[2] != 0.0 || sp.c1[2] != 1.0 {
+        fail("复制后的分量不对")
+      }
+    }
+    None => fail("Separation + Type2 应能解析")
+  }
+  let sep_gray = PdfArr([
+    PdfName("Separation"),
+    PdfName("Spot"),
+    PdfName("DeviceGray"),
+    PdfRef(5),
+  ])
+  match pdf_cs_spot(objs, sep_gray, 0) {
+    Some(sp) => if sp.alt_ch != 1 { fail("Gray 替代空间应是 1 通道") }
+    None => fail("Gray 替代空间应能解析")
+  }
+  // 不是专色：普通 RGB 名字
+  match pdf_cs_spot(objs, PdfName("DeviceRGB"), 0) {
+    Some(_) => fail("DeviceRGB 不是专色")
+    None => ()
+  }
+  // 函数不是 Type2：认得出但算不了 → None（调用方要报错）
+  objs.set(6, PdfDict(Map([("FunctionType", PdfNum(0.0))])))
+  let sep_bad = PdfArr([
+    PdfName("Separation"),
+    PdfName("Spot"),
+    PdfName("DeviceRGB"),
+    PdfRef(6),
+  ])
+  match pdf_cs_spot(objs, sep_bad, 0) {
+    Some(_) => fail("FunctionType 0 暂不支持，应返回 None")
+    None => ()
+  }
+  // 多分量 DeviceN：等价不了 Separation，返回 None
+  let devn = PdfArr([
+    PdfName("DeviceN"),
+    PdfArr([PdfName("A"), PdfName("B")]),
+    PdfName("DeviceRGB"),
+    PdfRef(5),
+  ])
+  match pdf_cs_spot(objs, devn, 0) {
+    Some(_) => fail("双分量 DeviceN 不该给出单通道计划")
+    None => ()
+  }
+  // 单分量 DeviceN 等价于 Separation
+  let devn1 = PdfArr([
+    PdfName("DeviceN"),
+    PdfArr([PdfName("A")]),
+    PdfName("DeviceGray"),
+    PdfRef(5),
+  ])
+  match pdf_cs_spot(objs, devn1, 0) {
+    Some(sp) => if sp.alt_ch != 1 { fail("单分量 DeviceN 应按 Gray 走") }
+    None => fail("单分量 DeviceN 应能解析")
+  }
+  // 替代空间通道数不对（CMYK=4）→ 不支持
+  let sep_cmyk = PdfArr([
+    PdfName("Separation"),
+    PdfName("Spot"),
+    PdfName("DeviceCMYK"),
+    PdfRef(5),
+  ])
+  match pdf_cs_spot(objs, sep_cmyk, 0) {
+    Some(_) => fail("CMYK 替代空间不该被接受")
+    None => ()
+  }
+}
+
+///|
+/// 色调变换的数值：n=1 线性，n=2 平方；并把 0/1 端点钉死。
+test "pdf/spot/tint-math" {
+  let sp : PdfSpot = { alt_ch: 1, c0: [0.0], c1: [1.0], n: 1.0, }
+  let lin = pdf_spot_to_color(
+    sp,
+    Bytes::from_array([b'\x00', b'\x80', b'\xFF']),
+  )
+  if lin[0].to_int() != 0 || lin[2].to_int() != 255 {
+    fail("线性端点不对：\{lin[0].to_int()}/\{lin[2].to_int()}")
+  }
+  let mid = lin[1].to_int()
+  if mid < 127 || mid > 129 {
+    fail("线性中点应≈128，实得 \{mid}")
+  }
+  let sq : PdfSpot = { alt_ch: 1, c0: [0.0], c1: [1.0], n: 2.0, }
+  let q = pdf_spot_to_color(sq, Bytes::from_array([b'\x80']))
+  // (128/255)² × 255 ≈ 64.25 → 64
+  if q[0].to_int() < 63 || q[0].to_int() > 65 {
+    fail("平方映射应≈64，实得 \{q[0].to_int()}")
+  }
+  // 非零 C0：t=0 时应落在 C0 上
+  let off : PdfSpot = {
+    alt_ch: 3,
+    c0: [0.2, 0.1, 0.0],
+    c1: [1.0, 0.5, 1.0],
+    n: 1.0,
+  }
+  let o = pdf_spot_to_color(off, Bytes::from_array([b'\x00']))
+  if o.length() != 3 {
+    fail("RGB 应输出 3 字节")
+  }
+  if (o[0].to_int() - 51).abs() > 1 || (o[1].to_int() - 26).abs() > 1 {
+    fail("C0 端点不对：\{o[0].to_int()},\{o[1].to_int()}")
+  }
+}
+
+///|
+/// 自带的 ln/exp：与已知值比，误差要远小于 1/255。
+test "pdf/spot/log-exp" {
+  let cases : Array[(Double, Double)] = [
+    (1.0, 0.0),
+    (2.718281828459045, 1.0),
+    (0.5, -0.6931471805599453),
+    (10.0, 2.302585092994046),
+  ]
+  for c in cases {
+    let got = pdf_ln(c.0)
+    let d = got - c.1
+    if d > 0.001 || d < -0.001 {
+      fail("ln(\{c.0}) = \{got}，期望 \{c.1}")
+    }
+  }
+  let ex : Array[(Double, Double)] = [
+    (0.0, 1.0),
+    (1.0, 2.718281828459045),
+    (-1.0, 0.36787944117144233),
+  ]
+  for c in ex {
+    let got = pdf_exp(c.0)
+    let d = got - c.1
+    if d > 0.001 || d < -0.001 {
+      fail("exp(\{c.0}) = \{got}，期望 \{c.1}")
+    }
+  }
+  // 端点与退化输入
+  if pdf_pow(0.0, 2.0) != 0.0 {
+    fail("0 的幂应为 0")
+  }
+  if pdf_pow(0.5, 1.0) != 0.5 {
+    fail("指数 1 应原样返回")
+  }
+}
+
+///|
+/// 通道数：Separation 恒为 1，DeviceN 按名字个数。
+test "pdf/spot/channels" {
+  let objs : Map[Int32, PdfObj] = Map([])
+  let (c1, _) = pdf_cs_channels(
+    objs,
+    PdfArr([
+      PdfName("Separation"),
+      PdfName("S"),
+      PdfName("DeviceRGB"),
+      PdfRef(9),
+    ]),
+    0,
+  )
+  if c1 != 1 {
+    fail("Separation 应是 1 通道，实得 \{c1}")
+  }
+  let (c3, _) = pdf_cs_channels(
+    objs,
+    PdfArr([
+      PdfName("DeviceN"),
+      PdfArr([PdfName("A"), PdfName("B"), PdfName("C")]),
+      PdfName("DeviceRGB"),
+      PdfRef(9),
+    ]),
+    0,
+  )
+  if c3 != 3 {
+    fail("三名字 DeviceN 应是 3 通道，实得 \{c3}")
+  }
+  // 空名字数组退化为 1
+  let (c0, _) = pdf_cs_channels(
+    objs,
+    PdfArr([PdfName("DeviceN"), PdfArr([]), PdfName("DeviceGray"), PdfRef(9)]),
+    0,
+  )
+  if c0 != 1 {
+    fail("空名字 DeviceN 应退化为 1 通道")
+  }
+  if !pdf_cs_is_spot(objs, PdfArr([PdfName("DeviceN")]), 0) {
+    fail("DeviceN 应被识别为专色")
+  }
+  if pdf_cs_is_spot(objs, PdfName("DeviceCMYK"), 0) {
+    fail("DeviceCMYK 不是专色")
+  }
+  // 深度上限：深链不应爆栈
+  if pdf_cs_is_spot(objs, PdfRef(404), 9) {
+    fail("超过深度上限应返回 false")
+  }
+}
+
+///|
+/// 专色解析的边角：间接引用递归、深度上限、缺 C0/C1 用默认值、长度不匹配拒绝、
+/// 替代空间是 ICCBased 流（走 pdf_cs_channels 的 PdfStream 分支）。
+test "pdf/spot/edges" {
+  let objs : Map[Int32, PdfObj] = Map([])
+  objs.set(5, PdfDict(Map([("FunctionType", PdfNum(2.0)), ("N", PdfNum(1.0))])))
+  let sep_rgb = PdfArr([
+    PdfName("Separation"),
+    PdfName("S"),
+    PdfName("DeviceRGB"),
+    PdfRef(5),
+  ])
+  // 整个色彩空间是间接引用：要能跟进去
+  objs.set(7, sep_rgb)
+  match pdf_cs_spot(objs, PdfRef(7), 0) {
+    Some(sp) => {
+      // 缺 C0/C1 时按 [0]/[1] 并复制到 3 通道
+      if sp.c0.length() != 3 || sp.c1.length() != 3 {
+        fail("缺省 C0/C1 应复制成 3 通道")
+      }
+      if sp.c0[1] != 0.0 || sp.c1[1] != 1.0 {
+        fail("缺省值不对")
+      }
+    }
+    None => fail("间接引用的 Separation 应能解析")
+  }
+  // 深度上限
+  match pdf_cs_spot(objs, PdfRef(7), 9) {
+    Some(_) => fail("超过深度上限应返回 None")
+    None => ()
+  }
+  // 元素不够
+  match pdf_cs_spot(objs, PdfArr([PdfName("Separation"), PdfName("S")]), 0) {
+    Some(_) => fail("元素不足应返回 None")
+    None => ()
+  }
+  // C0 长度与替代空间通道数不符
+  objs.set(
+    8,
+    PdfDict(
+      Map([
+        ("FunctionType", PdfNum(2.0)),
+        ("C0", PdfArr([PdfNum(0.0), PdfNum(0.0)])),
+        ("C1", PdfArr([PdfNum(1.0), PdfNum(1.0)])),
+      ]),
+    ),
+  )
+  let bad_len = PdfArr([
+    PdfName("Separation"),
+    PdfName("S"),
+    PdfName("DeviceRGB"),
+    PdfRef(8),
+  ])
+  match pdf_cs_spot(objs, bad_len, 0) {
+    Some(_) => fail("C0 长度与通道数不符应拒绝")
+    None => ()
+  }
+  // 替代空间是 ICCBased 流（N=3）：走 PdfStream 分支
+  objs.set(9, PdfStream(Map([("N", PdfNum(3.0))]), Bytes::make(0, b'\x00')))
+  let sep_icc = PdfArr([
+    PdfName("Separation"),
+    PdfName("S"),
+    PdfArr([PdfName("ICCBased"), PdfRef(9)]),
+    PdfRef(5),
+  ])
+  match pdf_cs_spot(objs, sep_icc, 0) {
+    Some(sp) => if sp.alt_ch != 3 { fail("ICCBased N=3 应当 3 通道") }
+    None => fail("ICCBased 替代空间应能解析")
+  }
+  // DeviceN 缺少名字数组 / 退化为 1 通道（else 分支）
+  match pdf_cs_spot(objs, PdfArr([PdfName("DeviceN")]), 0) {
+    Some(_) => fail("DeviceN 缺名字数组应返回 None")
+    None => ()
+  }
+  // 非数组、非引用：直接不算专色
+  match pdf_cs_spot(objs, PdfName("DeviceGray"), 0) {
+    Some(_) => fail("DeviceGray 不是专色")
+    None => ()
+  }
+}
+
+///|
+/// 色调变换的三通道与钳位：C1 超出 [0,1] 时要被钳住，n=1.5 走 pow 分支。
+test "pdf/spot/tint-clamp" {
+  let hot : PdfSpot = {
+    alt_ch: 3,
+    c0: [0.0, 0.5, 1.0],
+    c1: [2.0, 0.0, 0.0],
+    n: 1.5,
+  }
+  let px = pdf_spot_to_color(hot, Bytes::from_array([b'\xFF']))
+  if px.length() != 3 {
+    fail("RGB 应输出 3 字节")
+  }
+  if px[0].to_int() != 255 {
+    fail("超上界的通道应钳到 255，实得 \{px[0].to_int()}")
+  }
+  if px[1].to_int() != 0 {
+    fail("压到下界的通道应钳到 0，实得 \{px[1].to_int()}")
+  }
+  if px[2].to_int() != 0 {
+    fail("C1=0 的通道应到 0")
+  }
+  // n=1.5 的中间值：(128/255)^1.5 ≈ 0.444
+  let mid = pdf_spot_to_color(
+    { alt_ch: 1, c0: [0.0], c1: [1.0], n: 1.5, },
+    Bytes::from_array([b'\x80']),
+  )
+  if mid[0].to_int() < 90 || mid[0].to_int() > 92 {
+    fail("(128/255)^1.5×255 应≈91，实得 \{mid[0].to_int()}")
+  }
+  // exp 的大于 1 区间（区间压缩分支）
+  if pdf_exp(2.0) < 7.38 || pdf_exp(2.0) > 7.40 {
+    fail("exp(2) 应≈7.389")
+  }
+  // 空数据
+  if pdf_spot_to_color(
+      { alt_ch: 1, c0: [0.0], c1: [1.0], n: 1.0, },
+      Bytes::make(0, b'\x00'),
+    ).length() !=
+    0 {
+    fail("空输入应输出空")
+  }
+}

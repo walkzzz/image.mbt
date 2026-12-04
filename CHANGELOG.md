@@ -4,6 +4,26 @@
 
 **版本双轨说明**：功能迭代版本（v0.1 → v237.0.0）与 mooncakes 包版本（0.x.y）并行演进；包版本随发布递增，workspace 十一个模块（6 原子子模块 + S16 的 `image.doc/media/commerce/pro` 场景包）版本与依赖钉随主包同步，S17 的两条绑定通道（`npm/package.json`、`bindings/dart/pubspec.yaml`）同号，全部由 `check_version.mjs` 22 项守门。
 
+## [0.1.93] - 2026-12-04
+
+### PDF 只读容器 M19：专色 `/Separation` / `/DeviceN` 与 `/Indexed` 的 ICCBased 底
+
+- 新增 `PdfSpot` 与 `pdf_cs_spot`：把 `/Separation`（以及单分量 `/DeviceN`）解析成
+  「1 个 tint → 替代空间 N 通道」的变换计划，支持 `/FunctionType 2`（`C0 + t^N·(C1-C0)`）、
+  `DeviceGray` / `DeviceRGB` 替代空间，单值 `C0`/`C1` 按规范复制到各通道。
+- 逐样本变换 `pdf_spot_to_color`：`t/255 → ^n → C0+k·(C1-C0)`，钳到 [0,1] 再回字节；
+  自带 `pdf_ln`/`pdf_exp`（atanh 级数 + 归一化区间压缩），不引浮点库，误差 ≪ 1/255。
+- **认得出但算不了的明确拒绝**：多分量 `/DeviceN`、非 Type2 函数、`/DeviceCMYK` 替代空间
+  统一报 `unsupported_format` 并说明支持范围——此前按 3 通道硬读会静默出乱色。
+- `/Indexed` 底色空间从「只认 DeviceGray/DeviceRGB」改为统一走 `pdf_cs_channels`，
+  `ICCBased`（`/N 1|3`）、`/CalRGB`、`/Lab` 都能用；4 通道底色仍明确拒绝。
+- 端到端：`spot_sep.pdf`（`[/Separation /Spot /DeviceRGB fn]`，4×1 的 tint 0/85/170/255）
+  导出像素 **逐值** `(0,0,0) (85,0,0) (170,0,0) (255,0,0)`；`idx_icc.pdf`
+  （`[/Indexed [/ICCBased N=3] 2 <调色板>]`）导出 `红/绿/蓝` 三像素精确；
+  `spot_devn2.pdf`（双分量 DeviceN）返回 `decode/unsupported_format` 且消息含支持范围。
+- 白盒 +4：`pdf/spot/classify`、`pdf/spot/tint-math`、`pdf/spot/log-exp`、`pdf/spot/channels`。
+- 四目标测试各 **7,801**，覆盖率 **43,668 / 48,516 = 90.01%**。
+
 ## [0.1.92] - 2026-12-04
 
 ### PDF 只读容器 M18：加密字典畸形与「换工具 / 换口令 / 判坏文件」三分

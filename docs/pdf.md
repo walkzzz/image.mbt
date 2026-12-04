@@ -287,3 +287,30 @@ legacy 的 `/Length` 写成 512。这类文件换工具打不开、换口令也�
 **白盒 +3**：`error/encrypt-dict-corrupt-code`、`error/encrypt-dict-corrupt-priority`、
 `error/password-required-unaffected`；`pdf/crypt/shape-classify` 改写为三态七场景。
 
+## M19（0.1.93）专色与 `/Indexed` 的 ICCBased 底
+
+专色（spot color）在印刷件里很常见：图稿只存 1 个 tint 采样，颜色靠 `/Separation` 声明的
+「替代空间 + 色调变换函数」现算。之前这类图按 3 通道硬读，得到的是**静默的乱色**——
+比报错更糟，因为调用方看不出哪里错了。
+
+- `pdf_cs_spot` 解析出 `PdfSpot{ alt_ch, c0, c1, n }`：支持 `/Separation` 与单分量 `/DeviceN`、
+  `/FunctionType 2` 色调变换、`DeviceGray`/`DeviceRGB` 替代空间。单值 `C0`/`C1` 配 RGB 时
+  按规范复制到三通道，避免「只变红通道」这类半对半错的结果。
+- `pdf_spot_to_color` 逐样本算：`k = (t/255)^n`，`v = C0 + k·(C1-C0)`，钳到 `[0,1]` 回字节。
+  `n=1` 时直接线性，省掉一次 `pow`。
+- `pdf_ln` / `pdf_exp` 自己实现：先归一到 `[1/√2, √2)` 再用 atanh 级数（`ln y = 2(z+z³/3+…)`），
+  区间压缩后 11 项误差已远小于 1/255。白盒 `pdf/spot/log-exp` 用 `ln2`、`ln10`、`e`、`1/e`
+  四个已知值钉住，误差阈值 0.001。
+- **拒绝也要有信息量**：多分量 `/DeviceN`、非 Type2 函数、`/DeviceCMYK` 替代空间 → `unsupported_format`，
+  消息里写清「只支持单分量 + Type2 + Gray|RGB」。这类文件不能靠猜像素值敷衍过去。
+- `/Indexed` 的底色空间改为统一走 `pdf_cs_channels`，于是 `[/Indexed [/ICCBased 7 0 R] hival lookup]`
+  这种「调色板 + ICC 底」的常见组合从「报不支持」变成能读；4 通道底（CMYK/DeviceN）仍明确拒绝。
+
+**端到端**：`spot_sep.pdf` 的 4×1 图（tint 0/85/170/255，`C1=[1 0 0]`）导出像素逐值等于
+`(0,0,0) (85,0,0) (170,0,0) (255,0,0)`——不是「近似红色」，是每个字节都对；
+`idx_icc.pdf` 三个索引导出 `(255,0,0) (0,255,0) (0,0,255)`；`spot_devn2.pdf` 明确报不支持。
+既有四份加密/xref 样本像素逐字节不变。
+
+**白盒 +4**：`pdf/spot/classify`（六种结构分支）、`pdf/spot/tint-math`（线性/平方/非零 C0 端点）、
+`pdf/spot/log-exp`（自造数学函数对标已知值）、`pdf/spot/channels`（通道数与深度上限）。
+

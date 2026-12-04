@@ -1276,16 +1276,15 @@ fn pdf_indexed_image(
       "PDF：/Indexed 色彩空间缺少查找表",
     )
   }
-  let base = pdf_first_name_of([cs[1]])
-  let base_ch = if base == "DeviceGray" || base == "CalGray" {
-    1
-  } else if base == "DeviceRGB" {
-    3
-  } else {
+  // 底色空间统一走 pdf_cs_channels：DeviceGray/CalGray/ICCBased(N=1) → 1，
+  // DeviceRGB/CalRGB/Lab/ICCBased(N=3) → 3；4 通道（CMYK/DeviceN）暂不支持。
+  let (bch, _) = pdf_cs_channels(objs, cs[1], 0)
+  if bch != 1 && bch != 3 {
     raise @types.LoadError::UnsupportedFormat(
-      "PDF：/Indexed 只支持 DeviceGray / DeviceRGB 底（收到 /\{base}）",
+      "PDF：/Indexed 底色空间只支持 1/3 通道（Gray / RGB / ICCBased N=1|3，收到 \{bch} 通道）",
     )
   }
+  let base_ch = bch
   let lookup : Bytes = match cs[3] {
     PdfStr(s) => s
     PdfStream(_, s) => s
@@ -1448,6 +1447,45 @@ fn pdf_decode_image(
     return pdf_indexed_image(objs, d, expanded, w, h, page)
   }
   let decoded = pdf_apply_decode(expanded, channel_count, d)
+  // 专色（Separation / 单通道 DeviceN）：tint → 替代空间。认得出但算不了的要明确拒绝，
+  // 按 3 通道硬读只会得到乱色——静默错比报错更糟。
+  let spot_like = match cs_obj {
+    Some(o) => pdf_cs_is_spot(objs, o, 0)
+    _ => false
+  }
+  if spot_like {
+    let spot = match cs_obj {
+      Some(o) => pdf_cs_spot(objs, o, 0)
+      _ => None
+    }
+    match spot {
+      Some(sp) => {
+        let colored = pdf_spot_to_color(sp, decoded)
+        let need = w * h * sp.alt_ch
+        if colored.length() < need {
+          raise @types.LoadError::DecodeFailed(
+            "PDF：专色图像数据不足（\{colored.length()} < \{need}）",
+          )
+        }
+        let clipped = if colored.length() > need {
+          colored[0:need].to_owned()
+        } else {
+          colored
+        }
+        return {
+          page,
+          width: w,
+          height: h,
+          channels: sp.alt_ch,
+          data: clipped,
+        }
+      }
+      None =>
+        raise @types.LoadError::UnsupportedFormat(
+          "PDF：/Separation //DeviceN 目前只支持「单分量 + /FunctionType 2 色调变换 + DeviceGray|DeviceRGB 替代空间」",
+        )
+    }
+  }
   let ch = if channel_count == 4 { 3 } else { channel_count }
   let pixels = if channel_count == 4 {
     pdf_cmyk_to_rgb(decoded)
@@ -1509,6 +1547,20 @@ fn pdf_cs_channels(
         } else {
           (3, false)
         }
+      } else if head == "Separation" {
+        // 单色版：样本就是 1 个 tint 值
+        (1, false)
+      } else if head == "DeviceN" {
+        // 多色版：n 个分量；通道数按名字个数算（后续若不支持会明确报错）
+        match a.length() >= 2 {
+          true =>
+            match a[1] {
+              PdfArr(names) =>
+                (if names.length() > 0 { names.length() } else { 1 }, false)
+              _ => (1, false)
+            }
+          false => (1, false)
+        }
       } else if head == "CalGray" {
         (1, false)
       } else if head == "CalRGB" || head == "Lab" {
@@ -1519,6 +1571,217 @@ fn pdf_cs_channels(
     }
     _ => (3, false)
   }
+}
+
+///|
+/// `/Separation`（专色）与单通道 `/DeviceN` 的色调变换计划：
+/// 样本是 1 个 tint 值，经 `/FunctionType 2`（C0 + t^n·(C1-C0)）映射到 `/Alternate` 空间的通道。
+/// 只支持 DeviceGray / DeviceRGB 作为替代空间——这两种覆盖了绝大多数专色印刷件。
+priv struct PdfSpot {
+  alt_ch : Int32
+  c0 : Array[Double]
+  c1 : Array[Double]
+  n : Double
+}
+
+///|
+/// 判断色彩空间是不是 `/Separation` / `/DeviceN`（与「能不能算」分开：能认出来但不支持的，要明确报错）。
+fn pdf_cs_is_spot(objs : Map[Int32, PdfObj], o : PdfObj, depth : Int32) -> Bool {
+  if depth > 4 {
+    return false
+  }
+  match o {
+    PdfRef(_) => pdf_cs_is_spot(objs, pdf_lookup(objs, o), depth + 1)
+    PdfArr(a) => {
+      let head = pdf_first_name_of(a)
+      head == "Separation" || head == "DeviceN"
+    }
+    _ => false
+  }
+}
+
+///|
+fn pdf_dict_num_at(d : Map[String, PdfObj], key : String) -> Array[Double]? {
+  match d.get(key) {
+    Some(PdfArr(a)) => {
+      let out : Array[Double] = []
+      for v in a {
+        match v {
+          PdfNum(x) => out.push(x)
+          _ => return None
+        }
+      }
+      Some(out)
+    }
+    _ => None
+  }
+}
+
+///|
+/// 把 `/Separation` / `/DeviceN` 解析成 `PdfSpot`；不是这两类就返回 None。
+/// 识别到了但结构不认识时返回 Some(空计划) 由调用方报错——静默按 3 通道读会出乱色。
+fn pdf_cs_spot(
+  objs : Map[Int32, PdfObj],
+  o : PdfObj,
+  depth : Int32,
+) -> PdfSpot? {
+  if depth > 4 {
+    return None
+  }
+  match o {
+    PdfRef(_) => pdf_cs_spot(objs, pdf_lookup(objs, o), depth + 1)
+    PdfArr(a) => {
+      let head = pdf_first_name_of(a)
+      let alt_i = if head == "Separation" {
+        2
+      } else if head == "DeviceN" {
+        // 只有单色版才等价于 Separation；多色版要按 n 个 tint 混色，暂不支持
+        match a.length() >= 2 {
+          true =>
+            match a[1] {
+              PdfArr(names) => if names.length() == 1 { 2 } else { return None }
+              _ => return None
+            }
+          false => return None
+        }
+      } else {
+        return None
+      }
+      if a.length() < alt_i + 2 {
+        return None
+      }
+      let (alt_ch, _) = pdf_cs_channels(objs, a[alt_i], depth + 1)
+      if alt_ch != 1 && alt_ch != 3 {
+        return None
+      }
+      let fobj = pdf_lookup(objs, a[alt_i + 1])
+      let fd = pdf_dict_of(fobj)
+      if pdf_dict_int(fd, "FunctionType") != 2 {
+        return None
+      }
+      let mut c0 = match pdf_dict_num_at(fd, "C0") {
+        Some(v) => v
+        None => [0.0]
+      }
+      let mut c1 = match pdf_dict_num_at(fd, "C1") {
+        Some(v) => v
+        None => [1.0]
+      }
+      let nn = match fd.get("N") {
+        Some(PdfNum(x)) => x
+        _ => 1.0
+      }
+      // 单值 C0/C1 配 RGB 替代空间时按规范复制到每个通道
+      if c0.length() == 1 && alt_ch == 3 {
+        c0 = [c0[0], c0[0], c0[0]]
+      }
+      if c1.length() == 1 && alt_ch == 3 {
+        c1 = [c1[0], c1[0], c1[0]]
+      }
+      if c0.length() != alt_ch || c1.length() != alt_ch {
+        return None
+      }
+      Some({ alt_ch, c0, c1, n: nn, })
+    }
+    _ => None
+  }
+}
+
+///|
+/// 逐样本做色调变换：t∈[0,255] → t/255 → ^n → C0 + k·(C1-C0)，钳到 [0,1] 再回字节。
+fn pdf_spot_to_color(spot : PdfSpot, data : Bytes) -> Bytes {
+  let out : Array[Byte] = []
+  let total = data.length()
+  let mut i = 0
+  while i < total {
+    let t = data[i].to_double() / 255.0
+    let k = if spot.n == 1.0 { t } else { pdf_pow(t, spot.n) }
+    let mut j = 0
+    while j < spot.alt_ch {
+      let v = spot.c0[j] + k * (spot.c1[j] - spot.c0[j])
+      let cl = if v < 0.0 { 0.0 } else if v > 1.0 { 1.0 } else { v }
+      out.push((cl * 255.0 + 0.5).to_int().to_byte())
+      j = j + 1
+    }
+    i = i + 1
+  }
+  Bytes::from_array(out)
+}
+
+///|
+fn pdf_pow(base : Double, e : Double) -> Double {
+  if base <= 0.0 {
+    return 0.0
+  }
+  if e == 1.0 {
+    return base
+  }
+  // exp(e·ln base)：专色函数的指数一般很小（1~3），自带 log/exp 足够
+  pdf_exp(e * pdf_ln(base))
+}
+
+///|
+fn pdf_ln(x : Double) -> Double {
+  if x <= 0.0 {
+    return 0.0
+  }
+  // 先归一到 [1/√2, √2) 缩小 z，再用 atanh 级数 ln y = 2(z + z³/3 + z⁵/5 + …)
+  let mut y = x
+  let mut k = 0.0
+  while y >= 1.4142135623730951 {
+    y = y / 2.0
+    k = k + 1.0
+  }
+  while y < 0.7071067811865476 {
+    y = y * 2.0
+    k = k - 1.0
+  }
+  let z = (y - 1.0) / (y + 1.0)
+  let z2 = z * z
+  let mut term = z
+  let mut sum = 0.0
+  let mut m = 1
+  while m <= 21 {
+    sum = sum + term / m.to_double()
+    term = term * z2
+    m = m + 2
+  }
+  2.0 * sum + k * 0.6931471805599453
+}
+
+///|
+fn pdf_exp(x : Double) -> Double {
+  // 先做区间压缩再展开，避免大指数爆掉
+  let mut n = 0
+  let mut y = x
+  while y > 1.0 {
+    y = y - 1.0
+    n = n + 1
+  }
+  while y < -1.0 {
+    y = y + 1.0
+    n = n - 1
+  }
+  let mut term = 1.0
+  let mut sum = 1.0
+  let mut i = 1
+  while i <= 14 {
+    term = term * y / i.to_double()
+    sum = sum + term
+    i = i + 1
+  }
+  let e1 = 2.718281828459045
+  let mut out = sum
+  let mut c = 0
+  while c < n {
+    out = out * e1
+    c = c + 1
+  }
+  while c > n {
+    out = out / e1
+    c = c - 1
+  }
+  out
 }
 
 ///|
