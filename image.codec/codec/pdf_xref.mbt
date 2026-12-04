@@ -401,10 +401,19 @@ fn pdf_xref_apply(
   entries : Map[Int32, PdfXRefEntry],
   pstarts : Map[Int32, Int32],
   gens : Map[Int32, Int32],
+  freed : Map[Int32, PdfObj],
 ) -> Unit {
   for pair in entries {
     match pair.1 {
-      XFree => if objs.contains(pair.0) { objs.remove(pair.0) }
+      XFree =>
+        match objs.get(pair.0) {
+          // 先摘下来但留底：真被活对象引用时还能捡回来，见 pdf_xref_prune_freed
+          Some(o) => {
+            freed.set(pair.0, o)
+            objs.remove(pair.0)
+          }
+          None => ()
+        }
       XOff(off) =>
         if !objs.contains(pair.0) {
           match pdf_xref_load_at2(data, off, pair.0) {
@@ -491,5 +500,57 @@ fn pdf_xref_expand_objstm(
         None => ()
       }
     }
+  }
+}
+
+///|
+/// 被 xref 标成 free 又被活对象引用的对象：坏文件里并不少见（增量更新删了对象却忘了改页树）。
+/// 完全按「已删除」处理会静默少页，全按「还在」处理又会让真正的增量删除失效。
+/// 折中：只有**被活对象引用**时才把留底的那份捡回来，没人引用就老老实实删掉。
+fn pdf_xref_prune_freed(
+  objs : Map[Int32, PdfObj],
+  freed : Map[Int32, PdfObj],
+) -> Unit {
+  if freed.length() == 0 {
+    return
+  }
+  for pair in freed {
+    let mut used = false
+    for live in objs {
+      if pdf_obj_refers_to(live.1, pair.0, 0) {
+        used = true
+      }
+    }
+    if used {
+      objs.set(pair.0, pair.1)
+    }
+  }
+}
+
+///|
+/// 深度遍历一个对象里的所有引用，判断有没有指向 `id`。
+fn pdf_obj_refers_to(obj : PdfObj, id : Int32, depth : Int32) -> Bool {
+  if depth > 32 {
+    return false
+  }
+  match obj {
+    PdfRef(r) => r == id
+    PdfArr(a) => {
+      for item in a {
+        if pdf_obj_refers_to(item, id, depth + 1) {
+          return true
+        }
+      }
+      false
+    }
+    PdfDict(d) | PdfStream(d, _) => {
+      for kv in d {
+        if pdf_obj_refers_to(kv.1, id, depth + 1) {
+          return true
+        }
+      }
+      false
+    }
+    _ => false
   }
 }

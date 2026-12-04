@@ -440,6 +440,8 @@ fn pdf_scan_objects(
   let pstarts : Map[Int32, Int32] = Map([])
   // 对象头里的代（generation）：加密文件派生对象密钥要用，见 pdf_apply_encryption
   let gens : Map[Int32, Int32] = Map([])
+  // 被 xref 标成 free 的对象的留底，供「删了却还被引用」的坏文件兜底
+  let freed : Map[Int32, PdfObj] = Map([])
   let mut pos = 0
   while pos + 2 < n {
     let is_obj = data[pos].to_int() == 111 &&
@@ -498,7 +500,7 @@ fn pdf_scan_objects(
   // 但权威性以 xref 链为准——增量更新里被释放的对象必须删掉，压缩在对象流里的对象必须补进来。
   let (entries, _) = pdf_xref_chain(data)
   if entries.length() > 0 {
-    pdf_xref_apply(data, objs, order, entries, pstarts, gens)
+    pdf_xref_apply(data, objs, order, entries, pstarts, gens, freed)
   }
   // 间接 `/Length` 先按真值重切一次，再解密（解密按长度切块，密文长度必须是准的）
   pdf_resolve_lengths(data, objs, pstarts)
@@ -521,6 +523,7 @@ fn pdf_scan_objects(
   // 对象流必须等解密之后再解：`/Type /ObjStm` 的载荷本身是被加密的整块流。
   if entries.length() > 0 {
     pdf_xref_expand_objstm(objs, order, entries, gens)
+    pdf_xref_prune_freed(objs, freed)
     // `/Length` 的值对象有可能压在对象流里，展开后再补一次
     pdf_resolve_lengths(data, objs, pstarts)
   }

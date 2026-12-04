@@ -423,7 +423,20 @@ fn pdf_crypt_check_perms(
     return false
   }
   // 前 4 字节必须是 /P 的小端表示
-  pdf_crypt_eq(pdf_crypt_slice(plain, 0, 4), pdf_crypt_p_bytes(p))
+  if !pdf_crypt_eq(pdf_crypt_slice(plain, 0, 4), pdf_crypt_p_bytes(p)) {
+    return false
+  }
+  // [4..8] 必须是四个 0xFF：这一段的规范值是固定的，改了就是被动过
+  let mut i = 4
+  while i < 8 {
+    if plain[i] != b'\xFF' {
+      return false
+    }
+    i = i + 1
+  }
+  // [12] 规范写的是 EncryptMetadata 标记（'T' / 'F'），但实测 MuPDF/PyMuPDF 产出的文件
+  // 这一位就不是 T/F，硬查会把合法文件判成「权限被篡改」。这一位不纳入硬校验。
+  true
 }
 
 ///|

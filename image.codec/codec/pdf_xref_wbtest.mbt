@@ -700,3 +700,33 @@ test "pdf/xref/gen-from-header" {
     _ => abort("7 号流缺失")
   }
 }
+
+///|
+/// xref 标了 free、但活对象还引用它：捡回来；没人引用就真删掉。
+test "pdf/xref/free-but-referenced" {
+  let objs : Map[Int32, PdfObj] = Map([
+    (1, PdfDict(Map([("Pages", PdfRef(5))]))),
+    (2, PdfDict(Map([("Type", PdfName("Page"))]))),
+  ])
+  let freed : Map[Int32, PdfObj] = Map([
+    (5, PdfDict(Map([("Type", PdfName("Pages")), ("Kids", PdfArr([]))]))),
+    // 9 号没人引用，应当继续保持删除
+    (9, PdfDict(Map([("Type", PdfName("Page"))]))),
+  ])
+  pdf_xref_prune_freed(objs, freed)
+  assert_true(objs.contains(5))
+  assert_true(!objs.contains(9))
+  match objs.get(5) {
+    Some(o) => assert_eq(pdf_dict_name(pdf_dict_of(o), "Type"), "Pages")
+    _ => abort("5 号应被捡回")
+  }
+}
+
+///|
+test "pdf/xref/refers-to-depth" {
+  // 嵌套数组 / 字典里的引用要能挖到；超过 32 层就放弃（防止坏文件把栈打穿）
+  let deep : PdfObj = PdfArr([PdfArr([PdfDict(Map([("X", PdfRef(42))]))])])
+  assert_true(pdf_obj_refers_to(deep, 42, 0))
+  assert_true(!pdf_obj_refers_to(deep, 43, 0))
+  assert_true(!pdf_obj_refers_to(PdfRef(42), 42, 33))
+}

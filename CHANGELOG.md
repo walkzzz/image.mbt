@@ -4,6 +4,19 @@
 
 **版本双轨说明**：功能迭代版本（v0.1 → v237.0.0）与 mooncakes 包版本（0.x.y）并行演进；包版本随发布递增，workspace 十一个模块（6 原子子模块 + S16 的 `image.doc/media/commerce/pro` 场景包）版本与依赖钉随主包同步，S17 的两条绑定通道（`npm/package.json`、`bindings/dart/pubspec.yaml`）同号，全部由 `check_version.mjs` 22 项守门。
 
+## [0.1.91] - 2026-12-04
+
+### PDF 只读容器 M17：`/Perms` 位校验与「释放却仍被引用」的对象
+
+- `/Perms` 自检补上 `[4..8] == FFFFFFFF`（规范固定值）。`[12]` 的 EncryptMetadata 标记**不校验**：
+  实测 MuPDF/PyMuPDF 产出的 AES-256 文件该位不是 T/F，硬查会把合法文件判成「权限被篡改」。
+- xref 标 `f` 但仍被活对象引用的对象：应用 xref 时先留底，对象流展开后 `pdf_xref_prune_freed`
+  只在被引用时捡回，无人引用则真删——既不静默少页，也不破坏增量删除语义。
+- `pdf_obj_refers_to` 递归上限 32 层，防坏文件深层嵌套打穿栈。
+- 样本 `xr_free_ref.pdf`：修复前 1 页，修复后 2 页 2 图，像素逐值一致；行为与 pypdf 对齐。
+- 白盒 +2：`pdf/xref/free-but-referenced`、`pdf/xref/refers-to-depth`。
+- 四目标测试各 **7,794**，覆盖率 **43,532 / 48,357 = 90.02%**。
+
 ## [0.1.90] - 2026-12-04
 
 ### PDF 只读容器 M16：跨代对象与对象密钥派生

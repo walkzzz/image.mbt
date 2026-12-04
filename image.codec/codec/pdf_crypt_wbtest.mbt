@@ -883,7 +883,7 @@ test "pdf/crypt/perms-check" {
   let zero16 = Bytes::make(16, b'\x00')
   let base : Array[Byte] = [
     b'\xfc', b'\xff', b'\xff', b'\xff', b'\xff', b'\xff', b'\xff', b'\xff', b'\x54',
-    b'\x61', b'\x64', b'\x62', b'\x11', b'\x22', b'\x33', b'\x44',
+    b'\x61', b'\x64', b'\x62', b'\x54', b'\x22', b'\x33', b'\x44',
   ]
   let seal = fn(plain : Array[Byte]) -> Bytes {
     pdf_crypt_aes_cbc_encrypt(fk, zero16, Bytes::from_array(plain))
@@ -916,6 +916,42 @@ test "pdf/crypt/perms-check" {
   let d3 : Map[String, PdfObj] = Map([("P", PdfNum(-4.0))])
   if !pdf_crypt_check_perms(d3, fk, -4) {
     fail("缺 /Perms 时不应误判")
+  }
+  // [4..8] 规范值恒为四个 0xFF，少一个 FF 就是被动过
+  let ff : Array[Byte] = []
+  for i in 0..<16 {
+    ff.push(if i == 5 { b'\xFE' } else { base[i] })
+  }
+  let d4 : Map[String, PdfObj] = Map([
+    ("Perms", PdfStr(seal(ff))),
+    ("P", PdfNum(-4.0)),
+  ])
+  if pdf_crypt_check_perms(d4, fk, -4) {
+    fail("/Perms 的 [4..8] 不是全 FF 时不应通过")
+  }
+  // [12] 各家写法不一（MuPDF 实测不是 T/F），只记录不校验
+  let badflag : Array[Byte] = []
+  for i in 0..<16 {
+    badflag.push(if i == 12 { b'\x58' } else { base[i] })
+  }
+  let d5 : Map[String, PdfObj] = Map([
+    ("Perms", PdfStr(seal(badflag))),
+    ("P", PdfNum(-4.0)),
+  ])
+  if !pdf_crypt_check_perms(d5, fk, -4) {
+    fail("/Perms 的 [12] 不参与校验，不该因此拒绝")
+  }
+  // 'F'（元数据不加密）也必须放行
+  let flag_f : Array[Byte] = []
+  for i in 0..<16 {
+    flag_f.push(if i == 12 { b'\x46' } else { base[i] })
+  }
+  let d6 : Map[String, PdfObj] = Map([
+    ("Perms", PdfStr(seal(flag_f))),
+    ("P", PdfNum(-4.0)),
+  ])
+  if !pdf_crypt_check_perms(d6, fk, -4) {
+    fail("/Perms 的 [12] 为 F 时应通过")
   }
 }
 
