@@ -15,11 +15,14 @@ const ROOT = process.cwd();
 const DIR = path.join(ROOT, "benchmarks/golden");
 const REF = path.join(DIR, "ccitt");
 
+// [样本名, 参考件名]；g37 与 g27 是同一幅图，但位流按 FillOrder=2 写的（每字节位反转），
+// 所以参考件直接复用 g27 的 raw —— 这条同时钉住 tag 266 的读取与反转时机。
 const POSITIVE = [
-  "g27_tiff_ccitt_g3_128x64",
-  "g28_tiff_ccitt_g3_200x96",
-  "g29_tiff_ccitt_g3_1728x16",
-  "g31_tiff_ccitt_g3_64x48",
+  ["g27_tiff_ccitt_g3_128x64", "g27_tiff_ccitt_g3_128x64"],
+  ["g28_tiff_ccitt_g3_200x96", "g28_tiff_ccitt_g3_200x96"],
+  ["g29_tiff_ccitt_g3_1728x16", "g29_tiff_ccitt_g3_1728x16"],
+  ["g31_tiff_ccitt_g3_64x48", "g31_tiff_ccitt_g3_64x48"],
+  ["g37_tiff_ccitt_fill2_128x64", "g27_tiff_ccitt_g3_128x64"],
 ];
 const NEGATIVE = "g30_tiff_ccitt_g4_128x64";
 
@@ -51,9 +54,9 @@ function main() {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "ccittgate-"));
   let failed = 0;
   const rows = [];
-  for (const name of POSITIVE) {
+  for (const [name, refName] of POSITIVE) {
     const src = path.join(DIR, `${name}.tiff`);
-    const refPath = path.join(REF, `${name}.raw`);
+    const refPath = path.join(REF, `${refName}.raw`);
     if (!fs.existsSync(src) || !fs.existsSync(refPath)) {
       rows.push(`${name} 缺少样本或参考件`);
       failed++;
@@ -114,7 +117,7 @@ function main() {
   const total = POSITIVE.length + 1;
   const pass = failed === 0;
   console.log(
-    `=== ccitt samples: ${pass ? "PASS" : "FAIL"} · ${total - failed}/${total}（${POSITIVE.length} 正向逐字节 + 1 负向） ===`,
+    `=== ccitt samples: ${pass ? "PASS" : "FAIL"} · ${total - failed}/${total}（${POSITIVE.length} 正向逐字节，含 1 个 FillOrder=2；1 负向） ===`,
   );
   process.exit(pass ? 0 : 1);
 }

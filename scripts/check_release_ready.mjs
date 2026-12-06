@@ -40,7 +40,7 @@ const steps = [
   { id: 'recipes', what: 'Recipe 索引页与注册表双向一致', cmd: ['node', 'scripts/check_recipes.mjs'], slow: false },
     { id: 'quality_golden', what: '质量口径 golden（photo 3 + vision 3）', cmd: ['node', 'scripts/check_quality_golden.mjs'], slow: false },
   { id: 'ocr_accuracy', what: '英文识别准确率（36 类 × 3 倍率 × 2 退化）', cmd: ['node', 'scripts/check_ocr_accuracy.mjs', '--min', '0.85'], slow: false },
-  { id: 'ccitt_samples', what: 'CCITT G3 逐字节（4 正向 + 1 负向）', cmd: ['node', 'scripts/check_ccitt_samples.mjs'], slow: false },
+  { id: 'ccitt_samples', what: 'CCITT G3 逐字节（5 正向，含 FillOrder=2 + 1 负向）', cmd: ['node', 'scripts/check_ccitt_samples.mjs'], slow: false },
   { id: 'jpeg_cmyk', what: 'JPEG 四分量 CMYK 逐字节（2 个样本对照 Pillow）', cmd: ['node', 'scripts/check_jpeg_cmyk_samples.mjs'], slow: false },
   { id: 'pdf_inline', what: 'PDF 内联图像逐字节（3 个样本对照 MuPDF 渲染）', cmd: ['node', 'scripts/check_pdf_inline_samples.mjs'], slow: false },
   { id: 'morph_golden', what: '形态学 5×5 / 7×7 核逐字节', cmd: ['node', 'scripts/check_morph_golden.mjs'], slow: false },

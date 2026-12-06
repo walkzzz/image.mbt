@@ -70,7 +70,10 @@ imgtool info scan.tiff          # 会显示 tiff / compression=3
 
 - G4（Compression=4）不解，也不做降级猜测。
 - G3 的 2D 行（T4Options bit0）不解。
-- `FillOrder=2`（位序反转）不处理：本实现按 MSB-first 读位，遇 FillOrder=2 的文件会解错。
-  这一条在 `docs/known-gaps.md` 里单独记着。
+- ~~`FillOrder=2`（位序反转）不处理~~ **0.1.96 起支持**：读 tag 266，值为 2 时先把每个 strip
+  的字节按位反转再进 `ccitt_bits`；缺省按 1，其它值报 `UnsupportedFormat`。
+  正向样本 `g37_tiff_ccitt_fill2_128x64.tiff`（由 g27 重建：位流逐字节位反转 + IFD 升序 + 插 tag 266）
+  与 g27 的参考位图逐字节 0 差异，接在 `scripts/check_ccitt_samples.mjs` 里。
+  非 CCITT 压缩下的 FillOrder=2 仍不做（无样本可对拍），明确报错而非解错，见 GAP-62。
 - 编码只做 1D、无 EOL 的 `tiff_ccitt1d_encode`（对应 Compression=2 的 strip 内容），
   不生成 G3 容器。

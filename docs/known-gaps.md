@@ -1,7 +1,7 @@
 # 已知边界与缺口（真话台账）
 
 > 维护者人工维护的诚实台账。README 只描述能力；本文件描述边界与未完成项。
-> 当前口径（2026-12-04）：版本 0.1.95 · 7,832 测试 × 4 目标 · 83 包 · 覆盖率 90.02% · prove 8 goals。
+> 当前口径（2026-12-06）：版本 0.1.96 · 7,841 测试 × 4 目标 · 83 包 · 覆盖率 90.04% · prove 8 goals。
 
 ## 功能边界
 
@@ -76,10 +76,11 @@
 | GAP-56 | ~~progressive 编码只到"能看"的最简形态~~ **已闭环（2026-11-27，0.1.28）** | `encode_jpeg_progressive` / `encode_jpeg_progressive_420` 现在 = **8 条扫描**（DC 首扫 `Al=1` → 3×AC 首扫 `Al=1` → DC 细化 → 3×AC 细化，完整 successive approximation）+ **EOBRUN 合并**（整块全零累计，上限 1023 块）+ **按频次自建霍夫曼表**（libjpeg `jpeg_gen_optimal_table` 移植，首扫/细化各两张，DHT 共 6 张），采样支持 4:4:4 与 4:2:0（色度 2×2 盒式平均）。体积实测：1280×720 Q55 79,638 → 4:4:4 75,268 B（−5.5%）/ 4:2:0 **51,837 B（−34.9%）**；128×128 渐变 Q80 3,120 → 2,440 / **1,540 B（−50.6%）**。4:4:4 两级补齐后量化系数与 baseline 完全相同（逐像素 max |Δ|=0），4:2:0 与 libjpeg 4:2:0 解码 mean 差 0.68；自身解码/Pillow 均通过，DHT 六张表 Kraft ≤ 1（黑盒测试）。**0.1.31 补齐**：扫描脚本可配置 + spectral selection 分段——`encode_jpeg_progressive_420_scripted(img, quality, script)` 按 `JpegProgScan` 数组逐条发射，内置 `jpeg_progressive_script_libjpeg()`（10 段，对齐 libjpeg `jpeg_simple_progression()`：Y 的 `Ss=1..5` / `Ss=6..63` 分段 + `Ah=2` 三级细化）与 `jpeg_progressive_script_eight()`（等价 8 段）；实测 10 段不更省（720p Q55 +2.0%、Q80 +0.1%、128×128 Q80 +8.4%），故默认仍 8 段。**0.1.32 补齐三角滤波上采样**：`codec/jpeg_upsample.mbt` 复刻 `h2v2_fancy_upsample`/`h2v1_fancy_upsample`，对 Pillow 解码逐像素差 mean 7.66/max 103 → **mean 0.48/max 1**；≤ 200 万像素上限不变 | F-01 条目全部关闭，只剩可选的"按内容自适配脚本" |
 
 | GAP-57 | ~~`decode_ean13_from_binary` 只认 1px 模块~~ **已闭环（2026-11-30，0.1.55）** | 旧起始符检测直接找相邻像素 `1,0,1`；模块宽 ≥2px 时该序列在像素层不存在（每模块是 `11`/`00`，跨模块最多 `110`/`011`），而 `estimate_module_width` 在检测之后才估宽，于是放大图（真实拍照常态）恒返回 `None`；`barcode` 原有 `assert_true(results.length() >= 0)` 恒真断言把问题盖到 0.1.54 | ✅ 改为 `start_guard_candidates`：黑/白/黑三段游程等宽（容差 ±50% + 1px）→ `mw = round((b1+b2+b3)/3)`，按 `k × mw ± half` 取样；左侧静区用 `quiet_left_of` 向左数白游程（`x=0` 起码视为图外为白）。回归：`wb_render_ean13` 的 2/3/4 倍模块往返全解出 `5901234123457`（conf 0.95），`code-intake` 的 226×60（mw=2、静区 11 模块）图 clinch 命中；那条恒真断言改为「非标准条纹 → 0 命中」负向断言 |
-| GAP-58 | **TIFF FillOrder=2 未处理（2026-12-01 新增）** | 本实现按 MSB-first 读位；FillOrder=2 的文件每字节位序反转，会解出错位的黑块 | CCITT（Compression=2/3）样本全为默认 FillOrder=1，四正向样本 0 差异（scripts/check_ccitt_samples.mjs） | 在 ccitt_bits 前置一次按字节位反转即可闭合；暂无真实 FillOrder=2 样本，故不做无样本的想当然实现 |
+| GAP-58 | ~~TIFF FillOrder=2 未处理（2026-12-01 新增）~~ **已闭环（2026-12-06 / 0.1.96）**：读 tag 266，CCITT 路径按字节位反转后再走 `ccitt_bits`；非法值（≠1/2）报 `UnsupportedFormat`。样本 `g37_tiff_ccitt_fill2_128x64.tiff` 由 g27 重建（位流逐字节位反转 + 插 tag 266 + IFD 升序重排），Pillow/libtiff 独立确认，`imgtool convert` 与 g27 参考 bit 图 diff=0（修复前 8192 像素错 5658） | 本实现按 MSB-first 读位；FillOrder=2 的文件每字节位序反转，会解出错位的黑块 | CCITT 已闭环；非 CCITT 形态见 GAP-62 | 已在入口统一读取并校验，CCITT 分支消费 |
 | GAP-59 | **`--max-ms` 只覆盖 PNG / PNM 解码（2026-12-01 新增）** | JPEG / WebP / TIFF / GIF / BMP / QOI / PSD 的解码循环与 `resize` / `filter` / 形态学等像素算子尚未插让出点，超时对它们只在入口生效 | `check_timeout.mjs` 只断言 PNG 路径；接一个格式就在其行/块循环里加一次 `deadline_guard`，无额外设计成本 |
 | GAP-60 | **PDF 里 4 分量 DCT 的 /Decode 被忽略（2026-12-04 新增）** | M20 之后 DCT 分支直接返回 JPEG 自带颜色（APP14 transform 决定 CMYK/YCCK），PDF 层的 /Decode [1 0 1 0 1 0 1 0] 与 /ColorSpace 不参与。老式「PDF 里把 CMYK 样本反相」的文件会得到负片 | 现有样本（Pillow 产物、APP14 transform=0）逐字节对齐 libjpeg；要修得先把 DCT 输出标成「色彩已定」再决定是否二次应用 /Decode，需真实反相样本支撑，暂不做 |
 | GAP-61 | **内联图像只支持有限形态（2026-12-04 新增）** | M21 只认名字形式的 `/CS`（`/G` `/RGB` `/CMYK`）；数组形式（`/Indexed`、`/ICCBased`、`/Separation`、`/DeviceN`）明确报 `UnsupportedFormat`，`/IM` stencil 同样拒绝；`EI` 边界按「前空白 + 后空白/分隔符」判定，无滤镜载荷里碰巧出现 `EI` 可能切错；内容流遇到不认识的滤镜则整页内联图放弃（不报错） | 内联图在真实文件里几乎都是 `Flate` + 名字色彩空间；`/CS` 数组在内联形态下极罕见，做对需要和 `/I`（Interpolate）缩写歧义一起处理，等真实样本再开 |
+| GAP-62 | **TIFF FillOrder=2 只在 CCITT 下支持（2026-12-06 新增）** | 入口已统一读取校验 tag 266，但只有 Compression=2/3 会消费它；无压缩 / LZW / PackBits / Deflate 的 8-bit 样本声明 FillOrder=2 时直接报 `UnsupportedFormat`，不再按位序 1 静默解错 | 手上没有 8-bit + FillOrder=2 的真实样本，无法逐像素对拍；libtiff 对该组合也做字节内位反转，实现量是一条 `tiff_reverse_bits`，缺的只是可验证的样本 | 拿到真实样本后，把反转挂在「strip 字节 → 像素解释」之间（LZW/PackBits 要放在解压之后、Predictor 之前），并补一条 `scripts/check_tiff_*` 正向 |
 
 
 ## 测试口径

@@ -4,6 +4,23 @@
 
 **版本双轨说明**：功能迭代版本（v0.1 → v237.0.0）与 mooncakes 包版本（0.x.y）并行演进；包版本随发布递增，workspace 十一个模块（6 原子子模块 + S16 的 `image.doc/media/commerce/pro` 场景包）版本与依赖钉随主包同步，S17 的两条绑定通道（`npm/package.json`、`bindings/dart/pubspec.yaml`）同号，全部由 `check_version.mjs` 22 项守门。
 
+## [0.1.96] - 2026-12-06
+
+### TIFF `FillOrder=2`（GAP-58 收口）
+
+- 传真件常见的 `FillOrder=2`（每字节 LSB-first）过去被按 MSB-first 读，整页位流错位、出乱块而不报错。
+  `decode_tiff_pure` 现在在入口统一读 tag 266：缺省 1，值 2 生效，其它值报
+  `UnsupportedFormat("TIFF FillOrder 只支持 1 / 2")`。
+- CCITT（Compression 2 / 3）分支消费它：`tiff_reverse_bits` 逐字节反转 strip 位流后进 `ccitt_bits`。
+  条件反转放在 `@types.check_dims` 之后、strip 循环内。
+- 非 CCITT 压缩声明 `FillOrder=2` 明确拒绝而非静默解错（GAP-62）——8-bit 位反转缺真实样本对拍。
+- 新样本 `benchmarks/golden/g37_tiff_ccitt_fill2_128x64.tiff`：由 g27 整份重建（位流位反转 +
+  IFD 升序重排 + 插 tag 266 + next-IFD 归零），Pillow/libtiff 独立验证 maxdiff=0。
+  修复前 8192 像素错 5658，修复后与 g27 参考位图 **diff=0**。
+- 白盒 9 条（`image.codec/codec/tiff_fillorder_wbtest.mbt`），含「声明 2 但位流没反转必须解出不同结果」
+  这条防退化断言。
+- 门禁 `scripts/check_ccitt_samples.mjs` 从 4 正向扩到 5 正向（g37 复用 g27 参考件，1 负向不变）。
+
 ## [0.1.95] - 2026-12-04
 
 ### PDF 只读容器 M21：内联图像 `BI … ID … EI`

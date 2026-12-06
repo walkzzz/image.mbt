@@ -175,6 +175,26 @@ fn tiff_get_value(
   }
 }
 
+///|
+/// 字节内位序反转（`0b10110001` → `0b10001101`）。
+///
+/// TIFF 的 `/FillOrder 2` 规定「字节内最低位在前」，而传真码流（CCITT）与
+/// 位展开一律按最高位在前读，所以 FillOrder=2 的 strip 必须先整段反转一次。
+fn tiff_reverse_bits(data : Bytes) -> Bytes {
+  let out : Array[Byte] = []
+  for i in 0..<data.length() {
+    let v = data[i].to_int()
+    let mut r = 0
+    for b in 0..<8 {
+      if ((v >> b) & 1) == 1 {
+        r = r | (1 << (7 - b))
+      }
+    }
+    out.push(r.to_byte())
+  }
+  Bytes::from_array(out)
+}
+
 // ==================== LZW 解码器 ====================
 
 ///|
@@ -427,6 +447,24 @@ pub fn decode_tiff_pure(data : Bytes) -> @types.Image raise @types.LoadError {
     Some(arr) => arr
     None => []
   }
+  // FillOrder（tag 266）：1 = 字节内高位在前（默认），2 = 低位在前。传真机与部分库写 2，
+  // 按高位读会把整页位流错位——出的是乱块而不是报错，所以必须在入口显式拦下来。
+  let fill_order = match tiff_get_value(entries, ctx, 266) {
+    Some(f) => f
+    None => 1
+  }
+  if fill_order != 1 && fill_order != 2 {
+    raise @types.LoadError::UnsupportedFormat(
+      "TIFF FillOrder 只支持 1 / 2（收到 \{fill_order}）",
+    )
+  }
+  // 非 CCITT 路径的 FillOrder=2 还没实现（位反转对 8-bit 样本的语义没有真实样本可对拍），
+  // 明确拒绝，宁可报错也不按位序 1 静默解出差一倍的像素。
+  if fill_order == 2 && !(compression == 2 || compression == 3) {
+    raise @types.LoadError::UnsupportedFormat(
+      "TIFF FillOrder=2 目前只在 CCITT（Compression 2 / 3）下支持",
+    )
+  }
   // CCITT 1D（Compression=2 / 3）：1-bit、单通道，必须在 8-bit 门槛之前单独分支
   if compression == 2 || compression == 3 {
     if samples_per_pixel != 1 {
@@ -474,7 +512,11 @@ pub fn decode_tiff_pure(data : Bytes) -> @types.Image raise @types.LoadError {
         i += 1
       }
       let bits = ccitt_decode_strip(
-        Bytes::from_array(tmp),
+        if fill_order == 2 {
+          tiff_reverse_bits(Bytes::from_array(tmp))
+        } else {
+          Bytes::from_array(tmp)
+        },
         width,
         rows_in_strip,
         has_eol,
