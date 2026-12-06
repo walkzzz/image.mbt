@@ -16,6 +16,8 @@ pub fn avif_info_extended(Bytes) -> AvifInfoExtended raise @types.LoadError
 
 pub fn bmp_info_extended(Bytes) -> BmpInfoExtended raise @types.LoadError
 
+pub fn ccitt_g4_strip(Bytes, Int32, Int32) -> Array[Bool]
+
 pub fn codec_decode_auto(Bytes) -> @types.AnyImage raise @types.LoadError
 
 pub fn codec_detect_format(Bytes) -> @types.ImageFormat
