@@ -23,8 +23,10 @@ const POSITIVE = [
   ["g29_tiff_ccitt_g3_1728x16", "g29_tiff_ccitt_g3_1728x16"],
   ["g31_tiff_ccitt_g3_64x48", "g31_tiff_ccitt_g3_64x48"],
   ["g37_tiff_ccitt_fill2_128x64", "g27_tiff_ccitt_g3_128x64"],
+  ["g30_tiff_ccitt_g4_128x64", "g30_tiff_ccitt_g4_128x64"],
 ];
-const NEGATIVE = "g30_tiff_ccitt_g4_128x64";
+// 负向：G4 的 T6Options 未压缩模式（bit1）必须明确拒绝，而不是猜着解
+const NEGATIVE = "g38_tiff_ccitt_g4_uncompressed_128x64";
 
 function parsePnm(buf) {
   if (buf[0] !== 0x50 || (buf[1] !== 0x35 && buf[1] !== 0x36)) {

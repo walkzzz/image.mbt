@@ -4,6 +4,23 @@
 
 **版本双轨说明**：功能迭代版本（v0.1 → v237.0.0）与 mooncakes 包版本（0.x.y）并行演进；包版本随发布递增，workspace 十一个模块（6 原子子模块 + S16 的 `image.doc/media/commerce/pro` 场景包）版本与依赖钉随主包同步，S17 的两条绑定通道（`npm/package.json`、`bindings/dart/pubspec.yaml`）同号，全部由 `check_version.mjs` 22 项守门。
 
+## [0.1.97] - 2026-12-06
+
+### TIFF Group 4（T.6 二维）解码
+
+- 新增 `ccitt_g4_strip`：G4 是纯二维编码，每个 strip 第一行以全白虚拟参考行起步，
+  行间共享参考行状态，所以按「整 strip 一次解」而不是逐行。
+- 复用同一包内已有的 `pdf_ccitt_g4_row`（PDF `/CCITTFaxDecode K<0` 用的 T.6 V/H/P 解码器）——
+  G4 缺的从来不是算法，是 TIFF 侧的接线。`decode_tiff_pure` 的 CCITT 分支从 Compression 2/3 扩到 2/3/4。
+- `T6Options`（tag 293）bit1 = 未压缩模式的样本明确报 `UnsupportedFormat`，
+  负向样本 `g38_tiff_ccitt_g4_uncompressed_128x64.tiff`。
+- **验证**：`g30_tiff_ccitt_g4_128x64.tiff` 与参考件 8192 像素 **0 差异**；参考件由
+  Pillow(libtiff) 与 MuPDF 两个独立解码器解出并互比 0 差异。门禁 `check_ccitt_samples`
+  从 5 正向扩到 6 正向（G3 ×4 + FillOrder=2 + G4），7/7 PASS。
+- 白盒 9 条（`tiff_g4_wbtest.mbt`）手写 T.4 码字：V0 链、H 模式、参考行推进、
+  空位流、截断保留已解行、非 8 倍数宽、端到端、FillOrder=2 等价、T6Options 拒绝。
+- 删掉已失效的「G4 必须报错」旧白盒，登记 GAP-63（G3 二维行 / PDF `K>0`）。
+
 ## [0.1.96] - 2026-12-06
 
 ### TIFF `FillOrder=2`（GAP-58 收口）

@@ -460,13 +460,15 @@ pub fn decode_tiff_pure(data : Bytes) -> @types.Image raise @types.LoadError {
   }
   // 非 CCITT 路径的 FillOrder=2 还没实现（位反转对 8-bit 样本的语义没有真实样本可对拍），
   // 明确拒绝，宁可报错也不按位序 1 静默解出差一倍的像素。
-  if fill_order == 2 && !(compression == 2 || compression == 3) {
+  if fill_order == 2 &&
+    !(compression == 2 || compression == 3 || compression == 4) {
     raise @types.LoadError::UnsupportedFormat(
-      "TIFF FillOrder=2 目前只在 CCITT（Compression 2 / 3）下支持",
+      "TIFF FillOrder=2 目前只在 CCITT（Compression 2 / 3 / 4）下支持",
     )
   }
-  // CCITT 1D（Compression=2 / 3）：1-bit、单通道，必须在 8-bit 门槛之前单独分支
-  if compression == 2 || compression == 3 {
+  // CCITT 1D（Compression=2 / 3）与 G4 二维（Compression=4）：1-bit、单通道，
+  // 必须在 8-bit 门槛之前单独分支
+  if compression == 2 || compression == 3 || compression == 4 {
     if samples_per_pixel != 1 {
       raise @types.LoadError::DecodeFailed("TIFF CCITT 仅支持单通道")
     }
@@ -482,6 +484,18 @@ pub fn decode_tiff_pure(data : Bytes) -> @types.Image raise @types.LoadError {
       raise @types.LoadError::DecodeFailed(
         "TIFF Group 3 的 2D 行（T4Options bit0）不支持",
       )
+    }
+    // G4 的 T6Options（tag 293）bit1 = 未压缩模式：那是「预压缩」文件的开关，解不了
+    if compression == 4 {
+      let t6_options = match tiff_get_value(entries, ctx, 293) {
+        Some(o) => o
+        None => 0
+      }
+      if (t6_options & 2) != 0 {
+        raise @types.LoadError::UnsupportedFormat(
+          "TIFF CCITT Group 4 的未压缩模式（T6Options bit1）不支持",
+        )
+      }
     }
     if width <= 0 || height <= 0 {
       raise @types.LoadError::DecodeFailed("TIFF 尺寸无效")
@@ -511,16 +525,18 @@ pub fn decode_tiff_pure(data : Bytes) -> @types.Image raise @types.LoadError {
         tmp.push(ctx.data[i])
         i += 1
       }
-      let bits = ccitt_decode_strip(
-        if fill_order == 2 {
-          tiff_reverse_bits(Bytes::from_array(tmp))
-        } else {
-          Bytes::from_array(tmp)
-        },
-        width,
-        rows_in_strip,
-        has_eol,
-      )
+      let strip_bytes = if fill_order == 2 {
+        tiff_reverse_bits(Bytes::from_array(tmp))
+      } else {
+        Bytes::from_array(tmp)
+      }
+      // G4 是整段二维：strip 内第一行的参考行是全白虚拟行，行间必须共享参考行状态，
+      // 所以按「整个 strip 一次解」出布尔图；G3 仍走逐行 1D。
+      let bits : Array[Bool] = if compression == 4 {
+        ccitt_g4_strip(strip_bytes, width, rows_in_strip)
+      } else {
+        ccitt_decode_strip(strip_bytes, width, rows_in_strip, has_eol)
+      }
       // 传真编码器按「样本位值」出码：白游程 = 位 0、黑游程 = 位 1；
       // 再由 Photometric 决定位值到亮度的方向（1 = BlackIsZero 时 0 是黑）
       let white_is_zero = photometric == 0
@@ -545,7 +561,7 @@ pub fn decode_tiff_pure(data : Bytes) -> @types.Image raise @types.LoadError {
     compression != 32773 &&
     compression != 8 {
     raise @types.LoadError::DecodeFailed(
-      "TIFF 仅支持无压缩 (1)、CCITT 1D (2)、Group 3 (3)、LZW (5)、PackBits (32773) 和 Deflate (8)",
+      "TIFF 仅支持无压缩 (1)、CCITT 1D (2)、Group 3 (3)、Group 4 (4)、LZW (5)、PackBits (32773) 和 Deflate (8)",
     )
   }
   // 仅支持 8-bit

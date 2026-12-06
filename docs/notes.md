@@ -65,7 +65,7 @@ flowchart LR
 |---|---|---|---|
 | PNG | 8/16-bit、Adam7、APNG | — | 完整 |
 | JPEG | 基线（sequential）+ progressive（SOF2，多扫描累积解码） | 4 分量（CMYK）、arithmetic coding | progressive 细节见 GAP-1 |
-| TIFF | 无压缩 / CCITT 1D(2) / Group 3(3) / FillOrder=2（CCITT） | G4(4)、2D 行、非 CCITT 的 FillOrder=2 | `decode_tiff` 手动调用 |
+| TIFF | 无压缩 / CCITT 1D(2) / Group 3(3) / Group 4(4) / FillOrder=2（CCITT） | G3 的 2D 行、非 CCITT 的 FillOrder=2 | `decode_tiff` 手动调用 |
 | WebP | lossy 编码（⚠️ 产物不符合 VP8 规范，外部解码器不可解）+ 解码 | lossless 自解码 | 见 GAP-27 |
 | AVIF / HEIF / JPEG-XL | 基础解码 | 编码 | 边界见 README |
 | PSD / ICNS / CUR | 解码 | — | — |

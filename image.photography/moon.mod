@@ -1,6 +1,6 @@
 name = "walkzzz/image.photography"
 
-version = "0.1.96"
+version = "0.1.97"
 
 license = "MIT"
 
@@ -13,7 +13,7 @@ repository = "https://github.com/walkzzz/image.mbt"
 preferred_target = "native"
 
 import {
-  "walkzzz/image.core@0.1.96",
-  "walkzzz/image.codec@0.1.96",
-  "walkzzz/image.process@0.1.96",
+  "walkzzz/image.core@0.1.97",
+  "walkzzz/image.codec@0.1.97",
+  "walkzzz/image.process@0.1.97",
 }

@@ -277,20 +277,6 @@ test "decode_tiff_pure rejects group3 2D rows" {
 }
 
 ///|
-/// G4（Compression=4）仍不在支持列表里，错误信息里应能看到新的压缩枚举。
-test "decode_tiff_pure rejects group4" {
-  let strip = Bytes::from_array([b'\x00', b'\x00'])
-  let tiff = ccitt_make_tiff(8, 1, 4, None, 1, strip)
-  try {
-    decode_tiff_pure(tiff) |> ignore
-    assert_true(false)
-  } catch {
-    @types.LoadError::DecodeFailed(msg) => assert_true(msg.contains("CCITT"))
-    _ => assert_true(false)
-  }
-}
-
-///|
 /// `tiff_ccitt1d_decode` 的两个 Photometric 方向：同一份位流，WhiteIsZero 与 BlackIsZero 输出互补。
 test "ccitt1d decode maps polarity by photometric" {
   let w = 16

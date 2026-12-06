@@ -68,7 +68,14 @@ imgtool info scan.tiff          # 会显示 tiff / compression=3
 
 ## 不承诺
 
-- G4（Compression=4）不解，也不做降级猜测。
+- ~~G4（Compression=4）不解~~ **0.1.97 起支持**：`ccitt_g4_strip` 复用同一包内的
+  `pdf_ccitt_g4_row`（T.6 二维行解码，PDF `/CCITTFaxDecode K<0` 已用它跑通），
+  strip 内第一行以全白虚拟参考行起步、行间共享参考行状态。
+  样本 `g30_tiff_ccitt_g4_128x64.tiff`（128×64，Pillow 用 libtiff 编码）与参考件逐像素
+  0 差异，参考件本身由 Pillow(libtiff) 与 MuPDF 两个独立解码器互比 0 差异。
+  白盒 `tiff_g4_wbtest.mbt` 手写 T.4 码字覆盖 V0 / H / 参考行推进 / 截断容错 / 非 8 倍数宽。
+  G4 的 T6Options bit1（未压缩模式）明确报 `UnsupportedFormat`，负向样本
+  `g38_tiff_ccitt_g4_uncompressed_128x64.tiff`。
 - G3 的 2D 行（T4Options bit0）不解。
 - ~~`FillOrder=2`（位序反转）不处理~~ **0.1.96 起支持**：读 tag 266，值为 2 时先把每个 strip
   的字节按位反转再进 `ccitt_bits`；缺省按 1，其它值报 `UnsupportedFormat`。

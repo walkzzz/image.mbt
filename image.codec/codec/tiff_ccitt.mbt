@@ -238,6 +238,56 @@ fn ccitt_decode_strip(
 }
 
 ///|
+/// 解一个 G4（T.6）strip：`height` 行、每行 `width` 像素，返回 `true = 黑` 的布尔图。
+///
+/// G4 是纯二维编码：没有 EOL、没有 1D 行，每个 strip 的第一行以「全白参考行」起步
+/// （`has_prev = false`）。行解码直接复用 `pdf_ccitt_g4_row`——同包内只有这一份 T.6 实现，
+/// 它内部用「1 = 白」的打包行缓冲，这里只负责极性翻转与参考行拷贝。
+///
+/// 解不动时停止，后续行保持白：与 `ccitt_decode_strip` 的容错口径一致（传真件空白行为主），
+/// 但已经解出的行不会被回滚。
+pub fn ccitt_g4_strip(
+  data : Bytes,
+  width : Int32,
+  height : Int32,
+) -> Array[Bool] {
+  let (tw, tb) = pdf_ccitt_tables()
+  let st : Array[Int32] = [0]
+  let rb = (width + 7) / 8
+  let prev : Array[Byte] = Array::make(rb, b'\x00')
+  let curr : Array[Byte] = Array::make(rb, b'\x00')
+  let out : Array[Bool] = Array::make(width * height, false)
+  let mut has_prev = false
+  let mut alive = true
+  let mut y = 0
+  while y < height && alive {
+    let mut i = 0
+    while i < rb {
+      curr[i] = b'\x00'
+      i += 1
+    }
+    if !pdf_ccitt_g4_row(tw, tb, data, st, width, prev, curr, has_prev) {
+      alive = false
+    } else {
+      has_prev = true
+      let mut x = 0
+      while x < width {
+        // 打包缓冲里 1 = 白、0 = 黑；本函数对外 1 = 黑
+        out[y * width + x] = pdf_ccitt_pbit(curr, x) == 0
+        x += 1
+      }
+      let mut c = 0
+      while c < rb {
+        prev[c] = curr[c]
+        c += 1
+      }
+      y += 1
+    }
+  }
+  out
+}
+
+///|
 /// 编码一个游程：`run ≥ 64` 时先出 makeup（`extended` 用于 >1728），再出终止码。
 fn ccitt_emit_run(bits : Array[Bool], run : Int32, is_black : Bool) -> Unit {
   let term = if is_black {
