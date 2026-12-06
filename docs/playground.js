@@ -1361,48 +1361,48 @@ var _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS3016 = { _0: 12
 var _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS3017 = { _0: 256, _1: false };
 var _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS3018 = { _0: 512, _1: false };
 var _M0FP37walkzzz13image_2ecodec5codec16icns__icon__infoN5tupleS3019 = { _0: 0, _1: false };
-var _M0FP37walkzzz13image_2ecodec5codec13png__channelsN6constrS3822 = 1;
-var _M0FP37walkzzz13image_2ecodec5codec13png__channelsN6constrS3823 = 3;
-var _M0FP37walkzzz13image_2ecodec5codec13png__channelsN6constrS3824 = 1;
-var _M0FP37walkzzz13image_2ecodec5codec13png__channelsN6constrS3825 = 2;
-var _M0FP37walkzzz13image_2ecodec5codec13png__channelsN6constrS3826 = 4;
-var _M0FP37walkzzz12image_2ecore7testgen12qr__l__blockN5tupleS6659 = { _0: 19, _1: 7 };
-var _M0FP37walkzzz12image_2ecore7testgen12qr__l__blockN5tupleS6660 = { _0: 34, _1: 10 };
-var _M0FP37walkzzz12image_2ecore7testgen12qr__l__blockN5tupleS6661 = { _0: 55, _1: 15 };
-var _M0FP37walkzzz12image_2ecore7testgen12qr__l__blockN5tupleS6662 = { _0: 80, _1: 20 };
-var _M0FP37walkzzz12image_2ecore7testgen12qr__l__blockN5tupleS6663 = { _0: 108, _1: 26 };
-var _M0FP37walkzzz12image_2ecore7testgen12qr__l__blockN5tupleS6664 = { _0: 19, _1: 7 };
+var _M0FP37walkzzz13image_2ecodec5codec13png__channelsN6constrS3835 = 1;
+var _M0FP37walkzzz13image_2ecodec5codec13png__channelsN6constrS3836 = 3;
+var _M0FP37walkzzz13image_2ecodec5codec13png__channelsN6constrS3837 = 1;
+var _M0FP37walkzzz13image_2ecodec5codec13png__channelsN6constrS3838 = 2;
+var _M0FP37walkzzz13image_2ecodec5codec13png__channelsN6constrS3839 = 4;
+var _M0FP37walkzzz12image_2ecore7testgen12qr__l__blockN5tupleS6672 = { _0: 19, _1: 7 };
+var _M0FP37walkzzz12image_2ecore7testgen12qr__l__blockN5tupleS6673 = { _0: 34, _1: 10 };
+var _M0FP37walkzzz12image_2ecore7testgen12qr__l__blockN5tupleS6674 = { _0: 55, _1: 15 };
+var _M0FP37walkzzz12image_2ecore7testgen12qr__l__blockN5tupleS6675 = { _0: 80, _1: 20 };
+var _M0FP37walkzzz12image_2ecore7testgen12qr__l__blockN5tupleS6676 = { _0: 108, _1: 26 };
+var _M0FP37walkzzz12image_2ecore7testgen12qr__l__blockN5tupleS6677 = { _0: 19, _1: 7 };
 var _M0FP37walkzzz13image_2ecodec7barcode15ean13__g__codes = new _M0TPB5ArrayGRPB5ArrayGiEE([new _M0TPB5ArrayGiE([0, 1, 0, 0, 1, 1, 1], 7), new _M0TPB5ArrayGiE([0, 1, 1, 0, 0, 1, 1], 7), new _M0TPB5ArrayGiE([0, 0, 1, 1, 0, 1, 1], 7), new _M0TPB5ArrayGiE([0, 1, 0, 0, 0, 0, 1], 7), new _M0TPB5ArrayGiE([0, 0, 1, 1, 1, 0, 1], 7), new _M0TPB5ArrayGiE([0, 1, 1, 1, 0, 0, 1], 7), new _M0TPB5ArrayGiE([0, 0, 0, 0, 1, 0, 1], 7), new _M0TPB5ArrayGiE([0, 0, 1, 0, 0, 0, 1], 7), new _M0TPB5ArrayGiE([0, 0, 0, 1, 0, 0, 1], 7), new _M0TPB5ArrayGiE([0, 0, 1, 0, 1, 1, 1], 7)], 10);
 var _M0FP37walkzzz13image_2ecodec7barcode15ean13__l__codes = new _M0TPB5ArrayGRPB5ArrayGiEE([new _M0TPB5ArrayGiE([0, 0, 0, 1, 1, 0, 1], 7), new _M0TPB5ArrayGiE([0, 0, 1, 1, 0, 0, 1], 7), new _M0TPB5ArrayGiE([0, 0, 1, 0, 0, 1, 1], 7), new _M0TPB5ArrayGiE([0, 1, 1, 1, 1, 0, 1], 7), new _M0TPB5ArrayGiE([0, 1, 0, 0, 0, 1, 1], 7), new _M0TPB5ArrayGiE([0, 1, 1, 0, 0, 0, 1], 7), new _M0TPB5ArrayGiE([0, 1, 0, 1, 1, 1, 1], 7), new _M0TPB5ArrayGiE([0, 1, 1, 1, 0, 1, 1], 7), new _M0TPB5ArrayGiE([0, 1, 1, 0, 1, 1, 1], 7), new _M0TPB5ArrayGiE([0, 0, 0, 1, 0, 1, 1], 7)], 10);
 var _M0FP37walkzzz13image_2ecodec7barcode15ean13__r__codes = new _M0TPB5ArrayGRPB5ArrayGiEE([new _M0TPB5ArrayGiE([1, 1, 1, 0, 0, 1, 0], 7), new _M0TPB5ArrayGiE([1, 1, 0, 0, 1, 1, 0], 7), new _M0TPB5ArrayGiE([1, 1, 0, 1, 1, 0, 0], 7), new _M0TPB5ArrayGiE([1, 0, 0, 0, 0, 1, 0], 7), new _M0TPB5ArrayGiE([1, 0, 1, 1, 1, 0, 0], 7), new _M0TPB5ArrayGiE([1, 0, 0, 1, 1, 1, 0], 7), new _M0TPB5ArrayGiE([1, 0, 1, 0, 0, 0, 0], 7), new _M0TPB5ArrayGiE([1, 0, 0, 0, 1, 0, 0], 7), new _M0TPB5ArrayGiE([1, 0, 0, 1, 0, 0, 0], 7), new _M0TPB5ArrayGiE([1, 1, 1, 0, 1, 0, 0], 7)], 10);
 var _M0FP37walkzzz13image_2ecodec7barcode23ean13__parity__patterns = new _M0TPB5ArrayGRPB5ArrayGiEE([new _M0TPB5ArrayGiE([0, 0, 0, 0, 0, 0], 6), new _M0TPB5ArrayGiE([0, 0, 1, 0, 1, 1], 6), new _M0TPB5ArrayGiE([0, 0, 1, 1, 0, 1], 6), new _M0TPB5ArrayGiE([0, 0, 1, 1, 1, 0], 6), new _M0TPB5ArrayGiE([0, 1, 0, 0, 1, 1], 6), new _M0TPB5ArrayGiE([0, 1, 1, 0, 0, 1], 6), new _M0TPB5ArrayGiE([0, 1, 1, 1, 0, 0], 6), new _M0TPB5ArrayGiE([0, 1, 0, 1, 0, 1], 6), new _M0TPB5ArrayGiE([0, 1, 0, 1, 1, 0], 6), new _M0TPB5ArrayGiE([0, 1, 1, 0, 1, 0], 6)], 10);
-var _M0FP37walkzzz13image_2ecodec7barcode29scan__qr__pattern__horizontalN5tupleS6849 = { _0: false, _1: 0, _2: 0 };
-var _M0FP37walkzzz13image_2ecodec7barcode29scan__qr__pattern__horizontalN5tupleS6850 = { _0: false, _1: 0, _2: 0 };
-var _M0FP37walkzzz13image_2ecodec7barcode24barcode__default__configN6recordS6926 = new _M0TP37walkzzz13image_2ecodec7barcode13BarcodeConfig(true, true, false, true, 1, 20, 10, true);
-var _M0FP37walkzzz15image_2eprocess9transform15thumbnail__dimsN5tupleS7350 = { _0: 0, _1: 0 };
+var _M0FP37walkzzz13image_2ecodec7barcode29scan__qr__pattern__horizontalN5tupleS6862 = { _0: false, _1: 0, _2: 0 };
+var _M0FP37walkzzz13image_2ecodec7barcode29scan__qr__pattern__horizontalN5tupleS6863 = { _0: false, _1: 0, _2: 0 };
+var _M0FP37walkzzz13image_2ecodec7barcode24barcode__default__configN6recordS6939 = new _M0TP37walkzzz13image_2ecodec7barcode13BarcodeConfig(true, true, false, true, 1, 20, 10, true);
+var _M0FP37walkzzz15image_2eprocess9transform15thumbnail__dimsN5tupleS7363 = { _0: 0, _1: 0 };
 var _M0FP37walkzzz11image_2epro6recipe7rc__seg = new _M0TPC13ref3RefGORPC15bench9TimestampE(_M0DTPC16option6OptionGRPC15bench9TimestampE4None__);
-var _M0FP37walkzzz11image_2epro6recipe13ew__bg__colorN5tupleS7998 = { _0: 255, _1: 255, _2: 255 };
+var _M0FP37walkzzz11image_2epro6recipe13ew__bg__colorN5tupleS8011 = { _0: 255, _1: 255, _2: 255 };
 var _M0FP37walkzzz11image_2embt10playground10hex__chars = new _M0TPB5ArrayGcE([48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 97, 98, 99, 100, 101, 102], 16);
-var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6674 = { _0: 0, _1: 0 };
-var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6675 = { _0: 8, _1: 0 };
-var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6676 = { _0: 8, _1: 1 };
-var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6677 = { _0: 8, _1: 2 };
-var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6678 = { _0: 8, _1: 3 };
-var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6679 = { _0: 8, _1: 4 };
-var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6680 = { _0: 8, _1: 5 };
-var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6681 = { _0: 8, _1: 7 };
-var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6682 = { _0: 8, _1: 8 };
-var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6683 = { _0: 7, _1: 8 };
-var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6684 = { _0: 5, _1: 8 };
-var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6685 = { _0: 4, _1: 8 };
-var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6686 = { _0: 3, _1: 8 };
-var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6687 = { _0: 2, _1: 8 };
-var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6688 = { _0: 1, _1: 8 };
-var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6689 = { _0: 0, _1: 8 };
+var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6687 = { _0: 0, _1: 0 };
+var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6688 = { _0: 8, _1: 0 };
+var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6689 = { _0: 8, _1: 1 };
+var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6690 = { _0: 8, _1: 2 };
+var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6691 = { _0: 8, _1: 3 };
+var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6692 = { _0: 8, _1: 4 };
+var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6693 = { _0: 8, _1: 5 };
+var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6694 = { _0: 8, _1: 7 };
+var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6695 = { _0: 8, _1: 8 };
+var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6696 = { _0: 7, _1: 8 };
+var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6697 = { _0: 5, _1: 8 };
+var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6698 = { _0: 4, _1: 8 };
+var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6699 = { _0: 3, _1: 8 };
+var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6700 = { _0: 2, _1: 8 };
+var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6701 = { _0: 1, _1: 8 };
+var _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6702 = { _0: 0, _1: 8 };
 var _M0FP37walkzzz12image_2ecore5types11clamp__byte = _M0FP37walkzzz12image_2ecore10safe__math11clamp__byte;
 var _M0FP37walkzzz12image_2ecore5types12clamp__coord = _M0FP37walkzzz12image_2ecore10safe__math12clamp__coord;
 var _M0FPC14math12trig__reduceN13two__over__piS1427 = [0, 683565275, -1819212470, 2131351028, 2102212464, 920167782, 1326507024, 0];
-var _M0FP37walkzzz13image_2ecodec5codec35jpeg__progressive__partial__advanceN6constrS5268 = new _M0DTPB6ResultGbRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(true);
+var _M0FP37walkzzz13image_2ecodec5codec35jpeg__progressive__partial__advanceN6constrS5281 = new _M0DTPB6ResultGbRP37walkzzz12image_2ecore5types9LoadErrorE2Ok(true);
 var _M0MPC16string10StringView4findN6constrS860 = 0;
 var _M0FP37walkzzz12image_2ecore5types24image__error__from__loadN6recordS1511 = new _M0TPC16string10StringView("权限", 0, 2);
 var _M0FP37walkzzz12image_2ecore5types24image__error__from__loadN6recordS1512 = new _M0TPC16string10StringView("加密字典", 0, 4);
@@ -1422,11 +1422,11 @@ var _M0FP37walkzzz12image_2ecore5types24image__error__from__loadN6recordS1525 = 
 var _M0FP37walkzzz12image_2ecore5types24image__error__from__loadN6recordS1526 = new _M0TPC16string10StringView("header", 0, 6);
 var _M0FP37walkzzz12image_2ecore5types24image__error__from__loadN6recordS1527 = new _M0TPC16string10StringView("不支持", 0, 3);
 var _M0FP37walkzzz12image_2ecore5types24image__error__from__loadN6recordS1528 = new _M0TPC16string10StringView("unsupported", 0, 11);
-var _M0FP37walkzzz13image_2ecodec5codec13lzw__compressN5tupleS6039 = { _0: -1, _1: -1 };
-var _M0FP37walkzzz13image_2ecodec5codec13lzw__compressN5tupleS6040 = { _0: -1, _1: -1 };
-var _M0FP37walkzzz13image_2ecodec5codec28decode__gif__animation__pureN5tupleS6232 = { _0: 0, _1: 0, _2: 0 };
+var _M0FP37walkzzz13image_2ecodec5codec13lzw__compressN5tupleS6052 = { _0: -1, _1: -1 };
+var _M0FP37walkzzz13image_2ecodec5codec13lzw__compressN5tupleS6053 = { _0: -1, _1: -1 };
+var _M0FP37walkzzz13image_2ecodec5codec28decode__gif__animation__pureN5tupleS6245 = { _0: 0, _1: 0, _2: 0 };
 var _M0FP37walkzzz13image_2ecodec5codec23vp8l__read__cache__infoN5tupleS1819 = { _0: 0, _1: 0 };
-var _M0FP37walkzzz13image_2ecodec7barcode20decode__ean13__digitN5tupleS6941 = { _0: -1, _1: 0 };
+var _M0FP37walkzzz13image_2ecodec7barcode20decode__ean13__digitN5tupleS6954 = { _0: -1, _1: 0 };
 var _M0FPC14math7expf__n = 32n;
 var _M0FPC14math11exp2f__data = new _M0TPC14math9Exp2fData([4607182418800017408n, 4607140297302181236n, 4607100335213349135n, 4607062579818421073n, 4607027079437701499n, 4606993883449571754n, 4606963042313658936n, 4606934607594512097n, 4606908631985796885n, 4606885169335019979n, 4606864274668794914n, 4606846004218661165n, 4606830415447468583n, 4606817567076339586n, 4606807519112221737n, 4606800332876043653n, 4606796071031487437n, 4606794797614391156n, 4606796578062795143n, 4606801479247646227n, 4606809569504174299n, 4606820918663955941n, 4606835598087680144n, 4606853680698631517n, 4606875241016906669n, 4606900355194379847n, 4606929101050434204n, 4606961558108475497n, 4606997807633245319n, 4607037932668951391n, 4607082018078232794n, 4607130150581978432n], 6755399441055744, 1.4426950408889634 * _M0FPC14math14exp2f__data__n, [0.055503615593415351 / _M0FPC14math14exp2f__data__n / _M0FPC14math14exp2f__data__n / _M0FPC14math14exp2f__data__n, 0.2402284522445722 / _M0FPC14math14exp2f__data__n / _M0FPC14math14exp2f__data__n, 0.69314718069162029 / _M0FPC14math14exp2f__data__n]);
 var _M0FP37walkzzz12image_2ecore5types10clamp__int = _M0FP37walkzzz12image_2ecore10safe__math10clamp__int;
@@ -10837,7 +10837,38 @@ function _M0FP37walkzzz13image_2ecodec5codec26get__image__info__extended(data) {
   }
   return new _M0DTPC16result6ResultGRP37walkzzz13image_2ecodec5codec17ImageInfoExtendedRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error62walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eUnsupportedFormat("Unknown image format"));
 }
-function _M0FP37walkzzz13image_2ecodec5codec17tiff__lzw__decodeN10read__bitsS3339(data, pos, count, len) {
+function _M0FP37walkzzz13image_2ecodec5codec19tiff__reverse__bits(data) {
+  const out = new _M0TPB5ArrayGyE(new Uint8Array([]), 0);
+  const _bind = data.length;
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < _bind) {
+      const v = i >>> 0 < data.length ? data[i] : $oob();
+      let r = 0;
+      let _tmp$2 = 0;
+      while (true) {
+        const b = _tmp$2;
+        if (b < 8) {
+          if ((v >> b & 1) === 1) {
+            r = r | 1 << (7 - b | 0);
+          }
+          _tmp$2 = b + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      _M0MPC15array5Array4pushGyE(out, r & 255);
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(out.buf, 0, out.len));
+}
+function _M0FP37walkzzz13image_2ecodec5codec17tiff__lzw__decodeN10read__bitsS3348(data, pos, count, len) {
   let code = 0;
   let p = pos;
   let i = 0;
@@ -10890,7 +10921,7 @@ function _M0FP37walkzzz13image_2ecodec5codec17tiff__lzw__decode(data) {
   let next_code = clear_code + 2 | 0;
   let bit_pos = 8;
   const data_len = data.length;
-  const _bind = _M0FP37walkzzz13image_2ecodec5codec17tiff__lzw__decodeN10read__bitsS3339(data, 8, init_code_len + 1 | 0, data_len);
+  const _bind = _M0FP37walkzzz13image_2ecodec5codec17tiff__lzw__decodeN10read__bitsS3348(data, 8, init_code_len + 1 | 0, data_len);
   const _code = _bind._0;
   const _new_bit_pos = _bind._1;
   bit_pos = _new_bit_pos;
@@ -10903,7 +10934,7 @@ function _M0FP37walkzzz13image_2ecodec5codec17tiff__lzw__decode(data) {
   let done = false;
   while (true) {
     if (!done) {
-      const _bind$2 = _M0FP37walkzzz13image_2ecodec5codec17tiff__lzw__decodeN10read__bitsS3339(data, bit_pos, code_len + 1 | 0, data_len);
+      const _bind$2 = _M0FP37walkzzz13image_2ecodec5codec17tiff__lzw__decodeN10read__bitsS3348(data, bit_pos, code_len + 1 | 0, data_len);
       const _c = _bind$2._0;
       const _new_pos = _bind$2._1;
       bit_pos = _new_pos;
@@ -11393,7 +11424,7 @@ function _M0FP37walkzzz13image_2ecodec5codec20ccitt__decode__strip(data, width, 
   }
   return out;
 }
-function _M0FP37walkzzz13image_2ecodec5codec21tiff__deflate__decodeN10read__bitsS3499(data, pos, count, len) {
+function _M0FP37walkzzz13image_2ecodec5codec21tiff__deflate__decodeN10read__bitsS3508(data, pos, count, len) {
   let code = 0;
   let p = pos;
   let i = 0;
@@ -11421,10 +11452,10 @@ function _M0FP37walkzzz13image_2ecodec5codec21tiff__deflate__decode(data) {
   }
   let bit_pos = 0;
   const output = new _M0TPB5ArrayGyE(new Uint8Array([]), 0);
-  const _bind = _M0FP37walkzzz13image_2ecodec5codec21tiff__deflate__decodeN10read__bitsS3499(data, bit_pos, 1, len);
+  const _bind = _M0FP37walkzzz13image_2ecodec5codec21tiff__deflate__decodeN10read__bitsS3508(data, bit_pos, 1, len);
   const _new_pos = _bind._1;
   bit_pos = _new_pos;
-  const _bind$2 = _M0FP37walkzzz13image_2ecodec5codec21tiff__deflate__decodeN10read__bitsS3499(data, _new_pos, 2, len);
+  const _bind$2 = _M0FP37walkzzz13image_2ecodec5codec21tiff__deflate__decodeN10read__bitsS3508(data, _new_pos, 2, len);
   const _block_type_bits = _bind$2._0;
   const _final_pos = _bind$2._1;
   bit_pos = _final_pos;
@@ -11567,6 +11598,26 @@ function _M0FP37walkzzz13image_2ecodec5codec18decode__tiff__pure(data) {
     const _Some = _bind$11;
     strip_byte_counts = _Some;
   }
+  const _bind$12 = _M0FP37walkzzz13image_2ecodec5codec16tiff__get__value(entries, ctx, 266);
+  let fill_order;
+  if (_bind$12 === undefined) {
+    fill_order = 1;
+  } else {
+    const _Some = _bind$12;
+    fill_order = _Some;
+  }
+  if (fill_order !== 1 && fill_order !== 2) {
+    const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+    const _p = "TIFF FillOrder 只支持 1 / 2（收到 ";
+    _string_builder.val = `${_string_builder.val}${_p}`;
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder, fill_order);
+    const _p$2 = "）";
+    _string_builder.val = `${_string_builder.val}${_p$2}`;
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error62walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eUnsupportedFormat(_string_builder.val));
+  }
+  if (fill_order === 2 && !(compression === 2 || compression === 3)) {
+    return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error62walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eUnsupportedFormat("TIFF FillOrder=2 目前只在 CCITT（Compression 2 / 3）下支持"));
+  }
   if (compression === 2 || compression === 3) {
     if (samples_per_pixel !== 1) {
       return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("TIFF CCITT 仅支持单通道"));
@@ -11583,12 +11634,12 @@ function _M0FP37walkzzz13image_2ecodec5codec18decode__tiff__pure(data) {
     if (_tmp) {
       return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("TIFF CCITT 需要 1-bit 样本"));
     }
-    const _bind$12 = _M0FP37walkzzz13image_2ecodec5codec16tiff__get__value(entries, ctx, 292);
+    const _bind$13 = _M0FP37walkzzz13image_2ecodec5codec16tiff__get__value(entries, ctx, 292);
     let t4_options;
-    if (_bind$12 === undefined) {
+    if (_bind$13 === undefined) {
       t4_options = 0;
     } else {
-      const _Some = _bind$12;
+      const _Some = _bind$13;
       t4_options = _Some;
     }
     if (compression === 3 && (t4_options & 1) !== 0) {
@@ -11597,12 +11648,12 @@ function _M0FP37walkzzz13image_2ecodec5codec18decode__tiff__pure(data) {
     if (width <= 0 || height <= 0) {
       return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("TIFF 尺寸无效"));
     }
-    const _bind$13 = _M0FP37walkzzz12image_2ecore5types11check__dims(width, height, 1);
-    if (_bind$13.$tag === 1) {
-      const _ok = _bind$13;
+    const _bind$14 = _M0FP37walkzzz12image_2ecore5types11check__dims(width, height, 1);
+    if (_bind$14.$tag === 1) {
+      const _ok = _bind$14;
       _ok._0;
     } else {
-      return _bind$13;
+      return _bind$14;
     }
     const has_eol = compression === 3;
     const pixels = _M0MPC15array5Array4makeGyE(Math.imul(width, height) | 0, 255);
@@ -11610,18 +11661,18 @@ function _M0FP37walkzzz13image_2ecodec5codec18decode__tiff__pure(data) {
     let si = 0;
     while (true) {
       if (si < strip_offsets.len && row < height) {
-        const _bind$14 = si;
-        if (_bind$14 < 0 || _bind$14 >= strip_offsets.len) {
+        const _bind$15 = si;
+        if (_bind$15 < 0 || _bind$15 >= strip_offsets.len) {
           $panic();
         }
-        const off = strip_offsets.buf[_bind$14];
+        const off = strip_offsets.buf[_bind$15];
         let cnt;
         if (si < strip_byte_counts.len) {
-          const _bind$15 = si;
-          if (_bind$15 < 0 || _bind$15 >= strip_byte_counts.len) {
+          const _bind$16 = si;
+          if (_bind$16 < 0 || _bind$16 >= strip_byte_counts.len) {
             $panic();
           }
-          cnt = strip_byte_counts.buf[_bind$15];
+          cnt = strip_byte_counts.buf[_bind$16];
         } else {
           cnt = len - off | 0;
         }
@@ -11639,23 +11690,23 @@ function _M0FP37walkzzz13image_2ecodec5codec18decode__tiff__pure(data) {
             break;
           }
         }
-        const bits = _M0FP37walkzzz13image_2ecodec5codec20ccitt__decode__strip(_M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(tmp.buf, 0, tmp.len)), width, rows_in_strip, has_eol);
+        const bits = _M0FP37walkzzz13image_2ecodec5codec20ccitt__decode__strip(fill_order === 2 ? _M0FP37walkzzz13image_2ecodec5codec19tiff__reverse__bits(_M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(tmp.buf, 0, tmp.len))) : _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(tmp.buf, 0, tmp.len)), width, rows_in_strip, has_eol);
         const white_is_zero = photometric === 0;
-        const _bind$15 = Math.imul(width, rows_in_strip) | 0;
+        const _bind$16 = Math.imul(width, rows_in_strip) | 0;
         let _tmp$2 = 0;
         while (true) {
           const k = _tmp$2;
-          if (k < _bind$15) {
+          if (k < _bind$16) {
             if (k < 0 || k >= bits.len) {
               $panic();
             }
             const is_black = bits.buf[k];
             const v = is_black === white_is_zero ? 0 : 255;
-            const _bind$16 = (Math.imul(row, width) | 0) + k | 0;
-            if (_bind$16 < 0 || _bind$16 >= pixels.len) {
+            const _bind$17 = (Math.imul(row, width) | 0) + k | 0;
+            if (_bind$17 < 0 || _bind$17 >= pixels.len) {
               $panic();
             }
-            pixels.buf[_bind$16] = v;
+            pixels.buf[_bind$17] = v;
             _tmp$2 = k + 1 | 0;
             continue;
           } else {
@@ -11674,11 +11725,11 @@ function _M0FP37walkzzz13image_2ecodec5codec18decode__tiff__pure(data) {
   if (compression !== 1 && (compression !== 5 && (compression !== 32773 && compression !== 8))) {
     return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("TIFF 仅支持无压缩 (1)、CCITT 1D (2)、Group 3 (3)、LZW (5)、PackBits (32773) 和 Deflate (8)"));
   }
-  const _bind$12 = bits_per_sample.len;
+  const _bind$13 = bits_per_sample.len;
   let _tmp = 0;
   while (true) {
     const i = _tmp;
-    if (i < _bind$12) {
+    if (i < _bind$13) {
       if (i < 0 || i >= bits_per_sample.len) {
         $panic();
       }
@@ -11697,12 +11748,12 @@ function _M0FP37walkzzz13image_2ecodec5codec18decode__tiff__pure(data) {
   if (samples_per_pixel !== 1 && (samples_per_pixel !== 3 && samples_per_pixel !== 4)) {
     return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("TIFF 仅支持 1/3/4 samples per pixel"));
   }
-  const _bind$13 = _M0FP37walkzzz12image_2ecore5types11check__dims(width, height, samples_per_pixel);
-  if (_bind$13.$tag === 1) {
-    const _ok = _bind$13;
+  const _bind$14 = _M0FP37walkzzz12image_2ecore5types11check__dims(width, height, samples_per_pixel);
+  if (_bind$14.$tag === 1) {
+    const _ok = _bind$14;
     _ok._0;
   } else {
-    return _bind$13;
+    return _bind$14;
   }
   const pixel_count = Math.imul(width, height) | 0;
   const pixels = _M0MPC15array5Array4makeGyE(Math.imul(pixel_count, samples_per_pixel) | 0, 0);
@@ -11712,18 +11763,18 @@ function _M0FP37walkzzz13image_2ecodec5codec18decode__tiff__pure(data) {
     let strip_idx = 0;
     while (true) {
       if (strip_idx < strip_offsets.len) {
-        const _bind$14 = strip_idx;
-        if (_bind$14 < 0 || _bind$14 >= strip_offsets.len) {
+        const _bind$15 = strip_idx;
+        if (_bind$15 < 0 || _bind$15 >= strip_offsets.len) {
           $panic();
         }
-        const strip_offset = strip_offsets.buf[_bind$14];
+        const strip_offset = strip_offsets.buf[_bind$15];
         let byte_count;
         if (strip_idx < strip_byte_counts.len) {
-          const _bind$15 = strip_idx;
-          if (_bind$15 < 0 || _bind$15 >= strip_byte_counts.len) {
+          const _bind$16 = strip_idx;
+          if (_bind$16 < 0 || _bind$16 >= strip_byte_counts.len) {
             $panic();
           }
-          byte_count = strip_byte_counts.buf[_bind$15];
+          byte_count = strip_byte_counts.buf[_bind$16];
         } else {
           byte_count = (Math.imul(Math.imul(width, height) | 0, samples_per_pixel) | 0) - all_data.len | 0;
         }
@@ -11743,21 +11794,21 @@ function _M0FP37walkzzz13image_2ecodec5codec18decode__tiff__pure(data) {
           }
         }
         const strip_data = _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(tmp.buf, 0, tmp.len));
-        const _bind$15 = _M0FP37walkzzz13image_2ecodec5codec17tiff__lzw__decode(strip_data);
+        const _bind$16 = _M0FP37walkzzz13image_2ecodec5codec17tiff__lzw__decode(strip_data);
         let decoded;
-        if (_bind$15.$tag === 1) {
-          const _ok = _bind$15;
+        if (_bind$16.$tag === 1) {
+          const _ok = _bind$16;
           decoded = _ok._0;
         } else {
-          return _bind$15;
+          return _bind$16;
         }
-        const _bind$16 = decoded.len;
-        const _bind$17 = decoded.buf;
+        const _bind$17 = decoded.len;
+        const _bind$18 = decoded.buf;
         let _tmp$2 = 0;
         while (true) {
           const _ = _tmp$2;
-          if (_ < _bind$16) {
-            const d = _bind$17[_];
+          if (_ < _bind$17) {
+            const d = _bind$18[_];
             _M0MPC15array5Array4pushGyE(all_data, d);
             _tmp$2 = _ + 1 | 0;
             continue;
@@ -11778,18 +11829,18 @@ function _M0FP37walkzzz13image_2ecodec5codec18decode__tiff__pure(data) {
       let strip_idx = 0;
       while (true) {
         if (strip_idx < strip_offsets.len) {
-          const _bind$14 = strip_idx;
-          if (_bind$14 < 0 || _bind$14 >= strip_offsets.len) {
+          const _bind$15 = strip_idx;
+          if (_bind$15 < 0 || _bind$15 >= strip_offsets.len) {
             $panic();
           }
-          const strip_offset = strip_offsets.buf[_bind$14];
+          const strip_offset = strip_offsets.buf[_bind$15];
           let byte_count;
           if (strip_idx < strip_byte_counts.len) {
-            const _bind$15 = strip_idx;
-            if (_bind$15 < 0 || _bind$15 >= strip_byte_counts.len) {
+            const _bind$16 = strip_idx;
+            if (_bind$16 < 0 || _bind$16 >= strip_byte_counts.len) {
               $panic();
             }
-            byte_count = strip_byte_counts.buf[_bind$15];
+            byte_count = strip_byte_counts.buf[_bind$16];
           } else {
             byte_count = (Math.imul(Math.imul(width, height) | 0, samples_per_pixel) | 0) - all_data.len | 0;
           }
@@ -11809,21 +11860,21 @@ function _M0FP37walkzzz13image_2ecodec5codec18decode__tiff__pure(data) {
             }
           }
           const strip_data = _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(tmp.buf, 0, tmp.len));
-          const _bind$15 = _M0FP37walkzzz13image_2ecodec5codec22tiff__packbits__decode(strip_data);
+          const _bind$16 = _M0FP37walkzzz13image_2ecodec5codec22tiff__packbits__decode(strip_data);
           let decoded;
-          if (_bind$15.$tag === 1) {
-            const _ok = _bind$15;
+          if (_bind$16.$tag === 1) {
+            const _ok = _bind$16;
             decoded = _ok._0;
           } else {
-            return _bind$15;
+            return _bind$16;
           }
-          const _bind$16 = decoded.len;
-          const _bind$17 = decoded.buf;
+          const _bind$17 = decoded.len;
+          const _bind$18 = decoded.buf;
           let _tmp$2 = 0;
           while (true) {
             const _ = _tmp$2;
-            if (_ < _bind$16) {
-              const d = _bind$17[_];
+            if (_ < _bind$17) {
+              const d = _bind$18[_];
               _M0MPC15array5Array4pushGyE(all_data, d);
               _tmp$2 = _ + 1 | 0;
               continue;
@@ -11844,18 +11895,18 @@ function _M0FP37walkzzz13image_2ecodec5codec18decode__tiff__pure(data) {
         let strip_idx = 0;
         while (true) {
           if (strip_idx < strip_offsets.len) {
-            const _bind$14 = strip_idx;
-            if (_bind$14 < 0 || _bind$14 >= strip_offsets.len) {
+            const _bind$15 = strip_idx;
+            if (_bind$15 < 0 || _bind$15 >= strip_offsets.len) {
               $panic();
             }
-            const strip_offset = strip_offsets.buf[_bind$14];
+            const strip_offset = strip_offsets.buf[_bind$15];
             let byte_count;
             if (strip_idx < strip_byte_counts.len) {
-              const _bind$15 = strip_idx;
-              if (_bind$15 < 0 || _bind$15 >= strip_byte_counts.len) {
+              const _bind$16 = strip_idx;
+              if (_bind$16 < 0 || _bind$16 >= strip_byte_counts.len) {
                 $panic();
               }
-              byte_count = strip_byte_counts.buf[_bind$15];
+              byte_count = strip_byte_counts.buf[_bind$16];
             } else {
               byte_count = (Math.imul(Math.imul(width, height) | 0, samples_per_pixel) | 0) - all_data.len | 0;
             }
@@ -11875,21 +11926,21 @@ function _M0FP37walkzzz13image_2ecodec5codec18decode__tiff__pure(data) {
               }
             }
             const strip_data = _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(tmp.buf, 0, tmp.len));
-            const _bind$15 = _M0FP37walkzzz13image_2ecodec5codec21tiff__deflate__decode(strip_data);
+            const _bind$16 = _M0FP37walkzzz13image_2ecodec5codec21tiff__deflate__decode(strip_data);
             let decoded;
-            if (_bind$15.$tag === 1) {
-              const _ok = _bind$15;
+            if (_bind$16.$tag === 1) {
+              const _ok = _bind$16;
               decoded = _ok._0;
             } else {
-              return _bind$15;
+              return _bind$16;
             }
-            const _bind$16 = decoded.len;
-            const _bind$17 = decoded.buf;
+            const _bind$17 = decoded.len;
+            const _bind$18 = decoded.buf;
             let _tmp$2 = 0;
             while (true) {
               const _ = _tmp$2;
-              if (_ < _bind$16) {
-                const d = _bind$17[_];
+              if (_ < _bind$17) {
+                const d = _bind$18[_];
                 _M0MPC15array5Array4pushGyE(all_data, d);
                 _tmp$2 = _ + 1 | 0;
                 continue;
@@ -11909,18 +11960,18 @@ function _M0FP37walkzzz13image_2ecodec5codec18decode__tiff__pure(data) {
         let strip_idx = 0;
         while (true) {
           if (strip_idx < strip_offsets.len) {
-            const _bind$14 = strip_idx;
-            if (_bind$14 < 0 || _bind$14 >= strip_offsets.len) {
+            const _bind$15 = strip_idx;
+            if (_bind$15 < 0 || _bind$15 >= strip_offsets.len) {
               $panic();
             }
-            const strip_offset = strip_offsets.buf[_bind$14];
+            const strip_offset = strip_offsets.buf[_bind$15];
             let byte_count;
             if (strip_idx < strip_byte_counts.len) {
-              const _bind$15 = strip_idx;
-              if (_bind$15 < 0 || _bind$15 >= strip_byte_counts.len) {
+              const _bind$16 = strip_idx;
+              if (_bind$16 < 0 || _bind$16 >= strip_byte_counts.len) {
                 $panic();
               }
-              byte_count = strip_byte_counts.buf[_bind$15];
+              byte_count = strip_byte_counts.buf[_bind$16];
             } else {
               byte_count = (Math.imul(Math.imul(width, height) | 0, samples_per_pixel) | 0) - all_data.len | 0;
             }
@@ -11948,11 +11999,11 @@ function _M0FP37walkzzz13image_2ecodec5codec18decode__tiff__pure(data) {
   }
   const len$2 = decompressed.length;
   let row = 0;
-  const _bind$14 = strip_offsets.len;
+  const _bind$15 = strip_offsets.len;
   let _tmp$2 = 0;
   while (true) {
     const _ = _tmp$2;
-    if (_ < _bind$14) {
+    if (_ < _bind$15) {
       if (row >= height) {
         break;
       }
@@ -11975,70 +12026,70 @@ function _M0FP37walkzzz13image_2ecodec5codec18decode__tiff__pure(data) {
               if (samples_per_pixel === 1) {
                 const g = src >>> 0 < decompressed.length ? decompressed[src] : $oob();
                 const val = photometric === 0 ? 255 - g | 0 : g;
-                const _bind$15 = val & 255;
+                const _bind$16 = val & 255;
                 if (dst < 0 || dst >= pixels.len) {
                   $panic();
                 }
-                pixels.buf[dst] = _bind$15;
+                pixels.buf[dst] = _bind$16;
               } else {
                 if (photometric === 2) {
-                  const _bind$15 = src >>> 0 < decompressed.length ? decompressed[src] : $oob();
+                  const _bind$16 = src >>> 0 < decompressed.length ? decompressed[src] : $oob();
                   if (dst < 0 || dst >= pixels.len) {
                     $panic();
                   }
-                  pixels.buf[dst] = _bind$15;
-                  const _bind$16 = dst + 1 | 0;
+                  pixels.buf[dst] = _bind$16;
+                  const _bind$17 = dst + 1 | 0;
                   const _tmp$5 = src + 1 | 0;
-                  const _bind$17 = _tmp$5 >>> 0 < decompressed.length ? decompressed[_tmp$5] : $oob();
-                  if (_bind$16 < 0 || _bind$16 >= pixels.len) {
+                  const _bind$18 = _tmp$5 >>> 0 < decompressed.length ? decompressed[_tmp$5] : $oob();
+                  if (_bind$17 < 0 || _bind$17 >= pixels.len) {
                     $panic();
                   }
-                  pixels.buf[_bind$16] = _bind$17;
-                  const _bind$18 = dst + 2 | 0;
+                  pixels.buf[_bind$17] = _bind$18;
+                  const _bind$19 = dst + 2 | 0;
                   const _tmp$6 = src + 2 | 0;
-                  const _bind$19 = _tmp$6 >>> 0 < decompressed.length ? decompressed[_tmp$6] : $oob();
-                  if (_bind$18 < 0 || _bind$18 >= pixels.len) {
+                  const _bind$20 = _tmp$6 >>> 0 < decompressed.length ? decompressed[_tmp$6] : $oob();
+                  if (_bind$19 < 0 || _bind$19 >= pixels.len) {
                     $panic();
                   }
-                  pixels.buf[_bind$18] = _bind$19;
+                  pixels.buf[_bind$19] = _bind$20;
                   if (samples_per_pixel === 4) {
-                    const _bind$20 = dst + 3 | 0;
+                    const _bind$21 = dst + 3 | 0;
                     const _tmp$7 = src + 3 | 0;
-                    const _bind$21 = _tmp$7 >>> 0 < decompressed.length ? decompressed[_tmp$7] : $oob();
-                    if (_bind$20 < 0 || _bind$20 >= pixels.len) {
+                    const _bind$22 = _tmp$7 >>> 0 < decompressed.length ? decompressed[_tmp$7] : $oob();
+                    if (_bind$21 < 0 || _bind$21 >= pixels.len) {
                       $panic();
                     }
-                    pixels.buf[_bind$20] = _bind$21;
+                    pixels.buf[_bind$21] = _bind$22;
                   }
                 } else {
                   if (photometric === 0 || photometric === 1) {
                     const g = src >>> 0 < decompressed.length ? decompressed[src] : $oob();
                     const val = photometric === 0 ? 255 - g | 0 : g;
-                    const _bind$15 = val & 255;
+                    const _bind$16 = val & 255;
                     if (dst < 0 || dst >= pixels.len) {
                       $panic();
                     }
-                    pixels.buf[dst] = _bind$15;
-                    const _bind$16 = dst + 1 | 0;
-                    const _bind$17 = val & 255;
-                    if (_bind$16 < 0 || _bind$16 >= pixels.len) {
+                    pixels.buf[dst] = _bind$16;
+                    const _bind$17 = dst + 1 | 0;
+                    const _bind$18 = val & 255;
+                    if (_bind$17 < 0 || _bind$17 >= pixels.len) {
                       $panic();
                     }
-                    pixels.buf[_bind$16] = _bind$17;
-                    const _bind$18 = dst + 2 | 0;
-                    const _bind$19 = val & 255;
-                    if (_bind$18 < 0 || _bind$18 >= pixels.len) {
+                    pixels.buf[_bind$17] = _bind$18;
+                    const _bind$19 = dst + 2 | 0;
+                    const _bind$20 = val & 255;
+                    if (_bind$19 < 0 || _bind$19 >= pixels.len) {
                       $panic();
                     }
-                    pixels.buf[_bind$18] = _bind$19;
+                    pixels.buf[_bind$19] = _bind$20;
                     if (samples_per_pixel === 4) {
-                      const _bind$20 = dst + 3 | 0;
+                      const _bind$21 = dst + 3 | 0;
                       const _tmp$5 = src + 3 | 0;
-                      const _bind$21 = _tmp$5 >>> 0 < decompressed.length ? decompressed[_tmp$5] : $oob();
-                      if (_bind$20 < 0 || _bind$20 >= pixels.len) {
+                      const _bind$22 = _tmp$5 >>> 0 < decompressed.length ? decompressed[_tmp$5] : $oob();
+                      if (_bind$21 < 0 || _bind$21 >= pixels.len) {
                         $panic();
                       }
-                      pixels.buf[_bind$20] = _bind$21;
+                      pixels.buf[_bind$21] = _bind$22;
                     }
                   } else {
                     return new _M0DTPC16result6ResultGRP37walkzzz12image_2ecore5types5ImageRP37walkzzz12image_2ecore5types9LoadErrorE3Err(new _M0DTPC15error5Error57walkzzz_2fimage_2ecore_2ftypes_2eLoadError_2eDecodeFailed("TIFF 不支持的 PhotometricInterpretation"));
@@ -12070,7 +12121,7 @@ function _M0FP37walkzzz13image_2ecodec5codec14write__u16__le(buf, val) {
   _M0MPC15array5Array4pushGyE(buf, val & 255);
   _M0MPC15array5Array4pushGyE(buf, val >> 8 & 255);
 }
-function _M0FP37walkzzz13image_2ecodec5codec18encode__tiff__pureN12write__entryS3692(out, tag, type_id, count, value) {
+function _M0FP37walkzzz13image_2ecodec5codec18encode__tiff__pureN12write__entryS3705(out, tag, type_id, count, value) {
   _M0FP37walkzzz13image_2ecodec5codec14write__u16__le(out, tag);
   _M0FP37walkzzz13image_2ecodec5codec14write__u16__le(out, type_id);
   _M0FP37walkzzz13image_2ecodec5codec14write__u32__le(out, count);
@@ -12109,20 +12160,20 @@ function _M0FP37walkzzz13image_2ecodec5codec18encode__tiff__pure(img) {
   const pixel_offset = 122 + bps_actual | 0;
   const pixel_size = Math.imul(Math.imul(width, height) | 0, channels) | 0;
   _M0FP37walkzzz13image_2ecodec5codec14write__u16__le(out, 9);
-  _M0FP37walkzzz13image_2ecodec5codec18encode__tiff__pureN12write__entryS3692(out, 256, 4, 1, width);
-  _M0FP37walkzzz13image_2ecodec5codec18encode__tiff__pureN12write__entryS3692(out, 257, 4, 1, height);
+  _M0FP37walkzzz13image_2ecodec5codec18encode__tiff__pureN12write__entryS3705(out, 256, 4, 1, width);
+  _M0FP37walkzzz13image_2ecodec5codec18encode__tiff__pureN12write__entryS3705(out, 257, 4, 1, height);
   if (bps_external) {
-    _M0FP37walkzzz13image_2ecodec5codec18encode__tiff__pureN12write__entryS3692(out, 258, 3, channels, 122);
+    _M0FP37walkzzz13image_2ecodec5codec18encode__tiff__pureN12write__entryS3705(out, 258, 3, channels, 122);
   } else {
-    _M0FP37walkzzz13image_2ecodec5codec18encode__tiff__pureN12write__entryS3692(out, 258, 3, 1, 8);
+    _M0FP37walkzzz13image_2ecodec5codec18encode__tiff__pureN12write__entryS3705(out, 258, 3, 1, 8);
   }
-  _M0FP37walkzzz13image_2ecodec5codec18encode__tiff__pureN12write__entryS3692(out, 259, 3, 1, 1);
+  _M0FP37walkzzz13image_2ecodec5codec18encode__tiff__pureN12write__entryS3705(out, 259, 3, 1, 1);
   const photometric = channels === 1 ? 1 : 2;
-  _M0FP37walkzzz13image_2ecodec5codec18encode__tiff__pureN12write__entryS3692(out, 262, 3, 1, photometric);
-  _M0FP37walkzzz13image_2ecodec5codec18encode__tiff__pureN12write__entryS3692(out, 273, 4, 1, pixel_offset);
-  _M0FP37walkzzz13image_2ecodec5codec18encode__tiff__pureN12write__entryS3692(out, 277, 3, 1, channels);
-  _M0FP37walkzzz13image_2ecodec5codec18encode__tiff__pureN12write__entryS3692(out, 278, 4, 1, height);
-  _M0FP37walkzzz13image_2ecodec5codec18encode__tiff__pureN12write__entryS3692(out, 279, 4, 1, pixel_size);
+  _M0FP37walkzzz13image_2ecodec5codec18encode__tiff__pureN12write__entryS3705(out, 262, 3, 1, photometric);
+  _M0FP37walkzzz13image_2ecodec5codec18encode__tiff__pureN12write__entryS3705(out, 273, 4, 1, pixel_offset);
+  _M0FP37walkzzz13image_2ecodec5codec18encode__tiff__pureN12write__entryS3705(out, 277, 3, 1, channels);
+  _M0FP37walkzzz13image_2ecodec5codec18encode__tiff__pureN12write__entryS3705(out, 278, 4, 1, height);
+  _M0FP37walkzzz13image_2ecodec5codec18encode__tiff__pureN12write__entryS3705(out, 279, 4, 1, pixel_size);
   _M0FP37walkzzz13image_2ecodec5codec14write__u32__le(out, 0);
   if (bps_external) {
     let _tmp = 0;
@@ -12506,19 +12557,19 @@ function _M0FP37walkzzz13image_2ecodec5codec14paeth__predict(a, b, c) {
 function _M0FP37walkzzz13image_2ecodec5codec13png__channels(color_type) {
   switch (color_type) {
     case 0: {
-      return _M0FP37walkzzz13image_2ecodec5codec13png__channelsN6constrS3822;
+      return _M0FP37walkzzz13image_2ecodec5codec13png__channelsN6constrS3835;
     }
     case 2: {
-      return _M0FP37walkzzz13image_2ecodec5codec13png__channelsN6constrS3823;
+      return _M0FP37walkzzz13image_2ecodec5codec13png__channelsN6constrS3836;
     }
     case 3: {
-      return _M0FP37walkzzz13image_2ecodec5codec13png__channelsN6constrS3824;
+      return _M0FP37walkzzz13image_2ecodec5codec13png__channelsN6constrS3837;
     }
     case 4: {
-      return _M0FP37walkzzz13image_2ecodec5codec13png__channelsN6constrS3825;
+      return _M0FP37walkzzz13image_2ecodec5codec13png__channelsN6constrS3838;
     }
     case 6: {
-      return _M0FP37walkzzz13image_2ecodec5codec13png__channelsN6constrS3826;
+      return _M0FP37walkzzz13image_2ecodec5codec13png__channelsN6constrS3839;
     }
     default: {
       return undefined;
@@ -18395,7 +18446,7 @@ function _M0FP37walkzzz13image_2ecodec5codec35jpeg__progressive__partial__advanc
               break _L$2;
             }
           }
-          decoded = _M0FP37walkzzz13image_2ecodec5codec35jpeg__progressive__partial__advanceN6constrS5268;
+          decoded = _M0FP37walkzzz13image_2ecodec5codec35jpeg__progressive__partial__advanceN6constrS5281;
           break _L;
         }
         decoded = new _M0DTPB6ResultGbRP37walkzzz12image_2ecore5types9LoadErrorE3Err(_try_err);
@@ -18788,7 +18839,7 @@ function _M0FP37walkzzz13image_2ecodec5codec26prog420__ac__refine__plane(w, enc,
   }
   _M0FP37walkzzz13image_2ecodec5codec23jpeg__prog__flush__corr(w, freq, br);
 }
-function _M0FP37walkzzz13image_2ecodec5codec30encode__jpeg__progressive__420N11push__tableS5451(dht_data, tc_th, bits, vals) {
+function _M0FP37walkzzz13image_2ecodec5codec30encode__jpeg__progressive__420N11push__tableS5464(dht_data, tc_th, bits, vals) {
   _M0MPC15array5Array4pushGyE(dht_data, tc_th & 255);
   const _bind = bits.len;
   const _bind$2 = bits.buf;
@@ -19089,12 +19140,12 @@ function _M0FP37walkzzz13image_2ecodec5codec30encode__jpeg__progressive__420(img
   const ar_y_enc = _M0FP37walkzzz13image_2ecodec5codec23build__huffman__encoder(_ar_y_bits, _ar_y_vals);
   const ar_c_enc = _M0FP37walkzzz13image_2ecodec5codec23build__huffman__encoder(_ar_c_bits, _ar_c_vals);
   const dht_data = new _M0TPB5ArrayGyE(new Uint8Array([]), 0);
-  _M0FP37walkzzz13image_2ecodec5codec30encode__jpeg__progressive__420N11push__tableS5451(dht_data, 0, _M0FP37walkzzz13image_2ecodec5codec18std__dc__lum__bits(), _M0FP37walkzzz13image_2ecodec5codec18std__dc__lum__vals());
-  _M0FP37walkzzz13image_2ecodec5codec30encode__jpeg__progressive__420N11push__tableS5451(dht_data, 1, _M0FP37walkzzz13image_2ecodec5codec18std__dc__chr__bits(), _M0FP37walkzzz13image_2ecodec5codec18std__dc__chr__vals());
-  _M0FP37walkzzz13image_2ecodec5codec30encode__jpeg__progressive__420N11push__tableS5451(dht_data, 16, _af_y_bits, _af_y_vals);
-  _M0FP37walkzzz13image_2ecodec5codec30encode__jpeg__progressive__420N11push__tableS5451(dht_data, 17, _af_c_bits, _af_c_vals);
-  _M0FP37walkzzz13image_2ecodec5codec30encode__jpeg__progressive__420N11push__tableS5451(dht_data, 18, _ar_y_bits, _ar_y_vals);
-  _M0FP37walkzzz13image_2ecodec5codec30encode__jpeg__progressive__420N11push__tableS5451(dht_data, 19, _ar_c_bits, _ar_c_vals);
+  _M0FP37walkzzz13image_2ecodec5codec30encode__jpeg__progressive__420N11push__tableS5464(dht_data, 0, _M0FP37walkzzz13image_2ecodec5codec18std__dc__lum__bits(), _M0FP37walkzzz13image_2ecodec5codec18std__dc__lum__vals());
+  _M0FP37walkzzz13image_2ecodec5codec30encode__jpeg__progressive__420N11push__tableS5464(dht_data, 1, _M0FP37walkzzz13image_2ecodec5codec18std__dc__chr__bits(), _M0FP37walkzzz13image_2ecodec5codec18std__dc__chr__vals());
+  _M0FP37walkzzz13image_2ecodec5codec30encode__jpeg__progressive__420N11push__tableS5464(dht_data, 16, _af_y_bits, _af_y_vals);
+  _M0FP37walkzzz13image_2ecodec5codec30encode__jpeg__progressive__420N11push__tableS5464(dht_data, 17, _af_c_bits, _af_c_vals);
+  _M0FP37walkzzz13image_2ecodec5codec30encode__jpeg__progressive__420N11push__tableS5464(dht_data, 18, _ar_y_bits, _ar_y_vals);
+  _M0FP37walkzzz13image_2ecodec5codec30encode__jpeg__progressive__420N11push__tableS5464(dht_data, 19, _ar_c_bits, _ar_c_vals);
   const dht_len = 2 + dht_data.len | 0;
   _M0MPC15array5Array4pushGyE(out, 255);
   _M0MPC15array5Array4pushGyE(out, 196);
@@ -20742,7 +20793,7 @@ function _M0FP37walkzzz13image_2ecodec5codec19build__332__palette() {
   }
   return palette;
 }
-function _M0FP37walkzzz13image_2ecodec5codec13lzw__compressN10emit__codeS6038(_env, code) {
+function _M0FP37walkzzz13image_2ecodec5codec13lzw__compressN10emit__codeS6051(_env, code) {
   const bit_count = _env._3;
   const bit_buffer = _env._2;
   const code_size = _env._1;
@@ -20775,8 +20826,8 @@ function _M0FP37walkzzz13image_2ecodec5codec13lzw__compress(indices, min_code_si
       break;
     }
   }
-  _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(code_table, _M0FP37walkzzz13image_2ecodec5codec13lzw__compressN5tupleS6039);
-  _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(code_table, _M0FP37walkzzz13image_2ecodec5codec13lzw__compressN5tupleS6040);
+  _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(code_table, _M0FP37walkzzz13image_2ecodec5codec13lzw__compressN5tupleS6052);
+  _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(code_table, _M0FP37walkzzz13image_2ecodec5codec13lzw__compressN5tupleS6053);
   const next_code = _M0MPC13ref3Ref3RefGiE(clear_code + 2 | 0);
   const code_size = _M0MPC13ref3Ref3RefGiE(min_code_size + 1 | 0);
   const max_code = _M0MPC13ref3Ref3RefGiE((1 << code_size.val) - 1 | 0);
@@ -20784,7 +20835,7 @@ function _M0FP37walkzzz13image_2ecodec5codec13lzw__compress(indices, min_code_si
   const bit_count = _M0MPC13ref3Ref3RefGiE(0);
   const output = new _M0TPB5ArrayGyE(new Uint8Array([]), 0);
   const _env = { _0: output, _1: code_size, _2: bit_buffer, _3: bit_count };
-  _M0FP37walkzzz13image_2ecodec5codec13lzw__compressN10emit__codeS6038(_env, clear_code);
+  _M0FP37walkzzz13image_2ecodec5codec13lzw__compressN10emit__codeS6051(_env, clear_code);
   if (indices.len > 0) {
     if (0 >= indices.len) {
       $panic();
@@ -20824,7 +20875,7 @@ function _M0FP37walkzzz13image_2ecodec5codec13lzw__compress(indices, min_code_si
         if (found.val >= 0) {
           prefix.val = found.val;
         } else {
-          _M0FP37walkzzz13image_2ecodec5codec13lzw__compressN10emit__codeS6038(_env, prefix.val);
+          _M0FP37walkzzz13image_2ecodec5codec13lzw__compressN10emit__codeS6051(_env, prefix.val);
           if (next_code.val < 4096) {
             _M0MPC15array5Array4pushGRP37walkzzz13image_2ecodec5codec11HuffmanCodeE(code_table, { _0: prefix.val, _1: pixel });
             if (next_code.val > max_code.val && code_size.val < 12) {
@@ -20841,9 +20892,9 @@ function _M0FP37walkzzz13image_2ecodec5codec13lzw__compress(indices, min_code_si
         break;
       }
     }
-    _M0FP37walkzzz13image_2ecodec5codec13lzw__compressN10emit__codeS6038(_env, prefix.val);
+    _M0FP37walkzzz13image_2ecodec5codec13lzw__compressN10emit__codeS6051(_env, prefix.val);
   }
-  _M0FP37walkzzz13image_2ecodec5codec13lzw__compressN10emit__codeS6038(_env, end_code);
+  _M0FP37walkzzz13image_2ecodec5codec13lzw__compressN10emit__codeS6051(_env, end_code);
   if (bit_count.val > 0) {
     _M0MPC15array5Array4pushGyE(output, bit_buffer.val & 255);
   }
@@ -21412,7 +21463,7 @@ function _M0FP37walkzzz13image_2ecodec5codec28decode__gif__animation__pure(data)
     }
     _bind$2 = gct.buf[bg_idx];
   } else {
-    _bind$2 = _M0FP37walkzzz13image_2ecodec5codec28decode__gif__animation__pureN5tupleS6232;
+    _bind$2 = _M0FP37walkzzz13image_2ecodec5codec28decode__gif__animation__pureN5tupleS6245;
   }
   const _bg_r = _bind$2._0;
   const _bg_g = _bind$2._1;
@@ -23376,22 +23427,22 @@ function _M0FP37walkzzz12image_2ecore7testgen16qr__format__bits(ec_level, mask) 
 function _M0FP37walkzzz12image_2ecore7testgen12qr__l__block(version) {
   switch (version) {
     case 1: {
-      return _M0FP37walkzzz12image_2ecore7testgen12qr__l__blockN5tupleS6659;
+      return _M0FP37walkzzz12image_2ecore7testgen12qr__l__blockN5tupleS6672;
     }
     case 2: {
-      return _M0FP37walkzzz12image_2ecore7testgen12qr__l__blockN5tupleS6660;
+      return _M0FP37walkzzz12image_2ecore7testgen12qr__l__blockN5tupleS6673;
     }
     case 3: {
-      return _M0FP37walkzzz12image_2ecore7testgen12qr__l__blockN5tupleS6661;
+      return _M0FP37walkzzz12image_2ecore7testgen12qr__l__blockN5tupleS6674;
     }
     case 4: {
-      return _M0FP37walkzzz12image_2ecore7testgen12qr__l__blockN5tupleS6662;
+      return _M0FP37walkzzz12image_2ecore7testgen12qr__l__blockN5tupleS6675;
     }
     case 5: {
-      return _M0FP37walkzzz12image_2ecore7testgen12qr__l__blockN5tupleS6663;
+      return _M0FP37walkzzz12image_2ecore7testgen12qr__l__blockN5tupleS6676;
     }
     default: {
-      return _M0FP37walkzzz12image_2ecore7testgen12qr__l__blockN5tupleS6664;
+      return _M0FP37walkzzz12image_2ecore7testgen12qr__l__blockN5tupleS6677;
     }
   }
 }
@@ -23412,7 +23463,7 @@ function _M0FP37walkzzz12image_2ecore7testgen17qr__pick__version(payload_len) {
   }
   return v;
 }
-function _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN3setS6673(_env, idx, v) {
+function _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN3setS6686(_env, idx, v) {
   const is_func = _env._1;
   const modules = _env._0;
   if (idx < 0 || idx >= modules.len) {
@@ -23432,7 +23483,7 @@ function _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__v(payload, ver
   const modules = _M0MPC15array5Array4makeGiE(Math.imul(size, size) | 0, 0);
   const is_func = _M0MPC15array5Array4makeGbE(Math.imul(size, size) | 0, false);
   const _env = { _0: modules, _1: is_func };
-  let finder_pos_buf = [_M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6674, { _0: 0, _1: size - 7 | 0 }, { _0: size - 7 | 0, _1: 0 }];
+  let finder_pos_buf = [_M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6687, { _0: 0, _1: size - 7 | 0 }, { _0: size - 7 | 0, _1: 0 }];
   let finder_pos_len = 3;
   const _bind$2 = finder_pos_len;
   const _bind$3 = finder_pos_buf;
@@ -23461,7 +23512,7 @@ function _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__v(payload, ver
                   const center = r >= 2 && (r <= 4 && (c >= 2 && c <= 4));
                   v = border || center ? 1 : 0;
                 }
-                _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN3setS6673(_env, (Math.imul(rr, size) | 0) + cc | 0, v);
+                _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN3setS6686(_env, (Math.imul(rr, size) | 0) + cc | 0, v);
               }
               _tmp$3 = c + 1 | 0;
               continue;
@@ -23486,8 +23537,8 @@ function _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__v(payload, ver
   while (true) {
     const i = _tmp$2;
     if (i < _bind$4) {
-      _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN3setS6673(_env, (Math.imul(6, size) | 0) + i | 0, (i % 2 | 0) === 0 ? 1 : 0);
-      _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN3setS6673(_env, (Math.imul(i, size) | 0) + 6 | 0, (i % 2 | 0) === 0 ? 1 : 0);
+      _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN3setS6686(_env, (Math.imul(6, size) | 0) + i | 0, (i % 2 | 0) === 0 ? 1 : 0);
+      _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN3setS6686(_env, (Math.imul(i, size) | 0) + 6 | 0, (i % 2 | 0) === 0 ? 1 : 0);
       _tmp$2 = i + 1 | 0;
       continue;
     } else {
@@ -23509,7 +23560,7 @@ function _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__v(payload, ver
             const c2 = cc + dc | 0;
             const ring = dr === -2 || (dr === 2 || (dc === -2 || dc === 2));
             const center = dr === 0 && dc === 0;
-            _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN3setS6673(_env, (Math.imul(rr, size) | 0) + c2 | 0, ring || center ? 1 : 0);
+            _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN3setS6686(_env, (Math.imul(rr, size) | 0) + c2 | 0, ring || center ? 1 : 0);
             _tmp$4 = dc + 1 | 0;
             continue;
           } else {
@@ -23523,8 +23574,8 @@ function _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__v(payload, ver
       }
     }
   }
-  _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN3setS6673(_env, (Math.imul(size - 8 | 0, size) | 0) + 8 | 0, 1);
-  let fmt_pos_a_buf = [_M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6675, _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6676, _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6677, _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6678, _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6679, _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6680, _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6681, _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6682, _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6683, _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6684, _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6685, _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6686, _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6687, _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6688, _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6689];
+  _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN3setS6686(_env, (Math.imul(size - 8 | 0, size) | 0) + 8 | 0, 1);
+  let fmt_pos_a_buf = [_M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6688, _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6689, _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6690, _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6691, _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6692, _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6693, _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6694, _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6695, _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6696, _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6697, _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6698, _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6699, _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6700, _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6701, _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN5tupleS6702];
   let fmt_pos_a_len = 15;
   const _bind$5 = fmt_pos_a_len;
   const _bind$6 = fmt_pos_a_buf;
@@ -23535,7 +23586,7 @@ function _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__v(payload, ver
       const _foreach_element = _bind$6[_];
       const _r = _foreach_element._0;
       const _c = _foreach_element._1;
-      _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN3setS6673(_env, (Math.imul(_r, size) | 0) + _c | 0, 0);
+      _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN3setS6686(_env, (Math.imul(_r, size) | 0) + _c | 0, 0);
       _tmp$3 = _ + 1 | 0;
       continue;
     } else {
@@ -23546,7 +23597,7 @@ function _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__v(payload, ver
   while (true) {
     const i = _tmp$4;
     if (i < 7) {
-      _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN3setS6673(_env, (Math.imul((size - 1 | 0) - i | 0, size) | 0) + 8 | 0, 0);
+      _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN3setS6686(_env, (Math.imul((size - 1 | 0) - i | 0, size) | 0) + 8 | 0, 0);
       _tmp$4 = i + 1 | 0;
       continue;
     } else {
@@ -23557,7 +23608,7 @@ function _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__v(payload, ver
   while (true) {
     const i = _tmp$5;
     if (i < 8) {
-      _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN3setS6673(_env, (Math.imul(8, size) | 0) + ((size - 8 | 0) + i | 0) | 0, 0);
+      _M0FP37walkzzz12image_2ecore7testgen20qr__build__matrix__vN3setS6686(_env, (Math.imul(8, size) | 0) + ((size - 8 | 0) + i | 0) | 0, 0);
       _tmp$5 = i + 1 | 0;
       continue;
     } else {
@@ -24040,7 +24091,7 @@ function _M0FP37walkzzz13image_2ecodec7barcode29scan__qr__pattern__horizontal(da
   }
   const total = (((m1 + m2 | 0) + m3 | 0) + m4 | 0) + m5 | 0;
   if (total < 20) {
-    return _M0FP37walkzzz13image_2ecodec7barcode29scan__qr__pattern__horizontalN5tupleS6849;
+    return _M0FP37walkzzz13image_2ecodec7barcode29scan__qr__pattern__horizontalN5tupleS6862;
   }
   const module_val = total / 7 | 0;
   const m1d = m1 + 0;
@@ -24053,7 +24104,7 @@ function _M0FP37walkzzz13image_2ecodec7barcode29scan__qr__pattern__horizontal(da
   if (ratio_ok) {
     return { _0: true, _1: start_x, _2: total };
   }
-  return _M0FP37walkzzz13image_2ecodec7barcode29scan__qr__pattern__horizontalN5tupleS6850;
+  return _M0FP37walkzzz13image_2ecodec7barcode29scan__qr__pattern__horizontalN5tupleS6863;
 }
 function _M0FP37walkzzz13image_2ecodec7barcode29verify__qr__pattern__vertical(data, w, h, start_x, start_y, size) {
   const center_x = start_x + (size / 2 | 0) | 0;
@@ -24344,7 +24395,7 @@ function _M0FP37walkzzz13image_2ecodec7barcode20decode__ean13__digit(binary, sta
       }
     }
   }
-  return _M0FP37walkzzz13image_2ecodec7barcode20decode__ean13__digitN5tupleS6941;
+  return _M0FP37walkzzz13image_2ecodec7barcode20decode__ean13__digitN5tupleS6954;
 }
 function _M0FP37walkzzz13image_2ecodec7barcode22match__parity__pattern(parity) {
   let _tmp = 0;
@@ -24646,7 +24697,7 @@ function _M0FP37walkzzz13image_2ecodec7barcode13decode__ean13(img, config) {
   }
   let cfg;
   if (config === undefined) {
-    cfg = _M0FP37walkzzz13image_2ecodec7barcode24barcode__default__configN6recordS6926;
+    cfg = _M0FP37walkzzz13image_2ecodec7barcode24barcode__default__configN6recordS6939;
   } else {
     const _Some = config;
     cfg = _Some;
@@ -24714,7 +24765,7 @@ function _M0FP37walkzzz13image_2ecodec7barcode14decode__qrcode(img, config) {
   }
   let cfg;
   if (config === undefined) {
-    cfg = _M0FP37walkzzz13image_2ecodec7barcode24barcode__default__configN6recordS6926;
+    cfg = _M0FP37walkzzz13image_2ecodec7barcode24barcode__default__configN6recordS6939;
   } else {
     const _Some = config;
     cfg = _Some;
@@ -25605,7 +25656,7 @@ function _M0FP37walkzzz15image_2eprocess9transform4crop(img, x, y, w, h) {
 }
 function _M0FP37walkzzz15image_2eprocess9transform15thumbnail__dims(width, height, max_side) {
   if (width <= 0 || (height <= 0 || max_side <= 0)) {
-    return _M0FP37walkzzz15image_2eprocess9transform15thumbnail__dimsN5tupleS7350;
+    return _M0FP37walkzzz15image_2eprocess9transform15thumbnail__dimsN5tupleS7363;
   }
   if (width >= height) {
     const oh_raw = ((Math.imul(height, max_side) | 0) + (width / 2 | 0) | 0) / width | 0;
@@ -28226,7 +28277,7 @@ function _M0FP37walkzzz11image_2epro6recipe13ew__bg__color(img) {
       break;
     }
   }
-  return n === 0 ? _M0FP37walkzzz11image_2epro6recipe13ew__bg__colorN5tupleS7998 : { _0: sr / n | 0, _1: sg / n | 0, _2: sb / n | 0 };
+  return n === 0 ? _M0FP37walkzzz11image_2epro6recipe13ew__bg__colorN5tupleS8011 : { _0: sr / n | 0, _1: sg / n | 0, _2: sb / n | 0 };
 }
 function _M0FP37walkzzz11image_2epro6recipe11ew__compose(img, mask) {
   const w = img.width;
@@ -28686,7 +28737,7 @@ function _M0FP37walkzzz11image_2embt10playground14hex__to__bytes(hex) {
   return _M0MPC15bytes5Bytes11from__array(new _M0TPB9ArrayViewGyE(data.buf, 0, data.len));
 }
 function _M0FP37walkzzz11image_2embt10playground12img__version() {
-  return "0.1.95";
+  return "0.1.96";
 }
 function _M0FP37walkzzz11image_2embt10playground17img__qr__png__hex(text, module_px, quiet_zone) {
   const payload = _M0FPC28encoding4utf814encode_2einner(new _M0TPC16string10StringView(text, 0, text.length), false);
