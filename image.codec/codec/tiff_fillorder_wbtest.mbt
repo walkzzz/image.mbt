@@ -64,6 +64,18 @@ fn tfo_make_gray8(
   fill_order : Int32,
   data : Bytes,
 ) -> Bytes {
+  tfo_make_gray8_c(width, height, 1, fill_order, data)
+}
+
+///|
+/// 同上，但可指定 Compression（1 无压缩 / 8 Deflate）。
+fn tfo_make_gray8_c(
+  width : Int32,
+  height : Int32,
+  compression : Int32,
+  fill_order : Int32,
+  data : Bytes,
+) -> Bytes {
   let out : Array[Byte] = []
   let entries = if fill_order == 0 { 8 } else { 9 }
   let ifd_offset = 8
@@ -74,7 +86,7 @@ fn tfo_make_gray8(
   write_le_entry(out, 256, 3, 1, width)
   write_le_entry(out, 257, 3, 1, height)
   write_le_entry(out, 258, 3, 1, 8)
-  write_le_entry(out, 259, 3, 1, 1)
+  write_le_entry(out, 259, 3, 1, compression)
   write_le_entry(out, 262, 3, 1, 1)
   if fill_order != 0 {
     write_le_entry(out, 266, 3, 1, fill_order)
@@ -92,23 +104,65 @@ fn tfo_make_gray8(
 }
 
 ///|
-test "tiff/fillorder: 8-bit 无压缩 + FillOrder=2 明确拒绝（不静默错位）" {
+test "tiff/fillorder: 8-bit 无压缩 + FillOrder=2 逐字节反转（对齐 libtiff）" {
   let px = Bytes::from_array([
     b'\x00', b'\x40', b'\x80', b'\xC0', b'\x20', b'\x60', b'\xA0', b'\xE0',
   ])
-  // 先确认这个构造器本身是可解的（否则下面的「拒绝」断言可能是在测别的原因）
+  // 先确认这个构造器本身是可解的（否则下面的断言可能是在测别的原因）
   let ok = decode_tiff_pure(tfo_make_gray8(4, 2, 1, px))
   assert_eq(ok.width, 4)
   assert_eq(ok.data[3].to_int(), 0xC0)
-  let msg = try {
-    decode_tiff_pure(tfo_make_gray8(4, 2, 2, px)) |> ignore
-    ""
-  } catch {
-    @types.LoadError::UnsupportedFormat(m) => m
-    _ => ""
+  // 同一份字节流标成 FillOrder=2：libtiff 的 postdecode 也是整段位反转
+  // （2026-12-10 用 Pillow 12.3 / libtiff 实测：tag 266=2 + 未反转字节 ⇒ 输出位反转后的像素）
+  let flipped = decode_tiff_pure(tfo_make_gray8(4, 2, 2, px))
+  let expect = tiff_reverse_bits(px)
+  assert_eq(flipped.data.length(), expect.length())
+  let mut diff = 0
+  for i in 0..<expect.length() {
+    if flipped.data[i].to_int() != expect[i].to_int() {
+      diff += 1
+    }
   }
-  assert_true(msg.contains("FillOrder=2"))
-  assert_true(msg.contains("CCITT"))
+  assert_eq(diff, 0)
+  // 反过来：字节流先反转、再标 2，必须与 FillOrder=1 逐字节相同（这才是正常写法的文件）
+  let round = decode_tiff_pure(tfo_make_gray8(4, 2, 2, tiff_reverse_bits(px)))
+  let mut diff2 = 0
+  for i in 0..<ok.data.length() {
+    if round.data[i].to_int() != ok.data[i].to_int() {
+      diff2 += 1
+    }
+  }
+  assert_eq(diff2, 0)
+}
+
+///|
+test "tiff/fillorder: Deflate 的位反转作用在压缩流上（对齐 libtiff）" {
+  let px = Bytes::from_array([
+    b'\x00', b'\x11', b'\x22', b'\x33', b'\x44', b'\x55', b'\x66', b'\x77', b'\x88',
+    b'\x99', b'\xAA', b'\xBB',
+  ])
+  let plain = decode_tiff_pure(tfo_make_gray8_c(4, 3, 1, 1, px))
+  let packed = zlib_compress(px)
+  // libtiff 是先反转 strip **原始字节**（压缩流），再交给 inflate —— 所以样本这么造
+  let flipped_stream = tiff_reverse_bits(packed)
+  let got = decode_tiff_pure(tfo_make_gray8_c(4, 3, 8, 2, flipped_stream))
+  assert_eq(got.width, plain.width)
+  assert_eq(got.height, plain.height)
+  let mut diff = 0
+  for i in 0..<plain.data.length() {
+    if got.data[i].to_int() != plain.data[i].to_int() {
+      diff += 1
+    }
+  }
+  assert_eq(diff, 0)
+  // 反向钉子：压缩流本身没反转却标了 FillOrder=2，必须解不开（证明反转确实发生在解压之前）
+  let must_fail = try {
+    decode_tiff_pure(tfo_make_gray8_c(4, 3, 8, 2, packed)) |> ignore
+    false
+  } catch {
+    _ => true
+  }
+  assert_true(must_fail)
 }
 
 ///|

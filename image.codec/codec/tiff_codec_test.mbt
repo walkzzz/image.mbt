@@ -127,19 +127,21 @@ test "tiff_packbits_decode: 原始两字节" {
 }
 
 ///|
-test "tiff_deflate_decode: 单字节" {
-  let raw : Array[Byte] = [0x01, 0x01, 0x00, 0xFE, 0xFF, 0x80]
-  let bytes = Bytes::from_array(raw)
-  let result = @codec.tiff_deflate_decode(bytes)
+test "tiff_deflate_decode: 单字节（zlib 往返）" {
+  let raw : Array[Byte] = [0x80]
+  let result = @codec.tiff_deflate_decode(
+    @codec.zlib_compress(Bytes::from_array(raw)),
+  )
   assert_eq(result.length(), 1)
   assert_eq(result[0], b'\x80')
 }
 
 ///|
-test "tiff_deflate_decode: 多字节" {
-  let raw : Array[Byte] = [0x01, 0x04, 0x00, 0xFB, 0xFF, 0x01, 0x02, 0x03, 0x04]
-  let bytes = Bytes::from_array(raw)
-  let result = @codec.tiff_deflate_decode(bytes)
+test "tiff_deflate_decode: 多字节（zlib 往返）" {
+  let raw : Array[Byte] = [0x01, 0x02, 0x03, 0x04]
+  let result = @codec.tiff_deflate_decode(
+    @codec.zlib_compress(Bytes::from_array(raw)),
+  )
   assert_eq(result.length(), 4)
   assert_eq(result[0], b'\x01')
   assert_eq(result[1], b'\x02')
@@ -984,31 +986,28 @@ test "tiff_deflate_decode: 空数据 raises" {
 }
 
 ///|
-test "tiff_deflate_decode: Huffman 块 raises" {
-  // BFINAL=0, BTYPE=01 (static Huffman) - unsupported
-  // bit pattern: first bit = 0 (not final), next 2 bits = 01 (static Huffman)
-  // In LSB-first: bits 0,1,2 = 0,1,0 → byte = 0b010 = 0x02
-  try {
-    let _ = @codec.tiff_deflate_decode(b"\x02\x00\x00\x00\x00")
-    assert_true(false)
-  } catch {
-    @types.LoadError::DecodeFailed(_) => assert_true(true)
-    _ => assert_true(false)
+test "tiff_deflate_decode: Huffman 块可解（0.1.100 起走通用 inflate）" {
+  // zlib_compress 产出的是静态 Huffman 块；旧实现只认 stored 块，会在这里报「仅支持未压缩块」
+  let raw : Array[Byte] = []
+  for i in 0..<200 {
+    raw.push((i * 7 % 251).to_byte())
   }
+  let src = Bytes::from_array(raw)
+  let back = @codec.tiff_deflate_decode(@codec.zlib_compress(src))
+  assert_eq(back.length(), src.length())
+  let mut diff = 0
+  for i in 0..<src.length() {
+    if back[i].to_int() != src[i].to_int() {
+      diff += 1
+    }
+  }
+  assert_eq(diff, 0)
 }
 
 ///|
-test "tiff_deflate_decode: 长度校验失败 raises" {
-  // BFINAL=0, BTYPE=00 (uncompressed), but LEN/NLEN don't match
-  // Byte 0: 0x01 = BFINAL=1, BTYPE=01... wait
-  // Need: BFINAL=0, BTYPE=00 → byte = 0b00000001 = 0x01 (but BFINAL is bit 0)
-  // Actually: bit0=BFINAL=0, bits1-2=BTYPE=00 → first byte = 0b00000000 = 0x00
-  // Then LEN=1, NLEN=0xFE (which is ~1 = 0xFFFE... not matching)
-  // LEN = 1 (LE), NLEN should be 0xFFFE, but we put 0xFE00
-  // Wait, let me think again. LEN is 2 bytes LE, NLEN is 2 bytes LE.
-  // LEN=1: [0x01, 0x00], NLEN=~1=0xFFFE: [0xFE, 0xFF]
-  // Wrong NLEN: [0x00, 0xFF] (which is 0xFF00 != 0xFFFE)
-  let raw : Array[Byte] = [0x00, 0x01, 0x00, 0x00, 0xFF, 0x80]
+test "tiff_deflate_decode: 非 zlib 数据 raises" {
+  // CMF=0x00（CM=0）不是 zlib 流，必须报错而不是猜着解
+  let raw : Array[Byte] = [0x00, 0x00, 0x00, 0x00]
   try {
     let _ = @codec.tiff_deflate_decode(Bytes::from_array(raw))
     assert_true(false)

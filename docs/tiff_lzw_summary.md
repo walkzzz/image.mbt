@@ -1,5 +1,12 @@
 # TIFF LZW 压缩支持实现总结
 
+> **更正（2026-12-10，0.1.100）**：本文写的「标准 LZW 解码器 / LSB first」与事实不符。
+> 当前 `tiff_lzw_decode` 把 `data[0]` 当「初始码长」读、要求 CLEAR 码带 `code_len + 1` 位、
+> 位流按 LSB-first 取，而标准 TIFF LZW 是 9 位起、MSB-first、没有这层头。
+> 结果是 Pillow（libtiff）写出的真实 LZW strip 一律报「TIFF LZW 初始码长无效」，
+> 只有按本实现假设手工构造的流能解。已记 **GAP-66**，重写方案见 [known-gaps.md](known-gaps.md)。
+> 本文其余内容是当时的实现记录，读的时候请以这条更正为准。
+
 ## 版本
 v5.5.0 (2026-09-06) · 当前包版本 0.1.0（功能版本 v237.0.0）
 

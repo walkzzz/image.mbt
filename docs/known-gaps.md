@@ -1,7 +1,7 @@
 # 已知边界与缺口（真话台账）
 
 > 维护者人工维护的诚实台账。README 只描述能力；本文件描述边界与未完成项。
-> 当前口径（2026-12-06）：版本 0.1.99 · 7,872 测试 × 4 目标 · 83 包 · 覆盖率 90.05% · prove 8 goals。
+> 当前口径（2026-12-10）：版本 0.1.100 · 7,873 测试 × 4 目标 · 83 包 · 覆盖率 90.09% · prove 8 goals。
 
 ## 功能边界
 
@@ -80,15 +80,17 @@
 | GAP-59 | ~~`--max-ms` 只覆盖 PNG / PNM 解码（2026-12-01 新增）~~ **已闭环（2026-12-09 · 0.1.99）**：JPEG（baseline + progressive，每 MCU 行）/ BMP（每行）/ QOI（每 4096 像素）/ PSD（每 65536 像素）/ GIF（每 chunk + LZW 每 1024 像素）/ WebP VP8L（每行，含子分辨率递归）/ TIFF（每 strip + 每组装行）/ APNG（每 chunk + 每帧 PNG）/ `resize`（每输出行，两分支）全部插入 `deadline_guard`；`check_timeout.mjs` 加逐格式段（1200² 样本，`--max-ms 1` 必须命中，免 `--max-ms` 必须成功），18/18 PASS | 补这个不需要新算法，只是把 `deadline_guard` 放进各主循环；成本是一次调用 + 每行一次时钟读（`watch_every=16`） | 逐格式命中点靠返回消息里的 phase 名断言，防止"看起来接了其实命中的是 PNG 分支" | 残留见 GAP-64（filter / 形态学）与 serve 的事后判定 |
 | GAP-60 | **PDF 里 4 分量 DCT 的 /Decode 被忽略（2026-12-04 新增）** | M20 之后 DCT 分支直接返回 JPEG 自带颜色（APP14 transform 决定 CMYK/YCCK），PDF 层的 /Decode [1 0 1 0 1 0 1 0] 与 /ColorSpace 不参与。老式「PDF 里把 CMYK 样本反相」的文件会得到负片 | 现有样本（Pillow 产物、APP14 transform=0）逐字节对齐 libjpeg；要修得先把 DCT 输出标成「色彩已定」再决定是否二次应用 /Decode，需真实反相样本支撑，暂不做 |
 | GAP-61 | **内联图像只支持有限形态（2026-12-04 新增）** | M21 只认名字形式的 `/CS`（`/G` `/RGB` `/CMYK`）；数组形式（`/Indexed`、`/ICCBased`、`/Separation`、`/DeviceN`）明确报 `UnsupportedFormat`，`/IM` stencil 同样拒绝；`EI` 边界按「前空白 + 后空白/分隔符」判定，无滤镜载荷里碰巧出现 `EI` 可能切错；内容流遇到不认识的滤镜则整页内联图放弃（不报错） | 内联图在真实文件里几乎都是 `Flate` + 名字色彩空间；`/CS` 数组在内联形态下极罕见，做对需要和 `/I`（Interpolate）缩写歧义一起处理，等真实样本再开 |
-| GAP-62 | ~~TIFF FillOrder=2 只在 CCITT 下支持（2026-12-06 新增）~~ **仍成立（0.1.97 起覆盖到 G4）** | 入口统一读取校验 tag 266，Compression=2/3/4 消费它；无压缩 / LZW / PackBits / Deflate 的 8-bit 样本声明 FillOrder=2 时直接报 `UnsupportedFormat`，不再按位序 1 静默解错 | 手上没有 8-bit + FillOrder=2 的真实样本，无法逐像素对拍；libtiff 对该组合也做字节内位反转，实现量是一条 `tiff_reverse_bits`，缺的只是可验证的样本 | 拿到真实样本后，把反转挂在「strip 字节 → 像素解释」之间（LZW/PackBits 要放在解压之后、Predictor 之前），并补一条 `scripts/check_tiff_*` 正向 |
-| GAP-63 | ~~G3 二维行（T4Options bit0=1）与 PDF `/CCITTFaxDecode K>0` 未支持（2026-12-06 新增）~~ **已闭环（2026-12-08 / 0.1.98）**：新增 `ccitt_g3_2d_strip`（跳 EOL → 读 tag 位 → 1D 走 `pdf_ccitt_line_1d` / 2D 走 `pdf_ccitt_g4_row`，首行强制 1D），`decode_tiff_pure` 的 `mixed_2d` 分支与 PDF `k > 0` 分支同构接线，PDF 侧同时撤掉 `UnsupportedFormat` 拒绝 | 二维行解码本身早已在 `pdf_ccitt_g4_row` 实现并随 G4 验证，缺的只是外面那层 tag 位状态机 | **仍无 G3 2D 真样本**（Pillow/libtiff 的 `group3` 默认只写 1D 行，T4Options=0）：白盒逐位构造与「全 1D 行 + T4Options=1」的退化等价只能证明结构不崩、不宣称像素级外部对拍 | 拿到真样本后补 `g3x_tiff_ccitt_g3_2d_*.tiff` 与 `check_ccitt_samples` 正向项 |
+| GAP-62 | ~~TIFF FillOrder=2 只在 CCITT 下支持（2026-12-06 新增）~~ **已闭环（2026-12-10 / 0.1.100）**：非 CCITT 路径在「拿到 strip 原始字节」时逐字节位反转（`tiff_strip_payload`），无压缩 / PackBits / Deflate 全覆盖，8-bit 3 strip 样本与 Pillow 参考件 diff=0；反转位置按 libtiff 实测确定（它把 strip **原始字节** 反转回来再解压，不是解压后再反转） | 8-bit 非 CCITT + FillOrder=2 | 样本 `g43/g44/g45_tiff_fill2_*_256x192.tiff` 由 g16 重写（strip 原始字节逐字节位反转 + 插 tag 266=2），Pillow 12.3 独立解出与原图逐字节相同；门禁 `scripts/check_tiff_fillorder.mjs` 5/5（3 正向 + 2 负向：tag=3 必须拒绝、tag=2 改 1 后必须不同）。LZW 仍不可用，原因是解码器本身（GAP-66），与 FillOrder 无关 | 无（本实现不支持 Predictor，故不涉及「Predictor 之前/之后」） |
 | GAP-64 | **`filter` / 形态学算子未接 `deadline`（2026-12-09 新增）** | `box_blur` / `gaussian_blur` / `sharpen` / `median_blur` / `bilateral_filter` / `erode` / `dilate` / `*_custom` 的签名不带 `raise`，`deadline_guard` 是抛错函数，塞不进去；`--max-ms` 对这些算子仍只在入口生效 | 两条路：(a) 改签名加 `raise`，约 100 处调用点要跟着改；(b) 把实现抽成 `*_impl(...) -> Image raise LoadError`，公开函数包一层传 `deadline=None` | 32×32 核的中值/双边在大图上确实是秒级，不接就等于没有 | 单独一个 patch 做，别在别的 Sprint 里顺手改：一批半吊子包装比不接更糟 |
+| GAP-65 | ~~TIFF Compression=8 只解 stored（未压缩）块（2026-12-10 新增，同日闭环）~~ **已闭环（2026-12-10 / 0.1.100）** | 外部 Adobe Deflate 样本一律报「仅支持未压缩块」，等于 Compression=8 在野外不可用 | `tiff_deflate_decode` 改为复用 `@util.zlib_inflate`（PNG / PDF 同一份 inflate），保留「数据过短」的入口校验；`g45_tiff_fill2_deflate_256x192` 3 strip 逐字节 diff=0 |
+| GAP-66 | **TIFF LZW 只认自定义头，真实 LZW strip 解不开（2026-12-10 新增）** | 入口把 `data[0]` 当「初始码长」读，并要求首个 CLEAR 码带 `code_len + 1` 位、位流按 LSB-first 取；标准 TIFF LZW 是 9 位起、MSB-first、没有这层头。Pillow 写的 LZW 样本据此报「TIFF LZW 初始码长无效」 | 现有 LZW 单测全部自造（同一条假设），从未与外部文件对拍过；`imgtool convert` 对真实 LZW 样本是**明确报错**，不静默出错图 | 下次动 TIFF 压缩路径时按 TIFF 6.0 重写：MSB-first 取码、256/257 为 CLEAR/EOI、码宽 9→10→11→12 的切换点、CLEAR 重置字典；验收用 Pillow 样本逐字节 diff=0，并把它加进 `check_tiff_fillorder.mjs`（或独立 `check_tiff_lzw.mjs`）的正向表 |
+| GAP-67 | ~~多 strip 行组装按 strip 内行号取源数据（2026-12-10 新增，同日闭环）~~ **已闭环（2026-12-10 / 0.1.100）** | 行源偏移写成 `r * width * bpp`（strip 内行号），而 `decompressed` 是所有 strip 首尾相接，于是第 2 块及以后全部读错（实测 3 strip 样本后 107 行错） | 改为 `(row + r) * width * bytes_per_pixel`；`g44/g45` 多 strip 样本 diff=0，非 FillOrder 的普通 PackBits / Deflate 多 strip 文件同样归零 | 无 |
 
 
 ## 测试口径
 
-- **7,872 为 native 实测**（2026-12-09，0.1.99）；四目标实测 native 7,872 / wasm 7,830 / wasm-gc 7,823 / js 7,823，由 CI `test` job 矩阵复算。
-  历史口径：7,455（2026-11-28，S22）、7,849（0.1.97）、7,859（0.1.98）、7,872（0.1.99，S42 的 12 条 deadline 白盒）。
+- **7,873 为 native 实测**（2026-12-10，0.1.100）；四目标实测 native 7,873 / wasm 7,831 / wasm-gc 7,824 / js 7,824，由 CI `test` job 矩阵复算。
+  历史口径：7,455（2026-11-28，S22）、7,849（0.1.97）、7,859（0.1.98）、7,872（0.1.99，S42 的 12 条 deadline 白盒）、7,873（0.1.100，S43 的 FillOrder/Deflate 白盒净 +1）。
 - 差分/往返/边界测试分布在 364 个 `*_test.mbt`；`roundtrip_test.mbt` 覆盖全格式往返。
 - 覆盖率、prove、变异、CI 门禁的完整矩阵见 [TEST_REPORT.md](../TEST_REPORT.md)。
 - 本轮冻结时的未做项（progressive 编码、4 分量与 arithmetic、DRI 样本、基准集 progressive 样本等）已统一转入 [roadmap.md §11 冻结基线遗留](roadmap.md)，不在本表重复。

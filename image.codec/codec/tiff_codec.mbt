@@ -461,14 +461,9 @@ pub fn decode_tiff_pure(
       "TIFF FillOrder 只支持 1 / 2（收到 \{fill_order}）",
     )
   }
-  // 非 CCITT 路径的 FillOrder=2 还没实现（位反转对 8-bit 样本的语义没有真实样本可对拍），
-  // 明确拒绝，宁可报错也不按位序 1 静默解出差一倍的像素。
-  if fill_order == 2 &&
-    !(compression == 2 || compression == 3 || compression == 4) {
-    raise @types.LoadError::UnsupportedFormat(
-      "TIFF FillOrder=2 目前只在 CCITT（Compression 2 / 3 / 4）下支持",
-    )
-  }
+  // 0.1.100 起非 CCITT 路径也消费 FillOrder=2：libtiff 的 postdecode 对 8-bit 样本同样逐字节
+  // 位反转（已用 Pillow 实测：tag 266=2 + 原字节流 ⇒ 输出是位反转后的像素），
+  // 所以这里对「解压后的字节」整段反转一次，与 CCITT 分支的时机区别只在压缩前后。
   // CCITT 1D（Compression=2 / 3）与 G4 二维（Compression=4）：1-bit、单通道，
   // 必须在 8-bit 门槛之前单独分支
   if compression == 2 || compression == 3 || compression == 4 {
@@ -619,7 +614,7 @@ pub fn decode_tiff_pure(
         }
         Bytes::from_array(tmp)
       }
-      let decoded = tiff_lzw_decode(strip_data)
+      let decoded = tiff_lzw_decode(tiff_strip_payload(strip_data, fill_order))
       // 手动拼接（Array 无 concat 方法，逐元素 push）
       for d in decoded {
         all_data.push(d)
@@ -652,7 +647,9 @@ pub fn decode_tiff_pure(
         }
         Bytes::from_array(tmp)
       }
-      let decoded = tiff_packbits_decode(strip_data)
+      let decoded = tiff_packbits_decode(
+        tiff_strip_payload(strip_data, fill_order),
+      )
       for d in decoded {
         all_data.push(d)
       }
@@ -684,7 +681,9 @@ pub fn decode_tiff_pure(
         }
         Bytes::from_array(tmp)
       }
-      let decoded = tiff_deflate_decode(strip_data)
+      let decoded = tiff_deflate_decode(
+        tiff_strip_payload(strip_data, fill_order),
+      )
       for d in decoded {
         all_data.push(d)
       }
@@ -711,7 +710,8 @@ pub fn decode_tiff_pure(
       }
       strip_idx += 1
     }
-    Bytes::from_array(all_data)
+    // 无压缩没有「解压」这一步，FillOrder=2 的反转在这里补（与 libtiff 读 strip 后反转等价）
+    tiff_strip_payload(Bytes::from_array(all_data), fill_order)
   }
   let len = decompressed.length()
   let mut row = 0
@@ -727,7 +727,9 @@ pub fn decode_tiff_pure(
     for r in 0..<rows_in_strip {
       @types.deadline_guard(deadline, "TIFF 行组装")
       let y = row + r
-      let row_start = r * width * bytes_per_pixel
+      // decompressed 是「所有 strip 首尾相接」，所以行起点要算全局行号：
+      // 旧代码用 `r * width * bytes_per_pixel`（strip 内行号），多 strip 时除第一块之外全部读错。
+      let row_start = (row + r) * width * bytes_per_pixel
       for x in 0..<width {
         let src = row_start + x * bytes_per_pixel
         let dst = (y * width + x) * out_channels
@@ -897,76 +899,31 @@ pub fn encode_tiff_pure(img : @types.Image) -> Bytes raise @types.LoadError {
 }
 
 ///|
-/// 解码 TIFF Deflate (ZIP) 压缩的字节流
-/// 支持标准 Huffman 和动态 Huffman 表
+/// FillOrder 在**读 strip 原始字节时**生效：libtiff 的 `TIFFFillStrip` 拿到 strip 数据后
+/// 先按 `td_fillorder` 逐字节位反转，再交给解压器（已用 Pillow 12.3 / libtiff 实测：
+/// LZW / Deflate 的声明 FillOrder=2 文件，其压缩流本身是位反转的，反转回来才解得开）。
+fn tiff_strip_payload(data : Bytes, fill_order : Int32) -> Bytes {
+  if fill_order == 2 {
+    tiff_reverse_bits(data)
+  } else {
+    data
+  }
+}
+
+///|
+/// 解码 TIFF Deflate（Compression=8）的 strip 数据。
+///
+/// 0.1.100 起复用 `@util.zlib_inflate`（PNG / PDF 用的是同一份 inflate）：
+/// 原实现只认「stored（未压缩）块」，而真实的 Adobe Deflate 样本一律是 Huffman 块，
+/// 会被报「仅支持未压缩块」——等于 Compression=8 在野外不可用（GAP-65）。
 pub fn tiff_deflate_decode(data : Bytes) -> Array[Byte] raise @types.LoadError {
-  let len = data.length()
-  if len < 2 {
+  if data.length() < 2 {
     raise @types.LoadError::DecodeFailed("TIFF Deflate 数据过短")
   }
-
-  // Deflate 格式：每个块以 1 位标记位 + 2 位块类型开始
-  // 块类型：00=未压缩，01=静态 Huffman，10=动态 Huffman，11=保留
-
-  let mut bit_pos : Int32 = 0
-  let output : Array[Byte] = []
-
-  // 位读取器
-  fn read_bits(
-    data : Bytes,
-    pos : Int32,
-    count : Int32,
-    len : Int32,
-  ) -> (Int32, Int32) {
-    let mut code : Int32 = 0
-    let mut p = pos
-    let mut i : Int32 = 0
-    while i < count && p < len * 8 {
-      let byte_idx = p / 8
-      let bit_offset = p % 8
-      if byte_idx < len {
-        let bit = (data[byte_idx].to_int() >> bit_offset) & 1
-        code = code | (bit << i)
-      }
-      p += 1
-      i += 1
-    }
-    (code, p)
+  let raw = @util.zlib_inflate(data)
+  let out : Array[Byte] = []
+  for b in raw {
+    out.push(b)
   }
-
-  // 读取标记位
-  let (_bits1, new_pos) = read_bits(data, bit_pos, 1, len)
-  bit_pos = new_pos
-  let (block_type_bits, final_pos) = read_bits(data, new_pos, 2, len)
-  bit_pos = final_pos
-  let block_type = block_type_bits & 0x03
-  // 字节对齐（未压缩块的数据必须从字节边界开始）
-  bit_pos = (bit_pos + 7) / 8 * 8
-
-  // 目前只支持未压缩块（block_type=0）
-  if block_type != 0 {
-    raise @types.LoadError::DecodeFailed("TIFF Deflate 仅支持未压缩块")
-  }
-
-  // 未压缩块：4 字节长度 + 4 字节长度取反 + 数据
-  // 跳过位读取，直接从字节边界读取
-  let byte_pos = bit_pos / 8
-  let len1 = data[byte_pos].to_int() | (data[byte_pos + 1].to_int() << 8)
-  let len2 = data[byte_pos + 2].to_int() | (data[byte_pos + 3].to_int() << 8)
-  let block_len = len1
-  let block_len_inv = len2
-
-  if block_len_inv != (block_len ^ 0xFFFF) {
-    raise @types.LoadError::DecodeFailed("TIFF Deflate 长度校验失败")
-  }
-
-  // 读取数据
-  let mut i = byte_pos + 4
-  let end = i + block_len
-  while i < end && i < len {
-    output.push(data[i])
-    i += 1
-  }
-
-  output
+  out
 }

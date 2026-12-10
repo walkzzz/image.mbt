@@ -194,8 +194,8 @@ test "twb: PackBits 扩展模式截断与负控制码" {
 }
 
 ///|
-test "twb: Deflate 保留块被拒" {
-  // 字节 0x07：final=1, type=3（保留）
+test "twb: Deflate 走通用 inflate（非法 zlib 头被拒）" {
+  // 首字节 CMF 的 CM 必须为 8；0x07 / 0x04 都不是合法 zlib 头
   try {
     let _ = tiff_deflate_decode(twb_bytes([0x07, 0, 0]))
     assert_true(false)
@@ -203,7 +203,6 @@ test "twb: Deflate 保留块被拒" {
     @types.LoadError::DecodeFailed(_) => ()
     _ => assert_true(false)
   }
-  // final=0, type=2（动态 Huffman）
   try {
     let _ = tiff_deflate_decode(twb_bytes([0x04, 0, 0]))
     assert_true(false)
@@ -211,6 +210,11 @@ test "twb: Deflate 保留块被拒" {
     @types.LoadError::DecodeFailed(_) => ()
     _ => assert_true(false)
   }
+  // 合法流必须解得出（旧实现只在 stored 块下成立，已在 0.1.100 修掉）
+  let src = twb_bytes([1, 2, 3, 4, 5, 6, 7, 8])
+  let back = tiff_deflate_decode(zlib_compress(src))
+  assert_eq(back.length(), 8)
+  assert_eq(back[7].to_int(), 8)
 }
 
 ///|

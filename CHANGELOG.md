@@ -4,6 +4,40 @@
 
 **版本双轨说明**：功能迭代版本（v0.1 → v237.0.0）与 mooncakes 包版本（0.x.y）并行演进；包版本随发布递增，workspace 十一个模块（6 原子子模块 + S16 的 `image.doc/media/commerce/pro` 场景包）版本与依赖钉随主包同步，S17 的两条绑定通道（`npm/package.json`、`bindings/dart/pubspec.yaml`）同号，全部由 `check_version.mjs` 22 项守门。
 
+## [0.1.100] - 2026-12-10
+
+### TIFF FillOrder=2 覆盖非 CCITT（GAP-62 闭环）+ Deflate / 多 strip 两处真错
+
+- **FillOrder=2 从 CCITT 扩到无压缩 / PackBits / Deflate**：新增 `tiff_strip_payload`，
+  在「拿到 strip 原始字节」时逐字节位反转，再交给解压器；删掉原来对非 CCITT 的
+  `UnsupportedFormat` 拒绝。反转位置按 libtiff 实测确定——Pillow 12.3 读到 tag 266=2 的
+  LZW / Deflate 文件时，是把 strip **原始字节** 反转回来再解压，不是解压后再反转
+  （`_gen` 生成的三组样本：只反转原始字节才 diff=0，任何其它位置都对不上）。
+- 新增 golden 样本 3 个（由 `g16_tiff8_256x192.tiff` 重写：strip 原始字节位反转 + 插 tag 266=2，
+  各 3 个 strip）：`g43_tiff_fill2_raw_256x192`、`g44_tiff_fill2_packbits_256x192`、
+  `g45_tiff_fill2_deflate_256x192`；参考件为 Pillow 解 g16 的 RGB raw（147,456 字节）。
+- 新门禁 `scripts/check_tiff_fillorder.mjs`：3 正向逐字节 diff=0 + 2 负向
+  （tag 266=3 必须拒绝且信息含 FillOrder；tag 由 2 改成 1 后结果必须与原图不同，
+  证明反转分支没被优化成空操作）。**5/5 PASS**。
+- **顺手修掉两处真错**（都是造样本时暴露的，不是 FillOrder 引入的）：
+  - `tiff_deflate_decode` 原来只认 stored（未压缩）块，真实 Adobe Deflate 样本一律报
+    「仅支持未压缩块」——等于 Compression=8 在野外不可用；改为复用 `@util.zlib_inflate`
+    （PNG / PDF 同一份 inflate），**GAP-65 闭环**。旧的三条「Huffman 块必须报错」单测随之
+    改成往返/非法头断言。
+  - 多 strip 行组装把源偏移写成 `r * width * bpp`（strip 内行号），而 `decompressed` 是
+    所有 strip 首尾相接，导致第 2 块及以后全读错（3 strip 样本后 107 行错）；改为
+    `(row + r) * width * bytes_per_pixel`，**GAP-67 闭环**。非 FillOrder 的普通
+    PackBits / Deflate 多 strip 文件同样从「107 行错」变 0。
+- **未做**：TIFF LZW 仍解不开真实文件（入口把 `data[0]` 当「初始码长」、按 LSB-first 取码，
+  标准 TIFF LZW 是 9 位起 MSB-first、没有这层头），Pillow 的 LZW 样本报「初始码长无效」；
+  因此本轮样本集不含 LZW，单独记 **GAP-66**（按 TIFF 6.0 重写 LZW 解码器再验收）。
+- 白盒：`image.codec/codec/tiff_fillorder_wbtest.mbt` 里「8-bit 拒绝」改成「解出且等于位反转」，
+  并新增 Deflate + FillOrder 的正负两条（压缩流反转才解得开 / 没反转必须失败）。
+- `image.codec/codec` 包 942 条测试全绿。
+- 四目标测试：native **7,873** / wasm **7,831** / wasm-gc **7,824** / js **7,824**（failed 0）。
+- 覆盖率：**43,943 / 48,777 = 90.09%**（本轮新代码全部被新样本/白盒覆盖，未掉线）。
+- `check_release_ready` 从 27 项扩到 **28 项**（新增 `tiff_fillorder`），实跑 28/28。
+
 ## [0.1.99] - 2026-12-09
 
 ### `--max-ms` 覆盖到每个解码器（GAP-59 闭环）
