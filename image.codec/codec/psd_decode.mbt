@@ -19,7 +19,10 @@
 ///
 /// 错误 Errors:
 /// - `LoadError::DecodeFailed` - 数据过短、8BPS 签名无效、不支持的颜色模式/压缩 Data too short, invalid 8BPS signature, unsupported color mode/compression
-pub fn decode_psd_pure(data : Bytes) -> @types.Image raise @types.LoadError {
+pub fn decode_psd_pure(
+  data : Bytes,
+  deadline~ : @types.Deadline? = None,
+) -> @types.Image raise @types.LoadError {
   let len = data.length()
   // Header 26 字节
   if len < 26 {
@@ -108,6 +111,10 @@ pub fn decode_psd_pure(data : Bytes) -> @types.Image raise @types.LoadError {
   for c in 0..<channel_count {
     let channel_base = c * pixel_count
     for i in 0..<pixel_count {
+      // 每 65536 像素一个让出点（通道内是纯拷贝，按像素判不划算）
+      if (i & 0xFFFF) == 0 {
+        @types.deadline_guard(deadline, "PSD 解码")
+      }
       interleaved[i * channel_count + c] = data[pos + channel_base + i]
     }
   }

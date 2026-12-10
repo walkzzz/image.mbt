@@ -164,6 +164,7 @@ fn gif_write_frame_pixels(
 /// 不支持 interlace。
 pub fn decode_gif_animation_pure(
   data : Bytes,
+  deadline~ : @types.Deadline? = None,
 ) -> @types.GifAnimation raise @types.LoadError {
   let len = data.length()
   if len < 13 {
@@ -220,6 +221,7 @@ pub fn decode_gif_animation_pure(
   let mut gce_transparent = -1
   let mut gce_disposal = 0
   while pos < len {
+    @types.deadline_guard(deadline, "GIF 动画解码")
     let block_type = data[pos].to_int()
     pos += 1
     match block_type {
@@ -265,7 +267,7 @@ pub fn decode_gif_animation_pure(
         }
         let (lzw_data, new_pos) = gif_read_sub_blocks(data, pos, len)
         pos = new_pos
-        let indices = lzw_decode(lzw_data, lzw_min_code_size)
+        let indices = lzw_decode(lzw_data, lzw_min_code_size, deadline~)
         let color_table = if lct.length() > 0 { lct } else { gct }
         if color_table.length() == 0 {
           raise @types.LoadError::DecodeFailed("GIF 无颜色表可用")

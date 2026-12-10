@@ -13,6 +13,7 @@
 fn lzw_decode(
   data : Array[Byte],
   min_code_size : Int32,
+  deadline~ : @types.Deadline? = None,
 ) -> Array[Int32] raise @types.LoadError {
   let clear_code = 1 << min_code_size
   let end_code = clear_code + 1
@@ -31,6 +32,10 @@ fn lzw_decode(
   let data_len = data.length()
   let mut done = false
   while !done {
+    // 每 1024 个码一个让出点：LZW 是 GIF 解码里唯一可能跑到秒级的地方
+    if (output.length() & 0x3FF) == 0 {
+      @types.deadline_guard(deadline, "GIF LZW 解码")
+    }
     while bit_count < code_width {
       if data_pos >= data_len {
         done = true
@@ -108,8 +113,11 @@ fn lzw_decode(
 ///
 /// 错误 Errors:
 /// - `LoadError::DecodeFailed` - 数据过短、GIF 签名无效、interlace 不支持、LZW 解码失败 Data too short, invalid GIF signature, interlace not supported, LZW decode failure
-pub fn decode_gif_pure(data : Bytes) -> @types.Image raise @types.LoadError {
-  let anim = decode_gif_animation_pure(data)
+pub fn decode_gif_pure(
+  data : Bytes,
+  deadline~ : @types.Deadline? = None,
+) -> @types.Image raise @types.LoadError {
+  let anim = decode_gif_animation_pure(data, deadline~)
   if anim.frames.length() == 0 {
     raise @types.LoadError::DecodeFailed("GIF 无有效帧")
   }

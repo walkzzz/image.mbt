@@ -32,6 +32,17 @@
 | `inflate_block_data` 的符号循环 | 每 4096 个符号 | 单个 block 可能覆盖整张大图，只在 block 边界查等于没查 |
 | `decode_png_pure` 的 unfilter 行循环 | 每行 | 每 16 行读一次时钟 |
 | `decode_pnm_pure` 的像素拷贝 | 每 64 KiB | 拷贝分段 |
+| `decode_jpeg_pure` / `jpeg_decode_scan` | 每个 MCU 行 | baseline 与 progressive 同粒度 |
+| `jpeg_progressive_scan` | 每个 MCU 行（逐扫描） | 三条扫描各自独立计时 |
+| `decode_bmp_pure` | 每行 | 自下而上/自上而下都按文件行 |
+| `decode_qoi_pure` | 每 4096 像素 | 单像素成本极低，按像素判会把时钟读放大 |
+| `decode_psd_pure` | 每 65536 像素（每通道内） | 通道内是纯拷贝 |
+| `decode_gif_animation_pure` | 每个 chunk | 帧边界 |
+| `lzw_decode` | 每 1024 像素输出 | 单个 LZW 块可能覆盖整帧，必须进这一层 |
+| `decode_webp_pure` → `vp8l_decode_stream` | 每行 | 含子分辨率图像（变换数据 / 熵图）的递归调用 |
+| `decode_tiff_pure` | 每 strip + 每个组装行 | LZW/PackBits/Deflate/无压缩四条 strip 循环都插了 |
+| `decode_apng_pure` | 每个 chunk + 每帧 PNG | 每帧交给 PNG 解码器时把同一个 `deadline` 传下去 |
+| `resize_pure` | 每个输出行 | 最近邻与双线性两个分支 |
 | `decode_with_limits` | 入口 | 从 `limits.max_ms` 建 `Deadline` |
 
 `--max-ms` 落到 `DecodeLimits.max_ms`（默认 10000，`<=0` 表示不限时）。
@@ -66,8 +77,14 @@ imgtool convert <in> <out> --max-ms N
 | `--max-ms 50` | `budget/limit_time`，wall ≤ 400 ms | wall 142 ms |
 | 小图 `--max-ms 50` | 成功（预算够时不误杀） | wall 56 ms |
 | 小图不给 `--max-ms` | 成功 | wall 38 ms |
+| 逐格式 `--max-ms 1`（1200×1200 jpg/bmp/qoi/gif/webp/tiff） | 全部 `budget/limit_time`，不落盘 | phase 分别落在各自解码器内 |
+| 逐格式不给 `--max-ms` | 全部成功、1200×1200 | — |
 
-当前 `=== timeout gate: PASS · 5/5 ===`。
+当前 `=== timeout gate: PASS · 18/18 ===`（0.1.99 起）。
+
+逐格式段的做法：`_build/timeout_fmt/base.ppm`（1200×1200）转成各格式并缓存，GIF 编码约 4 秒，
+只在首次生成；TIFF 由脚本手写无压缩小端文件（CLI 写侧不支持 tiff）。
+PSD 没有写侧，只在白盒里验（`image.codec/lib/deadline_s42_test.mbt`）。
 
 ## 不承诺
 
@@ -77,6 +94,7 @@ imgtool convert <in> <out> --max-ms N
   调度挂起也算在预算内。
 - **js / wasm 目标**：`monotonic_clock` 由运行时提供，分辨率与 native 不同；数值断言只在
   native 目标上做（门禁脚本用 release native 二进制）。
-- **未接线的解码器**：JPEG / WebP / TIFF / GIF / BMP / QOI / PSD 等的解码循环尚未插入让出点，
-  `--max-ms` 对它们目前只在入口生效（与改前行为一致）。已接线的是 PNG 与 PNM。
-- **编码与处理算子**：`resize` / `filter` / 形态学等像素算子同样未接线，`--max-ms` 不约束它们。
+- **未接线的部分**（0.1.99 起）：解码器侧已全家桶（PNG / PNM / JPEG / WebP / TIFF / GIF / BMP /
+  QOI / PSD / APNG）加 `resize`。仍未接线的是 `filter`（`box_blur` / `median_blur` / `sharpen` /
+  双边）与形态学（`erode` / `dilate` / `*_custom`）——这些函数签名不带 `raise`，加让出点要么改签名
+  （约 100 处调用点）要么抽 `*_impl` 分层，单独记 GAP-64。`serve` 的逐请求 `max_ms` 也仍是事后判定。

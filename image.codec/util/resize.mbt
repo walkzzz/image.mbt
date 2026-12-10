@@ -20,6 +20,7 @@ pub fn resize_pure(
   out_h : Int32,
   filter~ : @types.ResizeFilter = @types.ResizeFilter::Default,
   edge~ : @types.ResizeEdge = @types.ResizeEdge::Clamp,
+  deadline~ : @types.Deadline? = None,
 ) -> @types.Image raise @types.LoadError {
   let _ = edge
   if out_w <= 0 || out_h <= 0 {
@@ -49,6 +50,7 @@ pub fn resize_pure(
       sy_yi[dy] = (sy + 0.5F).to_int().clamp(min=0, max=h_minus_1)
     }
     for dy in 0..<out_h {
+      @types.deadline_guard(deadline, "resize 最近邻")
       let yi = sy_yi[dy]
       for dx in 0..<out_w {
         let xi = sx_xi[dx]
@@ -81,6 +83,7 @@ pub fn resize_pure(
       sy_fy[dy] = sy - Float::from_int(y0)
     }
     for dy in 0..<out_h {
+      @types.deadline_guard(deadline, "resize 双线性")
       let y0c = sy_y0c[dy]
       let y1 = sy_y1[dy]
       let fy = sy_fy[dy]

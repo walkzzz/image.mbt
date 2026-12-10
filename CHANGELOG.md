@@ -4,6 +4,31 @@
 
 **版本双轨说明**：功能迭代版本（v0.1 → v237.0.0）与 mooncakes 包版本（0.x.y）并行演进；包版本随发布递增，workspace 十一个模块（6 原子子模块 + S16 的 `image.doc/media/commerce/pro` 场景包）版本与依赖钉随主包同步，S17 的两条绑定通道（`npm/package.json`、`bindings/dart/pubspec.yaml`）同号，全部由 `check_version.mjs` 22 项守门。
 
+## [0.1.99] - 2026-12-09
+
+### `--max-ms` 覆盖到每个解码器（GAP-59 闭环）
+
+- 让出点从「PNG 行重建 / PNM 拷贝 / zlib inflate」扩到全部主流解码器，粒度按各解码器主循环取：
+  - JPEG：baseline 与 progressive 都按 **MCU 行**（progressive 逐扫描）；
+  - BMP：每行；QOI：每 4096 像素；PSD：每 65536 像素（通道内）；
+  - GIF：每 chunk + `lzw_decode` 每 1024 像素输出（单个 LZW 块能覆盖整帧，必须进这一层）；
+  - WebP：`vp8l_decode_stream` 每行，含变换数据/熵图这类子分辨率图像的递归调用；
+  - TIFF：每 strip（LZW/PackBits/Deflate/无压缩四条循环）+ 每个组装行；
+  - APNG：每 chunk + 每帧 PNG（同一个 `Deadline` 传下去）；
+  - `resize_pure`：最近邻与双线性两个分支都按输出行。
+- 全部走 `deadline~` 默认参数，调用点零迁移；`load_from_bytes_auto` 把 `deadline` 转给每个分支。
+- 新增白盒 12 条：`image.codec/lib/deadline_s42_test.mbt`（9 条，各解码器命中「已取消」）+
+  `image.codec/util/resize_deadline_test.mbt`（3 条）。PSD 无写侧，样本在测试里手写。
+- `scripts/check_timeout.mjs` 加逐格式段：1200×1200 的 jpg / bmp / qoi / gif / webp / tiff，
+  `--max-ms 1` 必须返回 `budget/limit_time` 且不落盘，免 `--max-ms` 必须成功；
+  并断言命中消息里的 phase 是对应格式名（防止命中的其实是共用 PNG 分支）。样本缓存于
+  `_build/timeout_fmt`（GIF 编码约 4s，只首次生成；TIFF 由脚本手写无压缩小端）。
+  门禁 5/5 → **18/18 PASS**。
+- **未做**：`filter`（box/gaussian/median/sharpen/双边）与形态学（erode/dilate/`*_custom`）
+  仍未接——这些函数签名不带 `raise`，加让出点要先改签名或抽 `*_impl` 分层，记 **GAP-64**；
+  `serve` 的逐请求 `max_ms` 仍是事后判定。
+- 四目标全绿：native 7,872 / wasm 7,830 / wasm-gc 7,823 / js 7,823。
+
 ## [0.1.98] - 2026-12-08
 
 ### TIFF Group 3 二维行 + PDF `/CCITTFaxDecode K>0`（GAP-63 闭环）

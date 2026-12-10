@@ -1,7 +1,7 @@
 # 已知边界与缺口（真话台账）
 
 > 维护者人工维护的诚实台账。README 只描述能力；本文件描述边界与未完成项。
-> 当前口径（2026-12-06）：版本 0.1.98 · 7,859 测试 × 4 目标 · 83 包 · 覆盖率 90.05% · prove 8 goals。
+> 当前口径（2026-12-06）：版本 0.1.99 · 7,872 测试 × 4 目标 · 83 包 · 覆盖率 90.05% · prove 8 goals。
 
 ## 功能边界
 
@@ -77,16 +77,18 @@
 
 | GAP-57 | ~~`decode_ean13_from_binary` 只认 1px 模块~~ **已闭环（2026-11-30，0.1.55）** | 旧起始符检测直接找相邻像素 `1,0,1`；模块宽 ≥2px 时该序列在像素层不存在（每模块是 `11`/`00`，跨模块最多 `110`/`011`），而 `estimate_module_width` 在检测之后才估宽，于是放大图（真实拍照常态）恒返回 `None`；`barcode` 原有 `assert_true(results.length() >= 0)` 恒真断言把问题盖到 0.1.54 | ✅ 改为 `start_guard_candidates`：黑/白/黑三段游程等宽（容差 ±50% + 1px）→ `mw = round((b1+b2+b3)/3)`，按 `k × mw ± half` 取样；左侧静区用 `quiet_left_of` 向左数白游程（`x=0` 起码视为图外为白）。回归：`wb_render_ean13` 的 2/3/4 倍模块往返全解出 `5901234123457`（conf 0.95），`code-intake` 的 226×60（mw=2、静区 11 模块）图 clinch 命中；那条恒真断言改为「非标准条纹 → 0 命中」负向断言 |
 | GAP-58 | ~~TIFF FillOrder=2 未处理（2026-12-01 新增）~~ **已闭环（2026-12-06 / 0.1.96）**：读 tag 266，CCITT 路径按字节位反转后再走 `ccitt_bits`；非法值（≠1/2）报 `UnsupportedFormat`。样本 `g37_tiff_ccitt_fill2_128x64.tiff` 由 g27 重建（位流逐字节位反转 + 插 tag 266 + IFD 升序重排），Pillow/libtiff 独立确认，`imgtool convert` 与 g27 参考 bit 图 diff=0（修复前 8192 像素错 5658） | 本实现按 MSB-first 读位；FillOrder=2 的文件每字节位序反转，会解出错位的黑块 | CCITT 已闭环；非 CCITT 形态见 GAP-62 | 已在入口统一读取并校验，CCITT 分支消费 |
-| GAP-59 | **`--max-ms` 只覆盖 PNG / PNM 解码（2026-12-01 新增）** | JPEG / WebP / TIFF / GIF / BMP / QOI / PSD 的解码循环与 `resize` / `filter` / 形态学等像素算子尚未插让出点，超时对它们只在入口生效 | `check_timeout.mjs` 只断言 PNG 路径；接一个格式就在其行/块循环里加一次 `deadline_guard`，无额外设计成本 |
+| GAP-59 | ~~`--max-ms` 只覆盖 PNG / PNM 解码（2026-12-01 新增）~~ **已闭环（2026-12-09 · 0.1.99）**：JPEG（baseline + progressive，每 MCU 行）/ BMP（每行）/ QOI（每 4096 像素）/ PSD（每 65536 像素）/ GIF（每 chunk + LZW 每 1024 像素）/ WebP VP8L（每行，含子分辨率递归）/ TIFF（每 strip + 每组装行）/ APNG（每 chunk + 每帧 PNG）/ `resize`（每输出行，两分支）全部插入 `deadline_guard`；`check_timeout.mjs` 加逐格式段（1200² 样本，`--max-ms 1` 必须命中，免 `--max-ms` 必须成功），18/18 PASS | 补这个不需要新算法，只是把 `deadline_guard` 放进各主循环；成本是一次调用 + 每行一次时钟读（`watch_every=16`） | 逐格式命中点靠返回消息里的 phase 名断言，防止"看起来接了其实命中的是 PNG 分支" | 残留见 GAP-64（filter / 形态学）与 serve 的事后判定 |
 | GAP-60 | **PDF 里 4 分量 DCT 的 /Decode 被忽略（2026-12-04 新增）** | M20 之后 DCT 分支直接返回 JPEG 自带颜色（APP14 transform 决定 CMYK/YCCK），PDF 层的 /Decode [1 0 1 0 1 0 1 0] 与 /ColorSpace 不参与。老式「PDF 里把 CMYK 样本反相」的文件会得到负片 | 现有样本（Pillow 产物、APP14 transform=0）逐字节对齐 libjpeg；要修得先把 DCT 输出标成「色彩已定」再决定是否二次应用 /Decode，需真实反相样本支撑，暂不做 |
 | GAP-61 | **内联图像只支持有限形态（2026-12-04 新增）** | M21 只认名字形式的 `/CS`（`/G` `/RGB` `/CMYK`）；数组形式（`/Indexed`、`/ICCBased`、`/Separation`、`/DeviceN`）明确报 `UnsupportedFormat`，`/IM` stencil 同样拒绝；`EI` 边界按「前空白 + 后空白/分隔符」判定，无滤镜载荷里碰巧出现 `EI` 可能切错；内容流遇到不认识的滤镜则整页内联图放弃（不报错） | 内联图在真实文件里几乎都是 `Flate` + 名字色彩空间；`/CS` 数组在内联形态下极罕见，做对需要和 `/I`（Interpolate）缩写歧义一起处理，等真实样本再开 |
 | GAP-62 | ~~TIFF FillOrder=2 只在 CCITT 下支持（2026-12-06 新增）~~ **仍成立（0.1.97 起覆盖到 G4）** | 入口统一读取校验 tag 266，Compression=2/3/4 消费它；无压缩 / LZW / PackBits / Deflate 的 8-bit 样本声明 FillOrder=2 时直接报 `UnsupportedFormat`，不再按位序 1 静默解错 | 手上没有 8-bit + FillOrder=2 的真实样本，无法逐像素对拍；libtiff 对该组合也做字节内位反转，实现量是一条 `tiff_reverse_bits`，缺的只是可验证的样本 | 拿到真实样本后，把反转挂在「strip 字节 → 像素解释」之间（LZW/PackBits 要放在解压之后、Predictor 之前），并补一条 `scripts/check_tiff_*` 正向 |
 | GAP-63 | ~~G3 二维行（T4Options bit0=1）与 PDF `/CCITTFaxDecode K>0` 未支持（2026-12-06 新增）~~ **已闭环（2026-12-08 / 0.1.98）**：新增 `ccitt_g3_2d_strip`（跳 EOL → 读 tag 位 → 1D 走 `pdf_ccitt_line_1d` / 2D 走 `pdf_ccitt_g4_row`，首行强制 1D），`decode_tiff_pure` 的 `mixed_2d` 分支与 PDF `k > 0` 分支同构接线，PDF 侧同时撤掉 `UnsupportedFormat` 拒绝 | 二维行解码本身早已在 `pdf_ccitt_g4_row` 实现并随 G4 验证，缺的只是外面那层 tag 位状态机 | **仍无 G3 2D 真样本**（Pillow/libtiff 的 `group3` 默认只写 1D 行，T4Options=0）：白盒逐位构造与「全 1D 行 + T4Options=1」的退化等价只能证明结构不崩、不宣称像素级外部对拍 | 拿到真样本后补 `g3x_tiff_ccitt_g3_2d_*.tiff` 与 `check_ccitt_samples` 正向项 |
+| GAP-64 | **`filter` / 形态学算子未接 `deadline`（2026-12-09 新增）** | `box_blur` / `gaussian_blur` / `sharpen` / `median_blur` / `bilateral_filter` / `erode` / `dilate` / `*_custom` 的签名不带 `raise`，`deadline_guard` 是抛错函数，塞不进去；`--max-ms` 对这些算子仍只在入口生效 | 两条路：(a) 改签名加 `raise`，约 100 处调用点要跟着改；(b) 把实现抽成 `*_impl(...) -> Image raise LoadError`，公开函数包一层传 `deadline=None` | 32×32 核的中值/双边在大图上确实是秒级，不接就等于没有 | 单独一个 patch 做，别在别的 Sprint 里顺手改：一批半吊子包装比不接更糟 |
 
 
 ## 测试口径
 
-- **7,455 为 native 实测**（2026-11-28，含 S22 新增 9 条、S23 新增 2 条 QR 回归、S20 扩容新增 1 条 g23 位流断言、GAP-1 收口新增 3 条 progressive 测试、GAP-56 的 progressive 编码新增 8 条、0.1.28 EOBRUN/优化表新增 3 条、0.1.29 细化新增 2 条、0.1.30 的 4:2:0 新增 6 条、0.1.31 脚本引擎新增 5 条 + CLI 1 条、0.1.32 三角滤波上采样新增 6 条白盒、0.1.33 progressive 逐扫描预览新增 6 条、0.1.34 imgtool previews 子命令新增 1 条）；四目标由 CI `test` job 矩阵实测。
+- **7,872 为 native 实测**（2026-12-09，0.1.99）；四目标实测 native 7,872 / wasm 7,830 / wasm-gc 7,823 / js 7,823，由 CI `test` job 矩阵复算。
+  历史口径：7,455（2026-11-28，S22）、7,849（0.1.97）、7,859（0.1.98）、7,872（0.1.99，S42 的 12 条 deadline 白盒）。
 - 差分/往返/边界测试分布在 364 个 `*_test.mbt`；`roundtrip_test.mbt` 覆盖全格式往返。
 - 覆盖率、prove、变异、CI 门禁的完整矩阵见 [TEST_REPORT.md](../TEST_REPORT.md)。
 - 本轮冻结时的未做项（progressive 编码、4 分量与 arithmetic、DRI 样本、基准集 progressive 样本等）已统一转入 [roadmap.md §11 冻结基线遗留](roadmap.md)，不在本表重复。

@@ -609,6 +609,7 @@ fn jpeg_parse_header(data : Bytes) -> JpegHeader raise @types.LoadError {
 fn jpeg_decode_scan(
   header : JpegHeader,
   data : Bytes,
+  deadline~ : @types.Deadline? = None,
 ) -> @types.Image raise @types.LoadError {
   let width = header.width
   let height = header.height
@@ -660,6 +661,7 @@ fn jpeg_decode_scan(
     comp_data.push(Array::make(stride * ph, 0))
   }
   for _my in 0..<mcus_y {
+    @types.deadline_guard(deadline, "JPEG 解码")
     for _mx in 0..<mcus_x {
       let my = _my
       let mx = _mx
@@ -727,15 +729,18 @@ fn jpeg_decode_scan(
 ///
 /// 错误 Errors:
 /// - `LoadError::DecodeFailed` - 数据过短、SOI 标记缺失、不支持的颜色空间、Huffman 解码失败 Data too short, missing SOI marker, unsupported color space, Huffman decode failure
-pub fn decode_jpeg_pure(data : Bytes) -> @types.Image raise @types.LoadError {
+pub fn decode_jpeg_pure(
+  data : Bytes,
+  deadline~ : @types.Deadline? = None,
+) -> @types.Image raise @types.LoadError {
   let header = jpeg_parse_header(data)
   if header.width <= 0 || header.height <= 0 {
     raise @types.LoadError::DecodeFailed("JPEG 尺寸无效")
   }
   @types.check_dims(header.width, header.height, header.num_components)
   if header.progressive {
-    jpeg_decode_progressive(header, data)
+    jpeg_decode_progressive(header, data, deadline~)
   } else {
-    jpeg_decode_scan(header, data)
+    jpeg_decode_scan(header, data, deadline~)
   }
 }

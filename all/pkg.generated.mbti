@@ -17,7 +17,7 @@ pub fn crop(@types.Image, Int32, Int32, Int32, Int32) -> @types.Image raise @typ
 
 pub fn crop_region(@types.Image, @types.Region) -> @types.Image
 
-pub fn decode_webp(Bytes) -> @types.Image raise @types.LoadError
+pub fn decode_webp(Bytes, deadline? : @types.Deadline?) -> @types.Image raise @types.LoadError
 
 pub fn decode_with_limits(Bytes, @types.DecodeLimits) -> @types.Image raise @types.ImageError
 

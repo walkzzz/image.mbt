@@ -43,7 +43,10 @@ fn qoi_hash(r : Int32, g : Int32, b : Int32, a : Int32) -> Int32 {
 ///   }
 /// }
 /// ```
-pub fn decode_qoi_pure(data : Bytes) -> @types.Image raise @types.LoadError {
+pub fn decode_qoi_pure(
+  data : Bytes,
+  deadline~ : @types.Deadline? = None,
+) -> @types.Image raise @types.LoadError {
   let len = data.length()
   if len < 14 {
     raise @types.LoadError::DecodeFailed("QOI 数据过短")
@@ -81,6 +84,10 @@ pub fn decode_qoi_pure(data : Bytes) -> @types.Image raise @types.LoadError {
   let pos = Ref(14)
   let pixel_idx = Ref(0)
   while pixel_idx.val < pixel_count && pos.val < len {
+    // 每 4096 像素一个让出点（QOI 单像素成本极低，按像素判会把时钟读放大）
+    if (pixel_idx.val & 0xFFF) == 0 {
+      @types.deadline_guard(deadline, "QOI 解码")
+    }
     let tag = data[pos.val].to_int()
     pos.val += 1
     if tag == 0xFE {

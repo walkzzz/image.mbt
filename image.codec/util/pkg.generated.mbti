@@ -46,7 +46,7 @@ pub fn ldr_to_hdr_gamma_pure(Float) -> Unit
 
 pub fn ldr_to_hdr_scale_pure(Float) -> Unit
 
-pub fn resize_pure(@types.Image, Int32, Int32, filter? : @types.ResizeFilter, edge? : @types.ResizeEdge) -> @types.Image raise @types.LoadError
+pub fn resize_pure(@types.Image, Int32, Int32, filter? : @types.ResizeFilter, edge? : @types.ResizeEdge, deadline? : @types.Deadline?) -> @types.Image raise @types.LoadError
 
 pub fn set_flip_vertically_on_load_pure(Bool) -> Unit
 

@@ -248,6 +248,7 @@ fn jpeg_progressive_scan(
   stride_x : Array[Int32],
   mcus_x : Int32,
   mcus_y : Int32,
+  deadline~ : @types.Deadline? = None,
 ) -> Unit raise @types.LoadError {
   let reader = JpegBitReader::{
     data,
@@ -271,6 +272,7 @@ fn jpeg_progressive_scan(
   let units_x = if interleaved { mcus_x } else { bw[ci_lone] }
   let units_y = if interleaved { mcus_y } else { bh[ci_lone] }
   for uy in 0..<units_y {
+    @types.deadline_guard(deadline, "JPEG progressive 扫描")
     for ux in 0..<units_x {
       if header.restart_interval > 0 &&
         mcu_count > 0 &&
@@ -368,6 +370,7 @@ fn jpeg_progressive_output(
 fn jpeg_decode_progressive(
   header : JpegHeader,
   data : Bytes,
+  deadline~ : @types.Deadline? = None,
 ) -> @types.Image raise @types.LoadError {
   let ctx = jpeg_progressive_ctx(header)
   for scan in header.scans {
@@ -381,6 +384,7 @@ fn jpeg_decode_progressive(
       ctx.stride_x,
       ctx.mcus_x,
       ctx.mcus_y,
+      deadline~,
     )
   }
   jpeg_progressive_render(header, ctx)

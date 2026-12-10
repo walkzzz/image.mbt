@@ -31,7 +31,10 @@
 ///   }
 /// }
 /// ```
-pub fn decode_bmp_pure(data : Bytes) -> @types.Image raise @types.LoadError {
+pub fn decode_bmp_pure(
+  data : Bytes,
+  deadline~ : @types.Deadline? = None,
+) -> @types.Image raise @types.LoadError {
   let len = data.length()
   // BMP 文件头 14 字节 + DIB 头 40 字节 = 54 字节最小
   if len < 54 {
@@ -85,6 +88,8 @@ pub fn decode_bmp_pure(data : Bytes) -> @types.Image raise @types.LoadError {
   let pixels : Array[Byte] = Array::make(pixel_count * out_channels, b'\x00')
   // 逐行读取
   for file_row in 0..<abs_height {
+    // 每行一个让出点：6000² 图也就 6000 次判定，摊薄到 watch_every=16
+    @types.deadline_guard(deadline, "BMP 解码")
     // 计算输出行号
     let out_row = if bottom_up { abs_height - 1 - file_row } else { file_row }
     let row_start = data_offset + file_row * row_size

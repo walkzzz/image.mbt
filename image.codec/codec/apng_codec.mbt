@@ -130,6 +130,7 @@ fn build_standalone_png(ihdr_data : Bytes, idat_data : Bytes) -> Bytes {
 /// 如果不是 APNG（无 acTL chunk），则当作单帧 PNG 返回
 pub fn decode_apng_pure(
   data : Bytes,
+  deadline~ : @types.Deadline? = None,
 ) -> @types.PngAnimation raise @types.LoadError {
   let chunks = apng_parse_chunks(data)
   // 查找 IHDR
@@ -155,7 +156,7 @@ pub fn decode_apng_pure(
   }
   if !has_actl {
     // 普通 PNG，当作单帧动画
-    let img = decode_png_pure(data)
+    let img = decode_png_pure(data, deadline~)
     return @types.PngAnimation::{ frames: [img], delays: [0], }
   }
   // APNG: 收集所有帧
@@ -187,6 +188,7 @@ pub fn decode_apng_pure(
   let mut i = 0
   let mut first_frame_done = false
   while i < chunks.length() {
+    @types.deadline_guard(deadline, "APNG 帧解码")
     if chunks[i].chunk_type == "fcTL" {
       // 解析 fcTL
       let fctl_data = apng_extract_chunk_data(data, chunks[i])
@@ -226,7 +228,7 @@ pub fn decode_apng_pure(
       }
       if found_frame_data {
         let png = build_standalone_png(ihdr_data, frame_idat)
-        let img = decode_png_pure(png)
+        let img = decode_png_pure(png, deadline~)
         frames.push(img)
         delays.push(delay_ms)
       }

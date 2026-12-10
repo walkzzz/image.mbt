@@ -388,7 +388,10 @@ pub fn tiff_packbits_decode(data : Bytes) -> Array[Byte] raise @types.LoadError 
 ///
 /// 错误 Errors:
 /// - `LoadError::DecodeFailed` - 数据过短、TIFF 签名无效、不支持的压缩/格式 Data too short, invalid TIFF signature, unsupported compression/format
-pub fn decode_tiff_pure(data : Bytes) -> @types.Image raise @types.LoadError {
+pub fn decode_tiff_pure(
+  data : Bytes,
+  deadline~ : @types.Deadline? = None,
+) -> @types.Image raise @types.LoadError {
   let len = data.length()
   if len < 8 {
     raise @types.LoadError::DecodeFailed("TIFF 数据过短")
@@ -596,6 +599,7 @@ pub fn decode_tiff_pure(data : Bytes) -> @types.Image raise @types.LoadError {
     let all_data : Array[Byte] = []
     let mut strip_idx : Int32 = 0
     while strip_idx < strip_offsets.length() {
+      @types.deadline_guard(deadline, "TIFF strip 解码")
       let strip_offset = strip_offsets[strip_idx]
       let byte_count = if strip_idx < strip_byte_counts.length() {
         strip_byte_counts[strip_idx]
@@ -628,6 +632,7 @@ pub fn decode_tiff_pure(data : Bytes) -> @types.Image raise @types.LoadError {
     let all_data : Array[Byte] = []
     let mut strip_idx : Int32 = 0
     while strip_idx < strip_offsets.length() {
+      @types.deadline_guard(deadline, "TIFF strip 解码")
       let strip_offset = strip_offsets[strip_idx]
       let byte_count = if strip_idx < strip_byte_counts.length() {
         strip_byte_counts[strip_idx]
@@ -659,6 +664,7 @@ pub fn decode_tiff_pure(data : Bytes) -> @types.Image raise @types.LoadError {
     let all_data : Array[Byte] = []
     let mut strip_idx : Int32 = 0
     while strip_idx < strip_offsets.length() {
+      @types.deadline_guard(deadline, "TIFF strip 解码")
       let strip_offset = strip_offsets[strip_idx]
       let byte_count = if strip_idx < strip_byte_counts.length() {
         strip_byte_counts[strip_idx]
@@ -690,6 +696,7 @@ pub fn decode_tiff_pure(data : Bytes) -> @types.Image raise @types.LoadError {
     let all_data : Array[Byte] = []
     let mut strip_idx : Int32 = 0
     while strip_idx < strip_offsets.length() {
+      @types.deadline_guard(deadline, "TIFF strip 解码")
       let strip_offset = strip_offsets[strip_idx]
       let byte_count = if strip_idx < strip_byte_counts.length() {
         strip_byte_counts[strip_idx]
@@ -718,6 +725,7 @@ pub fn decode_tiff_pure(data : Bytes) -> @types.Image raise @types.LoadError {
       rows_per_strip
     }
     for r in 0..<rows_in_strip {
+      @types.deadline_guard(deadline, "TIFF 行组装")
       let y = row + r
       let row_start = r * width * bytes_per_pixel
       for x in 0..<width {

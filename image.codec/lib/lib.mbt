@@ -214,24 +214,24 @@ pub fn load_from_bytes_auto(
   let img = match detect_format(data) {
     @types.ImageFormat::Png =>
       @codec.decode_png_pure(data, req_channels~, deadline~)
-    @types.ImageFormat::Jpeg => @codec.decode_jpeg_pure(data)
-    @types.ImageFormat::Bmp => @codec.decode_bmp_pure(data)
-    @types.ImageFormat::Qoi => @codec.decode_qoi_pure(data)
+    @types.ImageFormat::Jpeg => @codec.decode_jpeg_pure(data, deadline~)
+    @types.ImageFormat::Bmp => @codec.decode_bmp_pure(data, deadline~)
+    @types.ImageFormat::Qoi => @codec.decode_qoi_pure(data, deadline~)
     @types.ImageFormat::Pnm => @codec.decode_pnm_pure(data, deadline~)
-    @types.ImageFormat::Psd => @codec.decode_psd_pure(data)
-    @types.ImageFormat::Gif => @codec.decode_gif_pure(data)
-    @types.ImageFormat::Webp => @codec.decode_webp_pure(data)
+    @types.ImageFormat::Psd => @codec.decode_psd_pure(data, deadline~)
+    @types.ImageFormat::Gif => @codec.decode_gif_pure(data, deadline~)
+    @types.ImageFormat::Webp => @codec.decode_webp_pure(data, deadline~)
     @types.ImageFormat::Hdr =>
       raise @types.LoadError::DecodeFailed(
         "HDR 格式需要显式调用 decode_hdr_pure",
       )
     @types.ImageFormat::Tga => @codec.decode_tga_pure(data)
-    @types.ImageFormat::Tiff => @codec.decode_tiff_pure(data)
+    @types.ImageFormat::Tiff => @codec.decode_tiff_pure(data, deadline~)
     @types.ImageFormat::Ico => @codec.decode_ico_pure(data)
     @types.ImageFormat::Cur => @codec.decode_cur_pure(data)
     @types.ImageFormat::Icns => @codec.decode_icns_pure(data)
     @types.ImageFormat::Apng => {
-      let anim = @codec.decode_apng_pure(data)
+      let anim = @codec.decode_apng_pure(data, deadline~)
       if anim.frames.length() == 0 {
         raise @types.LoadError::DecodeFailed("APNG 无帧")
       }
@@ -426,8 +426,11 @@ pub fn encode_webp_lossless(img : @types.Image) -> Bytes raise @types.LoadError 
 ///|
 /// WebP 解码委托（统一走 RFC 9649 合规的 VP8L 路径，palette / predictor / cross-color 全支持；
 /// 有损 VP8 产物仍会报 `unsupported`，那是另一条待办）
-pub fn decode_webp(data : Bytes) -> @types.Image raise @types.LoadError {
-  @codec.decode_webp_pure(data)
+pub fn decode_webp(
+  data : Bytes,
+  deadline~ : @types.Deadline? = None,
+) -> @types.Image raise @types.LoadError {
+  @codec.decode_webp_pure(data, deadline~)
 }
 
 ///|

@@ -6,12 +6,12 @@
 
 [![MoonBit](https://img.shields.io/badge/MoonBit-0.1.20260819-6E40C9?logo=data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgMCAyMCAyMCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIxMCIgY3k9IjEwIiByPSI4IiBmaWxsPSIjNkU0MEM5Ii8+PC9zdmc+)](https://www.moonbitlang.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Version](https://img.shields.io/badge/version-0.1.98-orange)]()
-[![mooncakes.io](https://img.shields.io/badge/mooncakes-0.1.98-orange?style=flat-square)](https://mooncakes.io/package/walkzzz/image.mbt)
+[![Version](https://img.shields.io/badge/version-0.1.99-orange)]()
+[![mooncakes.io](https://img.shields.io/badge/mooncakes-0.1.99-orange?style=flat-square)](https://mooncakes.io/package/walkzzz/image.mbt)
 [![CI](https://github.com/walkzzz/image.mbt/actions/workflows/ci.yml/badge.svg)](https://github.com/walkzzz/image.mbt/actions/workflows/ci.yml)
 [![Pages](https://github.com/walkzzz/image.mbt/actions/workflows/pages.yml/badge.svg)](https://walkzzz.github.io/image.mbt/)
 
-[![Tests](https://img.shields.io/badge/tests-7_859×4-4CAF50?style=flat-square)]()
+[![Tests](https://img.shields.io/badge/tests-7_872×4-4CAF50?style=flat-square)]()
 [![Proved](https://img.shields.io/badge/formal__proof-8%20goals-6E40C9?style=flat-square)]()
 [![Coverage](https://img.shields.io/badge/coverage-90.05%25-4CAF50?style=flat-square)]()
 [![Targets](https://img.shields.io/badge/targets-native%20%7C%20wasm--gc%20%7C%20js%20%7C%20wasm-2196F3?style=flat-square)]()
@@ -76,7 +76,7 @@ Fully pure MoonBit, no C compiler needed. `moon add walkzzz/image.mbt` and you'r
 
 ### 🟢 Four Targets Native
 
-native / wasm-gc / js / wasm share one codebase, **no conditional compilation**. 7,859 tests × 4 targets all green (native 7,859 / wasm 7,817 / wasm-gc 7,810 / js 7,810 when run module by module).
+native / wasm-gc / js / wasm share one codebase, **no conditional compilation**. 7,872 tests × 4 targets all green (native 7,872 / wasm 7,830 / wasm-gc 7,823 / js 7,823 when run module by module).
 
 </td>
 </tr>
@@ -430,7 +430,7 @@ Full OCR pipeline · Face recognition · Pose estimation · SLAM · Video proces
 
 | Target | Backend | Tests | Status |
 |:------:|:-------:|------:|:------:|
-| **native** | Pure MoonBit | 7,859 | ✅ |
+| **native** | Pure MoonBit | 7,872 | ✅ |
 | **wasm-gc** | Pure MoonBit | 7,669 (non-native) | ✅ |
 | **js** | Pure MoonBit | 7,669 (non-native) | ✅ |
 | **wasm** | Pure MoonBit | 7,676 (incl. ABI white-box) | ✅ |
@@ -499,7 +499,7 @@ Full OCR pipeline · Face recognition · Pose estimation · SLAM · Video proces
 # Compile check (four targets)
 moon check && moon check --target wasm-gc && moon check --target js && moon check --target wasm
 
-# Run tests (7,859 × 4 targets)  # native 7,859 / wasm 7,817 / wasm-gc 7,810 / js 7,810
+# Run tests (7,872 × 4 targets)  # native 7,859 / wasm 7,817 / wasm-gc 7,810 / js 7,810
 moon test --target native
 moon test --target wasm-gc
 moon test --target js

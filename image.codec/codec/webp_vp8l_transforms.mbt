@@ -63,6 +63,7 @@ fn vp8l_decode_stream(
   width : Int32,
   height : Int32,
   allow_meta : Bool,
+  deadline~ : @types.Deadline? = None,
 ) -> Array[Int32] raise @types.LoadError {
   let (cache_bits, cache_size) = vp8l_read_cache_info(br)
   let groups : Array[Vp8lGroup] = []
@@ -73,7 +74,7 @@ fn vp8l_decode_stream(
     prefix_bits = br.read_bits(3) + 2
     prefix_w = vp8l_div_round_up(width, 1 << prefix_bits)
     let prefix_h = vp8l_div_round_up(height, 1 << prefix_bits)
-    let entropy = vp8l_decode_stream(br, prefix_w, prefix_h, false)
+    let entropy = vp8l_decode_stream(br, prefix_w, prefix_h, false, deadline~)
     let mut max_meta = 0
     for k in 0..<entropy.length() {
       let code = (entropy[k] >> 8) & 0xFFFF
@@ -97,6 +98,10 @@ fn vp8l_decode_stream(
   while i < n {
     let x = i % width
     let y = i / width
+    // 每行一个让出点；VP8L 是逐像素熵解码，行边界是最省成本的判定位置
+    if x == 0 {
+      @types.deadline_guard(deadline, "WebP VP8L 解码")
+    }
     let gi = if prefix_bits > 0 {
       (y >> prefix_bits) * prefix_w + (x >> prefix_bits)
     } else {
@@ -421,6 +426,7 @@ fn vp8l_inverse_color_indexing(
 /// 返回 channels = 4（本实现始终输出 RGBA）。
 pub fn decode_webp_vp8l_rfc(
   data : Bytes,
+  deadline~ : @types.Deadline? = None,
 ) -> @types.Image raise @types.LoadError {
   let len = data.length()
   if len < 16 {
@@ -461,7 +467,7 @@ pub fn decode_webp_vp8l_rfc(
       let sb = br.read_bits(3) + 2
       let mw = vp8l_div_round_up(cur_w, 1 << sb)
       let mh = vp8l_div_round_up(height, 1 << sb)
-      let img = vp8l_decode_stream(br, mw, mh, false)
+      let img = vp8l_decode_stream(br, mw, mh, false, deadline~)
       kinds.push(t)
       block_bits.push(sb)
       mode_widths.push(mw)
@@ -477,7 +483,7 @@ pub fn decode_webp_vp8l_rfc(
       pre_widths.push(pre_w)
     } else {
       let nc = br.read_bits(8) + 1
-      let table = vp8l_decode_stream(br, nc, 1, false)
+      let table = vp8l_decode_stream(br, nc, 1, false, deadline~)
       for k in 1..<nc {
         let prev = table[k - 1]
         let cur0 = table[k]
@@ -505,7 +511,7 @@ pub fn decode_webp_vp8l_rfc(
       cur_w = vp8l_div_round_up(cur_w, 1 << wb)
     }
   }
-  let mut pixels = vp8l_decode_stream(br, cur_w, height, true)
+  let mut pixels = vp8l_decode_stream(br, cur_w, height, true, deadline~)
   let mut w = cur_w
   let mut k = kinds.length() - 1
   while k >= 0 {
@@ -582,7 +588,10 @@ pub fn decode_webp_vp8l_rfc(
 /// 解码器用的是非标准 16 位 bool 窗口，标准流读到的残差是垃圾——静默全错比报错更糟，
 /// 所以这里保留拒绝，错误码从 `decode_failed` 改为更准确的 `unsupported_format`。
 /// 决策与三条路线的成本见 `docs/vp8-lossy-decision.md`。
-pub fn decode_webp_pure(data : Bytes) -> @types.Image raise @types.LoadError {
+pub fn decode_webp_pure(
+  data : Bytes,
+  deadline~ : @types.Deadline? = None,
+) -> @types.Image raise @types.LoadError {
   if data.length() >= 16 && data[0].to_int() == 0x52 {
     let lossy = vp8l_find_chunk(data, 0x20385056)
     let lossless = vp8l_find_chunk(data, 0x4C385056)
@@ -592,5 +601,5 @@ pub fn decode_webp_pure(data : Bytes) -> @types.Image raise @types.LoadError {
       )
     }
   }
-  decode_webp_vp8l_rfc(data)
+  decode_webp_vp8l_rfc(data, deadline~)
 }
