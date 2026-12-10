@@ -1,16 +1,17 @@
 ///|
-/// # TIFF CCITT 一维 Huffman 编解码（Compression=2 / 3，S31）
+/// # TIFF CCITT 传真类编解码（Compression=2 / 3 / 4）
 ///
 /// TIFF 里三种传真类压缩：
 ///
 /// | Compression | 名称 | 行结构 |
 /// |---|---|---|
 /// | 2 | CCITT 1D（modified Huffman RLE） | 行首字节对齐，**无 EOL** |
-/// | 3 | CCITT Group 3 | 行首字节对齐，行前/行尾有 EOL `000000000001`，可选 2D（T4Options bit1） |
-/// | 4 | CCITT Group 4（T.6） | 双向编码，**不在本文件范围** |
+/// | 3 | CCITT Group 3 | 行首字节对齐，行前/行尾有 EOL `000000000001`；`T4Options`（tag 292）bit0=1 时混合 2D 行 |
+/// | 4 | CCITT Group 4（T.6） | 双向编码，`ccitt_g4_strip` |
 ///
-/// 本实现只做一维（1D）路径：`Compression=2` 与 `Compression=3` 的 1D 行。遇到 G3 的 2D 行
-/// （T4Options bit0 置位）会明确报 `decode/unsupported_format`，不做"猜着解"。
+/// 一维（1D）路径：`Compression=2` 与 `Compression=3` 的 1D 行；`Compression=3` 且
+/// `T4Options` bit0 置位时走 `ccitt_g3_2d_strip`（行前 1 bit tag：`1` = 1D、`0` = 2D，
+/// 首行必须是 1D，2D 行复用 `pdf_ccitt_g4_row`）。
 ///
 /// 位序是 MSB-first（与 TIFF 其余位打包一致）。一行从左到右、以**白**游程起始；若实际以黑
 /// 起始，标准写法是先送一个长度 0 的白游程——解码侧不需要特殊处理，按 0 填充即可。
@@ -285,6 +286,74 @@ pub fn ccitt_g4_strip(
     }
   }
   out
+}
+
+///|
+/// 解一个 **G3 混合行** strip（T.4 二维扩展，`T4Options`（tag 292）bit0 = 1）。
+///
+/// 行格式：`EOL → 1 位 tag → 行数据`。tag `1` = 本行按一维编码，`0` = 本行按二维编码
+/// （参考上一行）。**首行必须是 1D**——没有参考行时二维无从谈起，故返回 `None`。
+///
+/// 二维行本体复用同包的 `pdf_ccitt_g4_row`（T.6 实现，已被 `g30` 样本经 Pillow + MuPDF
+/// 双参考件逐像素质证），一维行走 `pdf_ccitt_line_1d`；两者都按「1 = 白」打包，
+/// 这里统一翻成「`true` = 黑」，与 `ccitt_g4_strip` 同一个对外口径。
+///
+/// 解不动（位流截断、首行不是 1D）时返回 `None`，由调用方决定报错——**不猜**：
+/// G3 没有「全白虚拟参考行」这条兜底，首行 2D 是坏流，不是宽容场景。
+pub fn ccitt_g3_2d_strip(
+  data : Bytes,
+  width : Int32,
+  height : Int32,
+) -> Array[Bool]? {
+  if width <= 0 || height <= 0 {
+    return None
+  }
+  let (tw, tb) = pdf_ccitt_tables()
+  let st : Array[Int32] = [0]
+  let rb = (width + 7) / 8
+  let prev : Array[Byte] = Array::make(rb, b'\x00')
+  let curr : Array[Byte] = Array::make(rb, b'\x00')
+  let out : Array[Bool] = Array::make(width * height, false)
+  let mut has_prev = false
+  let mut y = 0
+  while y < height {
+    let mut i = 0
+    while i < rb {
+      curr[i] = b'\x00'
+      i += 1
+    }
+    // 行前 EOL 用宽容扫描：编码器可能省掉、也可能多补对齐 0
+    let _ = pdf_ccitt_skip_eol(data, st)
+    let tag = pdf_ccitt_bit(data, st)
+    if tag < 0 {
+      return None
+    }
+    if y == 0 && tag != 1 {
+      return None
+    }
+    let ok = if tag == 1 {
+      pdf_ccitt_line_1d(tw, tb, data, st, width, curr)
+    } else {
+      pdf_ccitt_g4_row(tw, tb, data, st, width, prev, curr, has_prev)
+    }
+    if !ok {
+      return None
+    }
+    has_prev = true
+    let mut x = 0
+    while x < width {
+      // 打包缓冲里 1 = 白、0 = 黑；本函数对外 1 = 黑
+      out[y * width + x] = pdf_ccitt_pbit(curr, x) == 0
+      x += 1
+    }
+    let mut c = 0
+    while c < rb {
+      prev[c] = curr[c]
+      c += 1
+    }
+    y += 1
+  }
+  Some(out)
 }
 
 ///|

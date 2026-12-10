@@ -55,6 +55,10 @@ pub fn calculate_image_entropy(@types.Image) -> Double raise @types.LoadError
 
 pub fn calculate_psnr(@types.Image, @types.Image) -> Double raise @types.LoadError
 
+pub fn ccitt_g3_2d_strip(Bytes, Int32, Int32) -> Array[Bool]?
+
+pub fn ccitt_g4_strip(Bytes, Int32, Int32) -> Array[Bool]
+
 pub fn chaotic_encrypt(@types.Image, @encryption.ChaoticParams) -> @encryption.EncryptionResult raise @types.LoadError
 
 pub fn check_decode_budget(Bytes, @types.DecodeLimits) -> (Int64, Int64) raise @types.ImageError

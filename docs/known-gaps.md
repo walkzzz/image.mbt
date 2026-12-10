@@ -1,7 +1,7 @@
 # 已知边界与缺口（真话台账）
 
 > 维护者人工维护的诚实台账。README 只描述能力；本文件描述边界与未完成项。
-> 当前口径（2026-12-06）：版本 0.1.97 · 7,849 测试 × 4 目标 · 83 包 · 覆盖率 90.05% · prove 8 goals。
+> 当前口径（2026-12-06）：版本 0.1.98 · 7,859 测试 × 4 目标 · 83 包 · 覆盖率 90.05% · prove 8 goals。
 
 ## 功能边界
 
@@ -10,7 +10,7 @@
 | GAP-1 | ~~JPEG progressive 解码未实现~~ **已闭环（2026-11-27）**：SOF2 多扫描累积（DC 首扫/DC 细化/AC 首扫/AC 细化、跨扫描 DHT 重定义快照、交错与非交错块网格、EOB run）全通；4 份 Pillow 样本（48×32/32×24/96×72/160×120）逐块系数与同图案 baseline 解码一致，灰度像素差 ≤1 LSB，彩色输出与 baseline 解码逐字节相同 | 格式矩阵 | 剩余边界：4 分量（CMYK）与 arithmetic coding 不支持；progressive 下的 DRI 无样本验证 |
 | GAP-2 | AVIF / HEIF / JPEG-XL 仅基础解码，无编码 | 格式矩阵 | 编码面明确不做（JPEG-XL 全特性不做） |
 | GAP-3 | 流式解码为「全量解码后逐行分发」，非增量 | lib 流式 API | **progressive JPEG 已可半扫描暂停（0.1.37）**：`jpeg_progressive_partial_open/feed/advance/image` 把步长从扫描压到 MCU——单位开始前快照 reader/DC 预测/EOBRUN/系数块旧值，读到可见窗口末尾就整体回滚并 `stuck=true`，续喂字节后从同一位置继续（测试：分三段喂入终态与整解逐字节一致）。0.1.36 的 `JpegProgStream` 仍提供「整条扫描」粒度 + `--first` 早停（640×400 实测 171 ms vs 903 ms，省 81%）。边界是「不跨扫描自动推进」：`advance` 一次只推进当前扫描，扫描完成后由调用方再调一次；通用 `decode_stream*` 仍是全量后逐行分发 |
-| GAP-4 | PSD 无编码（保留）；~~TIFF Huffman 块不支持~~ **已闭环（2026-12-01 / 0.1.65）**；~~形态学固定 3×3 核~~ **已闭环（2026-12-01 / 0.1.65，复查发现本已支持任意核，属文档过时）**；~~CCITT 只做 1D、G4 拒绝~~ **G4 已闭环（2026-12-06 / 0.1.97）** | codec / process | G3 仍只做 1D（T4Options bit0=1 的二维行报错，见 GAP-63）；G4 已支持（`ccitt_g4_strip`），g30 样本 128×64 与 Pillow+MuPDF 双解码参考件逐像素 0 差异；形态学验收 6/6 核逐字节一致，见 docs/tiff_ccitt_summary.md、docs/morphology.md |
+| GAP-4 | PSD 无编码（保留）；~~TIFF Huffman 块不支持~~ **已闭环（2026-12-01 / 0.1.65）**；~~形态学固定 3×3 核~~ **已闭环（2026-12-01 / 0.1.65，复查发现本已支持任意核，属文档过时）**；~~CCITT 只做 1D、G4 拒绝~~ **G4 已闭环（2026-12-06 / 0.1.97）**；~~G3 二维行拒绝~~ **已闭环（2026-12-08 / 0.1.98，GAP-63）** | codec / process | G3 一维/二维行、G4 均已支持（`ccitt_g3_2d_strip` / `ccitt_g4_strip`），g30 样本 128×64 与 Pillow+MuPDF 双解码参考件逐像素 0 差异；G3 2D 只有白盒位流、无真样本（见 GAP-63）；形态学验收 6/6 核逐字节一致，见 docs/tiff_ccitt_summary.md、docs/morphology.md |
 | GAP-5 | `ImageF` 受 `MAX_TOTAL_PIXELS = 5e8` 约束（峰值内存约 12 GB） | core/types | 解码器入口 `check_dims` 守卫 |
 | GAP-6 | ~~`detect_format` 仅识别 9 种 magic~~ **已闭环（2026-11-26）**：TIFF/ICO/CUR/ICNS/APNG 早有分支，TGA 补入末位头部字段判定（`is_tga_format` 覆盖 1/2/3/9/10/11 类型与 8/15/16/24/32 bpp） | codec/lib | S20 基准集暴露后修复，`g11_tga24` 已可 `imgtool convert` 直通 |
 | GAP-7 | 未实现 GPU / CUDA、音视频流编解码（H.264/音频） | 范围外 | 明确不做 |
@@ -81,7 +81,7 @@
 | GAP-60 | **PDF 里 4 分量 DCT 的 /Decode 被忽略（2026-12-04 新增）** | M20 之后 DCT 分支直接返回 JPEG 自带颜色（APP14 transform 决定 CMYK/YCCK），PDF 层的 /Decode [1 0 1 0 1 0 1 0] 与 /ColorSpace 不参与。老式「PDF 里把 CMYK 样本反相」的文件会得到负片 | 现有样本（Pillow 产物、APP14 transform=0）逐字节对齐 libjpeg；要修得先把 DCT 输出标成「色彩已定」再决定是否二次应用 /Decode，需真实反相样本支撑，暂不做 |
 | GAP-61 | **内联图像只支持有限形态（2026-12-04 新增）** | M21 只认名字形式的 `/CS`（`/G` `/RGB` `/CMYK`）；数组形式（`/Indexed`、`/ICCBased`、`/Separation`、`/DeviceN`）明确报 `UnsupportedFormat`，`/IM` stencil 同样拒绝；`EI` 边界按「前空白 + 后空白/分隔符」判定，无滤镜载荷里碰巧出现 `EI` 可能切错；内容流遇到不认识的滤镜则整页内联图放弃（不报错） | 内联图在真实文件里几乎都是 `Flate` + 名字色彩空间；`/CS` 数组在内联形态下极罕见，做对需要和 `/I`（Interpolate）缩写歧义一起处理，等真实样本再开 |
 | GAP-62 | ~~TIFF FillOrder=2 只在 CCITT 下支持（2026-12-06 新增）~~ **仍成立（0.1.97 起覆盖到 G4）** | 入口统一读取校验 tag 266，Compression=2/3/4 消费它；无压缩 / LZW / PackBits / Deflate 的 8-bit 样本声明 FillOrder=2 时直接报 `UnsupportedFormat`，不再按位序 1 静默解错 | 手上没有 8-bit + FillOrder=2 的真实样本，无法逐像素对拍；libtiff 对该组合也做字节内位反转，实现量是一条 `tiff_reverse_bits`，缺的只是可验证的样本 | 拿到真实样本后，把反转挂在「strip 字节 → 像素解释」之间（LZW/PackBits 要放在解压之后、Predictor 之前），并补一条 `scripts/check_tiff_*` 正向 |
-| GAP-63 | **G3 二维行（T4Options bit0=1）与 PDF `/CCITTFaxDecode K>0` 未支持（2026-12-06 新增）** | TIFF `Compression=3` 带 2D 行、PDF `/K>0` 的混合一维/二维流都直接报不支持。二维行解码本身已在 `pdf_ccitt_g4_row` 实现并随 G4 验证，缺的是外面那层「EOL 后的 1 bit tag 选择 1D/2D 行、首行必须 1D」的状态机 | 手头没有 G3 2D 的真样本（Pillow/libtiff 的 `group3` 默认只写 1D 行，T4Options=0），自造位流只能证明结构不崩、不能证明像素对 | 要么找到真样本，要么先把 tag 位状态机接上并用「全 1D 行 + T4Options=1」的退化样本证明兼容，再做 2D 行 |
+| GAP-63 | ~~G3 二维行（T4Options bit0=1）与 PDF `/CCITTFaxDecode K>0` 未支持（2026-12-06 新增）~~ **已闭环（2026-12-08 / 0.1.98）**：新增 `ccitt_g3_2d_strip`（跳 EOL → 读 tag 位 → 1D 走 `pdf_ccitt_line_1d` / 2D 走 `pdf_ccitt_g4_row`，首行强制 1D），`decode_tiff_pure` 的 `mixed_2d` 分支与 PDF `k > 0` 分支同构接线，PDF 侧同时撤掉 `UnsupportedFormat` 拒绝 | 二维行解码本身早已在 `pdf_ccitt_g4_row` 实现并随 G4 验证，缺的只是外面那层 tag 位状态机 | **仍无 G3 2D 真样本**（Pillow/libtiff 的 `group3` 默认只写 1D 行，T4Options=0）：白盒逐位构造与「全 1D 行 + T4Options=1」的退化等价只能证明结构不崩、不宣称像素级外部对拍 | 拿到真样本后补 `g3x_tiff_ccitt_g3_2d_*.tiff` 与 `check_ccitt_samples` 正向项 |
 
 
 ## 测试口径

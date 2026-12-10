@@ -4,6 +4,27 @@
 
 **版本双轨说明**：功能迭代版本（v0.1 → v237.0.0）与 mooncakes 包版本（0.x.y）并行演进；包版本随发布递增，workspace 十一个模块（6 原子子模块 + S16 的 `image.doc/media/commerce/pro` 场景包）版本与依赖钉随主包同步，S17 的两条绑定通道（`npm/package.json`、`bindings/dart/pubspec.yaml`）同号，全部由 `check_version.mjs` 22 项守门。
 
+## [0.1.98] - 2026-12-08
+
+### TIFF Group 3 二维行 + PDF `/CCITTFaxDecode K>0`（GAP-63 闭环）
+
+- 新增 `ccitt_g3_2d_strip`：`T4Options`（tag 292）bit0=1 时行是**混合**的——每行 EOL 后 1 bit
+  tag（`1` = 1D、`0` = 2D），首行必须 1D；2D 行直接复用 `pdf_ccitt_g4_row`（T.6 V/H/P 解码器）。
+- 二维行解码算法 0.1.97 就已在库里（G4 用它跑通），本版补的只是外层状态机：
+  `decode_tiff_pure` 的 CCITT 分支从「Compression 2/3 一维」扩到 `mixed_2d` 分支，
+  删掉原来对 `T4Options & 1` 的 `UnsupportedFormat`。
+- PDF 侧同构：`pdf_ccitt_decode` 的 `k > 0` 分支（跳 EOL → 读 tag 位 → 1D/2D），
+  同时撤掉 `pdf_page_images` 里 `/K > 0` 的 `UnsupportedFormat` 拒绝。
+- 坏流不猜：首行 tag 为 0（2D 无参考行）、位流截断、`width`/`height` ≤ 0 → `None`，
+  由上层报 `DecodeFailed("TIFF Group 3 混合行解码失败…")`；PDF 侧按行退化为黑。
+- **验证**：白盒 `tiff_g3_2d_wbtest.mbt` 9 条（全白首行、H 模式白 4 黑 4、P 模式跳过参考行黑块、
+  首行 2D 拒绝、位流截断、width=0、`T4Options=1` 端到端、`T4Options=0` 旧 1D 路径不回归）；
+  PDF 侧 2 条（`/K 1` 与 `/K 0` 同构输出逐字节相同、首行 2D 补黑）。
+  旧用例「G3 2D 必须报错」改写为「G3 2D 必须解出」。
+- **边界**：仍无 G3 2D 真样本（Pillow/libtiff 的 `group3` 默认只写 1D、T4Options=0），
+  所以只证明结构不崩与退化等价，不宣称像素级外部对拍；拿到样本再补 `check_ccitt_samples` 正向项。
+- `image.codec/codec` 包 941 条测试全绿（原 939 + 3 新 − 1 改写）。
+
 ## [0.1.97] - 2026-12-06
 
 ### TIFF Group 4（T.6 二维）解码

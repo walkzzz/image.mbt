@@ -87,14 +87,16 @@ let n = @codec.pdf_page_count(bytes)                // /Type /Page 计数
 
 ## M8 已落地（0.1.79）
 
-1. `/CCITTFaxDecode`：`/K < 0` 走 G4（T.6）二维编码，`/K == 0` 走 G3 一维（每行前吃 EOL）。
+1. `/CCITTFaxDecode`：`/K < 0` 走 G4（T.6）二维编码，`/K == 0` 走 G3 一维（每行前吃 EOL），
+   `/K > 0` 走 G3 混合行（每行 EOL 后 1 bit tag：`1` = 1D、`0` = 2D，首行必须 1D；0.1.98 起）。
 2. 码表：T.4 Table 1a/1b/2a/2b/3 全量内联（白/黑 terminating 0–63 + makeup 64–1728 + 扩展 1792–2560，共 195 项），
    按码长存 `Array[Map[Int32, Int32]]`，逐位累积 2–13 位查表。
 3. 二维模式：V0/VR1–3/VL1–3 由参考行 `b1` 加减偏移；H 取两段 run（笔色决定白/黑表）；P 直接跳到 `b2`。
    `b1`/`b2` 按像素段跳过（同色段 + 反色段），对齐 `golang.org/x/image/ccitt` 的 findB 语义。
 4. 参数：`/Columns` 缺省取 `/Width`、`/Rows` 缺省取 `/Height`；`/BlackIs1` 为真时整幅按位取反；
    输出宽度一律对齐到 `/Width`，多出的列补白，再交给 `pdf_expand_bits` 展开成 8 位灰度。
-5. `/K > 0`（G3 二维混合）明确拒绝，`UnsupportedFormat`。
+5. `/K > 0`（G3 混合行）与 TIFF `T4Options` bit0 共用一套语义；坏流（首行 2D / 位流截断）
+   不抛异常，按行退化为黑，与 `/K < 0` 的失败策略一致。
 6. 待做：加密 PDF、`/JPXDecode`、white-point（`/Decode` 非 0–1 区间）。
 
 ## M7 已落地（0.1.78）

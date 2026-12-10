@@ -110,6 +110,8 @@ pub using @codec {
   avif_info,
   avif_info_extended,
   bmp_info_extended,
+  ccitt_g3_2d_strip,
+  ccitt_g4_strip,
   codec_decode_auto,
   codec_detect_format,
   cur_info_extended,

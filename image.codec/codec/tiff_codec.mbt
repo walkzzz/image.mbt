@@ -479,12 +479,9 @@ pub fn decode_tiff_pure(data : Bytes) -> @types.Image raise @types.LoadError {
       Some(o) => o
       None => 0
     }
-    // T4Options bit0 置位 = 混合 2D 行，本实现只做 1D
-    if compression == 3 && (t4_options & 1) != 0 {
-      raise @types.LoadError::DecodeFailed(
-        "TIFF Group 3 的 2D 行（T4Options bit0）不支持",
-      )
-    }
+    // T4Options bit0 置位 = 混合行（行前 tag 位选 1D / 2D，首行必须 1D）。
+    // 0.1.98 起支持：二维行复用 T.6 的行解码器，状态机在 `ccitt_g3_2d_strip`。
+    let mixed_2d = compression == 3 && (t4_options & 1) != 0
     // G4 的 T6Options（tag 293）bit1 = 未压缩模式：那是「预压缩」文件的开关，解不了
     if compression == 4 {
       let t6_options = match tiff_get_value(entries, ctx, 293) {
@@ -531,9 +528,17 @@ pub fn decode_tiff_pure(data : Bytes) -> @types.Image raise @types.LoadError {
         Bytes::from_array(tmp)
       }
       // G4 是整段二维：strip 内第一行的参考行是全白虚拟行，行间必须共享参考行状态，
-      // 所以按「整个 strip 一次解」出布尔图；G3 仍走逐行 1D。
+      // 所以按「整个 strip 一次解」出布尔图；G3 一维逐行解，G3 混合行走 tag 位状态机。
       let bits : Array[Bool] = if compression == 4 {
         ccitt_g4_strip(strip_bytes, width, rows_in_strip)
+      } else if mixed_2d {
+        match ccitt_g3_2d_strip(strip_bytes, width, rows_in_strip) {
+          Some(b) => b
+          None =>
+            raise @types.LoadError::DecodeFailed(
+              "TIFF Group 3 混合行解码失败（首行必须是 1D，或位流截断）",
+            )
+        }
       } else {
         ccitt_decode_strip(strip_bytes, width, rows_in_strip, has_eol)
       }

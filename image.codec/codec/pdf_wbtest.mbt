@@ -1381,19 +1381,34 @@ test "pdf/ccitt/columns-default" {
 }
 
 ///|
-test "pdf/ccitt/image/k-positive-rejected" {
-  let doc = pdf_t_doc(
-    "/Width 8 /Height 1 /ColorSpace /DeviceGray /BitsPerComponent 1 /Filter /CCITTFaxDecode /DecodeParms << /K 1 /Columns 8 /Rows 1 >> /Length 2",
-    Bytes::from_array([b'\x00', b'\x00']),
+/// `/K 1`（G3 混合行）自 0.1.98 起支持：同一行内容的 1D 流与「tag1 + 1D」流必须解出同一张图。
+test "pdf/ccitt/image/k-positive-matches-k-zero" {
+  let dict_base = "/Width 8 /Height 1 /ColorSpace /DeviceGray /BitsPerComponent 1 /Filter /CCITTFaxDecode /DecodeParms << /K "
+  let doc0 = pdf_t_doc(
+    dict_base + "0 /Columns 8 /Rows 1 >> /Length 3",
+    // EOL(12) + 白8 = 00000000 00011001 1
+    Bytes::from_array([b'\x00', b'\x19', b'\x80']),
   )
-  let err = try {
-    let _ = pdf_page_images(doc)
-    ""
-  } catch {
-    @types.LoadError::UnsupportedFormat(msg) => msg
-    e => "other: \{e}"
+  let doc1 = pdf_t_doc(
+    dict_base + "1 /Columns 8 /Rows 1 >> /Length 3",
+    // EOL(12) + tag 1 + 白8 = 00000000 00011100 11
+    Bytes::from_array([b'\x00', b'\x1C', b'\xC0']),
+  )
+  let i0 = pdf_page_images(doc0)[0]
+  let i1 = pdf_page_images(doc1)[0]
+  assert_eq(i1.width, 8)
+  assert_eq(i1.height, 1)
+  assert_true(i1.data == i0.data)
+}
+
+///|
+/// `/K 1` 但首行 tag 位是 0（2D 无参考行）属于坏流：不抛异常，退化成黑行。
+test "pdf/ccitt/g3/k-positive-2d-first-row" {
+  // EOL + tag 0 + V0 = 00000000 0101
+  let out = pdf_ccitt_decode(b"\x00\x50", 8, 1, 1, false, 8, 1)
+  if out != b"\x00" {
+    fail("首行 2D 应判失败并补黑")
   }
-  assert_true(err.contains("CCITTFaxDecode"))
 }
 
 ///|

@@ -1411,11 +1411,6 @@ fn pdf_decode_image_core(
       payload = pdf_runlength_decode(payload)
     } else if f == "CCITTFaxDecode" || f == "CCF" {
       let ck = pdf_dict_int(parms, "K")
-      if ck > 0 {
-        raise @types.LoadError::UnsupportedFormat(
-          "PDF：/CCITTFaxDecode K>0（G3 二维混合）暂不支持",
-        )
-      }
       let cc = pdf_dict_int(parms, "Columns")
       let cr = pdf_dict_int(parms, "Rows")
       let cbl = pdf_dict_int(parms, "BlackIs1")
@@ -2984,7 +2979,8 @@ fn pdf_ccitt_g4_row(
 }
 
 ///|
-/// `/CCITTFaxDecode`：`k < 0` 走 G4（T.6），`k == 0` 走 G3 一维（带 EOL）。
+/// `/CCITTFaxDecode`：`k < 0` 走 G4（T.6），`k == 0` 走 G3 一维（带 EOL），
+/// `k > 0` 走 G3 混合行（行前 tag 位：`1` = 1D、`0` = 2D，首行必须 1D）。
 /// 输出 1 位打包数据（1 = 白），宽度对齐到 `out_w`，再由上层按 `/BlackIs1` 反相并展开。
 fn pdf_ccitt_decode(
   raw : Bytes,
@@ -3014,9 +3010,21 @@ fn pdf_ccitt_decode(
     if r < rws && alive {
       let ok = if k < 0 {
         pdf_ccitt_g4_row(tw, tb, raw, st, cols, prev, curr, has_prev)
-      } else {
+      } else if k == 0 {
         let _ = pdf_ccitt_skip_eol(raw, st)
         pdf_ccitt_line_1d(tw, tb, raw, st, cols, curr)
+      } else {
+        // K > 0：混合行，与 TIFF `T4Options` bit0 同一套语义
+        // （tag 1 = 1D、0 = 2D；首行 1D）。首行 tag 不是 1 视为坏流。
+        let _ = pdf_ccitt_skip_eol(raw, st)
+        let tag = pdf_ccitt_bit(raw, st)
+        if r == 0 && tag != 1 {
+          false
+        } else if tag == 1 {
+          pdf_ccitt_line_1d(tw, tb, raw, st, cols, curr)
+        } else {
+          pdf_ccitt_g4_row(tw, tb, raw, st, cols, prev, curr, has_prev)
+        }
       }
       if !ok {
         alive = false

@@ -263,15 +263,56 @@ test "decode_tiff_pure rejects ccitt with 8-bit samples" {
 }
 
 ///|
-/// T4Options bit0 置位代表混合 2D 行，本实现不解，必须报错（不做"猜着解"）。
-test "decode_tiff_pure rejects group3 2D rows" {
-  let strip = Bytes::from_array([b'\x00', b'\x00'])
+/// T4Options bit0 置位 = 混合行（0.1.98 / S41 起支持）。首行必须是 1D：
+/// 这份位流按「EOL + tag1 + 白 8」→「EOL + tag0 + H 模式（白 4 黑 4）」构造，必须解出来。
+test "decode_tiff_pure accepts group3 2D rows" {
+  // EOL 000000000001 | tag 1 | 白 8 = 10011 | EOL | tag 0 | H 001 | 白 4 = 1011 | 黑 4 = 011
+  let text = "000000000001" +
+    "1" +
+    "10011" +
+    "000000000001" +
+    "0" +
+    "001" +
+    "1011" +
+    "011"
+  let bytes : Array[Byte] = []
+  let mut acc = 0
+  let mut n = 0
+  for c in text.to_array() {
+    let bit = if c == '1' { 1 } else { 0 }
+    acc = (acc << 1) | bit
+    n += 1
+    if n == 8 {
+      bytes.push(acc.to_byte())
+      acc = 0
+      n = 0
+    }
+  }
+  if n > 0 {
+    bytes.push((acc << (8 - n)).to_byte())
+  }
+  let strip = Bytes::from_array(bytes)
+  let tiff = ccitt_make_tiff(8, 2, 3, Some(1), 1, strip)
+  let img = decode_tiff_pure(tiff)
+  assert_eq(img.width, 8)
+  assert_eq(img.height, 2)
+  // Photometric=1（BlackIsZero）：传真黑 → 255；次行右侧 4 像素是黑
+  assert_eq(img.data[0].to_int(), 0)
+  assert_eq(img.data[8 + 4].to_int(), 255)
+}
+
+///|
+/// 混合行里首行就是 2D（没有参考行）属于坏流，必须报错，不拿全白参考行硬顶。
+test "decode_tiff_pure rejects group3 mixed stream with 2D first row" {
+  // EOL | tag 0 | V0 = 1
+  let strip = Bytes::from_array([b'\x00', b'\x08', b'\x80'])
   let tiff = ccitt_make_tiff(8, 1, 3, Some(1), 1, strip)
   try {
     decode_tiff_pure(tiff) |> ignore
     assert_true(false)
   } catch {
-    @types.LoadError::DecodeFailed(msg) => assert_true(msg.contains("2D"))
+    @types.LoadError::DecodeFailed(msg) =>
+      assert_true(msg.contains("混合行"))
     _ => assert_true(false)
   }
 }

@@ -500,3 +500,52 @@ dogfood 记录 ≥1 条                       # 本 Sprint 真实用过
 | F-09 | `moon coverage analyze` / `moon prove` 的 Windows 路径问题（GAP-10/GAP-15） | 上游 `\\?\` canonicalize 缺陷，本地无法绕 | 上游修复后重测 |
 | F-10 | 流式解码真增量（GAP-3）、AVIF/JXL 编码（GAP-2）、VP8 lossy 修好（GAP-25/27） | 见 [known-gaps.md](known-gaps.md) | 均需重新决策 |
 | F-11 ✅ | progressive 逐扫描预览（渐进加载 / 大图先看轮廓） | **已落地（0.1.33）**：`decode_jpeg_progressive_previews(data, every_scans)` 每 `every_scans` 条扫描成型一帧，返回 `Array[JpegProgPreview]{scan_index, image}`，末帧恒等于终态；`jpeg_progressive_scan_count` 取扫描条数。6 条测试钉住帧数/序号/末帧逐字节相等/首帧细节量小于末帧 1/4/baseline 拒绝；`image.media` 同步重导出。通用流式 API（`decode_stream*`）仍为"全量解码后逐行分发"，真增量留给后续大版本 | 若要做「边下边解的推流入口」，需把 bit reader 做成可暂停状态机（GAP-3） |
+
+## 12. 收尾阶段（S41–S47，2026-12-06 起）：把已有缺口一条条关掉
+
+> 承 §11 与 [roadmap-next.md](roadmap-next.md)（S23–S40 已收口，M1–M23 的 PDF 只读容器推进到 0.1.97）。
+> 本节只处理**已经知道缺口在哪、也知道怎么验**的条目；S40 的 0.2.0 决策点顺延为 S47。
+> 基线（2026-12-06，0.1.97 已发布，registry `build_status=success`）：native **7,849** 测试 ×4 目标 / 11 模块 83 包 / 覆盖率 **90.05%** / prove 8 goals / 变异得分 91.7%。
+
+### 12.1 判据：只做四类活
+
+| 类型 | 含义 | 为什么优先 | 本轮条目 |
+| --- | --- | --- | --- |
+| A 有算法缺接线 | 算法已在库里跑通，只是外层没接 | 成本最低、收益立刻可验 | S41（G3 二维行 / PDF `K>0`） |
+| B 有边界缺覆盖 | 能力在，但只在部分格式/算子生效 | 声明与实测不一致，属于真话问题 | S42（`max_ms` 只覆盖 PNG/PNM） |
+| C 有语义缺样本 | 实现要真样本才敢开 | 不敢开就明写条件，不为「看起来完整」硬做 | S43 / S44 / S45 |
+| D 明确不做 | 已决策，只差写死触发条件 | 防止反复讨论 | S46 / S47 |
+
+### 12.2 Sprint 表
+
+| Sprint | 版本 | 交付 | 验收判据 | 阻塞/前置 |
+| --- | --- | --- | --- | --- |
+| **S41** | 0.1.98 | TIFF **Group 3 二维行**（`T4Options` bit0=1：行前 tag 位选 1D/2D，首行必须 1D）+ PDF `/CCITTFaxDecode K>0` 同构 | 白盒逐位构造：1D 行与 V0/H/P 行的混合流逐像素对齐；退化样本（全 1D 行 + `T4Options=1`）与 `T4Options=0` 输出逐字节相同；PDF `K>0` 与 TIFF 侧同一份状态机；GAP-63 从「未支持」改为「已支持，真样本待补」 | 无（算法复用 `pdf_ccitt_g4_row`） |
+| **S42** | 0.1.99 | `max_ms` 覆盖到 JPEG / WebP / TIFF / GIF / BMP / QOI / PSD 解码 + `resize` / `filter` / 形态学 | `check_timeout.mjs` 从 1 条扩到每格式各 1 条；6000² 图 `--max-ms 200` 在每个入口都在 300 ms 内返回 `budget/limit_time` | 无 |
+| **S43** | 0.1.100 | 非 CCITT 的 `FillOrder=2`（无压缩 / LZW / PackBits / Deflate） | 位反转挂在「strip 解压后、Predictor 之前」；样本由现有 8-bit 样本逐字节位反转 + 插 tag 266 生成，且 **libtiff/Pillow 能独立解出同一结果** | 需要可验证样本（GAP-62 当前唯一缺口） |
+| **S44** | 0.1.101 | PDF 四分量 DCT 的 `/Decode` 二次应用（反相 CMYK） | 构造「CMYK 样本反相 + `/Decode [1 0 …]`」PDF，导出与 Pillow 参考逐字节一致 | 需真实反相样本（GAP-60） |
+| **S45** | 0.1.102 | 内联图 `/CS` 数组形态（`/Indexed` `/ICCBased` `/Separation`） | 三种形态各 1 个样本，导出与 MuPDF 渲染 maxdiff=0 | 需样本（GAP-61） |
+| **S46** | 待定 | 流式真增量（GAP-3）：bit reader 做成可暂停状态机，推广到 PNG/WebP | 3 段喂入与整解逐字节一致（progressive 已是此形态，作为对照） | 只有出现「边下边解」的真实需求才立项 |
+| **S47** | 0.2.0 决策 | 按四条判据（装得上 / 跑得动 / 错得清楚 / 我在用）投票 | 不达标继续 0.1.x，达标才开 0.2.0 分支 | 需要 1 轮 dogfood 记录 |
+
+**进度**：S41 ✅ 完成（0.1.98，2026-12-08）——`ccitt_g3_2d_strip` + TIFF `mixed_2d` 接线 +
+PDF `K>0` 接线；`image.codec/codec` 941 条全绿；GAP-63 改为「已支持，真样本待补」。
+其余 S42–S47 待开工。
+
+### 12.3 不排期（写死触发条件，不再讨论）
+
+| 条目 | 结论 | 触发条件 |
+| --- | --- | --- |
+| 4 分量 / YCCK 算术编码（F-02、S32） | 不做 | 拿到可分发授权样本；否则只保留「4 分量拒绝语义」加固 |
+| AVIF / JPEG-XL 编码、GPU、H.264 | 不做 | 编码器工程量超过现有全部算法之和 |
+| VP8 lossy（GAP-25/27） | 保持显式拒绝 | 需重写 bool 解码器，独立立项 |
+| QR v6+ / M/Q/H（GAP-48） | 不做 | 出现 >106 字节载荷的真实需求 |
+| MCP 路径沙箱（GAP-30） | 不做 | 接不可信输入前必须先做（当前口径：容器 / 受限账号） |
+| `MAX_TOTAL_PIXELS = 5e8`（GAP-5） | 保持 | 要放大先给 20000² 的内存实测，当前无此需求 |
+
+### 12.4 每轮节奏（沿用 §2 与 §7）
+
+- 一个 Sprint = 一个 patch 号，S41 = `0.1.98`；收尾同步 11 个 `moon.mod` + `check_version.mjs` 22 项。
+- 一个 Sprint 只允许一个主目标；超载砍交付物，不改日期。
+- 交付必须同时满足 §7 的全量门禁；只做「看起来完成」不算完成。
+- 收尾回写：本表状态 → commit hash → 数字；`CHANGELOG.md` 一条、`known-gaps.md` 对应 GAP 状态改一行。

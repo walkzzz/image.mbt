@@ -3,7 +3,7 @@
 > 生成物，禁止手写：`scripts/gen_recipes.mjs` 从 `image.pro/recipe` 的 `recipe_names()` / `recipe_about()`
 > 与 `imgtool recipe <name> --dry-run` 的计划回执派生。注册表加一条 Recipe，这里必须重生成。
 > 校验：`node scripts/check_recipes.mjs` —— 生成物漂移、注册表与表格名字集合不等、MCP 工具或 Pages 卡缺一张，都红灯。
-> 口径：0.1.97 · 8 条 · 样例 `docs/og-cover.png`（1200×630，3 通道）
+> 口径：0.1.98 · 8 条 · 样例 `docs/og-cover.png`（1200×630，3 通道）
 
 | Recipe | 用途 | 步骤链（计划） | 输出 | 解码像素 | Pages | MCP 工具 |
 |---|---|---|---|---|---|---|
