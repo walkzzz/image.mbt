@@ -403,3 +403,54 @@ PyMuPDF 按 1:1 渲染整页当参考件，`imgtool pdf … --all` 导出后逐�
 **门禁**：新增 `scripts/check_pdf_inline_samples.mjs`（3 个样本、逐字节、对照 MuPDF 渲染，
 一页两张时按左右各半切开对照），接进 `check_release_ready`，总数 26 → 27 项。
 
+
+## M22（0.1.101）DCT 图像的 `/Decode`：映射点必须在样本域
+
+M20 把四分量 JPEG 解成 RGB 之后，`/Decode` 就再没参与过——`decode_jpeg_pure` 直接返回
+「色彩已定」的 RGB，PDF 层拿不到 CMYK 样本，也就无处施加映射。GAP-60 记的就是这件事：
+老式产出方把 CMYK 样本按「实色油墨」写（没走 Adobe 的倒置惯例），再靠
+`/Decode [1 0 1 0 1 0 1 0]` 翻回正片；我们忽略 `/Decode`，导出的就是负片。
+
+**先定语义，再改代码**。用 Pillow 12.3 造一枚「样本即实色油墨」的 CMYK JPEG，
+分别放进三份只有 `/Decode` 不同的 PDF，拿 MuPDF 渲染：
+
+| PDF | MuPDF 渲染 | 说明 |
+| --- | --- | --- |
+| 正片样本 + 无 `/Decode` | 正片 | MuPDF 对 DCT 四分量按「样本即实色」处理，不解 Adobe 倒置 |
+| 反相样本 + `/Decode [1 0 …]` | 负片 | 说明 MuPDF **确实**在 CMYK 样本域应用了 `/Decode` |
+| 反相样本 + 无 `/Decode` | 正片 | 与第一行同一张图，只是写法不同 |
+
+结论有两条，都说清楚再动手：
+
+1. `/Decode` 作用在 **DCT 解码出的样本域**，且四分量必须在 CMYK 合成之前。反相 CMYK
+   再合成（`r = C·K/255`）与合成后反相 RGB 是两个不同的函数，K 不为端点时必然分叉。
+2. **MuPDF 与本库对「Adobe 倒置」的口径相反**：MuPDF 把 DCT 四分量样本直接当实色油墨，
+   本库跟 libjpeg/Pillow 一样先解倒置。这是既有事实（M20 的 g32/g33 就是按 libjpeg 逐字节
+   对过的），本次不改，记进 known-gaps（GAP-68），并因此**不拿 MuPDF 当 CMYK 的参考件**。
+
+**实现**：`jpeg_planes_to_rgb` 加可选 `sample_map`（每通道一对 `[lo hi]`，即 `/Decode` 语义），
+映射点在读样本之后、合成之前；`jpeg_decode_sample` 是线性映射 + 夹取 + 四舍五入，
+`jpeg_map_inverted` 负责「倒置域 ↔ 实色域」的一次往返（`255 - map(255 - v)`）。
+`decode_jpeg_mapped` 是 PDF 专用入口：长度不足 `2·nc` 或全为 `[0 1]` 时直接退回
+`decode_jpeg_pure`，保证「没有 /Decode」的文件字节不变。三分量走的是**合成后**映射——
+`/Decode` 定义在输出色空间（RGB）的样本上，不是 JPEG 内部的 YCbCr；顺序搞反会得到
+「反相后的青色发绿」这类错色（白盒测试里钉住了）。
+
+**样本（`benchmarks/golden/`）**：
+
+| 样本 | 内容 | 参考件 | 结果 |
+| --- | --- | --- | --- |
+| `g46_pdf_dct_cmyk_decode.pdf` | 32×24 CMYK，反相样本 + `/Decode [1 0]*4` | Pillow 解同一枚 JPEG 后在 CMYK 域翻回来 | maxdiff=0 |
+| `g47_pdf_dct_gray_decode.pdf` | 32×8 灰阶 + `/Decode [1 0]` | MuPDF 1:1 渲染 | maxdiff=0 |
+| `g46_pdf_dct_cmyk_nodecode.pdf` | 同一枚 JPEG，去掉 `/Decode` | 对照 g46 正向 | maxdiff=255（负向） |
+
+CMYK 那条为什么能要求逐字节：参考件是 Pillow 解**同一枚** JPEG，量化噪声两边一致；
+灰度没有色彩转换，MuPDF 与本库必然同值。
+
+**白盒 +8**（`pdf_dct_decode_wbtest.mbt`）：映射取值（恒等/反相/白点/夹取/舍入）、
+倒置域往返（含 ±越界夹取）、恒等判定、四分量映射点（用半墨像素把「合成前映射」
+与「合成后反相」区分开）、恒等与长度不足的退化、灰度与三分量、端到端与 `decode_jpeg_pure`
+逐字节互补、`/Decode` 字典取值。
+
+**门禁**：新增 `scripts/check_pdf_dct_decode.mjs`（2 正向逐字节 + 1 负向），
+接进 `check_release_ready`，总数 28 → 29 项。

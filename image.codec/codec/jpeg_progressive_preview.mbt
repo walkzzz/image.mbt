@@ -73,6 +73,7 @@ fn jpeg_progressive_ctx(
 fn jpeg_progressive_render(
   header : JpegHeader,
   ctx : JpegProgCtx,
+  sample_map~ : Array[Double]? = None,
 ) -> @types.Image {
   jpeg_progressive_output(
     header,
@@ -82,6 +83,7 @@ fn jpeg_progressive_render(
     ctx.stride_x,
     ctx.max_h,
     ctx.max_v,
+    sample_map~,
   )
 }
 

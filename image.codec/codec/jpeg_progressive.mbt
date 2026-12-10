@@ -332,6 +332,7 @@ fn jpeg_progressive_output(
   stride_x : Array[Int32],
   max_h : Int32,
   max_v : Int32,
+  sample_map~ : Array[Double]? = None,
 ) -> @types.Image {
   let nc = header.num_components
   let cos_t = idct_cos_table()
@@ -362,7 +363,7 @@ fn jpeg_progressive_output(
     }
     planes.push(p)
   }
-  jpeg_planes_to_rgb(header, planes, plane_w, max_h, max_v)
+  jpeg_planes_to_rgb(header, planes, plane_w, max_h, max_v, sample_map~)
 }
 
 ///|
@@ -370,6 +371,7 @@ fn jpeg_progressive_output(
 fn jpeg_decode_progressive(
   header : JpegHeader,
   data : Bytes,
+  sample_map~ : Array[Double]? = None,
   deadline~ : @types.Deadline? = None,
 ) -> @types.Image raise @types.LoadError {
   let ctx = jpeg_progressive_ctx(header)
@@ -387,5 +389,5 @@ fn jpeg_decode_progressive(
       deadline~,
     )
   }
-  jpeg_progressive_render(header, ctx)
+  jpeg_progressive_render(header, ctx, sample_map~)
 }

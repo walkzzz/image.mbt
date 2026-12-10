@@ -193,17 +193,73 @@ fn jpeg_cmyk_to_rgb(
 }
 
 ///|
+/// 倒置域 ↔ 实色域的一次映射：`v_inv` 是 Adobe 倒置的油墨量（0 = 满墨）。
+///
+/// `/Decode` 定义在**实色**样本上，所以先把 `v_inv` 翻成实色、映射、再翻回倒置域，
+/// 交给 `jpeg_cmyk_to_rgb` 的合成公式（`c·k/255`）。
+fn jpeg_map_inverted(v_inv : Int32, lo : Double, hi : Double) -> Int32 {
+  let real = 255 - jpeg_clamp_i32(v_inv, 0, 255)
+  255 - jpeg_decode_sample(real, lo, hi)
+}
+
+///|
+/// 样本域线性映射：把样本值 `v`（0–255）按 `[lo, hi]` 映射回 0–255。
+///
+/// 语义与 PDF 图像字典的 `/Decode` 完全一致（`[1 0]` 反相、`[0 1]` 原样、
+/// `[0 0.5]` 白点压缩），只是刻意<b>不</b>和 pdf 包耦合：JPEG 解码器只认「每通道一对区间」。
+/// `span == 0` 表示退化区间，按规范取该区间的左端点（这里退化成恒等，由调用方保证不传）。
+fn jpeg_decode_sample(v : Int32, lo : Double, hi : Double) -> Int32 {
+  let span = hi - lo
+  let mut o = (v.to_double() / 255.0 - lo) / span * 255.0
+  if o < 0.0 {
+    o = 0.0
+  }
+  if o > 255.0 {
+    o = 255.0
+  }
+  (o + 0.5).to_int()
+}
+
+///|
+/// `/Decode` 数组是否恒等（全 `[0 1]`）：恒等时调用方直接跳过多余一圈映射，
+/// 保证「没有 /Decode」与「/Decode [0 1 …]」两条路径逐字节一致。
+fn jpeg_decode_is_identity(map : Array[Double]) -> Bool {
+  let n = map.length() / 2
+  for i in 0..<n {
+    if map[i * 2] != 0.0 || map[i * 2 + 1] != 1.0 {
+      return false
+    }
+  }
+  true
+}
+
+///|
 /// 分量平面 → RGB（灰度复制三通道）。色度走三角滤波上采样，其余按采样因子最近邻取样。
 ///
 /// 这是 baseline（`jpeg_decode_scan`）与 progressive（`jpeg_progressive_output`）共用的收尾步骤：
 /// 两者解码阶段都产出"每分量按块网格铺好的整幅平面"，差别只在系数怎么攒。
+///
+/// `sample_map` 是样本域映射（PDF `/Decode` 语义，`2*nc` 个值、每通道一对），
+/// **必须作用在样本域、且早于 CMYK 合成**：四分量时反相 CMYK 再合成与合成后反相 RGB
+/// 不是一回事（K 会把两者拉开），所以映射点放在读取原始样本之后、`jpeg_cmyk_to_rgb` 之前。
+/// 长度与分量数不匹配时按「无映射」处理（宁可原样，不要半套映射）。
 fn jpeg_planes_to_rgb(
   header : JpegHeader,
   planes : Array[Array[Int32]],
   plane_w : Array[Int32],
   max_h : Int32,
   max_v : Int32,
+  sample_map~ : Array[Double]? = None,
 ) -> @types.Image {
+  let map = match sample_map {
+    Some(mp) =>
+      if mp.length() >= 2 * header.num_components {
+        Some(mp)
+      } else {
+        None
+      }
+    None => None
+  }
   let width = header.width
   let height = header.height
   let nc = header.num_components
@@ -240,7 +296,11 @@ fn jpeg_planes_to_rgb(
         let v = jpeg_plane_pixel(
           s_planes, s_w, s_h, on_grid, 0, ox, oy, h0, v0, max_h, max_v,
         )
-        let vb = v.to_byte()
+        let vb = match map {
+          Some(mp) =>
+            jpeg_decode_sample(jpeg_clamp_i32(v, 0, 255), mp[0], mp[1]).to_byte()
+          None => v.to_byte()
+        }
         out[oidx] = vb
         out[oidx + 1] = vb
         out[oidx + 2] = vb
@@ -299,7 +359,28 @@ fn jpeg_planes_to_rgb(
           max_h,
           max_v,
         )
-        let (r, g, b) = jpeg_cmyk_to_rgb(c, m, yv, k, header.adobe_transform)
+        let (r, g, b) = match map {
+          Some(mp) => {
+            // 映射作用在「实色（非倒置）CMYK」上：先把 YCCK 解成倒置 CMY，
+            // 再倒到实色域映射，最后倒回倒置域交给合成（transform 传 -1 防止二次转换）。
+            let (c0, m0, y0) = if header.adobe_transform == 2 {
+              let (r0, g0, b0) = ycbcr_to_rgb(c, m, yv)
+              (
+                255 - jpeg_clamp_i32(r0, 0, 255),
+                255 - jpeg_clamp_i32(g0, 0, 255),
+                255 - jpeg_clamp_i32(b0, 0, 255),
+              )
+            } else {
+              (c, m, yv)
+            }
+            let c1 = jpeg_map_inverted(c0, mp[0], mp[1])
+            let m1 = jpeg_map_inverted(m0, mp[2], mp[3])
+            let y1 = jpeg_map_inverted(y0, mp[4], mp[5])
+            let k1 = jpeg_map_inverted(k, mp[6], mp[7])
+            jpeg_cmyk_to_rgb(c1, m1, y1, k1, -1)
+          }
+          None => jpeg_cmyk_to_rgb(c, m, yv, k, header.adobe_transform)
+        }
         out[oidx] = r.to_byte()
         out[oidx + 1] = g.to_byte()
         out[oidx + 2] = b.to_byte()
@@ -333,7 +414,18 @@ fn jpeg_planes_to_rgb(
           max_h,
           max_v,
         )
-        let (r, g, b) = ycbcr_to_rgb(yv, cb, cr)
+        // 三分量：PDF 的 `/Decode` 定义在**输出色空间（RGB）**的样本上，不是 JPEG 内部的
+        // YCbCr，所以映射只能放在 YCbCr→RGB 之后。顺序搞反会得到「反相后的青色发绿」这类错色。
+        let (r0, g0, b0) = ycbcr_to_rgb(yv, cb, cr)
+        let (r, g, b) = match map {
+          Some(mp) =>
+            (
+              jpeg_decode_sample(jpeg_clamp_i32(r0, 0, 255), mp[0], mp[1]),
+              jpeg_decode_sample(jpeg_clamp_i32(g0, 0, 255), mp[2], mp[3]),
+              jpeg_decode_sample(jpeg_clamp_i32(b0, 0, 255), mp[4], mp[5]),
+            )
+          None => (r0, g0, b0)
+        }
         out[oidx] = r.to_byte()
         out[oidx + 1] = g.to_byte()
         out[oidx + 2] = b.to_byte()

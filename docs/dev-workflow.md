@@ -53,7 +53,7 @@
 | `check_timeout.mjs` / `check_serve.mjs` / `check_serve_contract.mjs`                                         | 超时让出点、HTTP 命令面契约                                      | 契约改动要同步 `docs/cli.md`                                                            |
 | `check_wasm_abi.mjs`（38 项）                                                                                   | wasm 字节 ABI：同步 / 两段式逐字节一致、200 轮压力、句柄 300 轮压力          | ABI 改动必须加白盒断言 `abi_pin_count`                                                    |
 | `check_benchmarks.mjs` / `check_bench.mjs`                                                                   | 基准不回退                                                 | 回退先查明原因，别直接改基线                                                                   |
-| `check_release_ready.mjs`（27 项）                                                                              | 上面所有东西的总闸                                             | 逐项修，不要跳过；内存紧加 `--modular`（test/check 环改走分批）                                      |
+| `check_release_ready.mjs`（29 项）                                                                              | 上面所有东西的总闸                                             | 逐项修，不要跳过；内存紧加 `--modular`（test/check 环改走分批）                                      |
 | `test-modules.mjs`                                                                                           | 按模块分批跑测试 / 覆盖率（内存友好）                                  | `--modules=X` 只跑一个模块；`--coverage --check` 出覆盖率并判门槛                               |
 | `check-modules.mjs`                                                                                          | 按模块分批跑 `moon check --deny-warn --target all`          | 组内 `moon check -p` 逐目录串行，日志在 `_build/checklogs`                                  |
 | `sync_pages.mjs`（12 槽位）                                                                                      | `docs/index.html`、playground、recipes 里的版本 / 测试数 / 覆盖率 | bump 后必跑                                                                         |
@@ -231,7 +231,7 @@ node scripts/check\_coverage.mjs \_build\coverage-summary.txt
 
   再交付。
 
-* 代码类：确认 `release-ready` 27 项全过、四目标测试数字互相对得上、CHANGELOG 有对应条目。
+* 代码类：确认 `release-ready` 29 项全过、四目标测试数字互相对得上、CHANGELOG 有对应条目。
 
 * 每轮结束固定记录四项口径：native /wasm/wasm-gc+js / 覆盖率，写进 AGENTS 与 known-gaps 头部。
 
@@ -308,7 +308,7 @@ M6 新增 `/Mask` 指向 1 位 stencil 图的测试时，用自造 helper 走 `/
 | native 四目标之一（分批）                      | 4–5 min                         |
 | wasm /wasm-gc/js 各一轮                  | 5–12 min（wasm-gc 与 wasm 的根包组最慢） |
 | 覆盖率（`--coverage`，分批）                  | 13–18 min                       |
-| `check_release_ready --modular`（27 项） | 590–940 s                       |
+| `check_release_ready --modular`（29 项） | 590–940 s                       |
 | `publish.ps1`（11 环 + 根包）              | 8–12 min                        |
 
 结论：一轮完整发版约 50–70 分钟，其中一半时间在等测试与门禁 —— 所以**先把代码和文档一次做对**，
@@ -435,7 +435,7 @@ FAIL encode_jpeg_grad_640x400   96602.33 us / 基线 22677.50 us = 4.260×
 ```
 
 而同一二进制、同一参数、同一 TEMP 目录，在正常上下文里连跑 5 次都是 **20,000 us**（0.93×）。
-直接 `node scripts/check_release_ready.mjs --modular`（让工具自己转后台）→ **PASS · 27 项 · 423s**。
+直接 `node scripts/check_release_ready.mjs --modular`（让工具自己转后台）→ **PASS · 29 项 · 423s**。
 
 原因是 Windows 会给「隐藏窗口 / 非前台」的进程套 EcoQoS 降频，单线程计算实测慢 4–5 倍，
 bench 的 2× 带宽一撞就红。判断方法：同一命令在两种上下文各跑 5 次比 p50，差一个数量级

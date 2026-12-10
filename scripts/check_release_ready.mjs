@@ -44,6 +44,12 @@ const steps = [
   { id: 'tiff_fillorder', what: 'TIFF FillOrder=2 非 CCITT（3 正向逐字节：raw/PackBits/Deflate + 2 负向）', cmd: ['node', 'scripts/check_tiff_fillorder.mjs'], slow: false },
   { id: 'jpeg_cmyk', what: 'JPEG 四分量 CMYK 逐字节（2 个样本对照 Pillow）', cmd: ['node', 'scripts/check_jpeg_cmyk_samples.mjs'], slow: false },
   { id: 'pdf_inline', what: 'PDF 内联图像逐字节（3 个样本对照 MuPDF 渲染）', cmd: ['node', 'scripts/check_pdf_inline_samples.mjs'], slow: false },
+  {
+    id: 'pdf_dct_decode',
+    what: 'PDF DCT 的 /Decode（2 正向逐字节：CMYK 对 Pillow / 灰度对 MuPDF；1 负向）',
+    cmd: ['node', 'scripts/check_pdf_dct_decode.mjs'],
+    slow: false,
+  },
   { id: 'morph_golden', what: '形态学 5×5 / 7×7 核逐字节', cmd: ['node', 'scripts/check_morph_golden.mjs'], slow: false },
   { id: 'timeout', what: '超时真中断（max_ms 在分块循环里返回，≤400ms）', cmd: ['node', 'scripts/check_timeout.mjs'], slow: false },
   { id: 'bench', what: '可复算基准（9 项 p50 在 2× 带宽内）', cmd: ['node', 'scripts/check_bench.mjs'], slow: false },

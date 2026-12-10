@@ -4,6 +4,43 @@
 
 **版本双轨说明**：功能迭代版本（v0.1 → v237.0.0）与 mooncakes 包版本（0.x.y）并行演进；包版本随发布递增，workspace 十一个模块（6 原子子模块 + S16 的 `image.doc/media/commerce/pro` 场景包）版本与依赖钉随主包同步，S17 的两条绑定通道（`npm/package.json`、`bindings/dart/pubspec.yaml`）同号，全部由 `check_version.mjs` 22 项守门。
 
+## [0.1.101] - 2026-12-10
+
+### PDF 四分量 DCT 的 `/Decode`（GAP-60 闭环）+ 新增 GAP-68（MuPDF 口径相反）
+
+- **`/Decode` 落在 DCT 样本域、CMYK 合成之前**：`jpeg_planes_to_rgb` 增加可选
+  `sample_map`（每通道一对 `[lo hi]`，即 PDF `/Decode` 语义），映射点在「读到样本之后、
+  色彩转换之前」。这条不是粒度问题：反相 CMYK 再按 `r = C·K/255` 合成，与先合成再反相
+  RGB 是两个不同的函数——半墨像素（C=0 M=128 Y=255 K=64）分别得到 `(0,32,64)` 与
+  `(191,95,0)`，白盒用这两组值钉死，任何「事后补一下」的实现都会被它抓出来。
+- **通道语义分开处理**：`nc==1` 直接映射样本；`nc==3` **先** `ycbcr_to_rgb` **再** 对 RGB
+  映射（`/Decode` 定义在输出色空间，不是 JPEG 内部 YCbCr——第一版做反了，白盒的
+  `125 != 129` 把它抓住）；`nc==4` 在合成前映射，YCCK（`transform==2`）先 `ycbcr_to_rgb`
+  取补成倒置 CMY 再映射，最后以 `transform=-1` 调 `jpeg_cmyk_to_rgb` 防止二次转换。
+- **PDF 入口 `decode_jpeg_mapped`**：`/Decode` 缺失、`/Indexed` 底、或数组全为 `[0 1]` 时
+  直接退回 `decode_jpeg_pure`，保证「没有 `/Decode`」的文件字节不变；`sample_map` 沿
+  baseline / progressive / 预览三条通路透传。新增 `pdf_decode_doubles` 从 `PdfArr` 取值。
+- **先定语义再改代码**：用 PyMuPDF 对三份只有 `/Decode` 不同的最小 PDF 渲染，确认
+  `/Decode` 确实作用在 CMYK 样本域（同一 PDF 加/不加 `/Decode` 渲染差 255）；
+  同时确认 **MuPDF 对 DCT 四分量不解 Adobe 倒置**（Pillow 写的 CMYK JPEG 白像素样本 255，
+  MuPDF 渲成黑，本库读成白）。本库跟 libjpeg/Pillow 走 APP14，与既有 g32/g33 的逐字节口径
+  一致，故不改，记 **GAP-68**，并把「CMYK 不能拿 MuPDF 当参考件」写进 `docs/pdf.md`
+  与门禁头注释。
+- **golden 样本 3 个**：`g46_pdf_dct_cmyk_decode.pdf`（32×24、16 色块；样本按实色油墨写、
+  `/Decode [1 0]*4` 翻回）、`g46_pdf_dct_cmyk_nodecode.pdf`（同图去掉 `/Decode`，负向）、
+  `g47_pdf_dct_gray_decode.pdf`（32×8 灰阶 + `/Decode [1 0]`）。参考件：g46 用 Pillow 解
+  同一枚 JPEG 再在 CMYK 域翻回，g47 用 PyMuPDF 1:1 渲染。
+- 新门禁 `scripts/check_pdf_dct_decode.mjs`：2 正向逐字节（容差 0，maxdiff=0）+ 1 负向
+  （去掉 `/Decode` 后 maxdiff=255，要求 ≥100）。**3/3 PASS**，接进 `check_release_ready`。
+- 白盒：新增 `image.codec/codec/pdf_dct_decode_wbtest.mbt`（8 条）：映射取值（恒等/反相/
+  白点/夹取/舍入 64→128）、倒置域往返（`255 - map(255 - v)`，含越界夹取）、恒等判定、
+  四分量映射点、恒等与长度不足的退化、灰度与三分量、端到端与 `decode_jpeg_pure` 互补、
+  `/Decode` 字典取值。
+- `image.codec/codec` 包 950 条测试全绿（0.1.100 为 942，净 +8）。
+- 四目标测试：native **7,881** / wasm **7,839** / wasm-gc **7,832** / js **7,832**（failed 0）。
+- 覆盖率：**44,001 / 48,843 = 90.09%**（门槛 90；新增 66 行可执行代码，覆盖 58 行）。
+- `check_release_ready` 从 28 项扩到 **29 项**（新增 `pdf_dct_decode`）。
+
 ## [0.1.100] - 2026-12-10
 
 ### TIFF FillOrder=2 覆盖非 CCITT（GAP-62 闭环）+ Deflate / 多 strip 两处真错

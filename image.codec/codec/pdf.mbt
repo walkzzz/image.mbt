@@ -1209,6 +1209,23 @@ fn pdf_decode_map(v : Int32, lo : Double, hi : Double) -> Byte {
 }
 
 ///|
+/// `/Decode` 数组取成 `Array[Double]`（每通道一对）；缺失或不是数组时返回空数组。
+///
+/// 与 `pdf_apply_decode` 分开是刻意的：那条路只认 8 位整数样本，这里要喂给 JPEG 解码器，
+/// 且**不能**把 `/Indexed` 的索引值当成颜色映射（调用方按 `is_indexed` 自行跳过）。
+fn pdf_decode_doubles(d : Map[String, PdfObj]) -> Array[Double] {
+  let arr : Array[PdfObj] = match d.get("Decode") {
+    Some(PdfArr(a)) => a
+    _ => []
+  }
+  let out : Array[Double] = []
+  for o in arr {
+    out.push(pdf_dbl_of(o))
+  }
+  out
+}
+
+///|
 /// `/Decode` 数组：每通道一对 `[lo hi]`，缺省时原样返回。
 fn pdf_apply_decode(px : Bytes, ch : Int32, d : Map[String, PdfObj]) -> Bytes {
   let arr : Array[PdfObj] = match d.get("Decode") {
@@ -1420,7 +1437,16 @@ fn pdf_decode_image_core(
       }
       payload = pdf_ccitt_decode(payload, cc, cr, ck, cbl > 0, w, h)
     } else if f == "DCTDecode" || f == "DCT" {
-      dct = Some(decode_jpeg_pure(payload))
+      // `/Decode` 作用在 DCT 的**样本域**（PDF 8.9.5.3）：四分量时必须在 CMYK 合成前映射，
+      // 反相 CMYK 再合成 ≠ 合成后反相 RGB。老式 PDF 用 `/Decode [1 0 …]` 修正
+      // 「样本没按 Adobe 惯例倒置」的 CMYK JPEG（GAP-60）。
+      let dmap = pdf_decode_doubles(d)
+      let mapped = if is_indexed || dmap.length() == 0 {
+        decode_jpeg_pure(payload)
+      } else {
+        decode_jpeg_mapped(payload, dmap)
+      }
+      dct = Some(mapped)
     } else if f == "" {
       ()
     } else {

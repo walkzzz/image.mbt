@@ -609,6 +609,7 @@ fn jpeg_parse_header(data : Bytes) -> JpegHeader raise @types.LoadError {
 fn jpeg_decode_scan(
   header : JpegHeader,
   data : Bytes,
+  sample_map~ : Array[Double]? = None,
   deadline~ : @types.Deadline? = None,
 ) -> @types.Image raise @types.LoadError {
   let width = header.width
@@ -714,7 +715,7 @@ fn jpeg_decode_scan(
       mcu_count += 1
     }
   }
-  jpeg_planes_to_rgb(header, comp_data, plane_stride, max_h, max_v)
+  jpeg_planes_to_rgb(header, comp_data, plane_stride, max_h, max_v, sample_map~)
 }
 
 ///|
@@ -742,5 +743,37 @@ pub fn decode_jpeg_pure(
     jpeg_decode_progressive(header, data, deadline~)
   } else {
     jpeg_decode_scan(header, data, deadline~)
+  }
+}
+
+///|
+/// 带样本域映射的 JPEG 解码（PDF `/Decode` 用）。
+///
+/// `sample_map` 每通道一对 `[lo hi]`（共 `2*nc` 个值）。与公开入口的差别只有一处：
+/// 映射作用在**样本域**（四分量时早于 CMYK 合成）。长度不匹配、或全为 `[0 1]` 时
+/// 直接退回 `decode_jpeg_pure`，保证「没有 /Decode」的字节不变。
+fn decode_jpeg_mapped(
+  data : Bytes,
+  sample_map : Array[Double],
+  deadline~ : @types.Deadline? = None,
+) -> @types.Image raise @types.LoadError {
+  let header = jpeg_parse_header(data)
+  if header.width <= 0 || header.height <= 0 {
+    raise @types.LoadError::DecodeFailed("JPEG 尺寸无效")
+  }
+  @types.check_dims(header.width, header.height, header.num_components)
+  if sample_map.length() < 2 * header.num_components ||
+    jpeg_decode_is_identity(sample_map) {
+    return decode_jpeg_pure(data, deadline~)
+  }
+  if header.progressive {
+    jpeg_decode_progressive(
+      header,
+      data,
+      sample_map=Some(sample_map),
+      deadline~,
+    )
+  } else {
+    jpeg_decode_scan(header, data, sample_map=Some(sample_map), deadline~)
   }
 }

@@ -523,7 +523,7 @@ dogfood 记录 ≥1 条                       # 本 Sprint 真实用过
 | **S41** | 0.1.98 | TIFF **Group 3 二维行**（`T4Options` bit0=1：行前 tag 位选 1D/2D，首行必须 1D）+ PDF `/CCITTFaxDecode K>0` 同构 | 白盒逐位构造：1D 行与 V0/H/P 行的混合流逐像素对齐；退化样本（全 1D 行 + `T4Options=1`）与 `T4Options=0` 输出逐字节相同；PDF `K>0` 与 TIFF 侧同一份状态机；GAP-63 从「未支持」改为「已支持，真样本待补」 | 无（算法复用 `pdf_ccitt_g4_row`） |
 | **S42** | 0.1.99 | `max_ms` 覆盖到 JPEG / WebP / TIFF / GIF / BMP / QOI / PSD 解码 + `resize` / `filter` / 形态学 | `check_timeout.mjs` 从 1 条扩到每格式各 1 条；6000² 图 `--max-ms 200` 在每个入口都在 300 ms 内返回 `budget/limit_time` | 无 |
 | **S43** | 0.1.100 | 非 CCITT 的 `FillOrder=2`（无压缩 / PackBits / Deflate；**LZW 见 GAP-66**） | 位反转挂在「读 strip 原始字节」处（libtiff 实测位置，不是解压后）；样本由 8-bit 样本逐字节位反转 + 插 tag 266 生成，且 **libtiff/Pillow 独立解出同一结果**（diff=0） | 已具备：`check_tiff_fillorder.mjs` 5/5 |
-| **S44** | 0.1.101 | PDF 四分量 DCT 的 `/Decode` 二次应用（反相 CMYK） | 构造「CMYK 样本反相 + `/Decode [1 0 …]`」PDF，导出与 Pillow 参考逐字节一致 | 需真实反相样本（GAP-60） |
+| **S44** | 0.1.101 | PDF 四分量 DCT 的 `/Decode` 二次应用（反相 CMYK） | 构造「CMYK 样本反相 + `/Decode [1 0 …]`」PDF，导出与 Pillow 参考逐字节一致 | 已具备：`check_pdf_dct_decode.mjs` 3/3（灰度对 MuPDF，CMYK 对 Pillow——MuPDF 不解 Adobe 倒置，见 GAP-68） |
 | **S45** | 0.1.102 | 内联图 `/CS` 数组形态（`/Indexed` `/ICCBased` `/Separation`） | 三种形态各 1 个样本，导出与 MuPDF 渲染 maxdiff=0 | 需样本（GAP-61） |
 | **S46** | 待定 | 流式真增量（GAP-3）：bit reader 做成可暂停状态机，推广到 PNG/WebP | 3 段喂入与整解逐字节一致（progressive 已是此形态，作为对照） | 只有出现「边下边解」的真实需求才立项 |
 | **S47** | 0.2.0 决策 | 按四条判据（装得上 / 跑得动 / 错得清楚 / 我在用）投票 | 不达标继续 0.1.x，达标才开 0.2.0 分支 | 需要 1 轮 dogfood 记录 |
@@ -542,6 +542,14 @@ S43 ✅ 完成（0.1.100，2026-12-10）——FillOrder=2 覆盖无压缩 / Pack
 **同轮修掉两处真错**：Deflate 原来只吃 stored 块（GAP-65）、多 strip 行组装用 strip 内行号
 （GAP-67）。**LZW 解不开真实文件**（自定义头 + LSB-first 取码），本轮不造 LZW 样本，
 单独立项 GAP-66，理由与重写方案写在 known-gaps 里。S44–S47 待开工。
+
+S44 ✅ 完成（0.1.101，2026-12-10）——DCT 的 `/Decode` 落在**样本域、合成之前**
+（`jpeg_planes_to_rgb` 的 `sample_map` + `decode_jpeg_mapped`，恒等数组直接退回 `decode_jpeg_pure`）；
+3 个 golden 样本（g46 反相 CMYK 正向 / g46 无 `/Decode` 负向 / g47 灰度正向）、
+新门禁 `check_pdf_dct_decode.mjs` 3/3，`check_release_ready` 28 → 29 项；GAP-60 闭环。
+**新增 GAP-68**：MuPDF 对 DCT 四分量不解 Adobe 倒置，与 libjpeg/Pillow 口径相反，
+所以 CMYK 不能用 MuPDF 当参考件——这条写进了文档与门禁头注释。
+其余 S45–S47 待开工。
 
 ### 12.3 不排期（写死触发条件，不再讨论）
 
