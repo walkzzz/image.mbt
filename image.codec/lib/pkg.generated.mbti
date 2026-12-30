@@ -38,6 +38,8 @@ pub fn encode_bmp(@types.Image) -> Bytes
 
 pub fn encode_gif(@types.Image) -> Bytes raise @types.LoadError
 
+pub fn encode_gif_animation(Array[@types.Image], Array[Int32]) -> Bytes raise @types.LoadError
+
 pub fn encode_hdr(@types.ImageF) -> Bytes raise @types.LoadError
 
 pub fn encode_jpeg(@types.Image) -> Bytes raise @types.LoadError

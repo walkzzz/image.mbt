@@ -75,3 +75,53 @@ test "decode_animation rejects static png" {
   }
   assert_true(hit)
 }
+
+///|
+test "gif animation frames and delays roundtrip" {
+  // GIF 是 3-3-2 量化编码，像素不可能跨一轮逐字节还原，所以判据是**幂等**：
+  // 解码一次之后再编码再解码，两轮解码结果必须逐字节相同（量化已收敛）。
+  // 帧数与延迟必须两轮都不变 —— 只断言「能编码」挡不住悄悄只写首帧。
+  let f1 = am_mk_img(8, 6, 3, 0)
+  let f2 = am_mk_img(8, 6, 3, 41)
+  let f3 = am_mk_img(8, 6, 3, 99)
+  let f4 = am_mk_img(8, 6, 3, 7)
+  let frames : Array[@types.Image] = [f1, f2, f3, f4]
+  let delays : Array[Int32] = [100, 100, 100, 100]
+  let gif = @lib.encode_gif_animation(frames, delays)
+  let (round1, d1) = @lib.decode_animation(gif)
+  assert_eq(round1.length(), 4)
+  assert_eq(d1.length(), 4)
+  for i in 0..<4 {
+    assert_eq(d1[i], 100)
+  }
+  let gif2 = @lib.encode_gif_animation(round1, d1)
+  let (round2, d2) = @lib.decode_animation(gif2)
+  assert_eq(round2.length(), 4)
+  assert_eq(d2.length(), 4)
+  for i in 0..<4 {
+    assert_eq(round2[i].data, round1[i].data)
+    assert_eq(round2[i].width, round1[i].width)
+    assert_eq(round2[i].channels, round1[i].channels)
+  }
+}
+
+///|
+test "encode_gif_animation rejects empty frames and delay mismatch" {
+  let img = am_mk_img(4, 4, 3, 2)
+  let mut hits = 0
+  try {
+    let _ = @lib.encode_gif_animation([], [])
+    assert_true(false)
+  } catch {
+    @types.LoadError::EncodeFailed(_) => hits = hits + 1
+    _ => ()
+  }
+  try {
+    let _ = @lib.encode_gif_animation([img], [])
+    assert_true(false)
+  } catch {
+    @types.LoadError::EncodeFailed(_) => hits = hits + 1
+    _ => ()
+  }
+  assert_eq(hits, 2)
+}

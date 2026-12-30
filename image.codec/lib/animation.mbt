@@ -26,6 +26,25 @@ pub fn decode_animation(
 }
 
 ///|
+/// 将帧序列 + 延迟（毫秒）编码为动画 GIF89a。
+/// 帧数必须 ≥1，`delays` 长度必须与 `frames` 一致，所有帧尺寸必须相同、通道为 3 或 4。
+/// 与 `encode_apng` 同一形状：对外收「帧数组 + 毫秒延迟」，内部转 `GifAnimation`。
+pub fn encode_gif_animation(
+  frames : Array[@types.Image],
+  delays : Array[Int32],
+) -> Bytes raise @types.LoadError {
+  if frames.length() == 0 {
+    raise @types.LoadError::EncodeFailed("GIF 动画至少需要一帧")
+  }
+  if delays.length() != frames.length() {
+    raise @types.LoadError::EncodeFailed(
+      "GIF 动画 frames 与 delays 长度不一致",
+    )
+  }
+  @codec.encode_gif_animation_pure(@types.GifAnimation::{ frames, delays, })
+}
+
+///|
 /// 将帧序列 + 延迟（毫秒）编码为 APNG。
 /// 帧数必须 ≥1，`delays` 长度必须与 `frames` 一致，所有帧尺寸必须相同。
 pub fn encode_apng(
